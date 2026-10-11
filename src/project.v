@@ -5,7 +5,7 @@
  * Flow-check top level: a fixed UART transmitter.
  *   ui_in[7:0]  data byte (set it before raising START)
  *   uio_in[0]   START: rising edge sends ui_in
- *   uo_out[0]   TX (8N1, 115200 baud @ 50 MHz)
+ *   uo_out[0]   TX (8N1, 115200 baud @ 40 MHz)
  *   uo_out[1]   BUSY
  */
 
@@ -44,7 +44,7 @@ module tt_um_edomitsus_protocol_emu (
   wire tx, busy;
 
   uart_tx #(
-      .CLKS_PER_BIT(434)
+      .CLKS_PER_BIT(347)
   ) u_tx (
       .clk  (clk),
       .rst_n(rst_n),

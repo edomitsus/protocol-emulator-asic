@@ -9,7 +9,7 @@ You can also include images in this folder and reference them in the markdown. E
 
 ## How it works
 
-Current revision is a flow-check design: a fixed 8N1 UART transmitter at 115200 baud from a 50 MHz clock.
+Current revision is a flow-check design: a fixed 8N1 UART transmitter at 115200 baud from a 40 MHz clock.
 It will be replaced by the reprogrammable protocol emulator.
 
 All inputs pass through a two-flop synchronizer. A rising edge on START (uio[0]) latches DATA (ui[7:0]) and

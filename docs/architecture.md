@@ -20,5 +20,22 @@ Measured with the IHP sg13cmos5l typical-corner liberty file (Yosys + ABC, pre-p
 - Flop-based memory: about 85 um²/bit. 1 kbit is about 9.5% of the die.
 - Target: the engine at 15-25% of the die, leaving headroom for a second engine or a larger program memory.
 
+## Decided parameters (2026-10-10)
+- **Clock: 40 MHz** (`CLOCK_PERIOD` 25). This gives exactly 2 clocks per 10BASE-T Manchester half-bit. USB-LS (26.67 clocks/bit) and UART (347.2 clocks/bit at 115200) use the fractional divider.
+  Open: confirm the demo board can supply 40 MHz with enough accuracy for Ethernet.
+- **Program memory: 64 x 16-bit instructions**, flop-based, depth parameterized (about 9.5% of the die).
+- **Pins:**
+
+| Pin | Use |
+|---|---|
+| ui[0] | HOST_CS_N |
+| ui[1] | HOST_SCK |
+| ui[2] | HOST_MOSI |
+| uo[0] | HOST_MISO |
+| uo[1] | HOST_IRQ (FIFO/status) |
+| uio[7:0] | programmable protocol pins, per-pin direction (open-drain via `uio_oe`) |
+| ui[7:3] | extra protocol inputs |
+| uo[7:2] | extra protocol outputs |
+
 ## Open decisions
-Clock frequency, program memory depth, pin plan and loader protocol, then the ISA.
+ISA (draft in `isa.md`), host link protocol, Ethernet TX frame buffer.

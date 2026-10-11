@@ -9,7 +9,7 @@
 `default_nettype none
 
 module uart_tx #(
-    parameter integer CLKS_PER_BIT = 434  // 50 MHz / 115200 baud = 434.03
+    parameter integer CLKS_PER_BIT = 347  // 40 MHz / 115200 baud = 347.2
 ) (
     input  wire       clk,
     input  wire       rst_n,

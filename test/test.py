@@ -10,7 +10,7 @@ from cocotb.utils import get_sim_time
 
 from uart_model import UartRx
 
-CLK_HZ = 50_000_000  # must match info.yaml clock_hz
+CLK_HZ = 40_000_000  # must match info.yaml clock_hz
 BAUD = 115_200
 BIT_NS = 1e9 / BAUD
 

@@ -26,7 +26,7 @@ A small chip that can be reprogrammed after fabrication to speak serial protocol
 - Storage: flops are expensive. IHP SRAM macros are allowed if they fit and pass precheck.
 - I/O timing: no characterized pad timing yet. Be conservative: register outputs, synchronize inputs.
 - State is lost when the design is deselected, so the program must be reloadable after reset. Loading is part of our design.
-- Clock: no fixed target; choose one that closes timing after place-and-route. Currently 50 MHz (`CLOCK_PERIOD` 20 in `src/config.json`, `clock_hz` in `info.yaml`).
+- Clock: no fixed target; choose one that closes timing after place-and-route. Target 40 MHz (`CLOCK_PERIOD` 25 in `src/config.json`, `clock_hz` in `info.yaml`).
 
 ## RTL rules
 - Single clock domain. Every external input goes through a two-flop synchronizer.

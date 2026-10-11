@@ -15,3 +15,8 @@ Entries below record meaningful decisions and any AI mistakes the author correct
 ### 2026-10-10: Architecture direction
 - **Decision (author):** a single cycle-exact, PIO-style protocol engine with byte-level extensions (registers, compare/branch, a configurable CRC step, fractional clock divider), one ISA, plus a host FIFO and program loader over a 4-pin SPI-style link. This was chosen over a plain I/O CPU, a pure PIO clone, a CPU + PIO hybrid, and an eFPGA.
 - **AI input:** options and area estimates. The AI downloaded the IHP `sg13cmos5l` typical-corner liberty file and mapped the flow-check UART to it: 3,144 um² for 42 flops (about 75 um² per flop with its logic). A flop-based memory costs about 85 um²/bit, so 1 kbit is about 9.5% of the 6x4 die (916,214 um²). No CMOS5L SRAM macro was found in the IHP PDK `dev` tree, so flop memory is assumed for now. Protocol timing analysis: only one-instruction-per-clock execution reaches USB-LS and 10BASE-T TX.
+
+### 2026-10-10: Clock, program memory, pins
+- **Decisions (author, accepting AI recommendations):** 40 MHz clock (exact 2 clocks per 10BASE-T half-bit); 64 x 16-bit flop-based program memory, depth parameterized; host SPI-style link on ui[2:0]/uo[1:0], all uio pins programmable protocol pins, the remaining ui/uo pins as extra protocol inputs/outputs.
+- The flow-check UART was retargeted to 40 MHz (divisor 347); `src/config.json` `CLOCK_PERIOD` is now 25 ns.
+- **Open/unverified:** the demo board's ability to generate an accurate 40 MHz clock.
