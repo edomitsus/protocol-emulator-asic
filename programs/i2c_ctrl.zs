@@ -23,7 +23,7 @@ wbyte:  setn txn, 8
         ev SCL_L drv0 scl
         ev SDA_D rel sda        ; ACK clock
         ev SCL_R rel scl
-        ev SMP smp sda
+        ev SMP smp sda np
         ev SCL_L drv0 scl
         br bit nack
         djnz wbyte
@@ -39,7 +39,7 @@ wbyte:  setn txn, 8
         ev SCL_L drv0 scl
         ev SDA_D rel sda
         ev SCL_R rel scl
-        ev SMP smp sda
+        ev SMP smp sda np
         ev SCL_L drv0 scl
         br bit nack
         set x, 2                ; bytes to read
@@ -47,7 +47,7 @@ rbyte:  setn rxn, 8
         ev SDA_D rel sda
         rep 3, rxdone
         ev SCL_R rel scl
-        ev SMP smp sda
+        ev SMP smp sda np
         ev SCL_L drv0 scl
         djnz ack
         ev SDA_D rel sda        ; NACK the last byte

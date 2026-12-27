@@ -22,8 +22,13 @@ class View:
 
 
 class Sim:
-    def __init__(self, chip, devices=(), pull=None):
+    def __init__(self, chip, devices=(), pull=None, nets=()):
+        """nets: groups of pins wired together on the board, e.g. [('uio0', 'uio2')]."""
         self.chip = chip
+        self.net_of = {}
+        for g in nets:
+            for p in g:
+                self.net_of[p] = tuple(g)
         self.devices = list(devices)
         self.pull = dict(pull or {})
         self.values = {p: (1 if self.pull.get(p) == 'up' else 0) for p in I.ALL_PINS}
@@ -41,21 +46,24 @@ class Sim:
         drives = [d.drive(n, view) or {} for d in self.devices]
         new, snap = {}, {}
         for p in I.ALL_PINS:
-            strong, weak = [], []
+            group = self.net_of.get(p, (p,))
+            weak, chip_vs, dev_strong = [], [], []
+            for q in group:
+                if q.startswith('uio'):
+                    v, oe = chip_out[q]
+                    if oe:
+                        chip_vs.append(v)
+                elif q.startswith('uo'):
+                    chip_vs.append(chip_out[q][0])
+                for dr in drives:
+                    v = dr.get(q)
+                    if v in (0, 1):
+                        dev_strong.append(v)
+                    elif v in ('w0', 'w1'):
+                        weak.append(int(v[1]))
             chip_v = None
-            if p.startswith('uio'):
-                v, oe = chip_out[p]
-                if oe:
-                    chip_v = v
-            elif p.startswith('uo'):
-                chip_v = chip_out[p][0]
-            dev_strong = []
-            for dr in drives:
-                v = dr.get(p)
-                if v in (0, 1):
-                    dev_strong.append(v)
-                elif v in ('w0', 'w1'):
-                    weak.append(int(v[1]))
+            if chip_vs:
+                chip_v = 0 if 0 in chip_vs else 1      # several chip pins on one net: wired-AND
             if dev_strong:
                 dv = 0 if 0 in dev_strong else 1
                 if chip_v is not None and chip_v != dv:
@@ -65,9 +73,9 @@ class Sim:
                 val = chip_v
             elif weak:
                 val = 0 if 0 in weak else 1
-            elif self.pull.get(p) == 'up':
+            elif any(self.pull.get(q) == 'up' for q in group):
                 val = 1
-            elif self.pull.get(p) == 'down':
+            elif any(self.pull.get(q) == 'down' for q in group):
                 val = 0
             else:
                 val = None

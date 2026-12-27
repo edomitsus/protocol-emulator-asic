@@ -93,9 +93,9 @@ CODER_K_SHIFT = 5        # bits [7:5] = K-1  (K = 1..8)
 CTRL_CRC_RX, CTRL_APPEND, CTRL_ARB, CTRL_CRCEN = 1, 2, 4, 8
 
 
-def enc_ev(cls, act, pin, x=0, trace=0):
+def enc_ev(cls, act, pin, x=0, trace=0, np=0):
     assert 0 <= cls <= 15 and 0 <= act <= 7 and 0 <= pin <= 31
-    return (cls << 11) | (act << 8) | (pin << 3) | (x << 2) | (trace << 1)
+    return (cls << 11) | (act << 8) | (pin << 3) | (x << 2) | (trace << 1) | np
 
 
 def enc_op(op, body12):
@@ -107,7 +107,7 @@ def decode(w):
     """Decode a 16-bit word into a dict (used by the model and the disassembler)."""
     if not (w & 0x8000):
         return dict(op='ev', cls=(w >> 11) & 15, act=(w >> 8) & 7, pin=(w >> 3) & 31,
-                    x=(w >> 2) & 1, trace=(w >> 1) & 1)
+                    x=(w >> 2) & 1, trace=(w >> 1) & 1, np=w & 1)
     op = (w >> 12) & 7
     b = w & 0xFFF
     if op == OP_JMP:
@@ -134,7 +134,7 @@ def disasm(w):
     o = d['op']
     if o == 'ev':
         s = f"ev c{d['cls']} {ACT_NAME[d['act']]} {pin_name(d['pin']) if d['pin'] < 24 else d['pin']}"
-        return s + (' x' if d['x'] else '') + (' t' if d['trace'] else '')
+        return s + (' x' if d['x'] else '') + (' t' if d['trace'] else '') + (' np' if d['np'] else '')
     if o == 'br':
         return f"br {'!' if d['neg'] else ''}{COND_NAME.get(d['cond'], d['cond'])} {d['addr']}"
     if o == 'rep':

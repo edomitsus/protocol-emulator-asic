@@ -22,6 +22,7 @@ class Event:
     pin: int
     x: int
     trace: int
+    np: int = 0               # 1 = does not become this lane's PREV reference
     sym: int = None          # transmit symbol, taken at issue
     first: bool = True       # first cycle pending
 
@@ -551,7 +552,7 @@ class Chip:
         cfg = self.lanecfg[L.idx]
         cls = (d['cls'] + cfg['cbase']) & 15
         pin = (d['pin'] + cfg['pbase']) % 24
-        ev = Event(cls, d['act'], pin, d['x'], d['trace'])
+        ev = Event(cls, d['act'], pin, d['x'], d['trace'], d['np'])
         if d['x']:
             b = self._tx_line_bit(L)
             ev.cls = cls | b
@@ -803,7 +804,7 @@ class Chip:
             elif occ >> R['dst'] & 1:
                 self.selfflag[r] = 0
         for L in self.lanes:
-            if L.idx in fired:
+            if L.idx in fired and not fired[L.idx][0].np:
                 L.age_prev = 1
                 L.prevcol = occ & 0x7FFF
             else:

@@ -397,6 +397,7 @@ class Assembler:
             flags = [t.lower() for t in rest]
             x = 1 if 'x' in flags or 'stamp' in flags else 0
             t = 1 if 't' in flags else 0
+            np_ = 1 if 'np' in flags else 0
             if act == I.ACT['smp']:
                 if not I.is_readable(pin):
                     raise AsmError(f'cannot sample {I.pin_name(pin)}')
@@ -414,7 +415,7 @@ class Assembler:
                     raise AsmError('rel on an output-only pin')
             if x and act != I.ACT['mark'] and c['num'] % 2:
                 raise AsmError('x (data-selected class) needs the even class of a pair')
-            return I.enc_ev(c['num'], act, pin, x, t)
+            return I.enc_ev(c['num'], act, pin, x, t, np_)
         if m == 'jmp':
             return I.enc_op(I.OP_JMP, self._addr(a[0], where))
         if m == 'br':
