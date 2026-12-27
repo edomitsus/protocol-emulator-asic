@@ -141,6 +141,14 @@ class Trace:
             raise KeyError(f"pin {name!r} not in trace (have {self.pins})")
         return self._pins[name]
 
+    def with_pin(self, name: str, sig: Signal) -> "Trace":
+        """Copy of this trace with one pin added or replaced."""
+        t = Trace([], self.clk_hz)
+        t._pins = dict(self._pins)
+        t._pins[name] = sig
+        t.end = max(self.end, sig.end)
+        return t
+
     def push_pull(self, name: str) -> Signal:
         """A totem-pole pin.  'z' is kept as 'z'."""
         return self.pin(name)
