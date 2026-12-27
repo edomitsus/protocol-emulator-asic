@@ -49,7 +49,7 @@ module spec_rule #(
     output reg              p_all,      // P(n)
     output reg              d_any,      // D(n)
     output reg              legal,      // LEGAL(n) = !O & (F | (B & (P | D)))
-    output reg  [4:0]       bind,       // binding row if it fires now (31 = order)
+    output reg  [4:0]       bind_row,       // binding row if it fires now (31 = order)
     output reg              pace_v,     // a pacing row exists
     output reg  [3:0]       pace_frac,  // its fraction
     output reg  [NR-1:0]    blocking    // applicable band/prefer rows not satisfied now
@@ -58,7 +58,7 @@ module spec_rule #(
     localparam CW = ((W > TW + 1) ? W : TW + 1) + 1;
     localparam [TW-1:0] HI_NONE = {TW{1'b1}};
 
-    integer r;
+    integer r, c;
     reg [3:0]    dst, ref_, ccls;
     reg [1:0]    kind, mode;
     reg          applies_mode, fr, mine, hinone, okr;
@@ -74,11 +74,12 @@ module spec_rule #(
         input [NC-1:0] pc;
         input [NR-1:0] since;
         input [NR*4-1:0] cc;
-        reg [3:0] c;
+        reg [15:0] pc16;            // classes >= NC and 15 are never fresh
         begin
-            c = cc[rr*4 +: 4];
+            pc16 = 16'd0;
+            pc16[NC-1:0] = pc;
             if (since[rr] == 1'b0) fresh_of = sf[rr];
-            else fresh_of = (c < NC) ? pc[c] : 1'b0;
+            else fresh_of = pc16[cc[rr*4 +: 4]];
         end
     endfunction
 
@@ -110,9 +111,9 @@ module spec_rule #(
             mode = row_mode[r*2 +: 2];
             mine = row_en[r] && (dst == slot_cls);
             fr   = fresh_of(r, selfflag, prevcol, row_since, row_ccls);
-            if (ref_ == 4'd15)      age = age_p;
-            else if (ref_ < NC)     age = age_c[(ref_ < NC ? ref_ : 0)*W +: W];
-            else                    age = {W{1'b1}};
+            age = {W{1'b1}};                               // classes >= NC: never occurred
+            for (c = 0; c < NC; c = c + 1) if (ref_ == c) age = age_c[c*W +: W];
+            if (ref_ == 4'd15) age = age_p;
             carry = (pace_v && pace_row == r) ? ((phase + pace_frac) >> 4) : 0;
             lo_e  = row_lo[r*TW +: TW] + carry;
             if (r < NH) begin
@@ -156,8 +157,8 @@ module spec_rule #(
         bind_blk_v = 1'b0; bind_blk = 5'd31;
         for (r = NR - 1; r >= 0; r = r - 1)
             if (prevblk[r] && !blocking[r]) begin bind_blk_v = 1'b1; bind_blk = r; end
-        if (f_any)            bind = follow_row;
-        else if (!p_all)      bind = dead_row;      // a band maximum forced it past a preference
-        else                  bind = bind_blk;      // 31 (order) when none
+        if (f_any)            bind_row = follow_row;
+        else if (!p_all)      bind_row = dead_row;      // a band maximum forced it past a preference
+        else                  bind_row = bind_blk;      // 31 (order) when none
     end
 endmodule

@@ -1,0 +1,3 @@
+sched_*/
+sched/
+*.sqlite*

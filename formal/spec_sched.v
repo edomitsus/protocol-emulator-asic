@@ -49,7 +49,7 @@ module spec_sched #(
     output reg  [NL-1:0]        park,
     output reg  [NL*2-1:0]      cause,
     output reg  [NL*5-1:0]      cause_row,
-    output reg  [NL*5-1:0]      bind,
+    output reg  [NL*5-1:0]      bind_row,
     output reg  [NL-1:0]        divert,
     output reg  [NC-1:0]        occ,
     output wire [NL*AGE_W-1:0]  age_prev,
@@ -57,7 +57,10 @@ module spec_sched #(
     // state taps (rtl-plan section 4) for the harness
     output wire [NC*AGE_W-1:0]  t_age,
     output wire [NR-1:0]        t_selfflag,
-    output wire [NL*NC-1:0]     t_prevcol
+    output wire [NL*NC-1:0]     t_prevcol,
+    output wire [3*PSW-1:0]     t_sub,       // prescalers of classes SLOW0..SLOW0+2
+    output wire [NL*NR-1:0]     t_blk,       // blocking-set registers
+    output wire [NC-1:0]        t_occp       // previous cycle's occurrences (WATCH)
 );
     localparam [AGE_W-1:0] AMAX = {AGE_W{1'b1}};
 
@@ -82,6 +85,15 @@ module spec_sched #(
         end
     endgenerate
     assign t_selfflag = sflag_r;
+    assign t_occp     = occp_r;
+    generate
+        for (g = 0; g < 3; g = g + 1) begin : tap_s
+            assign t_sub[g*PSW +: PSW] = sub_r[SLOW0 + g];
+        end
+        for (g = 0; g < NL; g = g + 1) begin : tap_b
+            assign t_blk[g*NR +: NR] = blk_r[g];
+        end
+    endgenerate
 
     // flat views of the ages for the rule
     reg [NC*AGE_W-1:0] ages_flat;
@@ -106,26 +118,34 @@ module spec_sched #(
                 .row_hi(row_hi), .row_frac(row_frac),
                 .ov(r_ov[g]), .ov_cause(r_ov_cause[g*2 +: 2]), .ov_row(r_ov_row[g*5 +: 5]),
                 .f_any(f_), .b_all(b_), .p_all(p_), .d_any(d_), .legal(r_legal[g]),
-                .bind(r_bind[g*5 +: 5]), .pace_v(r_pace_v[g]), .pace_frac(r_pace_frac[g*4 +: 4]),
+                .bind_row(r_bind[g*5 +: 5]), .pace_v(r_pace_v[g]), .pace_frac(r_pace_frac[g*4 +: 4]),
                 .blocking(r_blocking[g*NR +: NR]));
         end
     endgenerate
 
     // ---- decision (architecture.md 4, priority order; divert first, 10.3 / 13 step 2)
-    integer l;
+    integer l, q;
     reg [3:0] sc, wc;
+    // bit i of an NC-bit class vector, 0 for i >= NC (no out-of-range select)
+    function bit16;
+        input [NC-1:0] v;
+        input [3:0] i;
+        reg [15:0] v16;
+        begin v16 = 16'd0; v16[NC-1:0] = v; bit16 = v16[i]; end
+    endfunction
     reg       owned, evald;
     reg [NL-1:0] pend_upd;      // evaluated and stays pending: blocking set is updated
     always @* begin
-        fire = 0; park = 0; cause = 0; cause_row = 0; bind = 0; divert = 0; pend_upd = 0;
+        fire = 0; park = 0; cause = 0; cause_row = 0; bind_row = 0; divert = 0; pend_upd = 0;
         occ = occ_in;
         for (l = 0; l < NL; l = l + 1) begin
             sc = slot_cls[l*4 +: 4];
             wc = watch_cls[l*4 +: 4];
-            owned = (sc < NC) && (classlane[(sc < NC ? sc : 0)*8 +: 8] == l);
-            bind[l*5 +: 5] = 5'd31;
+            owned = 1'b0;
+            for (q = 0; q < NC; q = q + 1) if (sc == q && classlane[q*8 +: 8] == l) owned = 1'b1;
+            bind_row[l*5 +: 5] = 5'd31;
             if (lane_run[l]) begin
-                if (watch_en[l] && wc < NC && occp_r[(wc < NC ? wc : 0)]) begin
+                if (watch_en[l] && bit16(occp_r, wc)) begin
                     divert[l] = 1'b1;
                 end else if (slot_v[l]) begin
                     if (!owned) begin
@@ -134,8 +154,8 @@ module spec_sched #(
                         park[l] = 1'b1; cause[l*2 +: 2] = r_ov_cause[l*2 +: 2];
                         cause_row[l*5 +: 5] = r_ov_row[l*5 +: 5];
                     end else if (r_legal[l]) begin
-                        fire[l] = 1'b1; bind[l*5 +: 5] = r_bind[l*5 +: 5];
-                        occ[(sc < NC ? sc : 0)] = 1'b1;
+                        fire[l] = 1'b1; bind_row[l*5 +: 5] = r_bind[l*5 +: 5];
+                        for (q = 0; q < NC; q = q + 1) if (sc == q) occ[q] = 1'b1;
                     end else begin
                         pend_upd[l] = 1'b1;
                     end
@@ -146,7 +166,14 @@ module spec_sched #(
 
     // ---- register updates (architecture.md 13 step 6)
     integer r, k;
-    reg [3:0] rc, rd;
+    reg [NR-1:0] sflag_nx;     // self flags: every row, enabled or not; set wins over clear
+    always @* begin
+        sflag_nx = sflag_r;
+        for (r = 0; r < NR; r = r + 1) begin
+            if (bit16(occ, row_ccls[r*4 +: 4]))      sflag_nx[r] = 1'b1;   // ccls 15 never sets
+            else if (bit16(occ, row_dst[r*4 +: 4])) sflag_nx[r] = 1'b0;
+        end
+    end
     always @(posedge clk) begin
         if (!rst_n) begin
             for (k = 0; k < NC; k = k + 1) begin age_r[k] <= AMAX; sub_r[k] <= 0; end
@@ -170,12 +197,7 @@ module spec_sched #(
                 end
             end
             // self flags: every row, enabled or not; set wins
-            for (r = 0; r < NR; r = r + 1) begin
-                rc = row_ccls[r*4 +: 4];
-                rd = row_dst[r*4 +: 4];
-                if (rc < NC && occ[(rc < NC ? rc : 0)]) sflag_r[r] <= 1'b1;
-                else if (rd < NC && occ[(rd < NC ? rd : 0)]) sflag_r[r] <= 1'b0;
-            end
+            sflag_r <= sflag_nx;
             // per lane
             for (k = 0; k < NL; k = k + 1) begin
                 if (fire[k] && !slot_np[k]) begin
@@ -186,8 +208,11 @@ module spec_sched #(
                     pcol_r[k] <= pcol_r[k] | occ;
                 end
                 if (fire[k]) ph_r[k] <= r_pace_v[k] ? ph_r[k] + r_pace_frac[k*4 +: 4] : 4'd8;
+                // the blocking set is cleared when an event enters the slot (architecture.md 6)
                 if (pend_upd[k]) blk_r[k] <= r_blocking[k*NR +: NR];
-                if (run_l[k]) begin agep_r[k] <= AMAX; ph_r[k] <= 4'd8; end
+                else if (slot_new[k]) blk_r[k] <= {NR{1'b0}};
+                // RUN rebuilds the lane (10.4): empty slot, so its blocking set goes too
+                if (run_l[k]) begin agep_r[k] <= AMAX; ph_r[k] <= 4'd8; blk_r[k] <= {NR{1'b0}}; end
             end
             occp_r <= occ;
             if (sync) begin

@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Mutation check for the scheduler proofs: each mutant of src/zs_sched.v must make a proof fail.
+
+Usage: python3 formal/mutate.py [--task TASK] [NAME ...]   (default: all mutants, own task each)
+  --task TASK   run every mutant against TASK instead (e.g. equiv_prove: the equivalence
+                with the independent reference must also kill every mutant)
+
+Each mutant is one textual edit of a scratch copy of src/zs_sched.v (src/ is never touched).
+The proof task (default rtl_prove: P1-P4 + invariants, k-induction) is run on the mutant.
+A mutant is KILLED if the base case fails (a real counterexample trace) or, for mutants
+that need more cycles than the base case explores (slow prescaler), if induction fails.
+"""
+import os, re, shutil, subprocess, sys, tempfile, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SBY = os.path.expanduser('~/tools/oss-cad-suite/bin/sby')
+
+# name: (old text, new text, task, what it breaks)
+MUTANTS = {
+    'late_lo':     ('wire             ge_lo = (a >= lo);', 'wire             ge_lo = (a > lo);',
+                    'rtl_prove', 'minimum met one cycle late (P2)'),
+    'early_lo':    ('wire             ge_lo = (a >= lo);', 'wire             ge_lo = (a + 1\'b1 >= lo);',
+                    'rtl_prove', 'minimum met one cycle early (P1)'),
+    'sat_early':   ("(age[c] == AMAX ? AMAX : age[c] + 1'b1)", "(age[c] == AMAX - 1'b1 ? age[c] : age[c] + 1'b1)",
+                    'rtl_prove', 'ages saturate one below AGE_MAX'),
+    'phase0_run':  ("phs[l]  <= 4'd8;", "phs[l]  <= 4'd0;",
+                    'rtl_prove', 'RUN / reset set phase 0 instead of 8'),
+    'phase0_fire': ("phs[l] <= has_pac[l] ? phs[l] + pfrac[l*4 +: 4] : 4'd8;",
+                    "phs[l] <= has_pac[l] ? phs[l] + pfrac[l*4 +: 4] : 4'd0;",
+                    'frac_rtl', 'non-fractional event restarts the chain at phase 0 (floor, not round)'),
+    'clear_wins':  ("selff[k] <= 1'b1;", "selff[k] <= !(row_dst[k*4 +: 4] < NC && occ[row_dst[k*4 +: 4]]);",
+                    'rtl_prove', 'self flag: clear wins a same-cycle tie'),
+    'slow_wrap':   ("sub[c - SLOW0] == 8'hFF", "sub[c - SLOW0] == 8'hFE",
+                    'rtl_prove', 'slow unit is 255 cycles, not 256'),
+    'ovrow':       ("cause_row[gl*5 +: 5] = ~owner_ok ? 5'd31 : ov_i;", "cause_row[gl*5 +: 5] = ~owner_ok ? 5'd31 : dl_i;",
+                    'rtl_prove', 'wrong row reported on park (P3)'),
+    'bindswap':    ("(~pref_ok ? dl_i : bc_i)", "(~pref_ok ? bc_i : dl_i)",
+                    'rtl_prove', 'binding row: deadline and cleared-row cases swapped (P4)'),
+    'divert_run':  ("assign divert[gl] = lane_run[gl] & watch_en[gl]", "assign divert[gl] = watch_en[gl]",
+                    'rtl_prove', 'a stopped lane diverts'),
+    'prevcol_tie': ("pcol[l] <= occ;", "pcol[l] <= {NC{1'b0}};",
+                    'rtl_prove', 'same-cycle occurrences not counted as since-prev'),
+    'follow_fr':   ("assign r_fol[gr]   = match & (kind == 2'd2) & fr & ge_lo;",
+                    "assign r_fol[gr]   = match & (kind == 2'd2) & ge_lo;",
+                    'rtl_prove', 'follow row ignores freshness'),
+    'need_off':    ("wire             need  = (mode == 2'd3) & ~fr;", "wire             need  = 1'b0;",
+                    'rtl_prove', 'need mode does not wait for freshness'),
+    'noreset_sf':  ("selff    <= {NR{1'b0}};\n            occ_prev <= {NC{1'b0}};\n        end else begin",
+                    "occ_prev <= {NC{1'b0}};\n        end else begin",
+                    'free_prove', 'self flags not reset (determinism: state depends on power-up)'),
+    'hi_carry':    ("wire             gt_hi1 = ({1'b0, a} > ({1'b0, hi} + 1'b1));", "wire             gt_hi1 = gt_hi;",
+                    'rtl_prove', 'pacing carry not added to the maximum (P3)'),
+}
+
+
+def run(name, task_override=None):
+    old, new, task, what = MUTANTS[name]
+    task = task_override or task
+    src = open(os.path.join(ROOT, 'src', 'zs_sched.v')).read()
+    if old not in src:
+        return name, 'NOT-APPLICABLE (text not found; RTL changed)', 0, what
+    tmp = tempfile.mkdtemp(prefix='zsmut_')
+    os.makedirs(os.path.join(tmp, 'src'))
+    os.makedirs(os.path.join(tmp, 'formal'))
+    open(os.path.join(tmp, 'src', 'zs_sched.v'), 'w').write(src.replace(old, new))
+    for f in os.listdir(HERE):
+        if re.search(r'\.(v|sv|vh|sby)$', f):
+            shutil.copy(os.path.join(HERE, f), os.path.join(tmp, 'formal', f))
+    t0 = time.time()
+    p = subprocess.run([SBY, '-f', 'sched.sby', task], cwd=os.path.join(tmp, 'formal'),
+                       capture_output=True, text=True)
+    dt = time.time() - t0
+    log = p.stdout
+    if 'DONE (PASS' in log:
+        verdict = 'SURVIVED'
+    elif 'DONE (FAIL' in log:
+        verdict = 'KILLED (counterexample trace)'
+    elif 'DONE (UNKNOWN' in log:
+        verdict = 'KILLED (induction fails; no trace within base depth)'
+    else:
+        verdict = 'ERROR (see %s)' % tmp
+    if verdict.startswith('KILLED'):
+        shutil.rmtree(tmp, ignore_errors=True)
+    return name, verdict, dt, what
+
+
+if __name__ == '__main__':
+    args = sys.argv[1:]
+    task = None
+    if args[:1] == ['--task']:
+        task, args = args[1], args[2:]
+    names = args or list(MUTANTS)
+    bad = 0
+    for n in names:
+        name, verdict, dt, what = run(n, task)
+        print(f'{name:12s} {verdict:55s} {dt:6.0f}s  {what}', flush=True)
+        bad += verdict.startswith('SURVIVED') or verdict.startswith('ERROR')
+    sys.exit(1 if bad else 0)
