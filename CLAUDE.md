@@ -1,68 +1,71 @@
-# Protocol Emulator ASIC
+# Project: Jane Street Protocol Emulator ASIC (solo entry)
 
-Entry for the Jane Street protocol emulator ASIC competition, built with Tiny Tapeout on IHP 130nm CMOS5L (`ihp-sg13cmos5l`).
-**Deadline: 2027-01-18.** Competition page: https://blog.janestreet.com/protocol-emulator-asic-competition/
+Read this first. Merged on 2026-12-27 from the web planning handoff and the original repo instructions.
 
 ## Goal
-A small chip that can be reprogrammed after fabrication to speak serial protocols it was not designed for.
-- Baseline: UART, SPI, I2C. Stretch: low-speed USB, 10 Mbit Ethernet.
-- The architecture is open (CPU-style, eFPGA, shared-pipeline engines, ...) but must be reprogrammable.
-- We also ship the software side: an assembler/toolchain (or bitstream flow), example programs per protocol, and host-side loader code.
+Enter the Jane Street / Tiny Tapeout protocol emulator ASIC competition and **stand out**, not just finish. The entrant wants to be remembered by recruiters: quirky, innovative, original.
+Deadline: **11:59pm AoE, January 18, 2027**. Aim to submit by **Jan 16**. RTL freeze Jan 10.
+About 4 designs get fabricated (March 2027 CMOS5L shuttle) out of about 200 public entries. Judging has no fixed weighting: flexibility is "the main thing", then which protocols are demonstrated, unique architecture/functionality, design plus verification approach, and a readable write-up. "Show us anything else your architecture makes possible that we haven't thought of."
+Competition page: https://blog.janestreet.com/protocol-emulator-asic-competition/
 
-## Deliverables (judged on flexibility, protocols demonstrated, architecture, verification)
-1. Verilog RTL; top level matches the Tiny Tapeout pin interface
-2. cocotb tests, including fake UART/SPI/I2C peers written from the actual specs
-3. Public repo with a passing GDS/precheck GitHub Action
-4. Python assembler/toolchain and example programs
-5. Host-side program loader (the demo board MCU is the natural host)
-6. Docs: architecture, ISA, pin usage, verification write-up
-7. `AI_USAGE.md`, required by the competition
+## Decision rights and the one rule
+- **Since 2026-12-27 the user has delegated all design decisions to Claude.** Do not wait for approval on architecture; decide, record the reasoning in `docs/` and `AI_USAGE.md`, and keep going.
+- **DO NOT PLAGIARIZE.** Never copy code, docs or signature ideas from other entries in this competition. Third-party open-source code only with an Apache-2.0-compatible license (no GPL/LGPL in silicon) and visible credit in `docs/provenance.md`. Credit industrial/academic prior art that inspired a feature. But don't reinvent the wheel: use packages (cocotb, cocotbext-*, sigrok, crc, ...) where they make sense.
+- **Uniqueness check at every step.** Before adopting a concept, ISA, feature, demo or verification approach, a critic checks it against the competitor corpus (`research_notes/_competitor_corpus/`, git-excluded) and asks "is this unique enough?".
+- Commit often on a branch. **Do not push without asking the user.**
 
-## Hard constraints
-- Tiny Tapeout flow: GitHub Actions hardening plus precheck. A passing GDS/precheck is required.
-- Template: `TinyTapeout/ttihp-verilog-template`, **branch `cmos5l`** (imported at commit b86a2a7). Actions are pinned to `@ihp-cmos5l`; PDK is `ihp-sg13cmos5l`.
-- Area: **6x4 tiles** (1289.28 x 710.64 um per tt-support-tools `tech/ihp-sg13cmos5l/tile_sizes.yaml`). 8x4 is an upgrade, not a target.
-- Pins: 8 in (`ui_in`), 8 out (`uo_out`), 8 bidirectional (`uio_*`, `uio_oe` 1 = output), plus `clk`, `rst_n`. No analog.
-- Storage: flops are expensive. IHP SRAM macros are allowed if they fit and pass precheck.
-- I/O timing: no characterized pad timing yet. Be conservative: register outputs, synchronize inputs.
-- State is lost when the design is deselected, so the program must be reloadable after reset. Loading is part of our design.
-- Clock: no fixed target; choose one that closes timing after place-and-route. Target 40 MHz (`CLOCK_PERIOD` 25 in `src/config.json`, `clock_hz` in `info.yaml`).
+## Hard requirements
+- Open source, Tiny Tapeout flow, IHP 130nm **CMOS5L** (`ihp-sg13cmos5l`). Template `TinyTapeout/ttihp-verilog-template` **main** (it now targets CMOS5L; the old `cmos5l` branch is stale). GDS action: pin `TinyTapeout/tt-gds-action@ttihp27a` (the repo still pins the stale `@ihp-cmos5l`; migration pending). Known issue: since the Dec 8 LibreLane 3.1.0rc1 bump, yosys-abc can crash on large 8x4 designs (tt-gds-action #54); workaround is `SYNTH_ABC_NEW` plus an area-oriented ABC script. Harden early.
+- Area: **8x4 tiles** (about 1724 x 710 um, 1.22 mm²) is the max and the target: each winner gets a full 8x4 slot and judges favor designs that use the area. 6x4 and 8x4 are both listed in tt-support-tools `tech/ihp-sg13cmos5l/tile_sizes.yaml`.
+- Pins: 8 inputs (`ui_in`), 8 outputs (`uo_out`), 8 bidirectional (`uio_*`, `uio_oe` 1 = output), plus `clk`, `rst_n`. No analog. 3.3 V I/O on the demo board. Pad timing is not characterized: register outputs, synchronize inputs.
+- Flops do not start at 0: use `rst_n`. A deselected design loses state, so there must be a program reload path from the host (the demo board RP2350; each project pin has an RP2350 GPIO; clock derived from 120 MHz by integer division, so 40 MHz = 120/3).
+- Clock target 40 MHz (`CLOCK_PERIOD` 25 in `src/config.json`, `clock_hz` in `info.yaml`); up to 60 MHz is accepted.
+- Must pass Tiny Tapeout precheck. GitHub Actions has a 6 hour limit; harden locally with the same flow if needed.
+- Submit: public repo with RTL, tests, passing GDS/precheck, architecture and instruction set docs, assembler or toolchain with example programs, and a verification write-up. Describe AI tool use (`AI_USAGE.md`).
+- Protocols: UART, SPI, I2C first. Stretch: low-speed USB, 10 Mbit Ethernet (line coding, CRC, clock recovery on chip). Extras: JTAG, SWD, PS/2, CAN, 1-Wire.
+
+## Strategy and architecture
+Being decided by the overnight design process (see `research_notes/Overnight design log/` and, once chosen, `docs/architecture.md`). Background research: `reports/` (git-excluded). Facts to respect:
+- Crowded ground: PIO-style engines, RP2040 PIO binary compatibility (also patent-exposed: Raspberry Pi US12730766B2), timestamp engines, CPU + coprocessor, hot-swap, MITM demos, AI-written hold-out protocols, sigrok checking, lockstep ISS, mutation testing.
+- Evidence a judge can check in minutes still matters: frozen ISA + hold-out protocols written by others, formal proofs (SymbiYosys), lockstep RTL vs Python model, claims-and-evidence README with a "what does not work yet" section.
+- Python ISS and assembler first; RTL must match them cycle for cycle.
 
 ## RTL rules
-- Single clock domain. Every external input goes through a two-flop synchronizer.
+- Plain Verilog-2005 style (keeps Icarus/Yosys/formal painless). Single clock domain. Every external input goes through a two-flop synchronizer.
 - Every state-holding register is reset by `rst_n` (synchronous, active low, template style). No `initial` blocks for state.
 - No latches. No simulation-only constructs in synthesizable code.
-- Small and simple beats featureful; area is the hard limit.
 - Every new source file goes in `src/`, listed in **both** `info.yaml` `source_files` and `test/Makefile` `PROJECT_SOURCES`.
+- Program memory in flops first; IHP SRAM macro only as an upgrade (pitfalls: power stripes must hit the macro's power columns, else it passes DRC/LVS but is unpowered).
 
-## Working agreement
-- The user makes architecture decisions. Before writing RTL for a new block, present options with area and flexibility tradeoffs, then wait for their choice.
-- Work in small steps, each tied to a test. Run tests and fix failures before presenting.
-- Explain the key RTL design choices so the user can defend them.
-- Protocol models in `test/` are written from the specs, not from the RTL. Cite spec behavior (UART framing and baud timing, SPI modes 0-3, I2C START/STOP/ACK and 100/400 kHz timing) and flag uncertainty. Test models never import RTL constants.
+## Verification rules
+- Protocol models in `test/` are written from the specs (or are independent third-party packages), never from the RTL. Test models never import RTL constants.
 - After a test passes, check that it can fail: introduce a bug and confirm the test catches it.
-- Tiny Tapeout CMOS5L is new. Do not guess config options; check the official docs and the `tt-support-tools` / `tt-gds-action` source at the `ihp-sg13cmos5l` / `ihp-cmos5l` refs, and say when unsure.
-- Commit often with clear messages. Do not push without asking.
-- Append to `AI_USAGE.md` for each meaningful decision, and whenever the user corrects an AI mistake.
+- Do not guess Tiny Tapeout config options: check official docs and `tt-support-tools` / `tt-gds-action` source at the pinned ref, and say when unsure.
 
 ## Commands
-Setup (once): `brew install icarus-verilog verilator yosys`, then
-`/opt/homebrew/bin/python3.11 -m venv .venv && .venv/bin/pip install -r test/requirements.txt`
-(CI uses Python 3.11 and Ubuntu's apt iverilog.)
+Homebrew tools live in `/opt/homebrew/bin`, which is not on the default PATH of agent shells: `export PATH=/opt/homebrew/bin:$PATH` first.
+Setup (once): `brew install icarus-verilog verilator yosys`, then `/opt/homebrew/bin/python3.11 -m venv .venv && .venv/bin/pip install -r test/requirements.txt`. SymbiYosys is not installed yet.
 
 ```sh
-source .venv/bin/activate
+export PATH=/opt/homebrew/bin:$PATH; source .venv/bin/activate
 cd test && make clean && make            # RTL cocotb tests; waveform in test/tb.fst
-! grep failure test/results.xml          # make exits 0 even on failure; this is what CI checks
+! grep failure test/results.xml          # make exits 0 even on failure (newer template: python -m cocotb_tools.check_results)
 TESTCASE=test_bit_period make            # run a single test
 verilator --lint-only -Wall -Wno-DECLFILENAME -Isrc src/*.v --top-module tt_um_edomitsus_protocol_emu
 yosys -p "read_verilog src/*.v; synth -top tt_um_edomitsus_protocol_emu; select -assert-none t:\$dlatch t:\$_DLATCH_*; stat"
 ```
-Gate-level tests (`make GATES=yes`) run in CI after hardening; they need the PDK and `gate_level_netlist.v` locally.
 
 ## Layout
-- `src/project.v`: top module `tt_um_edomitsus_protocol_emu`
-- `src/uart_tx.v`: flow-check UART TX (temporary)
-- `src/config.json`: LibreLane config from the template. Edit only the documented top section.
-- `test/tb.v`: testbench wrapper (exposes `tx`, `busy` named wires); `test/test.py`: cocotb tests; `test/uart_model.py`: spec-based UART peer
-- `info.yaml`: TT metadata (tiles, clock, pinout, sources); `docs/info.md`: datasheet
+- `src/project.v`: top module `tt_um_edomitsus_protocol_emu`; `src/uart_tx.v`: flow-check UART TX (temporary)
+- `src/config.json`: LibreLane config. Edit only the documented top section.
+- `test/`: cocotb tests and spec-based peers; `info.yaml`: TT metadata; `docs/`: datasheet, architecture, ISA, write-up
+- `research_notes/`, `reports/`: research, git-excluded (`.git/info/exclude`)
+
+## Risks (worst first)
+1. Hardening and precheck surprises on the new CMOS5L flow. Mitigation: harden a real-size design early.
+2. Scope creep and over-ambition on a ~3 week schedule.
+3. SRAM integration. Walkthrough: https://kdp1965.github.io/ihp-um-janestreet-prism/ihp_sram_macro.html
+4. Formal tooling setup time.
+5. Accidentally following the crowd, or accidentally borrowing a competitor's idea.
+
+**Cut order if behind:** USB and Ethernet, then extra engines, then SRAM. Never cut: reset and reload path, passing GDS and precheck, formal proofs, hold-out protocols.

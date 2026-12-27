@@ -1,7 +1,7 @@
 # AI Usage
 
 This project was developed with Claude Code (Anthropic, model Claude Opus 5.5) as an assistant.
-The author makes the architecture decisions. The AI proposes options, writes code and tests under the rules in `CLAUDE.md`, and runs the tests.
+Until 2026-12-27 the author made the architecture decisions and the AI proposed options. Since 2026-12-27 the author has delegated design decisions to the AI (Claude Code acting as coordinator, with several sub-agents), under one rule set by the author: do not plagiarize. The AI writes code and tests under the rules in `CLAUDE.md` and runs the tests.
 Entries below record meaningful decisions and any AI mistakes the author corrected.
 
 ## Log
@@ -20,3 +20,9 @@ Entries below record meaningful decisions and any AI mistakes the author correct
 - **Decisions (author, accepting AI recommendations):** 40 MHz clock (exact 2 clocks per 10BASE-T half-bit); 64 x 16-bit flop-based program memory, depth parameterized; host SPI-style link on ui[2:0]/uo[1:0], all uio pins programmable protocol pins, the remaining ui/uo pins as extra protocol inputs/outputs.
 - The flow-check UART was retargeted to 40 MHz (divisor 347); `src/config.json` `CLOCK_PERIOD` is now 25 ns.
 - **Open/unverified:** the demo board's ability to generate an accurate 40 MHz clock.
+
+### 2026-12-27: Competitive research, two AI mistakes, delegation
+- **Research (AI).** The AI surveyed about 207 public competition repos via the GitHub search API and read their READMEs, plus Tiny Tapeout, IHP PDK and Jane Street sources. The full research stays outside the repo (git-excluded `research_notes/`, `reports/`) because it quotes other entrants.
+- **AI mistake 1: outdated template guidance.** The October setup imported the `cmos5l` branch and targeted 6x4. The template `main` now targets CMOS5L, the action tag is `ttihp27a`, and 8x4 is the size each winner gets. Migration pending.
+- **AI mistake 2: wrong novelty claims.** The AI first called the "interposer" niche empty after reading only 30 READMEs, then recommended a self-reprogramming engine as unclaimed. Both were wrong: several entries already do MITM demos and self-reprogramming/hot-swap. Lesson: novelty claims are now checked against the full corpus by a separate critic agent.
+- **Delegation.** The author delegated all design decisions to the AI with one rule: do not plagiarize (no code or signature ideas from other entries; third-party open source only with compatible license and credit). `CLAUDE.md` was merged from the web planning handoff and the original instructions to record this.
