@@ -1,8 +1,10 @@
-# ZeroSlack I/O: instruction set, table format and assembler (spec v1)
+# ZeroSlack I/O: instruction set, table format and assembler (spec v1.1)
 
-Status: specification v1, 2026-12-28. Supersedes the earlier PIO-style draft. The single source
-of truth for bit layouts is `zsio/isa.py`; semantics are in `zsio/model.py` and explained in
-[architecture.md](architecture.md). If this file disagrees with them, this file is the bug.
+Status: specification v1.1, 2026-12-28 (ISA freeze candidate, tag `spec-v1.1`). Semantics are
+defined in [architecture.md](architecture.md), which is the authority; bit layouts are mirrored
+in `zsio/isa.py` and implemented by the golden model `zsio/model.py`. A disagreement between
+this file and architecture.md is a bug here; a disagreement with the model is a bug in the
+model.
 
 Contents: 1 machine state, 2 instruction words, 3 timing rows, 4 edge detectors, 5 lane
 configuration, 6 host registers, 7 assembler, 8 example, 9 toolchain.
@@ -14,14 +16,16 @@ Global:
 | Name | Width | Notes |
 |---|---|---|
 | program memory | 128 x 16 | shared by the 4 lanes, one fetch per cycle (round robin) |
-| timing table | 24 rows x 8 bytes | section 3 |
+| timing table | 20 rows x 8 bytes | section 3; max and fraction on rows 0-7 only |
 | ages | 15 x 16 | per class 0-14, saturating; 65535 = never / long ago |
-| row flags | 24 x 1 | `since=self` freshness, one per row |
+| unit prescalers | 3 x 8 | classes 12-14 when SLOW is set: age counts 256-cycle units |
+| row flags | 20 x 1 | `since=self` freshness, one per row |
 | edge detectors | 8 | section 4 |
 | data memory | 96 x 8 | shared by lanes and host |
-| CLASSLANE | 16 x 8 | owning lane per class, 0xFF = input class |
+| CLASSLANE | 16 x 8 | owner lane per class (rows evaluate only for it), 0xFF = input class; entry 15 ignored |
 | guard mask, tripped mask | 8 + 8 | contention guard on `uio` pins |
-| trace FIFO | 8 x 32 | cycle (16), lane, binding row, class |
+| why FIFO | 4 x 32 | cycle (16), lane, binding row, class; one push per cycle |
+| ERR, why_dropped, conflict_pin | 3 + 8 + 8 | sticky error state (architecture.md section 15) |
 
 Per lane:
 
@@ -32,12 +36,14 @@ Per lane:
 | slot | event | at most one pending event |
 | loop buffer | 4 x 16 | REP body |
 | `x` | 8 | loop counter, also REP condition `x` |
-| `xp`, `yp` | 7 | data memory pointers for transmit (autopull) and receive (autopush), mod 96 |
-| OSR, ISR | 8 + 8 | shift registers with bit counters |
+| `xp`, `yp` | 7 | data memory pointers for transmit (refill) and receive (spill); one conditional subtract of 96 |
+| `txsr`, `rxsr` | 8 + 8 | shift registers with bit counters |
+| `txbuf` | 8 + 1 | prefetched transmit byte (refill source) |
+| write buffer | 7 + 8 + 1 | one pending data-memory write (spill, `strx`, `stc`) |
 | `txn`, `rxn` | 11 + 11 | transmit / receive data bit counters |
 | `coder`, `ctrl` | 9 + 9 | line coding and CRC control (section 2.4) |
 | `crcskip` | 9 | bits not fed to the CRC |
-| CRC | 32 | accumulator; width, poly, init, xor, residue from lane configuration |
+| CRC | 32 + 1 | accumulator; width, poly, init, xor, residue from this lane's configuration, or the partner lane's after `crci alt` |
 | `capr` | 16 | capture register (STAMP, Sonar) |
 | `age_prev` | 16 | age of this lane's previous event |
 | PREV column | 15 | classes that occurred since the previous event (`since=prev`) |
@@ -45,7 +51,7 @@ Per lane:
 | flags | | `bit` (last sample), `arb` (arbitration lost), `stufferr`, `underrun`, `eq`, `gt` |
 | WATCH | 4 + 7 + 1 | class, target address, enable |
 | irq | 8 | bits set by `irq`, bit 7 = overdue |
-| status | | running, parked, halted, cause, cause row/class, last binding row |
+| status | | running, parked, halted, cause (1 max passed, 2 before, 3 not-owner), cause row/class, last binding row |
 
 ## 2. Instruction words
 
@@ -55,16 +61,16 @@ Every instruction is one 16-bit word. Bit 15 selects event (0) or control (1).
 
 ```
  15  14..11  10..8   7..3   2   1    0
-  0   cls     act     pin   x   t   np
+  0   cls     act     pin   x   w   np
 ```
 
 | Field | Meaning |
 |---|---|
-| `cls` | event class 0-14 (plus the lane's `cbase`, mod 16) |
+| `cls` | event class 0-14 (plus the lane's `cbase`, mod 16); the effective class must be owned by the lane and never 15 (assembler check) |
 | `act` | action, below |
-| `pin` | engine pin id 0-23 (plus the lane's `pbase`, mod 24); ignored by `mark` |
-| `x` | output events: class becomes `cls OR next transmit bit` (even/odd pair). On `mark`: STAMP, `capr := age_prev` |
-| `t` | push a trace FIFO entry when the event fires |
+| `pin` | engine pin id 0-23 (plus the lane's `pbase`, mod 24); ignored by `note` |
+| `x` | output events: class becomes `cls OR next transmit bit` (even/odd pair). On `note`: STAMP, `capr := age_prev` |
+| `w` | push a why FIFO entry when the event fires (one push per cycle, lowest lane; a lost entry sets ERR_WHY) |
 | `np` | the event does not become the lane's previous event (`age_prev`, PREV column unchanged) |
 
 | `act` | Name | Pin effect when the event fires |
@@ -76,7 +82,7 @@ Every instruction is one 16-bit word. Bit 15 selects event (0) or control (1).
 | 4 | `sym` | out = next transmit symbol, push-pull (pair: complementary) |
 | 5 | `symod` | next transmit symbol, open drain: 0 drives low, 1 releases |
 | 6 | `smp` | sample the pin (synchroniser stage s3) into the receive path |
-| 7 | `mark` | no pin effect; a time stamp for rows (and STAMP with `x`) |
+| 7 | `note` | no pin effect; a time point for rows (and STAMP with `x`) |
 
 The transmit symbol is taken from the data path when the event is *issued* (enters the slot),
 so the class selected by `x` is known while the event waits. Samples are processed when the
@@ -101,8 +107,13 @@ event *fires*.
 | 7 | `watch C, a` | `[11]` = 1, `[10:7]` class, `[6:0]` address | arm WATCH: in the cycle after class C occurs, discard the slot and any loop and jump to a |
 | 7 | `halt`, `nop`, `unwatch` | `[11]` = 0, `[10:8]` = 0, 1, 2 | stop the lane / no operation / disarm WATCH |
 
+WATCH stays armed after it triggers. A divert clears the slot, the prefetch buffer and the REP
+state, beats a fire in the same cycle, and that cycle's fetch may load the target word. A REP
+body may contain only event words.
+
 Words other than `jmp`, `djnz` and `rep` wait until the lane's slot is empty at the start of
-the cycle. An event word enters the slot as soon as it is empty (also in the cycle the previous
+the cycle. An event that takes a new transmit byte also waits for `txbuf`; `stc` takes two
+cycles; `strx` waits for an empty write buffer. An event word enters the slot as soon as it is empty (also in the cycle the previous
 event fires), so a lane can fire one event per cycle.
 
 Branch conditions (`br`):
@@ -111,7 +122,7 @@ Branch conditions (`br`):
 |---|---|---|
 | 0 | `bit` | last sampled value is 1 |
 | 1 | `arb` | arbitration lost (sent recessive 1, sampled dominant 0, with ARB on) |
-| 2 | `crcok` | CRC accumulator equals the configured residue |
+| 2 | `crcok` | CRC accumulator equals the configured residue masked to the CRC width |
 | 3 | `txdone` | transmit counter, CRC append, pending stuff bit and Manchester half all done |
 | 4 | `rxdone` | `rxn == 0` |
 | 5 | `xz` | `x == 0` |
@@ -128,43 +139,48 @@ REP conditions: 0 `txdone`, 1 `rxdone`, 2 `x` (decrement `x` at each check, stop
 
 | Sub | Mnemonic | Effect |
 |---|---|---|
-| 0 | `ldi v` | OSR := v, 8 bits to send (a constant byte without data memory) |
-| 1 | `cmp v` | `eq := (ISR == v)` |
-| 2 | `rxnib v` | `rxn := 8 * (ISR & 15) + v` (CAN: data length from DLC, plus CRC bits) |
-| 3 | `ptrx v` | `xp := v + (ISR & 15)`, OSR emptied (indexed transmit, e.g. a register file) |
-| 4 | `ptry v` | `yp := v + (ISR & 15)` |
-| 5 | `crci` | CRC := init; clear append state and the `arb`, `stufferr`, `underrun` flags |
+| 0 | `ldi v` | `txsr` := v, 8 bits to send (a constant byte without data memory) |
+| 1 | `cmp v` | `eq := (rxsr == v)` |
+| 2 | `rxnib v` | `rxn := 8 * (rxsr & 15) + v` (CAN: data length from DLC, plus CRC bits) |
+| 3 | `ptrx v` | `xp := v + (rxsr & 15)` (v < 96), `txsr` and `txbuf` emptied (indexed transmit, e.g. a register file) |
+| 4 | `ptry v` | `yp := v + (rxsr & 15)` (v < 96) |
+| 5 | `crci [alt]` | select the CRC configuration (own, or with `alt` the partner lane's, lane `idx xor 1`), CRC := its init; clear append state and the `arb`, `stufferr`, `underrun` flags |
 | 6 | `irq v` | lane irq byte \|= v (raises the IRQ pin) |
 | 7 | `cadd v` | `capr := capr + v` (v may be written as a time, e.g. `cadd 100ns`) |
 | 8 | `cmpc v` | `gt := capr > 4 * v` |
-| 9 | `roww ROW, lo\|hi` | row ROW's `lo` (or `hi`) := `capr` |
-| 10 | `stc` | `dmem[yp++] := capr` low byte, then high byte |
-| 11 | `isrclr` | ISR and its bit counter := 0 |
-| 12 | `sti` | `dmem[yp++] := ISR` |
-| 13 | `movx` | `x := ISR` |
+| 9 | `roww ROW, lo\|hi [, add]` | row ROW's `lo` (or `hi`, rows 0-7 only) := `capr`; with `add`, field += `capr` (saturating at 65534; 65535 stays). Imm: `[4:0]` row, `[5]` hi, `[6]` add |
+| 10 | `stc` | `dmem[yp++] := capr` low byte, then high byte, over two cycles via the write buffer |
+| 11 | `rxclr` | `rxsr` and its bit counter := 0 |
+| 12 | `strx` | `dmem[yp++] := rxsr` (waits for an empty write buffer) |
+| 13 | `movx` | `x := rxsr` |
 | 14 | `flagclr` | clear `arb`, `stufferr`, `underrun`, `eq`, `gt` |
+| 15 | `capset v` | `capr := v` (0-255; e.g. a difference between two datasheet values) |
 
 ### 2.4 `coder` and `ctrl`
 
 `coder` (9 bits): bit 0 LSB first, bit 1 NRZI, bit 2 Manchester (transmit), bit 3 bit
 stuffing, bit 4 stuffing counts ones only (USB) instead of equal bits (CAN), bits 7:5 = K-1
-(stuff after K bits). Assembler: `set coder, lsb nrzi stuff ones k=6`.
+(stuff after K bits), bit 8 clock half-cell (transmit: each bit b becomes half cells `(0, not b)`,
+each through NRZI; with NRZI this is biphase mark). Assembler: `set coder, lsb nrzi stuff ones
+k=6`, `set coder, lsb nrzi clk`.
 
 `ctrl` (9 bits): bit 0 CRC fed from receive (else transmit), bit 1 append CRC after the data,
 bit 2 ARB (arbitration check), bit 3 CRC enable. Assembler: `set ctrl, crcen append`.
 
 ## 3. Timing rows
 
-### 3.1 Encoding (8 bytes, host address 0x100 + 8 * row)
+### 3.1 Encoding (8 bytes, host address 0x100 + 8 * row, rows 0-19)
 
 ```
 byte 0: [3:0] dst      [7:4] ref (15 = PREV)
 byte 1: [3:0] ccls     [4] since (0 self, 1 prev)   [6:5] mode   [7] en
 byte 2: [1:0] kind     [7:4] frac (1/16 cycle)
 byte 3: 0
-byte 4-5: lo (little endian, cycles of age)
+byte 4-5: lo (little endian, age: cycles, or 256-cycle units if ref is a slow class)
 byte 6-7: hi (65535 = no maximum)
 ```
+
+Rows 8-19 have no storage for `frac` and `hi`: they read as 0 and 65535 whatever is written.
 
 kind: 0 band, 1 prefer, 2 follow, 3 before. mode: 0 always, 1 if, 2 unless, 3 need.
 
@@ -177,8 +193,9 @@ the event is pending. Applicability depends on `mode` and the freshness of `ccls
 `since`. The event fires in the first cycle in which the rule holds; a passed maximum parks the
 lane.
 
-The **binding row** reported in traces is the lowest row that blocked the event in the
-previous cycle and is satisfied now (`order`, code 31, if none blocked it; the follow row if a
+Rows are evaluated only for the owner lane of `dst` (CLASSLANE). The mode field of follow and
+before rows is ignored. The **binding row** reported in traces is the lowest row that blocked
+the event in the previous cycle and does not block it now (`order`, code 31, if none blocked it; the follow row if a
 follow row fired it; the band row whose maximum was due if that forced it).
 
 ## 4. Edge detectors (host address 0x1C0 + 4 * n, 8 detectors)
@@ -193,8 +210,10 @@ byte 3: 0
 Unfiltered: an edge occurs in cycle n when the synchronised level changed between `s3` and
 `s2` (pad edge at n-2). Filtered: the level must be stable in `s2`, `s3`, `s4` and differ from
 the detector's last filtered level (pad edge at n-4, glitches under 3 cycles ignored). With a
-qualifier, the edge only counts while the qualifier pin's synchronised level equals the given
-level. Several detectors may feed the same class.
+qualifier, the edge only counts while the qualifier pin's level, read at the same pad time as
+the edge (`s2` for plain, `s4` for filtered detectors; a pin without a synchroniser reads 0),
+equals the given level. Several detectors may feed the same class. A detector mapped to class
+15 is ignored.
 
 ## 5. Lane configuration (host address 0x300 + 16 * lane)
 
@@ -210,20 +229,25 @@ level. Several detectors may feed the same class.
 
 ## 6. Host registers
 
-See architecture.md section 12.2 for the address map. Details:
+See architecture.md section 14.2 for the address map and reset values. Details:
 
 - **PINSET** 0x358 (uo levels, bits 2-7), 0x359 (uio out), 0x35A (uio oe): written into the
   output flops immediately. First write of every image.
+- **SLOW** 0x35B: bit k makes class 12+k count its age in 256-cycle units (up to 419 ms).
 - **RUN** 0x3C0: for each set bit, restart that lane at its start address (registers cleared,
   PREV column kept). **STOP** 0x3C1: stop lanes. **SYNC** 0x3C2: clear all ages to "never",
   all freshness, all edge history; lines that are high appear to have just risen.
-  **CLEAR** 0x3C3: clear irq bytes; with bit 7 also the tripped mask. **MAILBOX** 0x3C4.
+  **CLEAR** 0x3C3: bits 3:0 clear lane irq bytes; bit 6 clears ERR, why_dropped and
+  conflict_pin; bit 7 clears the tripped mask. **MAILBOX** 0x3C4 (reset 0).
 - **STATUS** 0x3D0 + 4 * lane: byte 0 = running (bit 0), parked (bit 1), halted (bit 2);
-  byte 1 = overdue cause (1 band maximum passed, 2 before-condition occurred); byte 2 = row
+  byte 1 = park cause (1 band maximum passed, 2 before-condition occurred, 3 not-owner); byte 2 = row
   that parked the lane, or else the binding row of the last fired event; byte 3 = class.
-- **IRQ** 0x3E0 + lane: irq byte; 0x3E4: tripped mask. The IRQ pin is the OR of all.
-- **TRACE** 0x3F0-0x3F3: reading pops one entry: cycle low, cycle high, `lane << 5 | row`,
-  class (row 31 = program order, an empty FIFO reads row code 30).
+- **IRQ** 0x3E0 + lane: irq byte; 0x3E4: tripped mask; 0x3E5: ERR (bit 0 why entry lost,
+  bit 1 pin conflict, bit 2 spill dropped); 0x3E6: why_dropped; 0x3E7: conflict_pin (0xFF
+  none). The IRQ pin is the combinational OR of irq bytes, tripped mask and ERR.
+- **WHY** 0x3F0-0x3F3: reading byte 0 pops and latches one entry; bytes: cycle low, cycle high,
+  `lane << 5 | row`, class (row 31 = program order, an empty FIFO reads row code 30). The cycle
+  counts since `rst_n`.
 
 ## 7. Assembler (`python -m zsio asm`)
 
@@ -241,11 +265,11 @@ command-line parameters (`-D NAME=value`); `.param NAME = default` sets a defaul
 | `.param N = text` | default for `$N` |
 | `.pin name = uio3` | pin alias |
 | `.idle pin=0\|1\|z ...` | PINSET levels while loading |
-| `.class NAME out\|smp\|mark lane=L [#n]` | event class (`A/B` defines an even/odd pair for `x`) |
-| `.detect NAME pin=P edge=rise\|fall\|any [filter] [qual=P:0\|1] [#n]` | input class from an edge detector |
+| `.class NAME out\|smp\|note lane=L [slow] [#n]` | event class (`A/B` defines an even/odd pair for `x`); `slow` puts it on class 12-14 with 256-cycle age units |
+| `.detect NAME pin=P edge=rise\|fall\|any [filter] [slow] [qual=P:0\|1] [#n]` | input class from an edge detector |
 | `.row [LABEL:] DST KIND ref=R [lo=T] [hi=T] [cond=C] [since=self\|prev] [mode=M] [exact] [last]` | timing row; `ref=prev` or `ref=prev:KIND` uses the lane's previous event (declaring its kind for the pad-offset conversion) |
 | `.lane N start=LABEL [cbase=K] [pbase=P] [pair=1]` | lane configuration; lanes with a `.lane` line are started |
-| `.crc N poly=.. width=.. [init=ones] [xorout=ones] [residue=..]` | lane CRC |
+| `.crc N poly=.. width=.. [init=ones] [xorout=ones] [residue=..]` | lane CRC (also the profile `crci alt` borrows from lane N xor 1) |
 | `.dmem ADDR: b0, b1, ...` or `.dmem ADDR "text"` | data memory |
 | `.guard pin ...` | contention guard on uio pins |
 | `.margin n` | cycles added to minimums (subtracted from maximums) of rows anchored on inputs; default 1 |
@@ -253,19 +277,23 @@ command-line parameters (`-D NAME=value`); `.param NAME = default` sets a defaul
 | `.include "file" K=V ...` | include with parameters |
 
 Row times are given at the **pads** (datasheet values). The assembler converts them to ages
-using the pad offsets in architecture.md section 6.2 and the margin, splits off the fraction,
-and checks limits. It warns about rows anchored on an outside edge with `mode=always`
+using the pad offsets in architecture.md section 8.2 and the margin, splits off the fraction,
+and checks limits. For a slow reference it rounds to 256-cycle units in the safe direction.
+It places rows that need a maximum or fraction first and rejects more than 8 of them. It
+rejects: an event whose effective class the issuing lane does not own (reachability over the
+program, both classes of an X pair), class 15 anywhere, a pair-mode partner that is not
+drivable, data-memory immediates of 96 or more, `roww ..., hi` on rows 8-19, and empty bands. It warns about rows anchored on an outside edge with `mode=always`
 (the stale-anchor mistake) unless the row is flagged `last`.
 
 Instruction syntax:
 
 ```
-ev CLASS drv0|drv1|rel|tog|sym|symod|smp PIN [x] [t] [np]
-ev CLASS mark [stamp] [t] [np]
+ev CLASS drv0|drv1|rel|tog|sym|symod|smp PIN [x] [w] [np]
+ev CLASS note [stamp] [w] [np]
 jmp L | br [!]COND, L | djnz L | rep N, REPCOND
 set x|xp|yp|crcskip, v | set coder, FLAGS | set ctrl, FLAGS | setn txn|rxn, v
-ldi v | cmp v | rxnib v | ptrx v | ptry v | crci | irq v | cadd v | cmpc v
-roww ROWLABEL, lo|hi | stc | isrclr | sti | movx | flagclr
+ldi v | cmp v | rxnib v | ptrx v | ptry v | crci [alt] | irq v | cadd v | cmpc v | capset v
+roww ROWLABEL, lo|hi [, add] | stc | rxclr | strx | movx | flagclr
 watch CLASS, L | unwatch | halt | nop
 ```
 
@@ -281,7 +309,7 @@ Output: a JSON image with `writes` (address, hex bytes) in load order (PINSET fi
 .class TIDLE out lane=0
 .class TSTART out lane=0
 .class TBIT out lane=0
-.class TEND mark lane=0
+.class TEND note lane=0
 .row TSTART band ref=prev lo=BIT            ; start bit at least one bit after the stop bit / idle
 .row TBIT   band ref=prev lo=BIT hi=BIT     ; data and stop bits: exactly one bit after the previous edge
 .row TEND   band ref=prev lo=BIT            ; let the last stop bit finish
@@ -298,7 +326,7 @@ byte:   setn txn, 8
         ev TBIT sym tx
         ev TBIT drv1 tx            ; stop bit
         djnz byte
-        ev TEND mark
+        ev TEND note
         halt
 ```
 
