@@ -49,7 +49,7 @@ async def test_random(dut):
         dut.rb_addr.value, dut.rb_we.value, dut.rb_wdata.value = a, we, d
         await Timer(1, unit='ns')
         assert int(dut.rb_rdata.value) == expect_read(a, v, spill), f'{n}: read {a:#x}'
-        assert int(dut.mailbox.value) == mailbox and int(dut.guard.value) == guard and int(dut.slow.value) == slow
+        assert int(dut.mbox.value) == mailbox and int(dut.guard.value) == guard and int(dut.slow.value) == slow
         irq = int(v['irq'] != 0 or v['tripped'] != 0 or v['err_pin'] or v['err_why'] or spill)
         assert int(dut.irq_pin.value) == irq, f'{n}: irq'
         exp = dict(run_l=d & 15 if we and a == 0x3C0 else 0, stop_l=d & 15 if we and a == 0x3C1 else 0,

@@ -30,6 +30,19 @@ class Mismatch(AssertionError):
     pass
 
 
+_X = str.maketrans('xXzZuUwW-', '000000000')
+_XM = str.maketrans('01xXzZuUwW-', '00111111111')
+
+
+def val(h):
+    """(value with X/Z as 0, mask of X/Z bits)."""
+    b = str(h.value)
+    try:
+        return int(b, 2), 0
+    except ValueError:
+        return int(b.translate(_X), 2), int(b.translate(_XM), 2)
+
+
 def _fmt(d):
     return '\n'.join(f'    {n:22s} model={a:#x} rtl={b:#x}' for n, a, b in d)
 
@@ -56,15 +69,21 @@ async def replay(dut, rec, name):
     up = dut.user_project
     cyc = rec.cycles
     deferred = []
-    dut._log.info(f'{name}: replaying {len(cyc)} cycles')
+    # Configuration memories are not reset (garbage in silicon, X in simulation), and the
+    # dispatcher history is only defined after SYNC. Taps are compared from the cycle after the
+    # first SYNC write; pads and host reads from cycle 0.
+    start = next(k for k, c in enumerate(cyc) if c.w is not None and c.w[0] == 0x3C2) + 1
+    dut._log.info(f'{name}: replaying {len(cyc)} cycles, taps compared from cycle {start}')
     for k, c in enumerate(cyc):
         # ---- start of cycle k: registered state = model after step k-1
-        if k > 0:
-            r = int(dut.dbg_reg.value)
-            if not T.same(T.REG_MASK, cyc[k - 1].reg, r):
-                raise Mismatch(f'{name}: registered taps differ after cycle {k - 1}:\n'
-                               + _fmt(T.diff(T.REG_LAYOUT, cyc[k - 1].reg, r)))
-        uo, uio, oe = int(dut.uo_out.value), int(dut.uio_out.value), int(dut.uio_oe.value)
+        if k > start:
+            r, x = val(dut.dbg_reg)
+            if x or not T.same(T.REG_MASK, cyc[k - 1].reg, r):
+                d = T.diff(T.REG_LAYOUT, cyc[k - 1].reg, r)
+                d += [(n + ' (X)', 0, 0) for n in T.xnames(T.REG_LAYOUT, x)]
+                if d:
+                    raise Mismatch(f'{name}: registered taps differ after cycle {k - 1}:\n' + _fmt(d))
+        uo, uio, oe = val(dut.uo_out)[0], val(dut.uio_out)[0], val(dut.uio_oe)[0]
         if (uo, uio & oe, oe) != (c.out[0], c.out[1] & c.out[2], c.out[2]):
             raise Mismatch(f'{name}: pads differ in cycle {k}: uo model={c.out[0]:#04x} rtl={uo:#04x}  '
                            f'uio_out model={c.out[1]:#04x} rtl={uio:#04x}  uio_oe model={c.out[2]:#04x} rtl={oe:#04x}')
@@ -75,7 +94,7 @@ async def replay(dut, rec, name):
         for a, v, _ in deferred + now:
             up.bd_addr.value = a
             await Timer(1, unit='ps')
-            got = int(up.rb_rdata.value)
+            got = val(up.rb_rdata)[0]
             if got != v:
                 raise Mismatch(f'{name}: host read {a:#05x} in cycle {k}: model={v:#04x} rtl={got:#04x}')
         deferred = [x for x in c.reads if x[2]]
@@ -86,15 +105,18 @@ async def replay(dut, rec, name):
         else:
             up.bd_we.value, up.bd_re.value = 0, 0
         await Timer(8, unit='ns')
-        s = int(dut.dbg_comb.value)
-        if not T.same(T.COMB_MASK, c.comb, s):
-            raise Mismatch(f'{name}: strobes differ in cycle {k}:\n' + _fmt(T.diff(T.COMB_LAYOUT, c.comb, s)))
+        if k >= start:
+            sv, x = val(dut.dbg_comb)
+            if x or not T.same(T.COMB_MASK, c.comb, sv):
+                d = T.diff(T.COMB_LAYOUT, c.comb, sv) + [(n + ' (X)', 0, 0) for n in T.xnames(T.COMB_LAYOUT, x)]
+                if d:
+                    raise Mismatch(f'{name}: strobes differ in cycle {k}:\n' + _fmt(d))
         await RisingEdge(dut.clk)
         await Timer(1, unit='ns')
-    r = int(dut.dbg_reg.value)
-    if not T.same(T.REG_MASK, cyc[-1].reg, r):
+    r, x = val(dut.dbg_reg)
+    if x or not T.same(T.REG_MASK, cyc[-1].reg, r):
         raise Mismatch(f'{name}: registered taps differ after the last cycle:\n' + _fmt(T.diff(T.REG_LAYOUT, cyc[-1].reg, r)))
-    dut._log.info(f'{name}: {len(cyc)} cycles, all taps equal')
+    dut._log.info(f'{name}: {len(cyc)} cycles, all taps equal from cycle {start}')
 
 
 @cocotb.test()

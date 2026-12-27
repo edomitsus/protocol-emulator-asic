@@ -167,3 +167,10 @@ def same(parts, model, rtl):
         if model >> vbit & 1:
             m |= fm
     return (model ^ rtl) & m == 0
+
+
+def xnames(layout, xmask):
+    """Names of the fields with X/Z bits (only those that matter are reported by the caller)."""
+    if not xmask:
+        return []
+    return [e[0] for e, off in layout if (xmask >> off) & ((1 << e[1]) - 1)]

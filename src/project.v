@@ -28,6 +28,7 @@ module tt_um_edomitsus_zeroslack (
   wire [23:0] pad_in = {ui_in, 8'd0, uio_in};
   wire [23:0] s2, s3, s4;
   wire [NC-1:0] occ_in;
+  wire [NDET-1:0] det_flt;   // filtered detector levels (formal/debug tap only)
 
   // ------------------------------------------------------------------ register bus
   wire       hl_we, hl_rd, hl_re;
@@ -72,7 +73,7 @@ module tt_um_edomitsus_zeroslack (
 
   zs_sync_det #(.NDET(NDET), .NC(NC)) u_sync (
       .clk(clk), .rst_n(rst_n), .pad_in(pad_in), .s2(s2), .s3(s3), .s4(s4), .occ_in(occ_in),
-      .sync(sync), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata));
+      .sync(sync), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata), .flt_q(det_flt));
 
   zs_hostlink u_link (
       .clk(clk), .rst_n(rst_n), .cs_n(s2[16]), .sck(s2[17]), .mosi(s2[18]), .miso(miso),
@@ -83,7 +84,7 @@ module tt_um_edomitsus_zeroslack (
   zs_hostregs #(.NL(NL)) u_regs (
       .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata), .rb_rdata(rb_rdata),
       .run_l(run_l), .stop_l(stop_l), .sync(sync), .clr_irq(clr_irq), .clr_err(clr_err), .clr_trip(clr_trip),
-      .mailbox(mailbox), .guard(guard), .slow(slow),
+      .mbox(mailbox), .guard(guard), .slow(slow),
       .dm_rdata(dm_rb_rdata), .status(status), .irq(irq), .tripped(pin_tripped), .err_pin(pin_err),
       .conflict_pin(pin_conflict), .err_why(why_err), .why_dropped(why_dropped), .trace_rdata(why_rdata),
       .err_spill(err_spill), .err(err), .irq_pin(irq_pin));
@@ -179,7 +180,7 @@ module tt_um_edomitsus_zeroslack (
           .run_nx(run_nx), .cand_word(cand_word), .iss(iss), .op_v(op_v), .op_word(op_word), .run_l(lrun_l),
           .need_byte(need_byte), .txbuf_v(txbuf_v), .tx_sym(tx_sym), .tx_xbit(tx_xbit),
           .txdone_nx(txdone_nx), .rxdone_nx(rxdone_nx), .arb_nx(arb_nx), .flags(flags), .op_ack(op_ack),
-          .rxsr(rxsr), .capr(capr[16*l +: 16]),
+          .rxsr(rxsr),
           .rw_req(rw_req[l]), .rw_row(rw_row[5*l +: 5]), .rw_hi(rw_hi[l]), .rw_add(rw_add[l]), .rw_gnt(rw_gnt[l]),
           .status(status[32*l +: 32]), .irq(irq[8*l +: 8]));
 
@@ -233,6 +234,6 @@ module tt_um_edomitsus_zeroslack (
   assign uio_out = pin_uio_out;
   assign uio_oe  = pin_uio_oe_pad;
 
-  wire _unused = &{ena, hl_rd, s4, s3[23:19], clr_trip, dm_host_wpend, sch_pblk, sch_occ_prev, 1'b0};
+  wire _unused = &{ena, hl_rd, det_flt, s4, s3[23:19], clr_trip, dm_host_wpend, sch_pblk, sch_occ_prev, 1'b0};
 
 endmodule

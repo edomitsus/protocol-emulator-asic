@@ -41,6 +41,7 @@ module zs_trace #(
   reg [26:0] latch;
 
   assign count = cnt;
+  wire _unused = &{1'b0, latch[18:11]};   // the latched cycle-low byte is never read (byte 0 reads the head)
 
   // ---- push selection: lowest lane with fire & w; count the others as lost
   integer    l;

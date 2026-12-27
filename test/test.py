@@ -127,7 +127,9 @@ async def test_load_run_toggle(dut):
         elif rise is not None and not uo2:
             fall = n
     await run
-    assert rise == m_rise, f'uo2 rose {rise} cycles after RUN, model says {m_rise}'
+    # The RUN write is on the bus in cycle w and takes effect in cycle w+1 = model cycle 0; the
+    # value read just after a rising edge is the one of the cycle that edge ended.
+    assert rise == m_rise + 1, f'uo2 high in cycle w+{rise}, model says w+{m_rise + 1}'
     assert fall - rise == m_width == 100, f'uo2 high for {fall - rise} cycles, model {m_width}, row says 100'
     await ClockCycles(dut.clk, 20)
     st = await link.read(0x3D0, 4)

@@ -29,12 +29,6 @@ module tb ();
   tt_um_edomitsus_zeroslack user_project (
       .ui_in(ui_in), .uo_out(uo_out), .uio_in(uio_in), .uio_out(uio_out), .uio_oe(uio_oe),
       .ena(ena), .clk(clk), .rst_n(rst_n));
-`ifdef ZS_WAVES
-  initial begin
-    $dumpfile("tb.fst");
-    $dumpvars(0, tb);
-  end
-`endif
 {bus('dbg_reg', T.REG_LAYOUT, T.REG_W)}
 {bus('dbg_comb', T.COMB_LAYOUT, T.COMB_W)}
 endmodule

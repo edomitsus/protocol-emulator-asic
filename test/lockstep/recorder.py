@@ -96,7 +96,14 @@ class Recorder:
         Sim.step = self._orig_sim_step
 
     # ---------------------------------------------------------------- recording
+    def _seal(self, chip):
+        """Pack the registered taps of the last cycle: state after its step and its bus write,
+        before any read of the next cycle (a WHY pop belongs to the next cycle's edge)."""
+        if self.cycles and self.cycles[-1].reg is None:
+            self.cycles[-1].reg = self.pack_reg(chip)
+
     def _step(self, chip, pads, o_step):
+        self._seal(chip)
         if self.limit is not None and len(self.cycles) >= self.limit:
             raise StopRecording()
         c = Cycle(chip.cycle)
@@ -112,7 +119,7 @@ class Recorder:
         o_step(chip, pads)
         self.last_pads = pads
         c.comb = self.pack_comb(chip)
-        c.reg = self.pack_reg(chip)
+        c.reg = None
         self.cycles.append(c)
 
     def _write(self, chip, a, b, o_step):
@@ -125,6 +132,7 @@ class Recorder:
         chip._wbyte(a, b)
 
     def _read(self, chip, a, o_read, o_step):
+        self._seal(chip)
         if a == A_WHY and self.pending_pop:
             self._step(chip, self.last_pads, o_step)
         k = self.offset or 0
@@ -163,6 +171,7 @@ class Recorder:
             return
         for _ in range(2):
             self._step(self.chip, self.last_pads, self._orig[0])
+        self._seal(self.chip)
 
 
 class StopRecording(Exception):

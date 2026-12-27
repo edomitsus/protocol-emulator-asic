@@ -33,7 +33,7 @@ module zs_hostregs #(
     output wire [NL-1:0] clr_irq,
     output wire          clr_err,
     output wire          clr_trip,
-    output reg  [NL-1:0] mailbox,
+    output reg  [NL-1:0] mbox,
     output reg  [7:0]    guard,
     output reg  [2:0]    slow,
     // read sources
@@ -65,12 +65,12 @@ module zs_hostregs #(
 
   always @(posedge clk) begin
     if (!rst_n) begin
-      mailbox     <= {NL{1'b0}};
+      mbox        <= {NL{1'b0}};
       guard       <= 8'd0;
       slow        <= 3'd0;
       err_spill_q <= 1'b0;
     end else begin
-      if (wr_ctrl && rb_addr[2:0] == 3'd4) mailbox <= rb_wdata[NL-1:0];
+      if (wr_ctrl && rb_addr[2:0] == 3'd4) mbox <= rb_wdata[NL-1:0];
       if (rb_we && rb_addr == 10'h350) guard <= rb_wdata;
       if (rb_we && rb_addr == 10'h35B) slow <= rb_wdata[2:0];
       if (clr_err) err_spill_q <= 1'b0;
@@ -88,9 +88,9 @@ module zs_hostregs #(
     if (rb_addr[9:7] == 3'b100 && rb_addr[6:0] < 7'd96)                 // 0x200-0x25F
       rb_rdata = dm_rdata;
     for (l = 0; l < NL; l = l + 1) begin
-      if (rb_addr[9:4] == 6'h3D && rb_addr[3:2] == l)                   // 0x3D0-0x3DF STATUS
+      if (rb_addr[9:4] == 6'h3D && {30'd0, rb_addr[3:2]} == l)                   // 0x3D0-0x3DF STATUS
         rb_rdata = status[32 * l + 8 * rb_addr[1:0] +: 8];
-      if (rb_addr[9:2] == 8'hF8 && rb_addr[1:0] == l)                   // 0x3E0-0x3E3 irq
+      if (rb_addr[9:2] == 8'hF8 && {30'd0, rb_addr[1:0]} == l)                   // 0x3E0-0x3E3 irq
         rb_rdata = irq[8 * l +: 8];
     end
     case (rb_addr)
