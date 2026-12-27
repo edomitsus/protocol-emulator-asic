@@ -84,7 +84,7 @@ class Lane:
     # dispatcher per-lane state
     age_prev: int = I.AGE_MAX
     prevcol: int = 0          # bit k: class k occurred since this lane's previous event
-    phase: int = 0            # 1/16-cycle accumulator for fractional rows
+    phase: int = 8            # 1/16-cycle accumulator for fractional rows (starts at 1/2: round, not floor)
     watch_en: bool = False
     watch_cls: int = 0
     watch_addr: int = 0
@@ -738,6 +738,8 @@ class Chip:
             occ |= 1 << ev.cls
             if pacing is not None:
                 L.phase = (L.phase + self.rows[pacing]['frac']) & 15
+            else:
+                L.phase = 8           # a chain starts afresh at every non-fractional event
             self.log.append((n, li, ev.cls, ev.act, ev.pin, ev.sym, bind))
             if ev.trace and len(self.trace_fifo) < 8:
                 self.trace_fifo.append((n & 0xFFFF, li, bind, ev.cls))

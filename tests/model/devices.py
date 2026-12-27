@@ -160,3 +160,30 @@ class Aggressor:
         if self.start <= n < self.stop:
             return {self.pin: self.value}
         return {}
+
+
+# ---------------------------------------------------------------- UART transmitter (8N1)
+class UARTTx:
+    """Sends bytes 8N1 LSB-first starting at `start`, with a bit period scaled by (1+err)
+    and `gap` idle bits between frames."""
+
+    def __init__(self, pin, baud, data, start=100, err=0.0, gap=0.0):
+        self.pin = pin
+        bit = 40e6 / baud * (1 + err)
+        self.edges = []
+        t = start
+        for b in data:
+            bits = [0] + [(b >> k) & 1 for k in range(8)] + [1]
+            for k, v in enumerate(bits):
+                self.edges.append((int(round(t + k * bit)), v))
+            t += (10 + gap) * bit
+        self.end = int(t)
+
+    def drive(self, n, view):
+        v = 1
+        for c, x in self.edges:
+            if c <= n:
+                v = x
+            else:
+                break
+        return {self.pin: v}

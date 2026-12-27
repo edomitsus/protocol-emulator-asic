@@ -152,7 +152,7 @@ def uart_decode(trace, pin, baud, idle=1, max_err=0.03):
         c, v = e[i]
         if v == 0 and (i == 0 or e[i - 1][1] == 1) and c > 0:
             start = c
-            if start + 10 * bit > t_end + 1:
+            if start + 10 * bit > t_end + 1 and e[-1][1] != idle:
                 probs.append(('truncated frame', start))
                 break
             vals = [level_at(e, int(start + (k + 0.5) * bit)) for k in range(10)]
