@@ -202,7 +202,7 @@ def _packet(pkt: UsbPacket, data: List[int], res: Result):
     pkt.name = name
     body = data[8:]
     nbytes = len(body) // 8
-    pkt.payload = bytes(sum(body[8 * i + k] << k for k in range(8)) for i in range(nbytes))
+    raw = bytes(sum(body[8 * i + k] << k for k in range(8)) for i in range(nbytes))
     if name in TOKENS:
         if len(body) != 16:
             res.add(pkt.sop, "length", f"{U} §8.4.1", f"token body is {len(body)} bits, expected 16")
@@ -219,7 +219,7 @@ def _packet(pkt: UsbPacket, data: List[int], res: Result):
         if len(body) < 16:
             res.add(pkt.sop, "length", f"{U} §8.4.4", "data packet shorter than its CRC16")
             return
-        pkt.payload = pkt.payload[:-2]
+        pkt.payload = raw[:-2]
         pkt.crc_ok = usb_crc16_residual_ok(body)
         if not pkt.crc_ok:
             res.add(pkt.sop, "crc16", f"{U} §8.3.5.2", "data CRC16 residual mismatch")

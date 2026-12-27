@@ -203,7 +203,9 @@ class Trace:
             for tok in tokenize(fh):
                 k = tok.kind
                 if k is TokenKind.TIMESCALE:
-                    scale_ps = tok.timescale.magnitude.value * units[tok.timescale.unit.value]
+                    mag = getattr(tok.timescale.magnitude, "value", tok.timescale.magnitude)
+                    unit = getattr(tok.timescale.unit, "value", tok.timescale.unit)
+                    scale_ps = float(mag) * units[str(unit)]
                 elif k is TokenKind.VAR:
                     d = tok.var
                     name = d.reference
