@@ -53,6 +53,7 @@ cd test && make clean && make            # RTL cocotb tests; waveform in test/tb
 TESTCASE=test_bit_period make            # run a single test
 verilator --lint-only -Wall -Wno-DECLFILENAME -Isrc src/*.v --top-module tt_um_edomitsus_protocol_emu
 yosys -p "read_verilog src/*.v; synth -top tt_um_edomitsus_protocol_emu; select -assert-none t:\$dlatch t:\$_DLATCH_*; stat"
+## Formal: ~/tools/oss-cad-suite/bin/sby -f <file>.sby [task]   # OSS CAD Suite 2026-12-27 (yices/z3/boolector/bitwuzla); see docs/platform.md
 ```
 
 ## Layout
