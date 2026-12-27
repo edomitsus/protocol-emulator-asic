@@ -225,9 +225,10 @@ class Chip:
                     self.lanes[ln].running = False
         elif a == I.A_CTRL + 2:
             self._sync()
-        elif a == I.A_CTRL + 3:
+        elif a == I.A_CTRL + 3:                 # CLEAR: bits 3:0 select lane irq bytes
             for L in self.lanes:
-                L.irq = 0
+                if b >> L.idx & 1:
+                    L.irq = 0
             if b & 0x80:
                 self.tripped = 0
             if b & 0x40:
@@ -261,10 +262,12 @@ class Chip:
                 out.append(self.why_dropped)
             elif a == I.A_IRQ + 7:
                 out.append(self.conflict_pin)
-            elif a == I.A_WHY:
+            elif a == I.A_WHY and a == addr:     # only a read frame STARTING at 0x3F0 pops
                 e = self.why_fifo.pop(0) if self.why_fifo else (0, 0, ORDER_EMPTY, 0)
                 self._trace_pop = e
                 out.append(e[0] & 0xFF)
+            elif a == I.A_WHY:                   # reached by auto-increment: head cycle low, no pop
+                out.append(self.why_fifo[0][0] & 0xFF if self.why_fifo else 0)
             elif I.A_WHY < a < I.A_WHY + 4:
                 e = getattr(self, '_trace_pop', (0, 0, 0, 0))
                 out.append([None, (e[0] >> 8) & 0xFF, (e[1] << 5) | e[2], e[3]][a - I.A_WHY])
@@ -322,7 +325,7 @@ class Chip:
     def _cur(self, pid):
         if 0 <= pid <= 7:
             return self.uio_out[pid]
-        if 8 <= pid <= 15:
+        if 10 <= pid <= 15:                      # uo0/uo1 (host link) are not lane pins: read as 0
             return self.uo_out[pid - 8]
         return 0
 
@@ -815,8 +818,9 @@ class Chip:
 
     # ------------------------------------------------------------ lockstep taps
     def taps(self):
-        """State after the last step, under the RTL signal names of docs/rtl-plan.md section 4.
-        The cocotb lockstep bench compares these with the RTL every cycle."""
+        """State after the last step, under the tap names of docs/rtl-plan.md section 4 (which also
+        says which RTL module holds each: e.g. laneN.xp/yp/txn/rxn live in zs_dpath, and the RTL
+        port for `bind` is `bind_row`). The cocotb lockstep bench compares these every cycle."""
         t = dict(self.strobes) if hasattr(self, 'strobes') else {}
         t.update({
             'sched.age': list(self.ages), 'sched.sub': [self.sub[c] for c in I.SLOW_CLASSES],
@@ -848,6 +852,7 @@ class Chip:
     def step(self, pads):
         """Advance one cycle. `pads`: dict pin_name -> 0/1 (resolved values in this cycle)."""
         n = self.cycle
+        out0, oe0 = list(self.uio_out), list(self.uio_oe)   # pin registers at the start of the cycle
         # 0. data-memory port grants from start-of-cycle state (lowest lane first)
         rd = next((L for L in self.lanes if L.running and not L.parked and L.txbuf is None
                    and L.txn > L.txsr_cnt), None)
@@ -1008,8 +1013,10 @@ class Chip:
 
         # 5. contention guard (Sonar): released after 3 stable cycles of mismatch
         for i in range(8):
-            if (self.guard >> i & 1) and self.uio_oe[i] and not (self.tripped >> i & 1):
-                if self.stable[i] >= 3 and self.s2(i) != self.uio_out[i]:
+            # compare with the level being driven in this cycle (start-of-cycle registers), not with
+            # the next state after this cycle's fires: the chip's own drive change is no contention
+            if (self.guard >> i & 1) and oe0[i] and not (self.tripped >> i & 1):
+                if self.stable[i] >= 3 and self.s2(i) != out0[i]:
                     self.tripped |= 1 << i
                     self.contention_log.append((n, f'uio{i}'))
 

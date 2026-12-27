@@ -418,6 +418,9 @@ class Assembler:
                 lo = 0
             if hi is not None and hi < lo:
                 raise AsmError(f"{r['where']}: empty band after latency conversion (lo={lo}, hi={hi})")
+            if frac and hi is not None and hi > 0xFFFD:
+                # hi + carry must stay below the saturated age, or a passed maximum is never seen
+                raise AsmError(f"{r['where']}: maximum too close to the 16-bit age limit for a fractional row")
             if lo > 0xFFFE or (hi is not None and hi > 0xFFFE):
                 raise AsmError(f"{r['where']}: time exceeds 16-bit age range (1.6 ms; declare the reference class slow for up to 419 ms)")
             r['enc'] = dict(dst=dst, ref=ref, cond=cond_n, lo=lo, hi=hi, frac=frac)

@@ -244,7 +244,9 @@ fraction, and each lane has a 4-bit phase accumulator. The **pacing row** of a p
 the lowest-numbered applicable band or prefer row with `dst` = its class and a nonzero
 fraction. For the pacing row only, the effective bounds are `lo + carry` and `hi + carry`,
 where `carry = (phase + frac) >> 4`. `hi = 65535` means "no maximum" before the carry is
-added. Phase rules:
+added. Because of that, a fractional row's `hi` must be at most 65533 (the assembler checks):
+`hi + carry` has to stay below the saturated age 65535, or a passed maximum would never be
+seen. Phase rules:
 
 - when the event fires, for any reason (a follow row included), and it has a pacing row:
   `phase := (phase + frac) mod 16`;
@@ -378,7 +380,9 @@ decision. It is exposed in two ways, with no extra pins:
    it.
 
 The cycle stamp is the low 16 bits of a counter that counts cycles since `rst_n` (not since
-SYNC). Popping byte 0 of the FIFO window latches the entry; bytes 1-3 read the latched entry.
+SYNC). A read frame **starting** at 0x3F0 pops the head and latches it; bytes 1-3 read the
+latched entry. A frame that starts below 0x3F0 and runs into it reads the head's cycle low byte
+without popping (the SPI link reads one byte ahead, and look-ahead reads have no side effects).
 An empty FIFO pops `(0, 0, row 30, 0)`. A debug output pin was rejected: all 24 pins are
 protocol or host pins.
 
@@ -408,8 +412,9 @@ itself. Everything below is firmware on the generic mechanisms (note stamps, fol
 - **Bus clear.** I2C bus recovery per UM10204 section 3.1.16: up to nine SCL pulses until SDA
   is released, then a STOP (`programs/i2c_busclear.zs`).
 - **Contention guard** (hardware). For each guarded `uio` pin, if the chip drives it and the
-  synchronised pad level disagrees with the driven level for 3 cycles after the drive was stable
-  (a 2-bit saturating counter per pin), the pin's output enable is forced off and the pin is
+  synchronised pad level (`s2`) disagrees with the level the output register drives at the
+  start of the cycle, and that register has been stable for at least 3 cycles (a 2-bit
+  saturating counter per pin), so the chip's own drive change never trips it, the pin's output enable is forced off and the pin is
   marked in the tripped mask; IRQ rises. The lane does not have to know.
 
 **Honest limits.**
@@ -557,7 +562,8 @@ example 1-Wire's write-0 and write-1 low times. On a `note`, X means STAMP inste
 
 RUN (per lane mask) rebuilds the lane: pc from the lane configuration's start address; slot,
 prefetch, REP, WATCH, flags, registers, `txbuf`, write buffer, irq byte and STATUS cause
-cleared; `phase := 8`; `age_prev := 65535`. Only the lane's **PREV column is kept**. STOP
+cleared; the dispatcher's blocking set for the lane cleared; `phase := 8`; `age_prev :=
+65535`. Only the lane's **PREV column is kept**. STOP
 halts the lane and keeps everything.
 
 ## 11. Data path
@@ -621,8 +627,10 @@ Per cycle there is **one lane read port and one lane write port**:
   the byte and sets the sticky `ERR_SPILL` bit (section 15). At most one byte per 8 sampled
   bits arrives per lane, and four lanes share one port, so this needs a sustained rate of more
   than one received byte per lane every 2 cycles to happen.
-- **Host.** The host's data-memory accesses use the same ports in cycles when no lane is
-  granted (the RTL host interface waits for a free cycle). Lockstep tests load data memory only
+- **Host.** Host writes use the write port in the first cycle with no lane write request (a
+  one-entry host write buffer; a second host write while one waits takes the port at once and
+  lane writes wait one cycle). Host reads have their own read multiplexer, so the link never
+  waits. Lockstep tests load data memory only
   while lanes are stopped, where the model's between-cycle writes and the RTL agree.
 
 ## 13. Inside one cycle
@@ -700,6 +708,9 @@ The IRQ pin is the combinational OR of the lane irq bytes, the tripped mask and 
 signal; it is not registered).
 
 ### 14.3 Load sequence and reset
+
+Program memory (`zs_pmem`) has no reset: it is a memory array the host loads before RUN, the
+one documented exception to "every register has a reset".
 
 `rst_n` stops all lanes, clears the dispatcher state (ages to 65535, prescalers, flags, PREV
 columns, why FIFO, cycle counter), releases all `uio` pins, sets outputs to 0 and sets the

@@ -14,13 +14,13 @@ from harness import run_program
 HERE = os.path.dirname(__file__)
 
 
-def run_text(text, lanes=1, max_cycles=200000, tail=60, setup=None, devices=()):
+def run_text(text, lanes=1, max_cycles=200000, tail=60, setup=None, devices=(), pull=None):
     img = assemble_text(text, base_dir=HERE)
     chip = Chip()
     load_image(chip, img)
     if setup:
         setup(chip, img)
-    sim = Sim(chip, devices)
+    sim = Sim(chip, devices, pull=pull)
     done = sim.run(until=lambda s: s.lanes_idle(lanes), max_cycles=max_cycles)
     sim.run(tail)
     return sim, chip, img, done
@@ -364,3 +364,79 @@ def test_lockstep_taps_cover_the_rtl_plan():
                  'lane0.crc', 'lane0.phase', 'lane0.prevcol'):
         assert name in t, name
         assert name.split('.')[-1] in plan, name
+
+
+# ---------------------------------------------------------------- regressions from RTL bring-up (51_interface_requests R3, R4, R5, F1)
+def test_clear_only_clears_selected_lane_irqs():
+    src = """
+.lane 0 start=a
+.lane 1 start=b
+a:  irq 1
+    halt
+b:  irq 2
+    halt
+"""
+    sim, chip, img, done = run_text(src, lanes=3)
+    assert [chip.lanes[0].irq, chip.lanes[1].irq] == [1, 2]
+    chip.host_write(I.A_CTRL + 3, bytes([0x01]))            # bit 0 only
+    assert [chip.lanes[0].irq, chip.lanes[1].irq] == [0, 2]
+    chip.host_write(I.A_CTRL + 3, bytes([0x02]))
+    assert chip.lanes[1].irq == 0
+
+
+def test_guard_does_not_trip_on_own_drive_change():
+    src = """
+.pin p = uio3
+.class D out lane=0
+.class E note lane=0
+.row D band ref=prev lo=10
+.row E band ref=prev lo=20
+.guard p
+.idle p=z
+.lane 0 start=m
+m:  ev D rel p
+    ev D drv0 p
+    ev D rel p
+    ev D drv0 p
+    ev E note
+    halt
+"""
+    sim, chip, img, done = run_text(src, pull={'uio3': 'up'})
+    assert done
+    assert chip.tripped == 0, 'nobody else drives the line: no contention'
+
+
+def test_pair_tog_on_host_pin_ignores_irq_level():
+    from zsio.model import Event
+    res = []
+    for irq_level in (0, 1):
+        chip = Chip()
+        chip.lanecfg[0]['pair'] = 1
+        chip.uo_out[1] = irq_level                            # uo1 carries the IRQ level
+        chip.uo_out[2] = 0
+        chip._act(chip.lanes[0], Event(0, I.ACT['tog'], 9, 0, 0, 0))
+        res.append(chip.uo_out[2])
+    assert res[0] == res[1]
+
+
+def test_why_pop_only_at_frame_start():
+    chip = Chip()
+    chip.why_fifo = [(0x1234, 1, 5, 3), (0x5678, 2, 6, 4)]
+    b = chip.host_read(I.A_WHY - 1, 2)                       # frame runs into 0x3F0: no pop
+    assert b[1] == 0x34 and len(chip.why_fifo) == 2
+    b = chip.host_read(I.A_WHY, 4)                           # frame starts at 0x3F0: pops
+    assert list(b) == [0x34, 0x12, (1 << 5) | 5, 3] and len(chip.why_fifo) == 1
+
+
+def test_fractional_row_max_below_age_limit():
+    src = """
+.pin o = uo2
+.class A out lane=0
+.row A band ref=prev lo=65534.5 hi=65534.5
+.lane 0 start=m
+m:  ev A tog o
+    halt
+"""
+    assemble_text(src.replace("65534.5", "65533.5"), base_dir=HERE)
+    with pytest.raises(AsmError, match='age limit'):
+        assemble_text(src, base_dir=HERE)

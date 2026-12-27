@@ -7,7 +7,11 @@ against [architecture.md](architecture.md) (the authority) and the golden model 
 Rules for every module:
 
 - Plain Verilog-2005, one clock `clk` (40 MHz), active-low synchronous reset `rst_n`, no latches,
-  no `initial` for logic. Parameterise sizes (`NL`, `NR`, `NH`, `NC`, `AGE_W`) from day one, so
+  no `initial` for logic. Every register has a reset except the program memory array
+  (`zs_pmem`), which the host loads before RUN (documented exception, architecture.md 14.3).
+  Configuration memories (table, detectors, data, lane configuration) are likewise not reset.
+- Do not name anything `bind` (a SystemVerilog keyword under `iverilog -g2012`): the binding-row
+  signal is `bind_row`. Parameterise sizes (`NL`, `NR`, `NH`, `NC`, `AGE_W`) from day one, so
   the formal proofs run small and the chip builds large.
 - **Never pipeline the dispatch decision.** A register in the path from ages to `fire` adds a
   cycle and breaks "earliest".
@@ -47,7 +51,7 @@ Pin vectors (engine pin ids, architecture.md section 8.1): `pad_in[23:0]` (ui an
 
 Per-lane fire record (from `zs_sched` + `zs_seq` to `zs_pins`, `zs_dpath`, `zs_trace`):
 `fire[l]`, `ev_act[l][2:0]`, `ev_pin[l][4:0]`, `ev_sym[l]`, `ev_w[l]`, `ev_cls[l][3:0]`,
-`bind[l][4:0]`.
+`bind_row[l][4:0]`.
 
 ## 3. Modules
 
@@ -96,7 +100,7 @@ sets, `occ_prev`.
 | `divert[l]` | out | 1 | comb | WATCH hit: `watch_en & occ_prev[watch_cls]` (WATCH regs come from `zs_seq`) |
 | `fire[l]` | out | 1 | comb | |
 | `park[l]`, `cause[l]`, `cause_row[l]` | out | 1, 2, 5 | comb | lowest overdue row; cause 3 if not owner (row 31) |
-| `bind[l]` | out | 5 | comb | binding row (31 = order) |
+| `bind_row[l]` | out | 5 | comb | binding row (31 = order) |
 | `age_prev[l]` | out | 16 | reg | for STAMP |
 | `occ` | out | 15 | comb | `occ_in` OR classes fired this cycle |
 | `row_*`, `slow` | in | | reg | from `zs_table`; SLOW register 0x35B |
@@ -121,17 +125,26 @@ Structure (from the review, cycle behaviour identical to the model):
 | `pm_addr` | out | 7 | comb | `pc` (or `watch_addr` on divert) |
 | `pm_gnt`, `pm_word` | in | 1, 16 | comb | from `zs_pmem` (zero-latency flop read) |
 | slot to `zs_sched` | out | | reg | `slot_v`, `slot_cls` (after `cbase` and X select), `slot_np`, `slot_new` |
-| `fire`, `divert`, `park`, `cause*`, `bind` | in | | comb | from `zs_sched` |
+| `fire`, `divert`, `park`, `cause*`, `bind_row` | in | | comb | from `zs_sched` |
 | `ev_*` | out | | reg | the slot's action, pin (after `pbase`), symbol, `w` |
 | issue interface to `zs_dpath` | out/in | | comb | `iss` strobe, `iss_tx` (takes a symbol), `need_byte`, `txbuf_v`, symbol and X bit back |
 | next-state flags from `zs_dpath` | in | | comb | `txdone_nx`, `rxdone_nx`, `arb_nx` for the REP head check |
 | DATA ops to `zs_dpath` | out | | comb | sub-op and immediate (ldi, cmp, rxnib, ptrx/ptry, crci, cadd, cmpc, capset, stc, rxclr, strx, movx, flagclr) |
-| `rw_req`, `rw_row/hi/add` | out | | comb | `roww` request; `rw_gnt` in (lowest lane first); no grant = instruction stays |
+| `rw_req`, `rw_row/hi/add` | out | | comb | `roww` request to `zs_rwarb` (in `src/zs_seq.v`, lowest lane first); `rw_gnt` back; no grant = instruction stays. The value comes from `zs_dpath`'s `capr` directly into `zs_rwarb`, not through `zs_seq` |
 | `mailbox_bit`, `run`, `stop` | in | 1 | | from `zs_hostregs` |
 | `status[31:0]`, `irq[7:0]` | out | | reg | STATUS bytes and irq byte |
 
 Issue rules exactly as architecture.md section 10.2; REP and WATCH as section 10.3; RUN/STOP as
 section 10.4.
+
+**Ownership split with `zs_dpath`** (adopted from `51_interface_requests` R1, which gives the exact
+per-lane signal list: `lane_run, run_nx, ev_act, ev_x, ev_sym, smp_bit, cand_word, iss, op_v,
+op_word, run_l` towards dpath; `need_byte, txbuf_v, tx_sym, tx_xbit, txdone_nx, rxdone_nx,
+arb_nx, flags[8:0], op_ack, rxsr` back). `zs_seq` owns `pc, buf, slot, REP, WATCH, x, irq,
+running/parked/halted, cause*, last_bind` and lane configuration bytes 0-2. `zs_dpath` owns
+`txn, rxn, xp, yp`, the shift registers, coder, CRC (configuration bytes 4-15) and `capr`.
+`run`, `stop`, `clr_irq` (bit `LANE` of a write to 0x3C0/0x3C1/0x3C3) and `mailbox_bit` are
+per-lane inputs from `zs_hostregs`.
 
 ### 3.5 `zs_dpath` x NL (model: `_tx_*`, `_tx_needs_byte`, `_rx`, `_crc_feed`, `_crccfg`, DATA ops)
 
@@ -152,7 +165,7 @@ section 10.4.
 
 | Port | Dir | Width | Timing | Notes |
 |---|---|---|---|---|
-| `rb_*` | in | | | 0x000-0x0FF, little-endian words |
+| `rb_*` | in | | | 0x000-0x0FF, little-endian words. The array has **no reset** (host loads it before RUN) |
 | `req[NL]`, `addr[NL]` | in | 1, 7 | comb | |
 | `gnt[NL]`, `word` | out | 1, 16 | comb | round robin: first requesting lane at or after `rr`; then `rr := granted + 1` |
 
@@ -164,7 +177,7 @@ section 10.4.
 | `rd_gnt[NL]`, `rd_data` | out | 1, 8 | comb | data read at cycle start (old value if written this cycle) |
 | `wr_req[NL]`, `wr_addr[NL]`, `wr_data[NL]` | in | | reg | lowest lane first; written at end of cycle |
 | `wr_gnt[NL]` | out | 1 | comb | |
-| `rb_*` | in | | | host: uses a cycle with no lane grant (the host interface waits) |
+| `rb_*`, `rb_rdata`, `host_wpend` | | | host writes: one-entry buffer, written in the first cycle with no lane write; host reads: own read mux, never wait |
 
 ### 3.8 `zs_pins` (model: `_act`, `_drive`, step section 3 conflict check, section 5 guard)
 
@@ -183,7 +196,7 @@ section 10.4.
 | Port | Dir | Width | Timing | Notes |
 |---|---|---|---|---|
 | fire records (`fire`, `ev_w`, `bind`, `ev_cls`) | in | | comb | one push per cycle, lowest lane |
-| `pop` | in | 1 | | `rb_re` at 0x3F0: pop and latch |
+| `pop` | in | 1 | | `rb_re` at 0x3F0, only for the first read of a frame: pop and latch (look-ahead reads `rb_rd` have no side effect) |
 | `rdata` | out | 8 | comb | latched entry bytes |
 | `err_why`, `dropped` | out | 1, 8 | reg | |
 | cycle counter | | 16 | reg | counts since `rst_n` |
@@ -209,16 +222,21 @@ match on every program in `programs/` and on random programs.
 | Tap | Module | Model source |
 |---|---|---|
 | `occ_in`, `occ` | `zs_sync_det`, `zs_sched` | `inp_occ`, `occ` in `step` |
-| `fire`, `bind[l]`, `park`, `divert` | `zs_sched` | `fired`, `_evaluate`, `L._diverted` |
+| `fire`, `bind[l]` (RTL port `bind_row`), `park`, `divert` | `zs_sched` | `fired`, `_evaluate`, `L._diverted` |
 | `sched.age`, `sched.sub`, `sched.selfflag` | `zs_sched` | `ages`, `sub`, `selfflag` |
 | `laneN.age_prev`, `laneN.prevcol`, `laneN.phase` | `zs_sched` | `Lane` fields |
-| `laneN.running/parked/halted/pc/buf_v/buf/slot_v/slot_cls/rep_active` | `zs_seq` | `Lane` fields |
-| `laneN.x/xp/yp/txn/rxn/cause/last_bind/irq` | `zs_seq` | `Lane` fields |
+| `laneN.running/parked/halted/pc/buf_v/buf/slot_v/slot_cls/rep_active` | `zs_seq` (`g_lane[l].u_seq`; `buf` is `buf_w`) | `Lane` fields |
+| `laneN.x/cause/last_bind/irq` | `zs_seq` | `Lane` fields |
+| `laneN.xp/yp/txn/rxn` | `zs_dpath` (`g_lane[l].u_dpath`) | `Lane` fields |
 | `laneN.txsr/txsr_cnt/rxsr/rxsr_cnt/txbuf_v/txbuf/wbuf_v/crc/crcalt/capr` | `zs_dpath` | `Lane` fields |
 | `dm_rd`, `dm_wr` | `zs_dmem` | granted lane (-1 none) |
 | `table.lo`, `table.hi` | `zs_table` | `rows` (catches `roww`) |
 | `pins.uo_out/uio_out/uio_oe/tripped/err/conflict_pin` | `zs_pins` | pin flops, ERR |
 | `trace.count`, `trace.dropped` | `zs_trace` | `why_fifo`, `why_dropped` |
+
+Taps with a valid bit (`buf`/`buf_v`, `slot_cls`/`slot_v`, `txbuf`/`txbuf_v`, `bind`/`fire`) are
+compared only when valid. Bench timing (RTL-integ): a model write after step(n) is an RTL write in
+cycle n; a model read before step(n) is an RTL read in cycle n.
 
 Coder internals (stuff run length, NRZI state, Manchester/clock half pending) are compared only
 through their outputs (`tx_sym` via the pins, `rxsr`), so an implementation may encode them
