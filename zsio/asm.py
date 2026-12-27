@@ -9,7 +9,7 @@ The image is a JSON-able dict:
 Syntax summary (full reference in docs/isa.md):
     ; comment                    .equ NAME = expr          .include "file" [K=V ...]
     .pin NAME = uio3             .lane N start=LABEL [cbase=K] [pbase=P] [pair=1]
-    .class NAME kind lane=N [#num]          kind: out | smp | mark   (NAME may be "A/B" = data-selected pair)
+    .class NAME kind lane=N [#num]          kind: out | smp | note   (NAME may be "A/B" = data-selected pair)
     .detect NAME pin=P edge=rise|fall|any [filter] [qual=P:0|1] [#num]
     .row [LABEL:] DST band|prefer|follow|before ref=REF|prev [lo=T] [hi=T] [cond=C] [since=self|prev] [mode=always|if|unless|need] [exact] [last]
     .crc N poly=.. width=.. [init=ones|zeros] [xorout=ones|zeros] [residue=..]
@@ -31,7 +31,7 @@ from . import isa as I
 
 CYC_NS = 25.0
 UNITS = {'ns': 1 / CYC_NS, 'us': 1000 / CYC_NS, 'ms': 1e6 / CYC_NS, 'cyc': 1.0, 's': 1e9 / CYC_NS}
-PAD_OFF = {'out': 1, 'mark': 1, 'smp': -3, 'in': -2, 'inf': -4}
+PAD_OFF = {'out': 1, 'note': 1, 'smp': -3, 'in': -2, 'inf': -4}
 
 
 class AsmError(Exception):
@@ -172,8 +172,8 @@ class Assembler:
             kind = toks[1].lower() if len(toks) > 1 else 'out'
             kv, _ = _kv(toks[2:])
             lane = int(kv.get('lane', 0))
-            if kind not in ('out', 'smp', 'mark'):
-                raise AsmError(f'class kind must be out/smp/mark, got {kind}')
+            if kind not in ('out', 'smp', 'note'):
+                raise AsmError(f'class kind must be out/smp/note, got {kind}')
             if len(names) == 2:
                 base = num if num is not None else self._alloc(pair=True)
                 if base % 2:
@@ -425,7 +425,7 @@ class Assembler:
                 raise AsmError(f'unknown class {cname}')
             c = self.classes[cname]
             act = I.ACT[a[1].lower()]
-            if act == I.ACT['mark']:
+            if act == I.ACT['note']:
                 pin = 0
                 rest = a[2:]
             else:
@@ -433,16 +433,16 @@ class Assembler:
                 rest = a[3:]
             flags = [t.lower() for t in rest]
             x = 1 if 'x' in flags or 'stamp' in flags else 0
-            t = 1 if 't' in flags else 0
+            w = 1 if 'w' in flags else 0
             np_ = 1 if 'np' in flags else 0
             if act == I.ACT['smp']:
                 if not I.is_readable(pin):
                     raise AsmError(f'cannot sample {I.pin_name(pin)}')
                 if c['kind'] != 'smp':
                     raise AsmError(f'class {cname} is {c["kind"]}, sample events need an smp class')
-            elif act == I.ACT['mark']:
-                if c['kind'] != 'mark':
-                    raise AsmError(f'class {cname} is {c["kind"]}, mark events need a mark class')
+            elif act == I.ACT['note']:
+                if c['kind'] != 'note':
+                    raise AsmError(f'class {cname} is {c["kind"]}, note events need a note class')
             else:
                 if not I.is_drivable(pin):
                     raise AsmError(f'cannot drive {I.pin_name(pin)}')
@@ -450,9 +450,9 @@ class Assembler:
                     raise AsmError(f'class {cname} is {c["kind"]}, pin events need an out class')
                 if act == I.ACT['rel'] and pin >= 8:
                     raise AsmError('rel on an output-only pin')
-            if x and act != I.ACT['mark'] and c['num'] % 2:
+            if x and act != I.ACT['note'] and c['num'] % 2:
                 raise AsmError('x (data-selected class) needs the even class of a pair')
-            return I.enc_ev(c['num'], act, pin, x, t, np_)
+            return I.enc_ev(c['num'], act, pin, x, w, np_)
         if m == 'jmp':
             return I.enc_op(I.OP_JMP, self._addr(a[0], where))
         if m == 'br':
@@ -504,7 +504,7 @@ class Assembler:
                     raise AsmError(f'unknown row label {lab}')
                 r = [r['label'] for r in self.rows].index(lab)
                 v = r | (32 if a[1].lower() == 'hi' else 0)
-            elif m in ('crci', 'stc', 'isrclr', 'sti', 'movx', 'flagclr'):
+            elif m in ('crci', 'stc', 'rxclr', 'strx', 'movx', 'flagclr'):
                 v = 0
             else:
                 v = self._imm(a[0])

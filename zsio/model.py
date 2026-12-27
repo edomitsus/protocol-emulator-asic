@@ -21,7 +21,7 @@ class Event:
     act: int
     pin: int
     x: int
-    trace: int
+    why: int                 # w flag: push a why FIFO entry when fired
     np: int = 0               # 1 = does not become this lane's PREV reference
     sym: int = None          # transmit symbol, taken at issue
     first: bool = True       # first cycle pending
@@ -55,10 +55,10 @@ class Lane:
     coder: int = 0
     ctrl: int = 0
     crcskip: int = 0
-    osr: int = 0
-    osr_cnt: int = 0
-    isr: int = 0
-    isr_cnt: int = 0
+    txsr: int = 0
+    txsr_cnt: int = 0
+    rxsr: int = 0
+    rxsr_cnt: int = 0
     crc: int = 0
     crc_rem: int = 0
     crc_out: int = 0
@@ -130,7 +130,7 @@ class Chip:
         self.selfflag = [0] * I.N_ROWS
         self.occ_prev = 0
         self.rr = 0
-        self.trace_fifo = []
+        self.why_fifo = []
         self.log = []                   # model-only: every fired event
         self.why = []                   # model-only: why-trace record per fired event (see _why)
         self.faults = []                # model-only: overdue events
@@ -231,13 +231,13 @@ class Chip:
                 out.append(self.lanes[a - I.A_IRQ].irq)
             elif a == I.A_IRQ + 4:
                 out.append(self.tripped)
-            elif a == I.A_TRACE:
-                e = self.trace_fifo.pop(0) if self.trace_fifo else (0, 0, ORDER_EMPTY, 0)
+            elif a == I.A_WHY:
+                e = self.why_fifo.pop(0) if self.why_fifo else (0, 0, ORDER_EMPTY, 0)
                 self._trace_pop = e
                 out.append(e[0] & 0xFF)
-            elif I.A_TRACE < a < I.A_TRACE + 4:
+            elif I.A_WHY < a < I.A_WHY + 4:
                 e = getattr(self, '_trace_pop', (0, 0, 0, 0))
-                out.append([None, (e[0] >> 8) & 0xFF, (e[1] << 5) | e[2], e[3]][a - I.A_TRACE])
+                out.append([None, (e[0] >> 8) & 0xFF, (e[1] << 5) | e[2], e[3]][a - I.A_WHY])
             else:
                 out.append(0)
         return bytes(out)
@@ -333,7 +333,7 @@ class Chip:
             L.last_sym = s
         elif a == I.ACT['smp']:
             self._rx(L, self.sync[p][2] if p in self.sync else 0)   # s3: aligned with edges seen last cycle
-        elif a == I.ACT['mark']:
+        elif a == I.ACT['note']:
             if ev.x:
                 L.capr = L.age_prev     # STAMP
 
@@ -354,17 +354,17 @@ class Chip:
 
     def _tx_data_bit(self, L):
         if L.txn > 0:
-            if L.osr_cnt == 0:
-                L.osr = self.dmem[L.xp]
+            if L.txsr_cnt == 0:
+                L.txsr = self.dmem[L.xp]
                 L.xp = (L.xp + 1) % I.DMEM_BYTES
-                L.osr_cnt = 8
+                L.txsr_cnt = 8
             if L.coder & I.CODER_LSB:
-                bit = L.osr & 1
-                L.osr >>= 1
+                bit = L.txsr & 1
+                L.txsr >>= 1
             else:
-                bit = (L.osr >> 7) & 1
-                L.osr = (L.osr << 1) & 0xFF
-            L.osr_cnt -= 1
+                bit = (L.txsr >> 7) & 1
+                L.txsr = (L.txsr << 1) & 0xFF
+            L.txsr_cnt -= 1
             L.txn -= 1
             if not (L.ctrl & I.CTRL_CRC_RX):
                 self._crc_feed(L, bit)
@@ -469,15 +469,15 @@ class Chip:
             self._crc_feed(L, d)
         if L.rxn > 0:
             if L.coder & I.CODER_LSB:
-                L.isr = (L.isr >> 1) | (d << 7)
+                L.rxsr = (L.rxsr >> 1) | (d << 7)
             else:
-                L.isr = ((L.isr << 1) | d) & 0xFF
-            L.isr_cnt += 1
+                L.rxsr = ((L.rxsr << 1) | d) & 0xFF
+            L.rxsr_cnt += 1
             L.rxn -= 1
-            if L.isr_cnt == 8:
-                self.dmem[L.yp] = L.isr
+            if L.rxsr_cnt == 8:
+                self.dmem[L.yp] = L.rxsr
                 L.yp = (L.yp + 1) % I.DMEM_BYTES
-                L.isr_cnt = 0
+                L.rxsr_cnt = 0
 
     def _coder_reset(self, L):
         L.st_run, L.st_last, L.st_pending = 0, None, None
@@ -557,7 +557,7 @@ class Chip:
             return True, None, bind, pacing, blocking
         return False, None, None, pacing, blocking
 
-    def _anchor(self, L, ref):
+    def _source(self, L, ref):
         """Who made the reference edge: 'own' (this lane), 'peer' (another lane), 'wire' (a pin)."""
         if ref == I.PREV:
             return 'own'
@@ -571,12 +571,12 @@ class Chip:
         state the dispatcher used this cycle). Fields:
           bind      binding row (lowest row that blocked last cycle and is satisfied now),
                     ORDER if the event fired the first cycle it was pending
-          anchor    who made the binding row's reference edge: own / peer / wire
+          source    who made the binding row's reference edge: own / peer / wire
           slack     age - lo of the binding row (0 when its minimum was met exactly now)
           next      (row, age - lo) of the tightest other satisfied minimum, or None
           room      (row, hi - age) of the tightest applicable maximum, or None
           waited    cycles the event was pending"""
-        rec = dict(n=n, lane=L.idx, cls=ev.cls, act=ev.act, pin=ev.pin, bind=bind, anchor=None,
+        rec = dict(n=n, lane=L.idx, cls=ev.cls, act=ev.act, pin=ev.pin, bind=bind, source=None,
                    slack=None, next=None, room=None, waited=n - ev.issued)
         for r, R in enumerate(self.rows):
             if not (R['en'] and R['dst'] == ev.cls) or R['kind'] == 3:
@@ -591,7 +591,7 @@ class Chip:
             carry = ((L.phase + R['frac']) >> 4) if r == pacing else 0
             lo = R['lo'] + carry
             if r == bind:
-                rec['anchor'] = self._anchor(L, R['ref'])
+                rec['source'] = self._source(L, R['ref'])
                 rec['slack'] = age - lo
             elif R['kind'] in (0, 1) and age >= lo and (rec['next'] is None or age - lo < rec['next'][1]):
                 rec['next'] = (r, age - lo)
@@ -607,8 +607,8 @@ class Chip:
         cfg = self.lanecfg[L.idx]
         cls = (d['cls'] + cfg['cbase']) & 15
         pin = (d['pin'] + cfg['pbase']) % 24
-        ev = Event(cls, d['act'], pin, d['x'], d['trace'], d['np'])
-        if d['x'] and d['act'] != I.ACT['mark']:       # mark + x is STAMP, not a class select
+        ev = Event(cls, d['act'], pin, d['x'], d['why'], d['np'])
+        if d['x'] and d['act'] != I.ACT['note']:       # note + x is STAMP, not a class select
             b = self._tx_line_bit(L)
             ev.cls = cls | b
             if d['act'] in I.TX_ACTS:
@@ -661,7 +661,7 @@ class Chip:
                 L.x = v & 0xFF
             elif reg == 1:
                 L.xp = v % I.DMEM_BYTES
-                L.osr_cnt = 0
+                L.txsr_cnt = 0
             elif reg == 2:
                 L.yp = v % I.DMEM_BYTES
             elif reg == 3:
@@ -679,16 +679,16 @@ class Chip:
         elif o == 'data':
             s, v = d['sub'], d['imm']
             if s == 0:
-                L.osr, L.osr_cnt = v, 8
+                L.txsr, L.txsr_cnt = v, 8
             elif s == 1:
-                L.eq = L.isr == v
+                L.eq = L.rxsr == v
             elif s == 2:
-                L.rxn = ((L.isr & 15) << 3) + v
+                L.rxn = ((L.rxsr & 15) << 3) + v
             elif s == 3:
-                L.xp = (v + (L.isr & 15)) % I.DMEM_BYTES
-                L.osr_cnt = 0
+                L.xp = (v + (L.rxsr & 15)) % I.DMEM_BYTES
+                L.txsr_cnt = 0
             elif s == 4:
-                L.yp = (v + (L.isr & 15)) % I.DMEM_BYTES
+                L.yp = (v + (L.rxsr & 15)) % I.DMEM_BYTES
             elif s == 5:
                 cfg = self.lanecfg[L.idx]
                 L.crc = ((1 << cfg['width']) - 1) if cfg['init1'] else 0
@@ -713,12 +713,12 @@ class Chip:
                 self.dmem[L.yp] = L.capr >> 8
                 L.yp = (L.yp + 1) % I.DMEM_BYTES
             elif s == 11:
-                L.isr, L.isr_cnt = 0, 0
+                L.rxsr, L.rxsr_cnt = 0, 0
             elif s == 12:
-                self.dmem[L.yp] = L.isr
+                self.dmem[L.yp] = L.rxsr
                 L.yp = (L.yp + 1) % I.DMEM_BYTES
             elif s == 13:
-                L.x = L.isr
+                L.x = L.rxsr
             elif s == 14:
                 L.arblost = L.stufferr = L.underrun = L.eq = L.gt = False
         elif o == 'watch':
@@ -799,8 +799,8 @@ class Chip:
             self.log.append((n, li, ev.cls, ev.act, ev.pin, ev.sym, bind))
             self.why.append(self._why(n, L, ev, bind, pacing))
             L.last_bind = I.ORDER if bind is None else bind
-            if ev.trace and len(self.trace_fifo) < 8:
-                self.trace_fifo.append((n & 0xFFFF, li, bind, ev.cls))
+            if ev.why and len(self.why_fifo) < 8:
+                self.why_fifo.append((n & 0xFFFF, li, bind, ev.cls))
             L.slot = None
 
         # 4. sequencer: issue / execute, then fetch

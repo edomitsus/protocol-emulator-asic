@@ -12,7 +12,7 @@
 .class IDLE out lane=0
 .class CHK smp lane=0
 .class SMP smp lane=0
-.class FALL mark lane=0         ; "SDA may change now": an observed SCL fall + hold
+.class FALL note lane=0         ; "SDA may change now": an observed SCL fall + hold
 .class SDAO out lane=0          ; every SDA change we make
 .class STR out lane=0           ; start of our clock stretch
 .class STRR out lane=0          ; end of our clock stretch
@@ -38,9 +38,9 @@ ss:     ev CHK smp sda             ; SDA after the edge: 0 = START, 1 = STOP
         cmp 0xA1
         br eq rd
         jmp idle                   ; not our address: wait for the next START/STOP
-wr:     ev FALL mark
+wr:     ev FALL note
         ev SDAO drv0 sda           ; ACK
-        ev FALL mark
+        ev FALL note
         ev SDAO rel sda
         set yp, 90
         setn rxn, 8                ; register pointer
@@ -48,27 +48,27 @@ wr:     ev FALL mark
         ev SMP smp sda
         ptry 64
         ptrx 64
-        ev FALL mark
+        ev FALL note
         ev SDAO drv0 sda
-        ev FALL mark
+        ev FALL note
         ev SDAO rel sda
 wdata:  setn rxn, 8
         rep 1, rxdone
         ev SMP smp sda
-        ev FALL mark
+        ev FALL note
         ev SDAO drv0 sda
-        ev FALL mark
+        ev FALL note
         ev SDAO rel sda
         jmp wdata                  ; a STOP or repeated START ends this through the watch
-rd:     ev FALL mark
+rd:     ev FALL note
         ev SDAO drv0 sda           ; ACK the address
         ev STR drv0 scl            ; stretch the ACK clock's low phase
         ev STRR rel scl
 rbyte:  setn txn, 8
         rep 2, txdone
-        ev FALL mark
+        ev FALL note
         ev SDAO symod sda
-        ev FALL mark
+        ev FALL note
         ev SDAO rel sda            ; release for the controller's ACK
         ev SMP smp sda
         br !bit rbyte              ; ACK: next byte

@@ -8,7 +8,7 @@
 .class TIDLE out lane=0
 .class TSTART out lane=0
 .class TBIT out lane=0
-.class TEND mark lane=0
+.class TEND note lane=0
 .row TSTART band ref=prev lo=BIT            ; start bit at least one bit after the stop bit / idle
 .row TBIT   band ref=prev lo=BIT hi=BIT     ; data and stop bits: exactly one bit after the previous edge
 .row TEND   band ref=prev lo=BIT            ; let the last stop bit finish
@@ -25,5 +25,5 @@ byte:   setn txn, 8
         ev TBIT sym tx
         ev TBIT drv1 tx            ; stop bit
         djnz byte
-        ev TEND mark
+        ev TEND note
         halt

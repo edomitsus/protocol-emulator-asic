@@ -5,7 +5,7 @@
 ; While transmitting it samples SMPT at a fixed SP (Bosch 2.0 sec. 10: a transmitter does not resync
 ; on a recessive-to-dominant edge with positive phase error); while receiving, SMP resyncs within SJW.
 .detect FE$S pin=$RX edge=fall                      ; recessive -> dominant edge on the bus
-.class BOOT$S mark lane=$L
+.class BOOT$S note lane=$L
 .class SOF$S out lane=$L
 .class TXB$S out lane=$L
 .class SMP$S smp lane=$L
@@ -21,7 +21,7 @@
 .row TXB$S band   ref=prev:smp lo=BIT-SP hi=BIT-SP exact          ; next bit starts phase-segment-2 after the sample
 .lane $L start=boot$S
 
-boot$S:  ev BOOT$S mark $RX              ; start of bus integration (only once, not on retries)
+boot$S:  ev BOOT$S note $RX              ; start of bus integration (only once, not on retries)
 node$S:  set coder, msb stuff k=5
          set ctrl, crcen crcrx append arb
          crci
@@ -29,7 +29,7 @@ node$S:  set coder, msb stuff k=5
          set yp, $BASE+32
          setn txn, $NBITS
          setn rxn, 19                ; header bits SOF..DLC
-         ev SOF$S sym $TX t
+         ev SOF$S sym $TX w
          ev SMPT$S smp $RX
          rep 2, txdone|arb
          ev TXB$S sym $TX

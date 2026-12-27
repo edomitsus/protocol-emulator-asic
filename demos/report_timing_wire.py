@@ -6,7 +6,7 @@ For every SCL clock period of the I2C controller this splits the time into
            Sonar measured before the transfer (RC of pull-up and bus capacitance)
   peer   - the rest of that wait: the target was holding SCL low (clock stretching)
 and prints which constraint was the bottleneck. The attribution uses only what the chip
-itself knows: its why-trace (binding rows, anchors) and its own Sonar measurement.
+itself knows: its why-trace (binding rows, sources) and its own Sonar measurement.
 
     python demos/report_timing_wire.py
 """

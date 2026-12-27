@@ -20,7 +20,7 @@
 .detect SDAr pin=sda edge=rise
 .class PDN out lane=0
 .class PREL out lane=0
-.class PSEEN mark lane=0
+.class PSEEN note lane=0
 .row PREL  band   ref=PDN  lo=2us                        ; discharge the line
 .row PSEEN follow ref=SDAr cond=SDAr since=prev          ; SDA crossed the input threshold
 .row PSEEN follow ref=SCLr cond=SCLr since=prev          ; SCL crossed the input threshold
@@ -31,14 +31,14 @@
 probe:  set yp, 48
         ev PDN drv0 scl
         ev PREL rel scl
-        ev PSEEN mark stamp
+        ev PSEEN note stamp
         stc
         cmpc 196                ; > 784 cycles: SCL has no pull-up
         br gt floating
         ev PDN drv0 scl         ; hold SCL low while probing SDA
         ev PDN drv0 sda
         ev PREL rel sda
-        ev PSEEN mark stamp
+        ev PSEEN note stamp
         stc
         cmpc 196
         br gt floating

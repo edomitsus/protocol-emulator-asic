@@ -46,7 +46,7 @@ def test_every_edge_has_a_binding_row_and_zero_slack(mode, stretch):
     held = [r for r in recs if r['row'] != 'order']
     assert held and all(r['slack'] == 0 for r in held), why_table([r for r in held if r['slack']])
     assert all(r['clause'] for r in held)              # every binding row carries its clause tag
-    assert {r['anchor'] for r in held} <= {'own', 'peer', 'wire'}
+    assert {r['source'] for r in held} <= {'own', 'peer', 'wire'}
 
 
 # Rows whose minimum is a Table 11 limit the checker measures directly. SCL_L.band.4 (tHIGH raised

@@ -17,7 +17,7 @@
 
 main:   set coder, msb
         set xp, 0
-        ev START drv0 sda t
+        ev START drv0 sda w
         ev SCL_L drv0 scl
         set x, 3
 wbyte:  setn txn, 8
@@ -35,5 +35,5 @@ wbyte:  setn txn, 8
 nack:   irq 1
 stop:   ev SDA_D drv0 sda
         ev SCL_R rel scl
-        ev STOP rel sda t
+        ev STOP rel sda w
         halt

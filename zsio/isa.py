@@ -62,7 +62,7 @@ SINCE = {'self': 0, 'prev': 1}
 SINCE_NAME = {v: k for k, v in SINCE.items()}
 
 # ---------------------------------------------------------------- event actions
-ACT = {'drv0': 0, 'drv1': 1, 'rel': 2, 'tog': 3, 'sym': 4, 'symod': 5, 'smp': 6, 'mark': 7}
+ACT = {'drv0': 0, 'drv1': 1, 'rel': 2, 'tog': 3, 'sym': 4, 'symod': 5, 'smp': 6, 'note': 7}
 ACT_NAME = {v: k for k, v in ACT.items()}
 TX_ACTS = (ACT['sym'], ACT['symod'])
 
@@ -80,7 +80,7 @@ SETREG = {'x': 0, 'xp': 1, 'yp': 2, 'coder': 3, 'ctrl': 4, 'crcskip': 5}
 SETREG_NAME = {v: k for k, v in SETREG.items()}
 
 DATA = {'ldi': 0, 'cmp': 1, 'rxnib': 2, 'ptrx': 3, 'ptry': 4, 'crci': 5, 'irq': 6, 'cadd': 7,
-        'cmpc': 8, 'roww': 9, 'stc': 10, 'isrclr': 11, 'sti': 12, 'movx': 13, 'flagclr': 14}
+        'cmpc': 8, 'roww': 9, 'stc': 10, 'rxclr': 11, 'strx': 12, 'movx': 13, 'flagclr': 14}
 DATA_NAME = {v: k for k, v in DATA.items()}
 
 SYS = {'halt': 0, 'nop': 1, 'unwatch': 2}
@@ -93,9 +93,9 @@ CODER_K_SHIFT = 5        # bits [7:5] = K-1  (K = 1..8)
 CTRL_CRC_RX, CTRL_APPEND, CTRL_ARB, CTRL_CRCEN = 1, 2, 4, 8
 
 
-def enc_ev(cls, act, pin, x=0, trace=0, np=0):
+def enc_ev(cls, act, pin, x=0, why=0, np=0):
     assert 0 <= cls <= 15 and 0 <= act <= 7 and 0 <= pin <= 31
-    return (cls << 11) | (act << 8) | (pin << 3) | (x << 2) | (trace << 1) | np
+    return (cls << 11) | (act << 8) | (pin << 3) | (x << 2) | (why << 1) | np
 
 
 def enc_op(op, body12):
@@ -107,7 +107,7 @@ def decode(w):
     """Decode a 16-bit word into a dict (used by the model and the disassembler)."""
     if not (w & 0x8000):
         return dict(op='ev', cls=(w >> 11) & 15, act=(w >> 8) & 7, pin=(w >> 3) & 31,
-                    x=(w >> 2) & 1, trace=(w >> 1) & 1, np=w & 1)
+                    x=(w >> 2) & 1, why=(w >> 1) & 1, np=w & 1)
     op = (w >> 12) & 7
     b = w & 0xFFF
     if op == OP_JMP:
@@ -133,11 +133,11 @@ def disasm(w):
     d = decode(w)
     o = d['op']
     if o == 'ev':
-        if d['act'] == ACT['mark']:
-            return f"ev c{d['cls']} mark" + (' stamp' if d['x'] else '') + (' t' if d['trace'] else '') + \
+        if d['act'] == ACT['note']:
+            return f"ev c{d['cls']} note" + (' stamp' if d['x'] else '') + (' w' if d['why'] else '') + \
                 (' np' if d['np'] else '')
         s = f"ev c{d['cls']} {ACT_NAME[d['act']]} {pin_name(d['pin']) if d['pin'] < 24 else d['pin']}"
-        return s + (' x' if d['x'] else '') + (' t' if d['trace'] else '') + (' np' if d['np'] else '')
+        return s + (' x' if d['x'] else '') + (' w' if d['why'] else '') + (' np' if d['np'] else '')
     if o == 'br':
         return f"br {'!' if d['neg'] else ''}{COND_NAME.get(d['cond'], d['cond'])} {d['addr']}"
     if o == 'rep':
@@ -167,7 +167,7 @@ A_PINSET = 0x358    # host pin set: +0 uo levels (bits 2..7), +1 uio out, +2 uio
 A_CTRL = 0x3C0      # +0 RUN mask, +1 STOP mask, +2 SYNC, +3 CLEAR, +4 MAILBOX
 A_STATUS = 0x3D0    # per lane 4 bytes: state, cause, row, class
 A_IRQ = 0x3E0       # per lane irq bits; +4 contention tripped mask
-A_TRACE = 0x3F0     # trace FIFO pop: 4 bytes (cycle lo, cycle hi, lane<<5 | row, class)
+A_WHY = 0x3F0     # trace FIFO pop: 4 bytes (cycle lo, cycle hi, lane<<5 | row, class)
 
 
 def enc_row(dst, ref, ccls, since, mode, kind, frac, lo, hi, en=1):

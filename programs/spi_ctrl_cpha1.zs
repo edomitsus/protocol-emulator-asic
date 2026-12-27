@@ -37,11 +37,11 @@ main:   set coder, msb
         ev IDLE drv$CPOL sck
         setn txn, 32
         setn rxn, 32
-        ev CSL drv0 cs t
+        ev CSL drv0 cs w
         rep 4, txdone
         ev LEAD tog sck
         ev MO sym mosi
         ev TRAIL tog sck
         ev SMP smp miso np
-        ev CSH drv1 cs t
+        ev CSH drv1 cs w
         halt
