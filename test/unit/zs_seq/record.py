@@ -43,6 +43,13 @@ class RecChip(Chip):
                     extra=[(int(bool(L.slot is not None and L.slot.np)), int(L.watch_en), L.watch_cls)
                            for L in self.lanes])
 
+    def _cur(self, pid):
+        # Spec-wins deviation (51_interface_requests.md R3.3): the model's _cur(9) returns the IRQ
+        # pin level (uo_out[1] is refreshed by outputs()), so `tog uo1` in pair mode copies IRQ
+        # onto uo2. uo0/uo1 are not drivable and read as 0 in the RTL. Only reachable by
+        # programs the assembler rejects (random images).
+        return 0 if pid in (8, 9) else super()._cur(pid)
+
     # ---------------------------------------------------------------- dpath view
     def _flags(self, L):
         cfg = self._crccfg(L)

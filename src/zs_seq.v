@@ -77,8 +77,7 @@ module zs_seq #(
     input  wire           arb_nx,
     input  wire [8:0]     flags,        // {underrun, gt, stufferr, eq, rxdone, txdone, crcok, arblost, lastbit}
     input  wire           op_ack,
-    input  wire [7:0]     rxsr,
-    input  wire [15:0]    capr,
+    input  wire [7:0]     rxsr,         // for movx (capr goes from zs_dpath straight to zs_rwarb)
     // roww request (one table write port, lowest lane first: see zs_rwarb)
     output reg            rw_req,
     output wire [4:0]     rw_row,
@@ -90,7 +89,7 @@ module zs_seq #(
     output reg  [7:0]     irq
 );
 
-  localparam ACT_SYM = 3'd4, ACT_SYMOD = 3'd5, ACT_SMP = 3'd6, ACT_NOTE = 3'd7;
+  localparam ACT_NOTE = 3'd7;
   localparam OP_JMP = 3'd0, OP_BR = 3'd1, OP_DJNZ = 3'd2, OP_REP = 3'd3,
              OP_SET = 3'd4, OP_SETN = 3'd5, OP_DATA = 3'd6, OP_SYS = 3'd7;
   localparam D_IRQ = 4'd6, D_ROWW = 4'd9, D_MOVX = 4'd13;

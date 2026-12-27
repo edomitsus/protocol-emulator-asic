@@ -137,3 +137,43 @@ SCEN = [s for s in os.environ.get('SCEN', ','.join(DEFAULT)).split(',') if s]
 @cocotb.parametrize(name=SCEN)
 async def seq_lockstep(dut, name):
     await run_scenario(dut, name)
+
+
+@cocotb.test()
+async def rep_head_check_once_per_pass(dut):
+    """Directed: `set x,3; rep 1 x; ev sym; halt` with the transmit byte missing (need_byte=1,
+    txbuf_v=0) for 3 cycles at every loop head. The x count-down must happen once per pass
+    (architecture.md 10.3), not once per stalled cycle: exactly 3 issues, x ends at 0."""
+    from zsio import isa as I
+    cocotb.start_soon(Clock(dut.clk, 25, unit='ns').start())
+    dut.rst_n.value = 0
+    dut.rb_we.value = 0
+    dut.s3.value = dut.s2.value = 0
+    for l in range(NL):
+        getattr(dut, f'stim{l}').value = 0
+    for _ in range(3):
+        await RisingEdge(dut.clk)
+    await FallingEdge(dut.clk)
+    dut.rst_n.value = 1
+    words = [I.enc_op(I.OP_SET, 3), I.enc_op(I.OP_REP, 2 << 7), I.enc_ev(0, I.ACT['sym'], 10), I.enc_op(I.OP_SYS, 0)]
+    for a, b in enumerate(b''.join(w.to_bytes(2, 'little') for w in words)):
+        await write(dut, a, b)
+    await write(dut, 0x3C0, 1)                      # RUN lane 0
+    await FallingEdge(dut.clk)
+    dut.rb_we.value = 0
+    issues, stall = 0, 0
+    for n in range(200):
+        t = int(dut.tap0.value)
+        slot_v = bits(t, 27, 1)
+        # fire the pending event at once; the byte arrives only every 4th cycle
+        stall = (stall + 1) % 4
+        dut.stim0.value = slot_v | (1 << 15) | (int(stall == 0) << 16) | (1 << 31) | (31 << 10)
+        await Timer(1, unit='ns')
+        issues += bits(int(dut.tap0.value), 98, 1)
+        await FallingEdge(dut.clk)
+        if bits(int(dut.tap0.value), 2, 1):        # halted
+            break
+    t = int(dut.tap0.value)
+    assert bits(t, 2, 1) == 1, 'lane should halt'
+    assert issues == 3, f'{issues} issues, want 3'
+    assert bits(t, 33, 8) == 0, f'x = {bits(t, 33, 8)}, want 0'

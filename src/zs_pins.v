@@ -49,44 +49,20 @@ module zs_pins #(
 
   assign uio_oe_pad = uio_oe & ~tripped;
 
-  // pin state as a 16-entry view: ids 0..7 uio, 8..15 uo (8, 9 never driven here)
+  // pin state as a 16-entry view: ids 0..7 uio, 8..15 uo (8, 9 are never driven here and read
+  // as 0, see 51_interface_requests.md R3.3). Written per pin with constant indices: for each
+  // lane in order, pin i takes the lane's action if p == i, or the pair-partner action if
+  // p + 1 == i; both read the levels as they were before this lane (after lower lanes).
   reg [15:0] lv, en;          // level, enable (enable only meaningful for 0..7)
-  reg [23:0] acted;
+  reg [15:0] lp, ep;          // snapshot before the current lane
+  reg [23:0] acted, mk;
   reg        conf;
   reg [7:0]  conf_pin;
   reg [7:0]  uo_n, uio_out_n, uio_oe_n;
-  integer    l, k;
+  integer    l, i;
   reg [2:0]  a;
-  reg [4:0]  p, q;
-  reg        s, cp, cq, pq_ok;
-
-  // drive one pin: v = level, e = enable
-  task drive;
-    input [4:0] pid;
-    input       v;
-    input       e;
-    begin
-      if (pid <= 5'd7) begin
-        lv[pid[3:0]] = v;
-        en[pid[3:0]] = e;
-      end else if (pid >= 5'd10 && pid <= 5'd15) begin
-        lv[pid[3:0]] = v;
-      end
-    end
-  endtask
-
-  task mark;
-    input [4:0] pid;
-    begin
-      if (acted[pid]) begin
-        if (!conf) begin
-          conf = 1'b1;
-          conf_pin = {3'b000, pid};
-        end
-      end
-      acted[pid] = 1'b1;
-    end
-  endtask
+  reg [4:0]  p;
+  reg        s, act, hp, hq, curp, pq_ok;
 
   always @* begin
     lv = {uo_out, 2'b00, uio_out};
@@ -97,26 +73,48 @@ module zs_pins #(
     for (l = 0; l < NL; l = l + 1) begin
       a = ev_act[l*3 +: 3];
       p = ev_pin[l*5 +: 5];
-      q = p + 5'd1;
       s = ev_sym[l];
+      act = fire[l] && (a <= SYMOD);                 // smp and note are not pin actions
       pq_ok = pair[l] && (p < 5'd23);
-      if (fire[l] && a <= SYMOD) begin
-        // conflict marks (smp and note are not pin actions)
-        mark(p);
-        if (pq_ok) mark(q);
-        cp = (p <= 5'd15) ? lv[p[3:0]] : 1'b0;      // current levels (after lower lanes)
-        cq = (q <= 5'd15) ? lv[q[3:0]] : 1'b0;
-        case (a)
-          DRV0: begin drive(p, 1'b0, 1'b1); if (pair[l]) drive(q, 1'b0, 1'b1); end
-          DRV1: begin drive(p, 1'b1, 1'b1); if (pair[l]) drive(q, 1'b0, 1'b1); end
-          REL:  begin drive(p, cp, 1'b0);   if (pair[l]) drive(q, cq, 1'b0);   end
-          TOG:  begin drive(p, ~cp, 1'b1);  if (pair[l]) drive(q, cp, 1'b1);   end
-          SYM:  begin drive(p, s, 1'b1);    if (pair[l]) drive(q, ~s, 1'b1);   end
-          default: begin                                   // SYMOD: open drain, no pair action
-            if (s) drive(p, cp, 1'b0);
-            else   drive(p, 1'b0, 1'b1);
+      // conflict marks: p, then the partner p+1 (drivable or not)
+      mk = 24'd0;
+      if (act) mk = mk | (24'd1 << p);
+      if (act && !conf && (acted & (24'd1 << p)) != 0) begin
+        conf = 1'b1;  conf_pin = {3'b000, p};
+      end
+      if (act && pq_ok) begin
+        if (!conf && (acted & (24'd2 << p)) != 0) begin
+          conf = 1'b1;  conf_pin = {3'b000, p} + 8'd1;
+        end
+        mk = mk | (24'd2 << p);
+      end
+      acted = acted | mk;
+      // pin updates
+      lp = lv;
+      ep = en;
+      for (i = 0; i < 16; i = i + 1) begin
+        if (i != 8 && i != 9) begin
+          hp   = act && (p == i);
+          hq   = act && pair[l] && (a != SYMOD) && ({1'b0, p} + 6'd1 == i);
+          curp = (i >= 1 && i != 10) ? lp[(i >= 1) ? i - 1 : 0] : 1'b0;
+          if (hp) begin
+            case (a)
+              DRV0:    begin lv[i] = 1'b0;   en[i] = 1'b1; end
+              DRV1:    begin lv[i] = 1'b1;   en[i] = 1'b1; end
+              REL:     begin lv[i] = lp[i];  en[i] = 1'b0; end
+              TOG:     begin lv[i] = ~lp[i]; en[i] = 1'b1; end
+              SYM:     begin lv[i] = s;      en[i] = 1'b1; end
+              default: begin lv[i] = s ? lp[i] : 1'b0;  en[i] = ~s; end   // SYMOD
+            endcase
+          end else if (hq) begin
+            case (a)
+              DRV0, DRV1: begin lv[i] = 1'b0;  en[i] = 1'b1; end
+              REL:        begin lv[i] = lp[i]; en[i] = 1'b0; end
+              TOG:        begin lv[i] = curp;  en[i] = 1'b1; end
+              default:    begin lv[i] = ~s;    en[i] = 1'b1; end         // SYM
+            endcase
           end
-        endcase
+        end
       end
     end
     uo_n      = lv[15:8];
@@ -131,10 +129,11 @@ module zs_pins #(
   // ---------------------------------------------------------------- contention guard
   reg  [1:0] stable [0:7];    // cycles since (out, oe) changed, saturating at 3
   reg  [7:0] trip;
-  integer    i;
+  integer    j;
+  integer    g;
   always @* begin
-    for (i = 0; i < 8; i = i + 1)
-      trip[i] = guard[i] & uio_oe[i] & ~tripped[i] & (stable[i] == 2'd3) & (s2[i] != uio_out[i]);
+    for (g = 0; g < 8; g = g + 1)
+      trip[g] = guard[g] & uio_oe[g] & ~tripped[g] & (stable[g] == 2'd3) & (s2[g] != uio_out[g]);
   end
 
   wire clr_err  = rb_we && (rb_addr == A_CLEAR) && rb_wdata[6];
@@ -144,12 +143,12 @@ module zs_pins #(
     if (!rst_n) begin
       uo_out <= 6'd0;  uio_out <= 8'd0;  uio_oe <= 8'd0;
       tripped <= 8'd0;  err_pin <= 1'b0;  conflict_pin <= 8'hFF;
-      for (i = 0; i < 8; i = i + 1) stable[i] <= 2'd0;
+      for (j = 0; j < 8; j = j + 1) stable[j] <= 2'd0;
     end else begin
       uo_out <= uo_n[7:2];  uio_out <= uio_out_n;  uio_oe <= uio_oe_n;
-      for (i = 0; i < 8; i = i + 1)
-        if (uio_out_n[i] != uio_out[i] || uio_oe_n[i] != uio_oe[i]) stable[i] <= 2'd0;
-        else if (stable[i] != 2'd3) stable[i] <= stable[i] + 2'd1;
+      for (j = 0; j < 8; j = j + 1)
+        if (uio_out_n[j] != uio_out[j] || uio_oe_n[j] != uio_oe[j]) stable[j] <= 2'd0;
+        else if (stable[j] != 2'd3) stable[j] <= stable[j] + 2'd1;
       tripped <= clr_trip ? 8'd0 : (tripped | trip);
       if (clr_err) begin
         err_pin <= 1'b0;  conflict_pin <= 8'hFF;

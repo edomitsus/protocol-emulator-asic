@@ -70,7 +70,7 @@ module tb_seq ();
           .run_nx(run_nx), .cand_word(cand_word), .iss(iss), .op_v(op_v), .op_word(op_word), .run_l(run_l),
           .need_byte(s[15]), .txbuf_v(s[16]), .tx_sym(s[17]), .tx_xbit(s[18]),
           .txdone_nx(s[19]), .rxdone_nx(s[20]), .arb_nx(s[21]), .flags(s[30:22]), .op_ack(s[31]),
-          .rxsr(s[39:32]), .capr(s[55:40]),
+          .rxsr(s[39:32]),
           .rw_req(rw_req[l]), .rw_row(rw_row[l*5 +: 5]), .rw_hi(rw_hi[l]), .rw_add(rw_add[l]), .rw_gnt(rw_gnt[l]),
           .status(status), .irq(irq));
       assign tap[l] = {12'd0, iss, op_v, rw_req[l], smp_bit[l],
