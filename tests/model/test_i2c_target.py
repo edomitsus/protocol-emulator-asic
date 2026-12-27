@@ -22,7 +22,7 @@ def run(tlow, thigh, stretch='2us'):
     return sim, chip, ctl
 
 
-@pytest.mark.parametrize('tlow,thigh,mode', [(190, 162, 'SM'), (60, 30, 'FM')])
+@pytest.mark.parametrize('tlow,thigh,mode', [(190, 190, 'SM'), (60, 30, 'FM')])
 def test_i2c_target_registers_restart_nack(tlow, thigh, mode):
     sim, chip, ctl = run(tlow, thigh)
     assert not chip.faults
