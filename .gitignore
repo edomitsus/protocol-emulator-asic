@@ -18,3 +18,7 @@ __pycache__/
 .pytest_cache/
 __pycache__/
 *.pyc
+test/unit/*/sim_build
+test/unit/*/results.xml
+test/lockstep/sim_build
+test/lockstep/results.xml
