@@ -608,7 +608,7 @@ class Chip:
         cls = (d['cls'] + cfg['cbase']) & 15
         pin = (d['pin'] + cfg['pbase']) % 24
         ev = Event(cls, d['act'], pin, d['x'], d['trace'], d['np'])
-        if d['x']:
+        if d['x'] and d['act'] != I.ACT['mark']:       # mark + x is STAMP, not a class select
             b = self._tx_line_bit(L)
             ev.cls = cls | b
             if d['act'] in I.TX_ACTS:

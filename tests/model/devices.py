@@ -245,6 +245,26 @@ class RCWire:
         return {self.pin: 'w1' if self.v > self.vth else 'w0'}
 
 
+# ---------------------------------------------------------------- stuck I2C target (bus clear)
+class StuckTarget:
+    """A target that was interrupted in the middle of sending a 0 bit: it holds SDA low until
+    it has seen `clocks` more SCL falling edges, then lets go (UM10204 3.1.16 scenario)."""
+
+    def __init__(self, scl, sda, clocks=5):
+        self.scl, self.sda, self.left = scl, sda, clocks
+        self.prev = 1
+        self.falls = 0
+
+    def drive(self, n, view):
+        v = view.prev[self.scl]
+        v = 1 if v in (1, 'z') else 0
+        if self.prev == 1 and v == 0 and self.left > 0:
+            self.left -= 1
+            self.falls += 1
+        self.prev = v
+        return {self.sda: 0} if self.left > 0 else {}
+
+
 # ---------------------------------------------------------------- push-pull aggressor (contention)
 class Aggressor:
     """Drives a pin push-pull to `value` during [start, stop)."""
