@@ -1,15 +1,18 @@
 # Scheduler formal proofs (SymbiYosys). One target per proof; see README.md.
 #   make all        every proof (about 2-4 minutes)
+#   make chip       equivalence and P1-P4 at full chip size (about 10 minutes)
 #   make mutate     mutation check: every injected RTL bug must be caught
 SBY ?= $(HOME)/tools/oss-cad-suite/bin/sby
 PY  ?= python3
 
-PROOFS = spec_prove rtl_prove equiv_prove free_prove frac_spec frac_rtl spec_cover rtl_cover
+PROOFS = spec_prove rtl_prove equiv_prove free_prove frac_spec frac_rtl slow_spec slow_prove spec_cover rtl_cover
+CHIP   = chip_equiv chip_rtl
 
-.PHONY: all $(PROOFS) spec_bmc rtl_bmc equiv_bmc mutate mutate_equiv clean
+.PHONY: all chip $(PROOFS) $(CHIP) spec_bmc rtl_bmc equiv_bmc free_bmc slow_bmc mutate mutate_equiv clean
 all: $(PROOFS)
+chip: $(CHIP)
 
-$(PROOFS) spec_bmc rtl_bmc equiv_bmc free_bmc:
+$(PROOFS) $(CHIP) spec_bmc rtl_bmc equiv_bmc free_bmc slow_bmc:
 	$(SBY) -f sched.sby $@
 
 mutate:
