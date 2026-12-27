@@ -32,11 +32,13 @@ TDIR = os.path.join(HERE, 'sim_build', f'traces_v2_cap{CAP}')
 
 
 def model_traces():
-    if not os.path.isdir(TDIR):
-        env = dict(os.environ, ZS_REC_DIR=TDIR, ZS_REC_CAP=str(CAP or 10 ** 9),
+    if not os.path.isdir(TDIR):          # generated into a temporary directory, renamed when complete
+        tmp = TDIR + f'.tmp{os.getpid()}'
+        env = dict(os.environ, ZS_REC_DIR=tmp, ZS_REC_CAP=str(CAP or 10 ** 9),
                    PYTHONPATH=os.path.join(HERE, '..', 'common') + os.pathsep + ROOT)
         subprocess.run([sys.executable, '-m', 'pytest', '-q', '-x', '-p', 'zs_record', 'tests/model'],
                        cwd=ROOT, env=env, check=True, stdout=subprocess.DEVNULL)
+        os.rename(tmp, TDIR)
     files = sorted(glob.glob(os.path.join(TDIR, '*.pkl.z')))
     pat = os.environ.get('ZS_TRACES')
     if pat:

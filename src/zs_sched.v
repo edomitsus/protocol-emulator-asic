@@ -274,7 +274,13 @@ module zs_sched #(
                 assign m[gr] = row_owner_oh[gr*NL + gl];
             end
             wire [3:0] scls = slot_cls[gl*4 +: 4];
-            wire [7:0] own  = (scls < NC) ? classlane[scls*8 +: 8] : 8'hFF;   // class 15: no owner
+            reg  [7:0] own;                              // CLASSLANE[slot class]; class 15 (and >= NC): no owner
+            integer    cc;
+            always @* begin
+                own = 8'hFF;
+                for (cc = 0; cc < NC; cc = cc + 1)
+                    if (scls == cc) own = classlane[cc*8 +: 8];
+            end
             wire       owner_ok = (own == gl);
             wire       ev = lane_run[gl] & slot_v[gl] & ~divert[gl];
 
@@ -313,12 +319,21 @@ module zs_sched #(
     endgenerate
 
     assign occ = fire_occ[NL];
+    wire [15:0] occx = {{(16-NC){1'b0}}, occ};
 
     // class c is slow-capable and its SLOW bit is set
     function is_slow;
         input integer cl;
         begin
-            is_slow = (cl >= SLOW0) && (cl < SLOW0 + 3) && slow[(cl >= SLOW0 && cl < SLOW0 + 3) ? cl - SLOW0 : 0];
+            is_slow = (cl >= SLOW0) && (cl < SLOW0 + 3) && slow[slow_idx(cl)];
+        end
+    endfunction
+
+    // prescaler index of a slow-capable class (0 for the others, never out of range)
+    function [1:0] slow_idx;
+        input integer cl;
+        begin
+            slow_idx = (cl >= SLOW0 && cl < SLOW0 + 3) ? cl - SLOW0 : 0;
         end
     endfunction
 
@@ -340,11 +355,11 @@ module zs_sched #(
             for (c = 0; c < NC; c = c + 1) begin
                 if (is_slow(c)) begin
                     if (occ[c]) begin
-                        sub[c - SLOW0] <= 8'd1;
+                        sub[slow_idx(c)] <= 8'd1;
                         age[c] <= {AGE_W{1'b0}};
                     end else begin
-                        sub[c - SLOW0] <= sub[c - SLOW0] + 8'd1;
-                        if (sub[c - SLOW0] == 8'hFF && age[c] != AMAX)
+                        sub[slow_idx(c)] <= sub[slow_idx(c)] + 8'd1;
+                        if (sub[slow_idx(c)] == 8'hFF && age[c] != AMAX)
                             age[c] <= age[c] + 1'b1;
                     end
                 end else begin
@@ -353,9 +368,9 @@ module zs_sched #(
             end
             // self flags: every row, enabled or not; set wins over clear
             for (k = 0; k < NR; k = k + 1) begin
-                if (row_ccls[k*4 +: 4] < NC && occ[row_ccls[k*4 +: 4]])
+                if (occx[row_ccls[k*4 +: 4]])           // class 15 never occurs
                     selff[k] <= 1'b1;
-                else if (row_dst[k*4 +: 4] < NC && occ[row_dst[k*4 +: 4]])
+                else if (occx[row_dst[k*4 +: 4]])
                     selff[k] <= 1'b0;
             end
             // per lane: PREV column, age_prev, phase, blocking set
