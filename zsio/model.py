@@ -64,6 +64,13 @@ class Lane:
     crc_out: int = 0
     crc_latched: bool = False
     capr: int = 0
+    # data-memory ports (spec v1.1: one lane read port, one lane write port)
+    txbuf: int = None         # refill byte fetched ahead into the lane (None = empty)
+    xp_set: bool = False      # xp written this cycle: cancel this cycle's refill fetch
+    wbuf: tuple = None        # (address, byte) waiting for the write port
+    stc_half: int = 0         # stc: 1 after the low byte went to wbuf
+    spillover: bool = False   # sticky: a spill found wbuf still full (byte dropped)
+    rep_head_ok: bool = False  # REP: loop-head condition already checked for this pass
     # coder state
     st_run: int = 0
     st_last: int = None
@@ -97,6 +104,8 @@ class Lane:
     irq: int = 0
 
 
+ERR_WHY, ERR_PIN, ERR_SPILL = 1, 2, 4   # sticky ERR bits (host 0x3E5)
+WHY_DEPTH = 4
 CAUSE = {0: 'none', 1: 'band-max', 2: 'before', 3: 'not-owner'}
 
 
@@ -131,6 +140,12 @@ class Chip:
         self.occ_prev = 0
         self.rr = 0
         self.why_fifo = []
+        self.err = 0                    # sticky: ERR_WHY | ERR_PIN | ERR_SPILL
+        self.why_dropped = 0            # saturating 8-bit count of why entries not recorded
+        self.conflict_pin = 0xFF        # first pin two lanes acted on in one cycle
+        self.mailbox = 0
+        self.guard = 0
+        self._pin_prev = None
         self.log = []                   # model-only: every fired event
         self.why = []                   # model-only: why-trace record per fired event (see _why)
         self.faults = []                # model-only: overdue events
@@ -210,6 +225,8 @@ class Chip:
                 L.irq = 0
             if b & 0x80:
                 self.tripped = 0
+            if b & 0x40:
+                self.err, self.why_dropped, self.conflict_pin = 0, 0, 0xFF
         elif a == I.A_CTRL + 4:
             self.mailbox = b
 
@@ -233,6 +250,12 @@ class Chip:
                 out.append(self.lanes[a - I.A_IRQ].irq)
             elif a == I.A_IRQ + 4:
                 out.append(self.tripped)
+            elif a == I.A_IRQ + 5:
+                out.append(self.err)
+            elif a == I.A_IRQ + 6:
+                out.append(self.why_dropped)
+            elif a == I.A_IRQ + 7:
+                out.append(self.conflict_pin)
             elif a == I.A_WHY:
                 e = self.why_fifo.pop(0) if self.why_fifo else (0, 0, ORDER_EMPTY, 0)
                 self._trace_pop = e
@@ -244,7 +267,6 @@ class Chip:
                 out.append(0)
         return bytes(out)
 
-    mailbox = 0
 
     def _sync(self):
         """SYNC: forget edge history and dispatcher history. Every line that is
@@ -274,7 +296,7 @@ class Chip:
         o = {}
         for i in range(8):
             o[f'uio{i}'] = (self.uio_out[i], self.uio_oe[i] and not (self.tripped >> i & 1))
-        irq = any(L.irq for L in self.lanes) or self.tripped != 0
+        irq = any(L.irq for L in self.lanes) or self.tripped != 0 or self.err != 0
         self.uo_out[1] = 1 if irq else 0
         for i in range(8):
             o[f'uo{i}'] = (self.uo_out[i], 1)
@@ -354,11 +376,31 @@ class Chip:
         if fb:
             L.crc ^= cfg['poly'] & mask
 
+    @staticmethod
+    def _ptr(v):
+        """Pointer value: 7 bits, then one conditional subtraction of 96 (spec v1.1)."""
+        v &= 0x7F
+        return v - I.DMEM_BYTES if v >= I.DMEM_BYTES else v
+
+    def _tx_needs_byte(self, L, d):
+        """Would issuing event word d take a new byte into txsr? (refill from txbuf)"""
+        uses_x = d['x'] and d['act'] != I.ACT['note']
+        if not uses_x and d['act'] not in I.TX_ACTS:
+            return False
+        if not uses_x and L.manch_pending is not None:
+            return False
+        if L.st_pending is not None:
+            return False
+        return L.txn > 0 and L.txsr_cnt == 0
+
     def _tx_data_bit(self, L):
         if L.txn > 0:
             if L.txsr_cnt == 0:
-                L.txsr = self.dmem[L.xp]
-                L.xp = (L.xp + 1) % I.DMEM_BYTES
+                # refill from the prefetched byte (the sequencer never issues without it)
+                L.txsr = L.txbuf if L.txbuf is not None else 0
+                if L.txbuf is None:
+                    L.underrun = True
+                L.txbuf = None
                 L.txsr_cnt = 8
             if L.coder & I.CODER_LSB:
                 bit = L.txsr & 1
@@ -477,8 +519,12 @@ class Chip:
             L.rxsr_cnt += 1
             L.rxn -= 1
             if L.rxsr_cnt == 8:
-                self.dmem[L.yp] = L.rxsr
-                L.yp = (L.yp + 1) % I.DMEM_BYTES
+                if L.wbuf is None:                   # spill through the lane write buffer
+                    L.wbuf = (L.yp, L.rxsr)
+                else:
+                    L.spillover = True               # never silent: sticky flag, byte dropped
+                    self.err |= ERR_SPILL
+                L.yp = self._ptr(L.yp + 1)
                 L.rxsr_cnt = 0
 
     def _coder_reset(self, L):
@@ -666,10 +712,11 @@ class Chip:
             if reg == 0:
                 L.x = v & 0xFF
             elif reg == 1:
-                L.xp = v % I.DMEM_BYTES
+                L.xp = self._ptr(v)
                 L.txsr_cnt = 0
+                L.txbuf, L.xp_set = None, True
             elif reg == 2:
-                L.yp = v % I.DMEM_BYTES
+                L.yp = self._ptr(v)
             elif reg == 3:
                 L.coder = v
                 self._coder_reset(L)
@@ -691,10 +738,11 @@ class Chip:
             elif s == 2:
                 L.rxn = ((L.rxsr & 15) << 3) + v
             elif s == 3:
-                L.xp = (v + (L.rxsr & 15)) % I.DMEM_BYTES
+                L.xp = self._ptr(v + (L.rxsr & 15))
                 L.txsr_cnt = 0
+                L.txbuf, L.xp_set = None, True
             elif s == 4:
-                L.yp = (v + (L.rxsr & 15)) % I.DMEM_BYTES
+                L.yp = self._ptr(v + (L.rxsr & 15))
             elif s == 5:
                 cfg = self.lanecfg[L.idx]
                 L.crc = ((1 << cfg['width']) - 1) if cfg['init1'] else 0
@@ -714,16 +762,21 @@ class Chip:
                             self.rows[r]['hi'] = L.capr
                     else:
                         self.rows[r]['lo'] = L.capr
-            elif s == 10:
-                self.dmem[L.yp] = L.capr & 0xFF
-                L.yp = (L.yp + 1) % I.DMEM_BYTES
-                self.dmem[L.yp] = L.capr >> 8
-                L.yp = (L.yp + 1) % I.DMEM_BYTES
+            elif s == 10:                            # stc: two bytes through wbuf, 2 steps
+                if L.wbuf is not None:
+                    return False
+                L.wbuf = (L.yp, (L.capr >> 8) if L.stc_half else (L.capr & 0xFF))
+                L.yp = self._ptr(L.yp + 1)
+                L.stc_half ^= 1
+                if L.stc_half:
+                    return False                     # instruction stays until the high byte is queued
             elif s == 11:
                 L.rxsr, L.rxsr_cnt = 0, 0
-            elif s == 12:
-                self.dmem[L.yp] = L.rxsr
-                L.yp = (L.yp + 1) % I.DMEM_BYTES
+            elif s == 12:                            # strx
+                if L.wbuf is not None:
+                    return False
+                L.wbuf = (L.yp, L.rxsr)
+                L.yp = self._ptr(L.yp + 1)
             elif s == 13:
                 L.x = L.rxsr
             elif s == 14:
@@ -742,6 +795,13 @@ class Chip:
     def step(self, pads):
         """Advance one cycle. `pads`: dict pin_name -> 0/1 (resolved values in this cycle)."""
         n = self.cycle
+        # 0. data-memory port grants from start-of-cycle state (lowest lane first)
+        rd = next((L for L in self.lanes if L.running and not L.parked and L.txbuf is None
+                   and L.txn > L.txsr_cnt), None)
+        rd_val = self.dmem[rd.xp] if rd else None
+        wr = next((L for L in self.lanes if L.wbuf is not None), None)
+        for L in self.lanes:
+            L.xp_set = False
         # 1. detectors (from synchronizer history = pad(n-2), pad(n-3), pad(n-4))
         occ = 0
         for i, D in enumerate(self.det):
@@ -798,9 +858,19 @@ class Chip:
                 L.prev_blocking = blocking
                 L.slot.first = False
 
-        # 3. apply fires
-        for li, (ev, bind, pacing) in fired.items():
+        # 3. apply fires (lane order: on a pin two lanes act on, the highest lane wins)
+        acted = {}
+        why_pushed = False
+        for li, (ev, bind, pacing) in sorted(fired.items()):
             L = self.lanes[li]
+            if ev.act not in (I.ACT['smp'], I.ACT['note']):
+                pins = [ev.pin] + ([ev.pin + 1] if self.lanecfg[li]['pair'] and ev.pin + 1 <= 23 else [])
+                for p in pins:
+                    if p in acted:
+                        self.err |= ERR_PIN
+                        if self.conflict_pin == 0xFF:
+                            self.conflict_pin = p
+                    acted[p] = li
             self._act(L, ev)
             occ |= 1 << ev.cls
             if pacing is not None:
@@ -810,8 +880,13 @@ class Chip:
             self.log.append((n, li, ev.cls, ev.act, ev.pin, ev.sym, bind))
             self.why.append(self._why(n, L, ev, bind, pacing))
             L.last_bind = I.ORDER if bind is None else bind
-            if ev.why and len(self.why_fifo) < 8:
-                self.why_fifo.append((n & 0xFFFF, li, bind, ev.cls))
+            if ev.why:                                # one push per cycle; never silent on loss
+                if not why_pushed and len(self.why_fifo) < WHY_DEPTH:
+                    self.why_fifo.append((n & 0xFFFF, li, I.ORDER if bind is None else bind, ev.cls))
+                    why_pushed = True
+                else:
+                    self.err |= ERR_WHY
+                    self.why_dropped = min(255, self.why_dropped + 1)
             L.slot = None
 
         # 4. sequencer: issue / execute, then fetch
@@ -820,10 +895,15 @@ class Chip:
                 continue
             if L.rep_active:
                 if L.slot is None:
-                    if L.rep_idx == 0 and L.rep_iters > 0 and self._rep_done(L):
-                        L.rep_active = False
-                    else:
-                        self._issue(L, L.loopbuf[L.rep_idx])
+                    if L.rep_idx == 0 and L.rep_iters > 0 and not L.rep_head_ok:
+                        if self._rep_done(L):
+                            L.rep_active = False
+                            continue
+                        L.rep_head_ok = True
+                    w = L.loopbuf[L.rep_idx]
+                    if not self._tx_needs_byte(L, I.decode(w)) or L.txbuf is not None:
+                        self._issue(L, w)
+                        L.rep_head_ok = False
                         L.rep_idx += 1
                         if L.rep_idx == L.rep_n:
                             L.rep_idx = 0
@@ -833,7 +913,7 @@ class Chip:
                 continue
             d = I.decode(L.buf)
             if d['op'] == 'ev':
-                if L.slot is None:
+                if L.slot is None and (not self._tx_needs_byte(L, d) or L.txbuf is not None):
                     self._issue(L, L.buf)
                     if L.rep_loading:
                         L.loopbuf.append(L.buf)
@@ -845,8 +925,8 @@ class Chip:
                 self._exec(L, d)
                 L.buf = None
             elif L._slot_empty_at_start and L.slot is None:
-                self._exec(L, d)
-                L.buf = None
+                if self._exec(L, d) is not False:
+                    L.buf = None
         # fetch: one shared program-memory port, round-robin
         for k in range(I.N_LANES):
             li = (self.rr + k) % I.N_LANES
@@ -856,6 +936,15 @@ class Chip:
                 L.pc = (L.pc + 1) % I.PMEM_WORDS
                 self.rr = (li + 1) % I.N_LANES
                 break
+
+        # 4b. data-memory ports: one lane write, one lane refill read (data read at cycle start)
+        if wr is not None:
+            a, b = wr.wbuf
+            self.dmem[a] = b
+            wr.wbuf = None
+        if rd is not None and rd.running and not rd.xp_set and rd.txbuf is None:
+            rd.txbuf = rd_val
+            rd.xp = self._ptr(rd.xp + 1)
 
         # 5. contention guard (Sonar): released after 3 stable cycles of mismatch
         for i in range(8):
