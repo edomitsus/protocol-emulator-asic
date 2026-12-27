@@ -9,8 +9,8 @@
 .include "tables/i2c_ctrl_classes.tbl" S= L=0          ; classes 0..5
 .include "tables/i2c_bus.tbl" B=                       ; classes 6..8 (shared bus inputs)
 .include "tables/i2c_ctrl_classes.tbl" S=_B L=1        ; classes 9..14
-.include "tables/i2c_ctrl.tbl" S= B= M=SM
-.include "tables/i2c_ctrl.tbl" S=_B B= M=FM
+.include "tables/i2c_ctrl_sync.tbl" S= B= M=SM
+.include "tables/i2c_ctrl_sync.tbl" S=_B B= M=FM
 .lane 0 start=main
 .lane 1 start=main cbase=9 pbase=2       ; lane 1 drives uio2/uio3, wired to the same bus
 .dmem 0: 0xA0, 0x10, 0x3C

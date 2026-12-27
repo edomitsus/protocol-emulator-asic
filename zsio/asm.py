@@ -293,7 +293,7 @@ class Assembler:
         if kind not in I.KIND:
             raise AsmError(f'row kind must be one of {list(I.KIND)}')
         # the row's trailing comment is its clause tag: printed in why-traces next to the row
-        self.rows.append(dict(label=label or f'{dst}.{kind}.{len(self.rows)}', dst=dst, kind=kind, kv=kv,
+        self.rows.append(dict(label=label, dst=dst, kind=kind, kv=kv,
                               where=where, clause=getattr(self, '_comment', '')))
 
     def statement(self, line, where):
@@ -324,6 +324,9 @@ class Assembler:
         if len(self.rows) > I.N_ROWS:
             raise AsmError(f'{len(self.rows)} rows, hardware has {I.N_ROWS}')
         for i, r in enumerate(self.rows):
+            if r['label'] is None:
+                r['tmp_label'] = True
+                r['label'] = f"{r['dst']}.{r['kind']}.src{i}"
             kv = r['kv']
             dst = self._cls(r['dst'])
             if self._is_input(dst):
@@ -378,10 +381,22 @@ class Assembler:
                 raise AsmError(f"{r['where']}: empty band after latency conversion (lo={lo}, hi={hi})")
             if lo > 0xFFFE or (hi is not None and hi > 0xFFFE):
                 raise AsmError(f"{r['where']}: time exceeds 16-bit age range (1.6 ms)")
-            out.append(I.enc_row(dst, ref, cond_n, since, mode, k, frac, lo, I.HI_NONE if hi is None else hi))
+            r['enc'] = dict(dst=dst, ref=ref, cond=cond_n, lo=lo, hi=hi, frac=frac)
+            r['bytes'] = I.enc_row(dst, ref, cond_n, since, mode, k, frac, lo, I.HI_NONE if hi is None else hi)
+        # Only rows 0..N_HIROWS-1 have a maximum and a fraction in hardware. Place the rows that
+        # need them first, keeping source order within each group (row number = priority).
+        hi_rows = [r for r in self.rows if r['enc']['hi'] is not None or r['enc']['frac']]
+        if len(hi_rows) > I.N_HIROWS:
+            raise AsmError(f'{len(hi_rows)} rows need a maximum or a fraction; hardware has {I.N_HIROWS} such rows')
+        self.rows = hi_rows + [r for r in self.rows if not (r['enc']['hi'] is not None or r['enc']['frac'])]
+        for i, r in enumerate(self.rows):
+            if r.pop('tmp_label', False):
+                r['label'] = f"{r['dst']}.{r['kind']}.{i}"
+            if r['label'] in self.row_labels:
+                raise AsmError(f"duplicate row label {r['label']}")
+            out.append(r['bytes'])
             names[i] = r['label']
             self.row_labels[r['label']] = i
-            r['enc'] = dict(dst=dst, ref=ref, cond=cond_n, lo=lo, hi=hi, frac=frac)
         return out, names
 
     # ---------------------------------------------------------------- code generation
@@ -406,6 +421,47 @@ class Assembler:
             raise AsmError(f'program is {len(words)} words, program memory has {I.PMEM_WORDS}')
         self._check_rep(words)
         return words
+
+    def _reach(self, words, start):
+        seen, todo = set(), [start]
+        while todo:
+            pc = todo.pop()
+            if pc in seen or not 0 <= pc < len(words):
+                continue
+            seen.add(pc)
+            d = I.decode(words[pc])
+            o = d['op']
+            if o == 'jmp':
+                todo.append(d['addr'])
+            elif o in ('br', 'djnz', 'watch'):
+                todo += [pc + 1, d['addr']]
+            elif o == 'sys' and d['sub'] == I.SYS['halt']:
+                pass
+            else:
+                todo.append(pc + 1)
+        return seen
+
+    def _check_lanes(self, words, classlane):
+        """Every event a lane can reach must use a class that lane owns (CLASSLANE), never
+        class 15; pair-mode partners must be drivable pins."""
+        for n, L in self.lanes.items():
+            if L['start'] is None:
+                continue
+            for pc in sorted(self._reach(words, self.labels[L['start']])):
+                d = I.decode(words[pc])
+                if d['op'] != 'ev':
+                    continue
+                where = self.code[pc][0]
+                c0 = (d['cls'] + L['cbase']) & 15
+                cl = [c0, c0 | 1] if d['x'] and d['act'] != I.ACT['note'] else [c0]
+                for c in cl:
+                    if c == I.PREV or classlane[c] != n:
+                        raise AsmError(f'{where}: lane {n} issues class {c}, which it does not own '
+                                       f'(CLASSLANE[{c}] = {classlane[c]:#x})')
+                if L['pair'] and d['act'] not in (I.ACT['smp'], I.ACT['note']):
+                    q = ((d['pin'] + L['pbase']) % 24) + 1
+                    if q > 23 or not I.is_drivable(q):
+                        raise AsmError(f'{where}: pair mode partner pin {q} of lane {n} is not drivable')
 
     def _check_rep(self, words):
         for pc, w in enumerate(words):
@@ -519,8 +575,8 @@ class Assembler:
 
     # ---------------------------------------------------------------- image
     def image(self):
+        rows, rownames = self.build_rows()       # first: row placement decides roww operands
         words = self.gen()
-        rows, rownames = self.build_rows()
         writes = []
         writes.append([I.A_PINSET, bytes(self.idle).hex()])
         pm = b''.join(w.to_bytes(2, 'little') for w in words)
@@ -546,7 +602,10 @@ class Assembler:
         cl = bytearray([0xFF] * 16)
         for name, c in self.classes.items():
             if c['lane'] is not None:
+                if c['num'] == I.PREV:
+                    raise AsmError(f'class {name}: class 15 is reserved (PREV)')
                 cl[c['num']] = c['lane']
+        self._check_lanes(words, cl)
         writes.append([I.A_CLASSLANE, bytes(cl).hex()])
         run = 0
         for n, L in self.lanes.items():

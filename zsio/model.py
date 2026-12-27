@@ -97,7 +97,7 @@ class Lane:
     irq: int = 0
 
 
-CAUSE = {0: 'none', 1: 'band-max', 2: 'before'}
+CAUSE = {0: 'none', 1: 'band-max', 2: 'before', 3: 'not-owner'}
 
 
 class Chip:
@@ -154,6 +154,8 @@ class Chip:
             raw = bytearray(self._row_bytes(r))
             raw[o] = b
             self.rows[r] = I.dec_row(bytes(raw))
+            if r >= I.N_HIROWS:                     # no hi / frac storage in rows 8..19
+                self.rows[r]['hi'], self.rows[r]['frac'] = I.HI_NONE, 0
         elif I.A_DET <= a < I.A_DET + 4 * I.N_DET:
             d, o = divmod(a - I.A_DET, 4)
             raw = bytearray(I.enc_det(**{k: v for k, v in self.det[d].items()}))
@@ -497,6 +499,10 @@ class Chip:
     def _age(self, L, ref):
         return L.age_prev if ref == I.PREV else self.ages[ref]
 
+    def _owner(self, cls):
+        """CLASSLANE lookup; class 15 is never owned."""
+        return 0xFF if cls == I.PREV else self.class_lane[cls]
+
     def _evaluate(self, L):
         """Return (fire, overdue, binding_row, pacing_row, cause, cause_row)."""
         ev = L.slot
@@ -704,7 +710,8 @@ class Chip:
                 r = v & 31
                 if r < I.N_ROWS:
                     if v & 32:
-                        self.rows[r]['hi'] = L.capr
+                        if r < I.N_HIROWS:
+                            self.rows[r]['hi'] = L.capr
                     else:
                         self.rows[r]['lo'] = L.capr
             elif s == 10:
@@ -774,7 +781,11 @@ class Chip:
                 continue
             if L.slot is None:
                 continue
-            fire, overdue, bind, pacing, blocking = self._evaluate(L)
+            if self._owner(L.slot.cls) != L.idx:
+                overdue = (3, I.ORDER)          # class not owned by this lane (or class 15): never fires
+                fire = False
+            else:
+                fire, overdue, bind, pacing, blocking = self._evaluate(L)
             if overdue is not None:
                 L.parked = True
                 L.cause, L.cause_row, L.cause_cls = overdue[0], overdue[1], L.slot.cls

@@ -8,7 +8,8 @@ the same tables; if they disagree, this file plus the model win and the doc is a
 N_LANES = 4
 N_CLASSES = 16          # 0..14 real classes; 15 is the reserved reference PREV
 PREV = 15
-N_ROWS = 24
+N_ROWS = 20
+N_HIROWS = 8            # rows 0..7 also have a maximum (hi) and a fraction; rows 8..19 do not
 N_DET = 8
 PMEM_WORDS = 128
 DMEM_BYTES = 96
@@ -157,7 +158,7 @@ def disasm(w):
 
 # ---------------------------------------------------------------- host address map (byte addresses)
 A_PMEM = 0x000      # 128 words, little-endian
-A_ROWS = 0x100      # 24 rows x 8 bytes
+A_ROWS = 0x100      # 20 rows x 8 bytes (rows 8..19: hi and frac fields ignored)
 A_DET = 0x1C0       # 8 detectors x 4 bytes
 A_DMEM = 0x200      # 96 bytes
 A_LANE = 0x300      # 4 lanes x 16 bytes
