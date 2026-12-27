@@ -29,7 +29,7 @@ from . import isa as I
 
 CYC_NS = 25.0
 UNITS = {'ns': 1 / CYC_NS, 'us': 1000 / CYC_NS, 'ms': 1e6 / CYC_NS, 'cyc': 1.0, 's': 1e9 / CYC_NS}
-PAD_OFF = {'out': 1, 'mark': 1, 'smp': -2, 'in': -2, 'inf': -4}
+PAD_OFF = {'out': 1, 'mark': 1, 'smp': -3, 'in': -2, 'inf': -4}
 
 
 class AsmError(Exception):
@@ -264,6 +264,8 @@ class Assembler:
         toks = _split(rest)
         dst, kind = toks[0], toks[1].lower()
         kv, flags = _kv(toks[2:])
+        for f in flags:
+            kv[f.lower()] = '1'
         if kind not in I.KIND:
             raise AsmError(f'row kind must be one of {list(I.KIND)}')
         self.rows.append(dict(label=label or f'{dst}.{kind}.{len(self.rows)}', dst=dst, kind=kind, kv=kv,
@@ -331,7 +333,7 @@ class Assembler:
             else:
                 lo = math.ceil(lo_c - delta - 1e-9)
                 hi = math.floor(hi_c - delta + 1e-9) if hi_c is not None else None
-                if k == 0 and foreign:
+                if k == 0 and foreign and 'exact' not in kv:
                     lo += self.margin
                     if hi is not None:
                         hi -= self.margin

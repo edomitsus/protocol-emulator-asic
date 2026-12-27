@@ -321,7 +321,7 @@ class Chip:
                 self._drive(p, 0, 1)
             L.last_sym = s
         elif a == I.ACT['smp']:
-            self._rx(L, self.s2(p) if p in self.sync else 0)
+            self._rx(L, self.sync[p][2] if p in self.sync else 0)   # s3: aligned with edges seen last cycle
         elif a == I.ACT['mark']:
             if ev.x:
                 L.capr = L.age_prev     # STAMP
