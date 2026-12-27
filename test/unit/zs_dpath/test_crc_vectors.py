@@ -302,3 +302,29 @@ async def test_coder_vectors(dut, name):
         syms = await transmit(dut, 0)
         bits = [(b >> i) & 1 for b in payload for i in (range(8) if lsb else range(7, -1, -1))]
         assert dec(syms) == bits, f'{name} {payload.hex()}: decoded bits differ'
+
+
+@cocotb.test()
+async def test_capture_compare(dut):
+    """capset / cadd / cmpc against isa.md: gt = capr > 4 * imm, including the equality boundary
+    (no model program hits capr == 4 * imm exactly)."""
+    await start_clean(dut)
+    dut.run_l.value = 1
+    await FallingEdge(dut.clk)
+    dut.run_l.value = 0
+    rng = random.Random(7)
+    cases = [(4 * k + d, k) for k in (0, 1, 63, 64, 255) for d in (-1, 0, 1) if 0 <= 4 * k + d] + \
+            [(rng.randrange(1024), rng.randrange(256)) for _ in range(20)]
+    for capr, imm in cases:
+        await op(dut, 0, w_data('capset', min(capr, 255)))
+        left = capr - min(capr, 255)
+        while left:
+            step = min(left, 255)
+            await op(dut, 0, w_data('cadd', step))
+            left -= step
+        assert int(dut.u_dp0.capr.value) == capr
+        got_capr = int(dut.u_dp0.capr.value)
+        await op(dut, 0, w_data('cmpc', imm))
+        await Timer(1, unit='ns')
+        gt = (int(dut.flags.value) >> 7) & 1
+        assert gt == int(got_capr > 4 * imm), f'capr={got_capr} imm={imm}: gt={gt}'

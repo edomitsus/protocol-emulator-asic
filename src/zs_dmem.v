@@ -48,7 +48,7 @@ module zs_dmem #(
   wire [NL-1:0] wr_first = wr_req & ~(wr_req - {{(NL-1){1'b0}}, 1'b1});
 
   // host window decode
-  wire [9:0] rb_off  = rb_addr - 10'h200;
+  wire [6:0] rb_off  = rb_addr[6:0];               // offset in the window (0x200 is 128-aligned)
   wire       rb_hit  = (rb_addr >= 10'h200) && (rb_addr < 10'h200 + DMB);
   wire       h_new   = rb_we && rb_hit;
 
@@ -59,7 +59,7 @@ module zs_dmem #(
   wire       lanes_w  = |wr_req;
   wire       force_h  = hp_v && h_new;                 // second host write while one waits
   wire       h_commit = (hp_v || h_new) && (!lanes_w || force_h);
-  wire [6:0] hc_a     = hp_v ? hp_a : rb_off[6:0];
+  wire [6:0] hc_a     = hp_v ? hp_a : rb_off;
   wire [7:0] hc_d     = hp_v ? hp_d : rb_wdata;
 
   assign rd_gnt = rd_first;
@@ -84,8 +84,8 @@ module zs_dmem #(
     rd_data = (ra < DMB) ? mem[ra] : 8'd0;
   end
 
-  wire [7:0] h_raw = (rb_off[6:0] < DMB) ? mem[rb_off[6:0]] : 8'd0;
-  assign rb_rdata  = !rb_hit ? 8'd0 : (hp_v && hp_a == rb_off[6:0]) ? hp_d : h_raw;
+  wire [7:0] h_raw = (rb_off < DMB) ? mem[rb_off] : 8'd0;
+  assign rb_rdata  = !rb_hit ? 8'd0 : (hp_v && hp_a == rb_off) ? hp_d : h_raw;
   assign host_wpend = hp_v;
 
   // memory writes (no reset: configuration)
@@ -105,7 +105,7 @@ module zs_dmem #(
       hp_d <= 8'd0;
     end else if (h_new && (hp_v || lanes_w)) begin   // keep the new one waiting
       hp_v <= 1'b1;
-      hp_a <= rb_off[6:0];
+      hp_a <= rb_off;
       hp_d <= rb_wdata;
     end else if (h_commit) begin
       hp_v <= 1'b0;

@@ -34,7 +34,9 @@ module zs_dpath #(
     input  wire        smp_bit,     // s3[pin] of a sample event
     input  wire [15:0] age_prev,    // start-of-cycle age_prev (STAMP)
     // issue (step 4): candidate event word (prefetch buffer or REP loop buffer) and strobe
+    /* verilator lint_off UNUSEDSIGNAL */      // only act [10:8] and x [2] are needed
     input  wire [15:0] cand_word,
+    /* verilator lint_on UNUSEDSIGNAL */
     input  wire        iss,
     output wire        need_byte,   // issuing cand_word would refill txsr from txbuf
     output reg         txbuf_v,     // start-of-cycle: the prefetched transmit byte is present
@@ -104,8 +106,8 @@ module zs_dpath #(
   reg         cf_init1, cf_xor1;
   assign crc_cfg_own = {cf_res, cf_xor1, cf_init1, cf_wm1, cf_poly};
 
-  wire [9:0] cf_base = 10'h300 + 10'd16 * LANE;
-  wire       cf_hit  = rb_we && (rb_addr[9:4] == cf_base[9:4]);
+  localparam [5:0] CF_ROW = 6'h30 + LANE;          // 16-byte row of this lane's configuration
+  wire       cf_hit  = rb_we && (rb_addr[9:4] == CF_ROW);
   always @(posedge clk) begin
     if (cf_hit) begin
       case (rb_addr[3:0])
@@ -124,6 +126,8 @@ module zs_dpath #(
     end
   end
 
+  // Partial use of the 71-bit configuration vectors and of 9-bit pointer sums is by design.
+  /* verilator lint_off UNUSEDSIGNAL */
   // ------------------------------------------------------------------ helpers
   function [6:0] ptr;            // 7 bits, then one conditional subtraction of 96
     input [8:0] v;
@@ -186,11 +190,28 @@ module zs_dpath #(
   reg         n_rx_last_v, n_rx_last, n_rx_expect;
   reg         n_nrzi, n_nrzi_rx, n_mp_v, n_mp_b, n_last_sym;
   reg         n_lastbit, n_arblost, n_eq, n_gt, n_stufferr, n_underrun;
+  // after block A (receive)
+  reg  [8:0]  r_coder, r_crcskip;
+  reg  [3:0]  r_ctrl;
+  reg  [10:0] r_txn, r_rxn;
+  reg  [6:0]  r_xp, r_yp;
+  reg  [7:0]  r_txsr, r_rxsr, r_txbuf, r_wbuf_d;
+  reg  [3:0]  r_txsr_cnt, r_rxsr_cnt, r_st_run, r_rx_run;
+  reg  [31:0] r_crc, r_crc_out;
+  reg  [5:0]  r_crc_rem;
+  reg         r_crc_latched, r_crcalt;
+  reg  [15:0] r_capr;
+  reg         r_txbuf_v, r_wbuf_v, r_stc_half;
+  reg  [6:0]  r_wbuf_a;
+  reg         r_st_last_v, r_st_last, r_sp_v, r_sp_b;
+  reg         r_rx_last_v, r_rx_last, r_rx_expect;
+  reg         r_nrzi, r_nrzi_rx, r_mp_v, r_mp_b, r_last_sym;
+  reg         r_lastbit, r_arblost, r_eq, r_gt, r_stufferr, r_underrun;
   // strobes / combinational outputs
   reg         s_sym, s_xbit, s_spill_err, s_xp_set;
   reg         s_txdone_nx, s_rxdone_nx, s_arb_nx;
   // temporaries
-  reg         d, b, lb, dbit, skip_rx;
+  reg         rd, r_skip, b, lb, dbit;
   reg  [70:0] ecfg;
   reg  [3:0]  sub;
   reg  [7:0]  imm;
@@ -211,6 +232,27 @@ module zs_dpath #(
             n_crc = ((n_crc << 1) & m) ^ (c[31:0] & m);
           else
             n_crc = (n_crc << 1) & m;
+        end
+      end
+    end
+  endtask
+
+  // same, on the block A variables: uses the CRC profile selected by the current r_crcalt
+  task crc_feed_r;
+    input bit_in;
+    reg   [31:0] m;
+    reg   [70:0] c;
+    begin
+      if (r_ctrl[K_CRCEN]) begin
+        if (r_crcskip != 9'd0) begin
+          r_crcskip = r_crcskip - 9'd1;
+        end else begin
+          c = r_crcalt ? crc_cfg_alt : crc_cfg_own;
+          m = wmask(c[36:32]);
+          if (bit_in ^ r_crc[c[36:32]])
+            r_crc = ((r_crc << 1) & m) ^ (c[31:0] & m);
+          else
+            r_crc = (r_crc << 1) & m;
         end
       end
     end
@@ -309,87 +351,139 @@ module zs_dpath #(
     end
   endtask
 
+  // ---- block A, step 3: receive processing of this cycle's fire. Never reads iss/op_v, so the
+  // next-state flags for the REP head check (txdone_nx, rxdone_nx, arb_nx) have no path from iss.
   always @* begin
     // ---- defaults: hold
-    n_coder = coder;  n_ctrl = ctrl;  n_crcskip = crcskip;
-    n_txn = txn;  n_rxn = rxn;  n_xp = xp;  n_yp = yp;
-    n_txsr = txsr;  n_txsr_cnt = txsr_cnt;  n_rxsr = rxsr;  n_rxsr_cnt = rxsr_cnt;
-    n_crc = crc;  n_crc_out = crc_out;  n_crc_rem = crc_rem;  n_crc_latched = crc_latched;
-    n_crcalt = crcalt;  n_capr = capr;
-    n_txbuf_v = txbuf_v;  n_txbuf = txbuf;
-    n_wbuf_v = wbuf_v;  n_wbuf_a = wbuf_a;  n_wbuf_d = wbuf_d;  n_stc_half = stc_half;
-    n_st_run = st_run;  n_st_last_v = st_last_v;  n_st_last = st_last;  n_sp_v = sp_v;  n_sp_b = sp_b;
-    n_rx_run = rx_run;  n_rx_last_v = rx_last_v;  n_rx_last = rx_last;  n_rx_expect = rx_expect;
-    n_nrzi = nrzi;  n_nrzi_rx = nrzi_rx;  n_mp_v = mp_v;  n_mp_b = mp_b;  n_last_sym = last_sym;
-    n_lastbit = lastbit;  n_arblost = arblost;  n_eq = eq;  n_gt = gt;
-    n_stufferr = stufferr;  n_underrun = underrun;
-    s_sym = 1'b0;  s_xbit = 1'b0;  s_spill_err = 1'b0;  s_xp_set = 1'b0;
-    d = 1'b0;  b = 1'b0;  lb = 1'b0;  dbit = 1'b0;  skip_rx = 1'b0;
-    ecfg = 71'd0;  sub = 4'd0;  imm = 8'd0;
+    r_coder = coder;  r_ctrl = ctrl;  r_crcskip = crcskip;
+    r_txn = txn;  r_rxn = rxn;  r_xp = xp;  r_yp = yp;
+    r_txsr = txsr;  r_txsr_cnt = txsr_cnt;  r_rxsr = rxsr;  r_rxsr_cnt = rxsr_cnt;
+    r_crc = crc;  r_crc_out = crc_out;  r_crc_rem = crc_rem;  r_crc_latched = crc_latched;
+    r_crcalt = crcalt;  r_capr = capr;
+    r_txbuf_v = txbuf_v;  r_txbuf = txbuf;
+    r_wbuf_v = wbuf_v;  r_wbuf_a = wbuf_a;  r_wbuf_d = wbuf_d;  r_stc_half = stc_half;
+    r_st_run = st_run;  r_st_last_v = st_last_v;  r_st_last = st_last;  r_sp_v = sp_v;  r_sp_b = sp_b;
+    r_rx_run = rx_run;  r_rx_last_v = rx_last_v;  r_rx_last = rx_last;  r_rx_expect = rx_expect;
+    r_nrzi = nrzi;  r_nrzi_rx = nrzi_rx;  r_mp_v = mp_v;  r_mp_b = mp_b;  r_last_sym = last_sym;
+    r_lastbit = lastbit;  r_arblost = arblost;  r_eq = eq;  r_gt = gt;
+    r_stufferr = stufferr;  r_underrun = underrun;
+    s_spill_err = 1'b0;
+    rd = 1'b0;  r_skip = 1'b0;
 
     // ---- step 3: the fired event of this lane
     if (fire) begin
-      if (ev_act == ACT_SYM || ev_act == ACT_SYMOD) n_last_sym = ev_sym;
-      if (ev_act == ACT_NOTE && ev_x) n_capr = age_prev;        // STAMP
+      if (ev_act == ACT_SYM || ev_act == ACT_SYMOD) r_last_sym = ev_sym;
+      if (ev_act == ACT_NOTE && ev_x) r_capr = age_prev;        // STAMP
       if (ev_act == ACT_SMP) begin                                 // model `_rx`
-        n_lastbit = smp_bit;
-        if (n_ctrl[K_ARB] && last_sym && !smp_bit) n_arblost = 1'b1;
-        d = smp_bit;
-        if (n_coder[C_NRZI]) begin
-          d = (smp_bit == n_nrzi_rx);
-          n_nrzi_rx = smp_bit;
+        r_lastbit = smp_bit;
+        if (r_ctrl[K_ARB] && last_sym && !smp_bit) r_arblost = 1'b1;
+        rd = smp_bit;
+        if (r_coder[C_NRZI]) begin
+          rd = (smp_bit == r_nrzi_rx);
+          r_nrzi_rx = smp_bit;
         end
-        if (n_coder[C_STUFF]) begin
-          if (n_rx_expect) begin                                   // this sample is a stuff bit
-            n_rx_expect = 1'b0;
-            skip_rx = 1'b1;
-            if (n_coder[C_ONES]) begin
-              if (d) n_stufferr = 1'b1;
-              n_rx_run = 4'd0;
+        if (r_coder[C_STUFF]) begin
+          if (r_rx_expect) begin                                   // this sample is a stuff bit
+            r_rx_expect = 1'b0;
+            r_skip = 1'b1;
+            if (r_coder[C_ONES]) begin
+              if (rd) r_stufferr = 1'b1;
+              r_rx_run = 4'd0;
             end else begin
-              if (n_rx_last_v && d == n_rx_last) n_stufferr = 1'b1;
-              n_rx_last_v = 1'b1;
-              n_rx_last   = d;
-              n_rx_run    = 4'd1;
+              if (r_rx_last_v && rd == r_rx_last) r_stufferr = 1'b1;
+              r_rx_last_v = 1'b1;
+              r_rx_last   = rd;
+              r_rx_run    = 4'd1;
             end
           end else begin
-            if (n_coder[C_ONES]) begin
-              n_rx_run = d ? n_rx_run + 4'd1 : 4'd0;
-            end else if (n_rx_last_v && d == n_rx_last) begin
-              n_rx_run = n_rx_run + 4'd1;
+            if (r_coder[C_ONES]) begin
+              r_rx_run = rd ? r_rx_run + 4'd1 : 4'd0;
+            end else if (r_rx_last_v && rd == r_rx_last) begin
+              r_rx_run = r_rx_run + 4'd1;
             end else begin
-              n_rx_last_v = 1'b1;
-              n_rx_last   = d;
-              n_rx_run    = 4'd1;
+              r_rx_last_v = 1'b1;
+              r_rx_last   = rd;
+              r_rx_run    = 4'd1;
             end
-            if (n_rx_run == {1'b0, kstuff} + 4'd1) n_rx_expect = 1'b1;
+            if (r_rx_run == {1'b0, kstuff} + 4'd1) r_rx_expect = 1'b1;
           end
         end
-        if (!skip_rx) begin
-          if (n_ctrl[K_CRCRX]) crc_feed(d);
-          if (n_rxn != 11'd0) begin
-            if (n_coder[C_LSB]) n_rxsr = {d, n_rxsr[7:1]};
-            else                n_rxsr = {n_rxsr[6:0], d};
-            n_rxsr_cnt = n_rxsr_cnt + 4'd1;
-            n_rxn      = n_rxn - 11'd1;
-            if (n_rxsr_cnt == 4'd8) begin                          // spill through the write buffer
-              if (!n_wbuf_v) begin
-                n_wbuf_v = 1'b1;
-                n_wbuf_a = n_yp;
-                n_wbuf_d = n_rxsr;
+        if (!r_skip) begin
+          if (r_ctrl[K_CRCRX]) crc_feed_r(rd);
+          if (r_rxn != 11'd0) begin
+            if (r_coder[C_LSB]) r_rxsr = {rd, r_rxsr[7:1]};
+            else                r_rxsr = {r_rxsr[6:0], rd};
+            r_rxsr_cnt = r_rxsr_cnt + 4'd1;
+            r_rxn      = r_rxn - 11'd1;
+            if (r_rxsr_cnt == 4'd8) begin                          // spill through the write buffer
+              if (!r_wbuf_v) begin
+                r_wbuf_v = 1'b1;
+                r_wbuf_a = r_yp;
+                r_wbuf_d = r_rxsr;
               end else begin
                 s_spill_err = 1'b1;
               end
-              n_yp = ptr({2'b00, n_yp} + 9'd1);
-              n_rxsr_cnt = 4'd0;
+              r_yp = ptr({2'b00, r_yp} + 9'd1);
+              r_rxsr_cnt = 4'd0;
             end
           end
         end
       end
     end
-    s_txdone_nx = (n_txn == 11'd0) && (n_crc_rem == 6'd0) && !n_sp_v && !n_mp_v;
-    s_rxdone_nx = (n_rxn == 11'd0);
-    s_arb_nx    = n_arblost;
+    s_txdone_nx = (r_txn == 11'd0) && (r_crc_rem == 6'd0) && !r_sp_v && !r_mp_v;
+    s_rxdone_nx = (r_rxn == 11'd0);
+    s_arb_nx    = r_arblost;
+
+  end
+
+  // ---- block B, steps 4 and 4b: issue, execute, data-memory ports (starts from block A)
+  always @* begin
+    n_coder = r_coder;
+    n_ctrl = r_ctrl;
+    n_crcskip = r_crcskip;
+    n_txn = r_txn;
+    n_rxn = r_rxn;
+    n_xp = r_xp;
+    n_yp = r_yp;
+    n_txsr = r_txsr;
+    n_txsr_cnt = r_txsr_cnt;
+    n_rxsr = r_rxsr;
+    n_rxsr_cnt = r_rxsr_cnt;
+    n_crc = r_crc;
+    n_crc_out = r_crc_out;
+    n_crc_rem = r_crc_rem;
+    n_crc_latched = r_crc_latched;
+    n_crcalt = r_crcalt;
+    n_capr = r_capr;
+    n_txbuf_v = r_txbuf_v;
+    n_txbuf = r_txbuf;
+    n_wbuf_v = r_wbuf_v;
+    n_wbuf_a = r_wbuf_a;
+    n_wbuf_d = r_wbuf_d;
+    n_stc_half = r_stc_half;
+    n_st_run = r_st_run;
+    n_st_last_v = r_st_last_v;
+    n_st_last = r_st_last;
+    n_sp_v = r_sp_v;
+    n_sp_b = r_sp_b;
+    n_rx_run = r_rx_run;
+    n_rx_last_v = r_rx_last_v;
+    n_rx_last = r_rx_last;
+    n_rx_expect = r_rx_expect;
+    n_nrzi = r_nrzi;
+    n_nrzi_rx = r_nrzi_rx;
+    n_mp_v = r_mp_v;
+    n_mp_b = r_mp_b;
+    n_last_sym = r_last_sym;
+    n_lastbit = r_lastbit;
+    n_arblost = r_arblost;
+    n_eq = r_eq;
+    n_gt = r_gt;
+    n_stufferr = r_stufferr;
+    n_underrun = r_underrun;
+    s_sym = 1'b0;  s_xbit = 1'b0;  s_xp_set = 1'b0;
+    b = 1'b0;  lb = 1'b0;  dbit = 1'b0;
+    ecfg = 71'd0;  sub = 4'd0;  imm = 8'd0;
 
     // ---- step 4: the transmit symbol of the candidate event (taken when it issues)
     if (c_ux) begin
@@ -527,6 +621,7 @@ module zs_dpath #(
   assign arb_nx    = s_arb_nx;
 
   // ------------------------------------------------------------------ registers
+  /* verilator lint_on UNUSEDSIGNAL */
   always @(posedge clk) begin
     if (!rst_n || run_l) begin
       coder <= 9'd0;  ctrl <= 4'd0;  crcskip <= 9'd0;
