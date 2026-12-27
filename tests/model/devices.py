@@ -187,3 +187,138 @@ class UARTTx:
             else:
                 break
         return {self.pin: v}
+
+
+# ---------------------------------------------------------------- SPI target (chip is the controller)
+class SPITarget:
+    """SPI target for any mode. Drives MISO `tv` cycles after its drive edge (or after CS
+    falls for CPHA=0 bit 0), samples MOSI on its sampling edge. Records timing problems seen
+    from the target's side: MOSI setup/hold around the sampling edge and SCK high/low widths."""
+
+    def __init__(self, sck, mosi, miso, cs, mode, tx, tv=4, tsu=2, th=2, tmin=2):
+        self.p = (sck, mosi, miso, cs)
+        self.cpol, self.cpha = mode >> 1, mode & 1
+        self.tx = list(tx)
+        self.tv, self.tsu, self.th, self.tmin = tv, tsu, th, tmin
+        self.s = Sched()
+        self.prev = None
+        self.rx_bits, self.frames, self.problems = [], [], []
+        self.bitpos = 0
+        self.last_mosi_change = -10 ** 9
+        self.last_sample = None
+        self.last_sck = -10 ** 9
+        self.active = False
+
+    def _drive_bit(self, n):
+        k = self.bitpos
+        byte = self.tx[(k // 8) % len(self.tx)]
+        self.s.at(n + self.tv, self.p[2], (byte >> (7 - k % 8)) & 1)
+        self.bitpos += 1
+
+    def drive(self, n, view):
+        sck, mosi, miso, cs = self.p
+        cur = (view.prev[sck], view.prev[mosi], view.prev[cs])
+        if self.prev is None:
+            self.prev = cur
+            self.s.at(n, miso, 1)
+        ps, pm, pc = self.prev
+        s, m, c = cur
+        self.prev = cur
+        if m != pm:
+            self.last_mosi_change = n
+            if self.last_sample is not None and n - self.last_sample < self.th:
+                self.problems.append(('MOSI hold', n))
+        if pc == 1 and c == 0:
+            self.active, self.bitpos, self.rx_bits = True, 0, []
+            if s != self.cpol:
+                self.problems.append(('SCK not idle at CS fall', n))
+            if self.cpha == 0:
+                self._drive_bit(n)
+        if pc == 0 and c == 1 and self.active:
+            self.active = False
+            self.frames.append(self.rx_bits)
+        if self.active and s != ps:
+            if n - self.last_sck < self.tmin:
+                self.problems.append(('SCK pulse too short', n))
+            self.last_sck = n
+            leading = s != self.cpol
+            sample = leading if self.cpha == 0 else not leading
+            if sample:
+                if n - self.last_mosi_change < self.tsu:
+                    self.problems.append(('MOSI setup', n))
+                self.rx_bits.append(m)
+                self.last_sample = n
+            else:
+                self._drive_bit(n)          # drive edge: trailing for CPHA=0, leading for CPHA=1
+        return self.s.apply(n)
+
+    def bytes_received(self):
+        out = []
+        for fr in self.frames:
+            bs = []
+            for k in range(0, len(fr) - len(fr) % 8, 8):
+                b = 0
+                for x in fr[k:k + 8]:
+                    b = (b << 1) | x
+                bs.append(b)
+            out.append(bs)
+        return out
+
+
+# ---------------------------------------------------------------- SPI controller (chip is the target)
+class SPIController:
+    """Generates CS/SCK/MOSI for one frame of `tx` bytes at `half` cycles per SCK half period,
+    in the given mode; samples MISO on its sampling edges (from the resolved pad, i.e. at the
+    pad edge, with no setup margin modelled beyond `setup` cycles before the edge)."""
+
+    def __init__(self, sck, mosi, miso, cs, mode, tx, half=5, start=100, lead=None, setup=1):
+        self.p = (sck, mosi, miso, cs)
+        self.cpol, self.cpha = mode >> 1, mode & 1
+        self.edges = []        # (cycle, pin, value)
+        t = start
+        self.edges.append((0, cs, 1))
+        self.edges.append((0, sck, self.cpol))
+        self.edges.append((0, mosi, 1))
+        self.edges.append((t, cs, 0))
+        t += lead if lead is not None else half
+        bits = [(b >> (7 - k)) & 1 for b in tx for k in range(8)]
+        self.sample_at = []
+        sck_level = self.cpol
+        for i, b in enumerate(bits):
+            if self.cpha == 0:
+                self.edges.append((t - half, mosi, b) if i else (start, mosi, b))
+                sck_level ^= 1
+                self.edges.append((t, sck, sck_level))
+                self.sample_at.append(t)
+                t += half
+                sck_level ^= 1
+                self.edges.append((t, sck, sck_level))
+                t += half
+            else:
+                sck_level ^= 1
+                self.edges.append((t, sck, sck_level))
+                self.edges.append((t, mosi, b))
+                t += half
+                sck_level ^= 1
+                self.edges.append((t, sck, sck_level))
+                self.sample_at.append(t)
+                t += half
+        self.edges.append((t + half, cs, 1))
+        self.end = t + 2 * half
+        self.edges.sort(key=lambda e: e[0])
+        self.setup = setup
+        self.miso_hist = []
+        self.received = []
+
+    def drive(self, n, view):
+        out = {}
+        for c, p, v in self.edges:
+            if c <= n:
+                out[p] = v
+        return out
+
+    def observe(self, n, values):
+        self.miso_hist.append(values[self.p[2]])
+
+    def bits(self):
+        return [self.miso_hist[t - self.setup] for t in self.sample_at]
