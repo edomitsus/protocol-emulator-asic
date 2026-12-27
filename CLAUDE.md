@@ -44,12 +44,12 @@ Being decided by the overnight design process (see `research_notes/Overnight des
 
 ## Commands
 Homebrew tools live in `/opt/homebrew/bin`, which is not on the default PATH of agent shells: `export PATH=/opt/homebrew/bin:$PATH` first.
-Setup (once): `brew install icarus-verilog verilator yosys`, then `/opt/homebrew/bin/python3.11 -m venv .venv && .venv/bin/pip install -r test/requirements.txt`. SymbiYosys is not installed yet.
+Setup (once): `brew install icarus-verilog verilator yosys`, then `/opt/homebrew/bin/python3.11 -m venv .venv && .venv/bin/pip install -r test/requirements.txt`. SymbiYosys: OSS CAD Suite in `~/tools/oss-cad-suite` (use full paths, do not source its environment script).
 
 ```sh
 export PATH=/opt/homebrew/bin:$PATH; source .venv/bin/activate
 cd test && make clean && make            # RTL cocotb tests; waveform in test/tb.fst
-! grep failure test/results.xml          # make exits 0 even on failure (newer template: python -m cocotb_tools.check_results)
+python -m cocotb_tools.check_results results.xml   # run in test/; make exits 0 even on failure, this is what CI checks
 TESTCASE=test_bit_period make            # run a single test
 verilator --lint-only -Wall -Wno-DECLFILENAME -Isrc src/*.v --top-module tt_um_edomitsus_protocol_emu
 yosys -p "read_verilog src/*.v; synth -top tt_um_edomitsus_protocol_emu; select -assert-none t:\$dlatch t:\$_DLATCH_*; stat"
