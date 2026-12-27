@@ -127,6 +127,84 @@ class I2CTarget:
         self.state = 'rdata'
 
 
+# ---------------------------------------------------------------- 1-Wire target (DS18B20-like)
+def onewire_crc8(data):
+    """Dallas/Maxim CRC8, x^8 + x^5 + x^4 + 1, LSB first (reflected 0x8C), init 0."""
+    crc = 0
+    for b in data:
+        for _ in range(8):
+            mix = (crc ^ b) & 1
+            crc >>= 1
+            if mix:
+                crc ^= 0x8C
+            b >>= 1
+    return crc
+
+
+class OneWireTarget:
+    """Standard-speed 1-Wire target written from the DS18B20 datasheet timing. Reset: line low
+    >= 480 us. Presence: after the rising edge wait `tpdhigh` us, pull low for `tpdlow` us.
+    Write slots: samples the line `tsample` us after the falling edge. After READ ROM (0x33) it
+    answers 64 read slots with its ROM (LSB first): for a 0 it holds the line low for `thold` us
+    from the falling edge. Problems seen from the target's side go to self.problems."""
+
+    def __init__(self, pin, rom7=(0x28, 0xA2, 0x19, 0x33, 0x07, 0x00, 0x00), tpdhigh=30, tpdlow=120,
+                 tsample=30, thold=30):
+        self.pin = pin
+        self.rom = list(rom7) + [onewire_crc8(rom7)]
+        us = lambda x: int(x * 40)
+        self.tpdhigh, self.tpdlow, self.tsample, self.thold = us(tpdhigh), us(tpdlow), us(tsample), us(thold)
+        self.prev = 1
+        self.fall = None
+        self.state = 'idle'
+        self.drive_until = -1
+        self.drive_from = None
+        self.bits_in, self.cmds = [], []
+        self.out_bits = []
+        self.sample_at = None
+        self.problems = []
+
+    def drive(self, n, view):
+        v = view.prev[self.pin]
+        v = 1 if v in (1, 'z') else 0
+        if self.prev == 1 and v == 0 and self.drive_from is None:   # a fall we did not cause
+            self.fall = n
+            if self.state in ('cmd',):
+                self.sample_at = n + self.tsample
+            elif self.state == 'rom' and self.out_bits:
+                b = self.out_bits.pop(0)
+                if b == 0:
+                    self.drive_from, self.drive_until = n, n + self.thold
+                if not self.out_bits:
+                    self.state = 'idle'
+        if self.prev == 0 and v == 1 and self.fall is not None and self.drive_from is None:
+            low = n - self.fall
+            self.fall = None
+            if low >= 480 * 40:                                       # reset pulse ended
+                self.state = 'cmd'
+                self.bits_in = []
+                self.drive_from = n + self.tpdhigh
+                self.drive_until = self.drive_from + self.tpdlow
+        if self.sample_at == n:
+            self.sample_at = None
+            self.bits_in.append(v)
+            if len(self.bits_in) == 8:
+                cmd = sum(b << i for i, b in enumerate(self.bits_in))
+                self.cmds.append(cmd)
+                self.bits_in = []
+                if cmd == 0x33:
+                    self.state = 'rom'
+                    self.out_bits = [(byte >> i) & 1 for byte in self.rom for i in range(8)]
+                else:
+                    self.state = 'idle'
+        self.prev = v
+        if self.drive_from is not None and self.drive_from <= n < self.drive_until:
+            return {self.pin: 0}
+        if self.drive_from is not None and n >= self.drive_until:
+            self.drive_from = None
+        return {}
+
+
 # ---------------------------------------------------------------- RC wire (for Sonar)
 class RCWire:
     """Open-drain line with pull-up R to 3.3 V and capacitance C, sampled by a digital input

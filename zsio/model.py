@@ -92,6 +92,7 @@ class Lane:
     # status
     cause: int = 0            # 1 = band maximum passed, 2 = before-edge passed
     cause_row: int = 0
+    last_bind: int = 31        # binding row of the last fired event (STATUS byte 2 while running)
     cause_cls: int = 0
     irq: int = 0
 
@@ -223,8 +224,9 @@ class Chip:
             elif I.A_STATUS <= a < I.A_STATUS + 16:
                 ln, o = divmod(a - I.A_STATUS, 4)
                 L = self.lanes[ln]
-                out.append([(L.running << 0) | (L.parked << 1) | (L.halted << 2), L.cause, L.cause_row,
-                            L.cause_cls][o])
+                # byte 2: the row that parked the lane, else the binding row of its last event
+                out.append([(L.running << 0) | (L.parked << 1) | (L.halted << 2), L.cause,
+                            L.cause_row if L.parked else L.last_bind, L.cause_cls][o])
             elif I.A_IRQ <= a < I.A_IRQ + 4:
                 out.append(self.lanes[a - I.A_IRQ].irq)
             elif a == I.A_IRQ + 4:
@@ -796,6 +798,7 @@ class Chip:
                 L.phase = 8           # a chain starts afresh at every non-fractional event
             self.log.append((n, li, ev.cls, ev.act, ev.pin, ev.sym, bind))
             self.why.append(self._why(n, L, ev, bind, pacing))
+            L.last_bind = I.ORDER if bind is None else bind
             if ev.trace and len(self.trace_fifo) < 8:
                 self.trace_fifo.append((n & 0xFFFF, li, bind, ev.cls))
             L.slot = None
