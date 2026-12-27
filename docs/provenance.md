@@ -36,3 +36,13 @@ deliberately kept away from the chip's ISA, architecture docs and model so
 the checkers would stay independent. Spec values were taken from the primary
 documents where they could be downloaded; otherwise they are flagged in
 `verif/README.md`.
+
+## Golden model, assembler and protocol programs (`zsio/`, `programs/`, `tests/model/`, `demos/`)
+
+Written for this project by Claude Code (Claude Opus 5.5) in the architect role, from the
+protocol specifications listed above and the design notes; no third-party code is included.
+Runtime dependencies: Python 3.11 standard library only. Tests use `pytest`, the `verif/`
+checkers (and through them `crc` and `pyvcd`), and `verif/synth` generators as stimulus for
+the USB receiver test. Device models in `tests/model/devices.py` (I2C target and controller,
+SPI, UART, CAN reference node, DS18B20-like 1-Wire target, RC wire) were written from the
+same specifications and do not import the chip model.

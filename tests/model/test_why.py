@@ -90,3 +90,26 @@ def test_renderers(tmp_path):
     assert 'bind_l0' in body and 'why_l0' in body and 'sSCL_R.band.7' in body
     t = Trace.from_vcd(p)
     assert check_i2c(t, scl='uio0', sda='uio1', mode='fm').violations == []
+
+
+def test_report_timing_for_the_wire_moves_the_bottleneck():
+    """demos/report_timing_wire.py: same firmware and table; the extra SCL time is attributed
+    to the wire on a weak pull-up and to the peer when the target stretches."""
+    import importlib.util
+    import os
+    spec = importlib.util.spec_from_file_location(
+        'rtw', os.path.join(os.path.dirname(__file__), '..', '..', 'demos', 'report_timing_wire.py'))
+    rtw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rtw)
+    from devices import RCWire
+    out = {}
+    for name, r, c, stretch in rtw.SCENARIOS:
+        tgt = I2CTarget('uio0', 'uio1', stretch=stretch, regs=[0] * 20)
+        devs = [RCWire('uio0', r_pull=r, c=c), RCWire('uio1', r_pull=r, c=c), tgt]
+        sim, chip, img, done = run_program('sonar_i2c.zs', {'M': 'FM'}, devs, max_cycles=600000)
+        rise = (chip.dmem[48] | chip.dmem[49] << 8) - 4
+        out[stretch, r] = rtw.split_periods(sim, chip, img, rise)
+    strong, weak, stretched = out[0, 2.2e3], out[0, 10e3], out[3000, 2.2e3]
+    assert strong['peer'] == 0 and weak['peer'] == 0
+    assert weak['wire'] > 5 * strong['wire']
+    assert stretched['peer'] > stretched['table'] > stretched['wire']
