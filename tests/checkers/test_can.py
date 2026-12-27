@@ -27,7 +27,8 @@ def test_crc15_matches_crc_package():
 
 def test_stuffing_rule():
     st, _ = stuff([0] * 12)
-    assert st == [0] * 5 + [1] + [0] * 4 + [1] + [0] * 3 or st[:6] == [0, 0, 0, 0, 0, 1]
+    # Part B §6: a complementary bit after every five equal bits (stuff bits count)
+    assert st == [0] * 5 + [1] + [0] * 5 + [1] + [0] * 2
     # never six equal bits in a stuffed stream
     s = "".join(map(str, st))
     assert "000000" not in s and "111111" not in s
