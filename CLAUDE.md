@@ -51,16 +51,19 @@ export PATH=/opt/homebrew/bin:$PATH; source .venv/bin/activate
 cd test && make clean && make            # RTL cocotb tests; waveform in test/tb.fst
 python -m cocotb_tools.check_results results.xml   # run in test/; make exits 0 even on failure, this is what CI checks
 TESTCASE=test_bit_period make            # run a single test
-verilator --lint-only -Wall -Wno-DECLFILENAME -Isrc src/*.v --top-module tt_um_edomitsus_protocol_emu
-yosys -p "read_verilog src/*.v; synth -top tt_um_edomitsus_protocol_emu; select -assert-none t:\$dlatch t:\$_DLATCH_*; stat"
+verilator --lint-only -Wall -Wno-DECLFILENAME -Isrc src/*.v --top-module tt_um_edomitsus_zeroslack
+yosys -p "read_verilog src/*.v; synth -top tt_um_edomitsus_zeroslack; select -assert-none t:\$dlatch t:\$_DLATCH_*; stat"
 ## Formal: ~/tools/oss-cad-suite/bin/sby -f <file>.sby [task]   # OSS CAD Suite 2026-12-27 (yices/z3/boolector/bitwuzla); see docs/platform.md
 ```
 
 ## Layout
-- `src/project.v`: top module `tt_um_edomitsus_protocol_emu`; `src/uart_tx.v`: flow-check UART TX (temporary)
-- `src/config.json`: LibreLane config. Edit only the documented top section.
-- `test/`: cocotb tests and spec-based peers; `info.yaml`: TT metadata; `docs/`: datasheet, architecture, ISA, write-up
-- `research_notes/`, `reports/`: research, git-excluded (`.git/info/exclude`)
+- Architecture: **ZeroSlack I/O** (chosen 2026-12-28). `docs/architecture.md` is the authority; `docs/isa.md`, `docs/rtl-plan.md` (module breakdown, lockstep taps), `docs/holdouts.md` (property-selected hold-out protocols), `docs/platform.md` (flow), `docs/provenance.md` (credits).
+- `zsio/`: cycle-exact Python golden model, assembler, why-trace renderer. `programs/`: protocol programs (`.zs`) and tables.
+- `src/`: RTL; top `tt_um_edomitsus_zeroslack` in `src/project.v`. `src/config.json`: LibreLane config (documented top section only).
+- `test/`: CI smoke test (`test.py`), full-chip lockstep bench (`test/lockstep/`, Verilator), per-module unit tests (`test/unit/<module>/`).
+- `tests/model/`, `tests/checkers/`: pytest for the model and the independent spec-based checkers in `verif/checkers/` (never import chip code there).
+- `formal/`: SymbiYosys proofs (`make all`), independent spec functions.
+- `research_notes/`, `reports/`: research and the overnight design log, git-excluded (`.git/info/exclude`) because they quote other entrants.
 
 ## Risks (worst first)
 1. Hardening and precheck surprises on the new CMOS5L flow. Mitigation: harden a real-size design early.
