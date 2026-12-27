@@ -81,7 +81,7 @@ SETREG = {'x': 0, 'xp': 1, 'yp': 2, 'coder': 3, 'ctrl': 4, 'crcskip': 5}
 SETREG_NAME = {v: k for k, v in SETREG.items()}
 
 DATA = {'ldi': 0, 'cmp': 1, 'rxnib': 2, 'ptrx': 3, 'ptry': 4, 'crci': 5, 'irq': 6, 'cadd': 7,
-        'cmpc': 8, 'roww': 9, 'stc': 10, 'rxclr': 11, 'strx': 12, 'movx': 13, 'flagclr': 14}
+        'cmpc': 8, 'roww': 9, 'stc': 10, 'rxclr': 11, 'strx': 12, 'movx': 13, 'flagclr': 14, 'capset': 15}
 DATA_NAME = {v: k for k, v in DATA.items()}
 
 SYS = {'halt': 0, 'nop': 1, 'unwatch': 2}
@@ -90,6 +90,7 @@ SYS_NAME = {v: k for k, v in SYS.items()}
 # CODER register bits (SET coder, imm9)
 CODER_LSB, CODER_NRZI, CODER_MANCH, CODER_STUFF, CODER_ONES = 1, 2, 4, 8, 16
 CODER_K_SHIFT = 5        # bits [7:5] = K-1  (K = 1..8)
+CODER_CLK = 256          # bit 8: each bit b becomes half cells (0, ~b), each through NRZI (biphase mark with NRZI)
 # CTRL register bits (SET ctrl, imm9)
 CTRL_CRC_RX, CTRL_APPEND, CTRL_ARB, CTRL_CRCEN = 1, 2, 4, 8
 
@@ -148,6 +149,10 @@ def disasm(w):
     if o == 'setn':
         return f"setn {'rxn' if d['which'] else 'txn'} {d['imm']}"
     if o == 'data':
+        if d['sub'] == DATA['crci']:
+            return 'crci alt' if d['imm'] & 1 else 'crci'
+        if d['sub'] == DATA['roww']:
+            return f"roww row{d['imm'] & 31}, {'hi' if d['imm'] & 32 else 'lo'}" + (', add' if d['imm'] & 64 else '')
         return f"{DATA_NAME.get(d['sub'], d['sub'])} {d['imm']}"
     if o == 'watch':
         return f"watch c{d['cls']} {d['addr']}"
@@ -165,6 +170,9 @@ A_LANE = 0x300      # 4 lanes x 16 bytes
 A_CLASSLANE = 0x340  # 16 bytes: owning lane of each class (0..3), 0xFF = input / unused
 A_GUARD = 0x350     # contention guard enable, one bit per uio pin
 A_PINSET = 0x358    # host pin set: +0 uo levels (bits 2..7), +1 uio out, +2 uio oe (write-only)
+A_SLOW = 0x35B      # bit k: class SLOW_CLASSES[k] counts age in 256-cycle units
+SLOW_CLASSES = (12, 13, 14)
+SLOW_UNIT = 256
 A_CTRL = 0x3C0      # +0 RUN mask, +1 STOP mask, +2 SYNC, +3 CLEAR, +4 MAILBOX
 A_STATUS = 0x3D0    # per lane 4 bytes: state, cause, row, class
 A_IRQ = 0x3E0       # per lane irq bits; +4 contention tripped mask

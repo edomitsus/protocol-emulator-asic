@@ -63,6 +63,7 @@ class Lane:
     crc_rem: int = 0
     crc_out: int = 0
     crc_latched: bool = False
+    crcalt: int = 0          # 1: CRC uses the partner lane's (idx ^ 1) configuration (crci alt)
     capr: int = 0
     # data-memory ports (spec v1.1: one lane read port, one lane write port)
     txbuf: int = None         # refill byte fetched ahead into the lane (None = empty)
@@ -119,6 +120,7 @@ class Chip:
                         for _ in range(I.N_LANES)]
         self.class_lane = [0xFF] * I.N_CLASSES
         self.guard = 0
+        self.slow = 0                   # A_SLOW: bit k -> class SLOW_CLASSES[k] counts in 256-cycle units
         self.lanes = [Lane(i) for i in range(I.N_LANES)]
         self.reset()
 
@@ -136,6 +138,7 @@ class Chip:
         self.sync = {p: [0, 0, 0, 0] for p in list(range(8)) + list(range(16, 24))}
         self.flt = [0] * I.N_DET
         self.ages = [I.AGE_MAX] * 15
+        self.sub = [0] * 15             # unit prescalers (only SLOW_CLASSES have one in hardware)
         self.selfflag = [0] * I.N_ROWS
         self.occ_prev = 0
         self.rr = 0
@@ -203,6 +206,8 @@ class Chip:
             self.class_lane[a - I.A_CLASSLANE] = b
         elif a == I.A_GUARD:
             self.guard = b
+        elif a == I.A_SLOW:
+            self.slow = b & 7
         elif a == I.A_PINSET:                 # host sets idle levels directly in the output flops
             for i in range(2, 8):
                 self.uo_out[i] = b >> i & 1
@@ -276,6 +281,7 @@ class Chip:
             self.sync[p][3] = 0
         self.flt = [0] * I.N_DET
         self.ages = [I.AGE_MAX] * 15
+        self.sub = [0] * 15             # unit prescalers (only SLOW_CLASSES have one in hardware)
         self.selfflag = [0] * I.N_ROWS
         self.occ_prev = 0
         for L in self.lanes:
@@ -324,7 +330,7 @@ class Chip:
         cfg = self.lanecfg[L.idx]
         p, a = ev.pin, ev.act
         pair = cfg['pair']
-        q = (p + 1) % 24
+        q = p + 1                    # pair partner; none for pin 23 (and host pins are ignored)
         if a == I.ACT['drv0']:
             self._drive(p, 0, 1)
             if pair:
@@ -362,13 +368,16 @@ class Chip:
                 L.capr = L.age_prev     # STAMP
 
     # ------------------------------------------------------------ transmit datapath
+    def _crccfg(self, L):
+        return self.lanecfg[L.idx ^ L.crcalt]
+
     def _crc_feed(self, L, bit):
         if not (L.ctrl & I.CTRL_CRCEN):
             return
         if L.crcskip > 0:
             L.crcskip -= 1
             return
-        cfg = self.lanecfg[L.idx]
+        cfg = self._crccfg(L)
         w = cfg['width']
         mask = (1 << w) - 1
         fb = bit ^ ((L.crc >> (w - 1)) & 1)
@@ -413,11 +422,11 @@ class Chip:
             if not (L.ctrl & I.CTRL_CRC_RX):
                 self._crc_feed(L, bit)
             if L.txn == 0 and (L.ctrl & I.CTRL_APPEND):
-                L.crc_rem = self.lanecfg[L.idx]['width']
+                L.crc_rem = self._crccfg(L)['width']
                 L.crc_latched = False
             return bit
         if L.crc_rem > 0:
-            cfg = self.lanecfg[L.idx]
+            cfg = self._crccfg(L)
             if not L.crc_latched:
                 w = cfg['width']
                 L.crc_out = L.crc ^ (((1 << w) - 1) if cfg['xor1'] else 0)
@@ -467,7 +476,12 @@ class Chip:
         if L.manch_pending is not None:
             s = L.manch_pending
             L.manch_pending = None
+            if L.coder & I.CODER_CLK:
+                return self._nrzi(L, s)          # second half cell: ~b through NRZI
             return s
+        if L.coder & I.CODER_CLK:
+            L.manch_pending = 1 - self._tx_line_bit(L)
+            return self._nrzi(L, 0)             # first half cell: constant 0 (a toggle under NRZI)
         level = self._nrzi(L, self._tx_line_bit(L))
         if L.coder & I.CODER_MANCH:
             L.manch_pending = level
@@ -687,7 +701,7 @@ class Chip:
         return False
 
     def _cond(self, L, c):
-        return {0: L.lastbit == 1, 1: L.arblost, 2: L.crc == self.lanecfg[L.idx]['residue'],
+        return {0: L.lastbit == 1, 1: L.arblost, 2: L.crc == self._crccfg(L)['residue'] & ((1 << self._crccfg(L)['width']) - 1),
                 3: self._txdone(L), 4: L.rxn == 0, 5: L.x == 0, 6: L.eq, 7: L.stufferr, 8: L.gt,
                 9: bool(self.mailbox >> L.idx & 1), 10: L.underrun}.get(c, False)
 
@@ -743,8 +757,9 @@ class Chip:
                 L.txbuf, L.xp_set = None, True
             elif s == 4:
                 L.yp = self._ptr(v + (L.rxsr & 15))
-            elif s == 5:
-                cfg = self.lanecfg[L.idx]
+            elif s == 5:                             # crci [alt]: imm bit 0 picks the partner lane's CRC setup
+                L.crcalt = v & 1
+                cfg = self._crccfg(L)
                 L.crc = ((1 << cfg['width']) - 1) if cfg['init1'] else 0
                 L.crc_rem, L.crc_latched = 0, False
                 L.arblost = L.stufferr = L.underrun = False
@@ -754,14 +769,16 @@ class Chip:
                 L.capr = (L.capr + v) & 0xFFFF
             elif s == 8:
                 L.gt = L.capr > (v << 2)
-            elif s == 9:
+            elif s == 9:                             # roww: [4:0] row, [5] hi, [6] add
                 r = v & 31
-                if r < I.N_ROWS:
-                    if v & 32:
-                        if r < I.N_HIROWS:
-                            self.rows[r]['hi'] = L.capr
+                f = 'hi' if v & 32 else 'lo'
+                if r < I.N_ROWS and (f == 'lo' or r < I.N_HIROWS):
+                    R = self.rows[r]
+                    if v & 64:
+                        if R[f] != I.HI_NONE:
+                            R[f] = min(0xFFFE, R[f] + L.capr)
                     else:
-                        self.rows[r]['lo'] = L.capr
+                        R[f] = L.capr
             elif s == 10:                            # stc: two bytes through wbuf, 2 steps
                 if L.wbuf is not None:
                     return False
@@ -781,6 +798,8 @@ class Chip:
                 L.x = L.rxsr
             elif s == 14:
                 L.arblost = L.stufferr = L.underrun = L.eq = L.gt = False
+            elif s == 15:                            # capset: capr := v
+                L.capr = v
         elif o == 'watch':
             L.watch_en, L.watch_cls, L.watch_addr = True, (d['cls'] + self.lanecfg[L.idx]['cbase']) & 15, d['addr']
         elif o == 'sys':
@@ -805,8 +824,8 @@ class Chip:
         # 1. detectors (from synchronizer history = pad(n-2), pad(n-3), pad(n-4))
         occ = 0
         for i, D in enumerate(self.det):
-            if not D['en'] or D['pin'] not in self.sync:
-                continue
+            if not D['en'] or D['pin'] not in self.sync or D['cls'] == I.PREV:
+                continue                         # class 15 never occurs
             s = self.sync[D['pin']]
             if D['filt']:
                 if s[1] == s[2] == s[3] and s[1] != self.flt[i]:
@@ -820,8 +839,13 @@ class Chip:
                 old, new = s[2], s[1]
             e = D['edge']
             if (new == 1 and e & 1) or (new == 0 and e & 2):
-                if D['qen'] and D['qpin'] in self.sync and self.s2(D['qpin']) != D['qlevel']:
-                    continue
+                if D['qen']:
+                    # qualifier aligned with the edge: s2 for plain, s4 for filtered detectors;
+                    # a pin without a synchroniser reads as 0
+                    qs = self.sync.get(D['qpin'])
+                    qv = 0 if qs is None else (qs[3] if D['filt'] else qs[1])
+                    if qv != D['qlevel']:
+                        continue
                 occ |= 1 << D['cls']
         inp_occ = occ
 
@@ -955,10 +979,17 @@ class Chip:
 
         # 6. register updates
         for c in range(15):
-            self.ages[c] = 1 if occ >> c & 1 else min(I.AGE_MAX, self.ages[c] + 1)
-        for r, R in enumerate(self.rows):
-            if not R['en']:
-                continue
+            if c in I.SLOW_CLASSES and self.slow >> I.SLOW_CLASSES.index(c) & 1:
+                # slow class: age = whole 256-cycle units since the occurrence (never rounds up)
+                if occ >> c & 1:
+                    self.sub[c], self.ages[c] = 1, 0
+                else:
+                    self.sub[c] = (self.sub[c] + 1) & 0xFF
+                    if self.sub[c] == 0:
+                        self.ages[c] = min(I.AGE_MAX, self.ages[c] + 1)
+            else:
+                self.ages[c] = 1 if occ >> c & 1 else min(I.AGE_MAX, self.ages[c] + 1)
+        for r, R in enumerate(self.rows):           # every row, enabled or not (spec v1.1)
             if occ >> R['ccls'] & 1 and R['ccls'] < 15:
                 self.selfflag[r] = 1
             elif occ >> R['dst'] & 1:

@@ -98,6 +98,7 @@ class Assembler:
         self.crc = {}
         self.dmem = {}
         self.guard = 0
+        self.slow = 0
         self.idle = [0, 0, 0]    # uo levels, uio out, uio oe (applied by the host before RUN)
         self.margin = 1
         self.code = []           # (line_info, mnemonic, args)
@@ -170,7 +171,10 @@ class Assembler:
             toks = _split(rest)
             names = [t for t in toks[0].split('/') if t] if '/' in toks[0] else [toks[0]]
             kind = toks[1].lower() if len(toks) > 1 else 'out'
-            kv, _ = _kv(toks[2:])
+            kv, cflags = _kv(toks[2:])
+            slow = 'slow' in [f.lower() for f in cflags]
+            if slow and num is None and '/' not in toks[0]:
+                num = self._alloc_slow()
             lane = int(kv.get('lane', 0))
             if kind not in ('out', 'smp', 'note'):
                 raise AsmError(f'class kind must be out/smp/note, got {kind}')
@@ -182,6 +186,10 @@ class Assembler:
                 self._def_class(names[1], base + 1, kind, lane)
             else:
                 self._def_class(names[0], num if num is not None else self._alloc(), kind, lane)
+            if slow:
+                if len(names) != 1:
+                    raise AsmError('a data-selected pair cannot be slow')
+                self._set_slow(num)
         elif d == '.detect':
             num = None
             m = re.search(r'#(\d+)\s*$', rest)
@@ -196,6 +204,9 @@ class Assembler:
                 raise AsmError(f'pin {I.pin_name(pin)} cannot be read')
             edge = I.EDGE[kv.get('edge', 'any')]
             filt = 'filter' in [f.lower() for f in flags]
+            slow = 'slow' in [f.lower() for f in flags]
+            if slow and num is None and name not in self.classes:
+                num = self._alloc_slow()
             qen, qpin, qlev = 0, 0, 0
             if 'qual' in kv:
                 qp, _, ql = kv['qual'].partition(':')
@@ -205,6 +216,8 @@ class Assembler:
             else:
                 num = num if num is not None else self._alloc()
                 self._def_class(name, num, 'inf' if filt else 'in', None)
+            if slow:
+                self._set_slow(num)
             self.detects.append(dict(pin=pin, edge=edge, filt=int(filt), cls=num, en=1, qpin=qpin, qlevel=qlev, qen=qen))
         elif d == '.row':
             self._row(rest, where)
@@ -256,6 +269,20 @@ class Assembler:
             if k not in self.class_num_used and (not pair or k + 1 not in self.class_num_used):
                 return k
         raise AsmError('out of classes (15 real classes)')
+
+    def _alloc_slow(self):
+        for k in reversed(I.SLOW_CLASSES):
+            if k not in self.class_num_used:
+                return k
+        raise AsmError(f'out of slow classes ({", ".join(map(str, I.SLOW_CLASSES))})')
+
+    def _set_slow(self, num):
+        if num not in I.SLOW_CLASSES:
+            raise AsmError(f'class {num} cannot be slow: only classes {I.SLOW_CLASSES} have a unit prescaler')
+        self.slow |= 1 << I.SLOW_CLASSES.index(num)
+
+    def _is_slow(self, num):
+        return num in I.SLOW_CLASSES and self.slow >> I.SLOW_CLASSES.index(num) & 1
 
     def _def_class(self, name, num, kind, lane):
         if not 0 <= num <= 14:
@@ -360,7 +387,19 @@ class Assembler:
             hi_c = self._cycles(hi_s) if hi_s is not None else None
             exact = hi_c is not None and abs(hi_c - lo_c) < 1e-9
             frac = 0
-            if k == 1 or (k == 0 and exact):
+            slow = ref != I.PREV and self._is_slow(ref)
+            if slow:
+                # ref counts whole 256-cycle units: age >= lo  <=>  cycles >= 256*lo  (never early);
+                # age <= hi  <=>  cycles < 256*(hi+1)  (never late). The bound is coarse by < 1 unit.
+                if exact:
+                    raise AsmError(f"{r['where']}: exact time on slow class {kv.get('ref')} (unit {I.SLOW_UNIT} cycles)")
+                U = I.SLOW_UNIT
+                m_ = self.margin if (k == 0 and foreign and 'exact' not in kv) else 0
+                lo = math.ceil((lo_c - delta + m_) / U - 1e-9)
+                hi = (math.floor((hi_c - delta - m_ + 1) / U + 1e-9) - 1) if hi_c is not None else None
+                if hi is not None and hi < 0:
+                    raise AsmError(f"{r['where']}: maximum shorter than one slow unit")
+            elif k == 1 or (k == 0 and exact):
                 v = lo_c - delta
                 ip = math.floor(v + 1e-9)
                 frac = int(round((v - ip) * 16))
@@ -380,7 +419,7 @@ class Assembler:
             if hi is not None and hi < lo:
                 raise AsmError(f"{r['where']}: empty band after latency conversion (lo={lo}, hi={hi})")
             if lo > 0xFFFE or (hi is not None and hi > 0xFFFE):
-                raise AsmError(f"{r['where']}: time exceeds 16-bit age range (1.6 ms)")
+                raise AsmError(f"{r['where']}: time exceeds 16-bit age range (1.6 ms; declare the reference class slow for up to 419 ms)")
             r['enc'] = dict(dst=dst, ref=ref, cond=cond_n, lo=lo, hi=hi, frac=frac)
             r['bytes'] = I.enc_row(dst, ref, cond_n, since, mode, k, frac, lo, I.HI_NONE if hi is None else hi)
         # Only rows 0..N_HIROWS-1 have a maximum and a fraction in hardware. Place the rows that
@@ -534,7 +573,8 @@ class Assembler:
                         v |= (k - 1) << I.CODER_K_SHIFT
                     elif f != 'none':
                         v |= {'lsb': I.CODER_LSB, 'msb': 0, 'nrzi': I.CODER_NRZI, 'manch': I.CODER_MANCH,
-                              'stuff': I.CODER_STUFF, 'ones': I.CODER_ONES}[f]
+                              'stuff': I.CODER_STUFF, 'ones': I.CODER_ONES,
+                              'clk': I.CODER_CLK}[f]
             elif reg == 'ctrl':
                 v = 0
                 for f in a[1:]:
@@ -544,6 +584,8 @@ class Assembler:
                               'crcen': I.CTRL_CRCEN}[f]
             else:
                 v = self._imm(a[1])
+                if reg in ('xp', 'yp') and v >= I.DMEM_BYTES:
+                    raise AsmError(f'set {reg}: address {v} is outside data memory (0..{I.DMEM_BYTES - 1})')
             if not 0 <= v < 512:
                 raise AsmError('set immediate is 9 bits')
             return I.enc_op(I.OP_SET, (I.SETREG[reg] << 9) | v)
@@ -559,11 +601,17 @@ class Assembler:
                 if lab not in [r['label'] for r in self.rows]:
                     raise AsmError(f'unknown row label {lab}')
                 r = [r['label'] for r in self.rows].index(lab)
-                v = r | (32 if a[1].lower() == 'hi' else 0)
-            elif m in ('crci', 'stc', 'rxclr', 'strx', 'movx', 'flagclr'):
+                v = r | (32 if a[1].lower() == 'hi' else 0) | (64 if len(a) > 2 and a[2].lower() == 'add' else 0)
+                if a[1].lower() == 'hi' and r >= I.N_HIROWS:
+                    raise AsmError(f'roww {lab}, hi: row {r} has no maximum (only rows 0..{I.N_HIROWS - 1})')
+            elif m == 'crci':
+                v = 1 if a and a[0].lower() == 'alt' else 0
+            elif m in ('stc', 'rxclr', 'strx', 'movx', 'flagclr'):
                 v = 0
             else:
                 v = self._imm(a[0])
+            if m in ('ptrx', 'ptry') and v >= I.DMEM_BYTES:
+                raise AsmError(f'{m} base {v} is outside data memory (0..{I.DMEM_BYTES - 1})')
             if not 0 <= v < 256:
                 raise AsmError('data immediate is 8 bits')
             return I.enc_op(I.OP_DATA, (I.DATA[m] << 8) | v)
@@ -626,6 +674,7 @@ class Assembler:
             writes.append([I.A_LANE + 16 * n, bytes(cfg).hex()])
             run |= 1 << n
         writes.append([I.A_GUARD, bytes([self.guard]).hex()])
+        writes.append([I.A_SLOW, bytes([self.slow]).hex()])
         sym = dict(classes={c['num']: name for name, c in self.classes.items()},
                    rows=rownames, pins={k: I.pin_name(v) for k, v in self.pins.items()}, labels=self.labels,
                    class_kind={name: c['kind'] for name, c in self.classes.items()},
