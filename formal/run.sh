@@ -3,7 +3,7 @@
 # Usage: ./run.sh [task ...]     (default: the `all` set of the Makefile; `./run.sh chip_equiv chip_rtl` for chip size)
 SBY=${SBY:-$HOME/tools/oss-cad-suite/bin/sby}
 cd "$(dirname "$0")" || exit 1
-TASKS=${*:-"spec_prove rtl_prove equiv_prove free_prove frac_spec frac_rtl slow_spec slow_prove spec_cover rtl_cover"}
+TASKS=${*:-"spec_prove rtl_prove equiv_prove free_prove frac_spec frac_rtl slow_spec slow_prove rule3 top_prove spec_cover rtl_cover top_cover"}
 rc=0
 for t in $TASKS; do
     s=$(date +%s)

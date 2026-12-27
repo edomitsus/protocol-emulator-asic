@@ -3,7 +3,7 @@
 //
 // Both copies get the same inputs. With CONTRACT=1 the inputs obey the sequencer/host contract
 // (contract.vh, the same one P1-P4 use); with CONTRACT=0 they are completely free except that
-// rst_n is low in the first cycle and the table's class fields name real classes or 15.
+// rst_n is low in the first cycle (any class values, any table, any power-up state).
 // Compared: every decision output (bind_row only on a fire, cause/cause_row only on a park) and
 // every piece of architectural state (class ages, self flags, PREV columns, age_prev, phase).
 module fv_equiv #(
@@ -82,13 +82,6 @@ module fv_equiv #(
     integer l, r;
     reg [3:0] t4;
     always @* begin
-        if (!CONTRACT) begin
-            for (r = 0; r < NR; r = r + 1) begin
-                t4 = row_dst[r*4 +: 4];  assume (t4 < NC || t4 == 4'd15);
-                t4 = row_ref[r*4 +: 4];  assume (t4 < NC || t4 == 4'd15);
-                t4 = row_ccls[r*4 +: 4]; assume (t4 < NC || t4 == 4'd15);
-            end
-        end
         if (!init) begin
             assert (r_fire == fire);                                      // EQ fire
             assert (r_park == park);                                      // EQ park

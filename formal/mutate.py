@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mutation check for the scheduler proofs: each mutant of src/zs_sched.v must make a proof fail.
+"""Mutation check for the proofs: each mutant of src/zs_sched.v, zs_seq.v or zs_pins.v must make a proof fail.
 
 Usage: python3 formal/mutate.py [--task TASK] [NAME ...]   (default: all mutants, own task each)
   --task TASK   run every mutant against TASK instead (e.g. equiv_prove: the equivalence
@@ -49,21 +49,36 @@ MUTANTS = {
     'noreset_sf':  ("selff    <= {NR{1'b0}};\n            occ_prev <= {NC{1'b0}};\n        end else begin",
                     "occ_prev <= {NC{1'b0}};\n        end else begin",
                     'free_prove', 'self flags not reset (determinism: state depends on power-up)'),
+    # --- sequencer (fv_top: contract clauses asserted on the real zs_seq)
+    'seq_issue_pending': ("if (slot_free && (!need_byte || txbuf_v)) begin", "if ((!need_byte || txbuf_v)) begin",
+                    'top_prove', 'zs_seq issues over a pending slot', 'zs_seq.v'),
+    'seq_park_runs': ("parked_n = 1'b1;", "parked_n = 1'b0;",
+                    'top_prove', 'zs_seq keeps running after a park', 'zs_seq.v'),
+    'seq_slot_new': ("slot_new <= iss;", "slot_new <= 1'b0;",
+                    'top_prove', 'zs_seq never reports slot_new', 'zs_seq.v'),
+    'seq_divert_iss': ("if (active && !parked_n && !dv) begin", "if (active && !parked_n) begin",
+                    'top_prove', 'zs_seq issues in the divert cycle', 'zs_seq.v'),
+    # --- pins (fv_top: PAD-1..3)
+    'pins_nofire': ("act = fire[l] && (a <= SYMOD);", "act = (a <= SYMOD);",
+                    'top_prove', 'zs_pins applies actions without a fire', 'zs_pins.v'),
+    'pins_rel':    ("REL:     begin lv[i] = lp[i];  en[i] = 1'b0; end", "REL:     begin lv[i] = ~lp[i]; en[i] = 1'b0; end",
+                    'top_prove', 'zs_pins rel also flips the level', 'zs_pins.v'),
     'hi_carry':    ("wire             gt_hi1 = ({1'b0, a} > ({1'b0, hi} + 1'b1));", "wire             gt_hi1 = gt_hi;",
                     'rtl_prove', 'pacing carry not added to the maximum (P3)'),
 }
 
 
 def run(name, task_override=None):
-    old, new, task, what = MUTANTS[name]
+    old, new, task, what = MUTANTS[name][:4]
+    fname = MUTANTS[name][4] if len(MUTANTS[name]) > 4 else 'zs_sched.v'
     task = task_override or task
-    src = open(os.path.join(ROOT, 'src', 'zs_sched.v')).read()
+    src = open(os.path.join(ROOT, 'src', fname)).read()
     if old not in src:
         return name, 'NOT-APPLICABLE (text not found; RTL changed)', 0, what
     tmp = tempfile.mkdtemp(prefix='zsmut_')
-    os.makedirs(os.path.join(tmp, 'src'))
+    shutil.copytree(os.path.join(ROOT, 'src'), os.path.join(tmp, 'src'))
     os.makedirs(os.path.join(tmp, 'formal'))
-    open(os.path.join(tmp, 'src', 'zs_sched.v'), 'w').write(src.replace(old, new))
+    open(os.path.join(tmp, 'src', fname), 'w').write(src.replace(old, new))
     for f in os.listdir(HERE):
         if re.search(r'\.(v|sv|vh|sby)$', f):
             shutil.copy(os.path.join(HERE, f), os.path.join(tmp, 'formal', f))

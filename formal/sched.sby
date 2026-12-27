@@ -13,6 +13,10 @@ frac_spec    frac fspec fpdr
 spec_cover   spec cover
 slow_prove   slow srtl prove
 rule3        rule3 prove
+top_prove    top prove
+top_bmc      top bmc
+top_cover    top cover
+chip_top     top prove
 chip_rule3   rule3 prove
 slow_bmc     slow srtl bmc deep
 slow_spec    slow sspec prove
@@ -30,6 +34,8 @@ bmc: depth 24
 deep: depth 300
 prove: mode prove
 prove: depth 3
+top_prove: depth 8
+top_bmc: depth 14
 
 [engines]
 bmc: smtbmc bitwuzla
@@ -67,6 +73,10 @@ rule3: read_verilog -formal zs_rule.v
 rule3: read_verilog -formal -sv fv_rule3.sv
 chip_rule3: chparam -set NL 4 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 fv_rule3
 rule3: prep -top fv_rule3
+top: read_verilog -formal zs_sched.v dut_rtl.v zs_seq.v zs_pins.v
+top: read_verilog -formal -sv fv_top.sv
+chip_top: chparam -set NL 4 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 -set SLOW0 12 -set PAW 7 fv_top
+top: prep -top fv_top
 # Out-of-range part-selects (guarded, unreachable) become 'x' after techmap; abc refuses 'x'.
 # Replace each by a free value per cycle: sound (a proof then holds for every choice).
 flatten
@@ -78,6 +88,7 @@ setundef -anyseq
 spec_rule.v
 spec_sched.v
 contract.vh
+props.vh
 spec: dut_spec.v
 spec: fv_sched.sv
 rtl: ../src/zs_sched.v
@@ -97,3 +108,8 @@ srtl: dut_rtl.v
 slow: fv_slow.sv
 rule3: ../src/zs_rule.v
 rule3: fv_rule3.sv
+top: ../src/zs_sched.v
+top: dut_rtl.v
+top: ../src/zs_seq.v
+top: ../src/zs_pins.v
+top: fv_top.sv

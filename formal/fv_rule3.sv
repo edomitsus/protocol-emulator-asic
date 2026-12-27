@@ -72,10 +72,4 @@ module fv_rule3 #(
         end
     end endgenerate
 
-    integer r; reg [3:0] t4;
-    always @* for (r = 0; r < NR; r = r + 1) begin
-        t4 = row_dst[r*4 +: 4];  assume (t4 < NC || t4 == 4'd15);
-        t4 = row_ref[r*4 +: 4];  assume (t4 < NC || t4 == 4'd15);
-        t4 = row_ccls[r*4 +: 4]; assume (t4 < NC || t4 == 4'd15);
-    end
 endmodule
