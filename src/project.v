@@ -2,16 +2,16 @@
  * Copyright (c) 2026 edomitsus
  * SPDX-License-Identifier: Apache-2.0
  *
- * Flow-check top level: a fixed UART transmitter.
- *   ui_in[7:0]  data byte (set it before raising START)
- *   uio_in[0]   START: rising edge sends ui_in
- *   uo_out[0]   TX (8N1, 115200 baud @ 40 MHz)
- *   uo_out[1]   BUSY
+ * ZeroSlack I/O top level: glue and pin mapping only (docs/architecture.md sections 2, 8.1, 14;
+ * docs/rtl-plan.md section 3.11). No logic beyond wiring.
+ *
+ * Engine pin ids: 0-7 = uio0-7 (bidirectional), 8-15 = uo0-7 (uo0 = host MISO, uo1 = IRQ,
+ * uo2-7 = lane outputs), 16-23 = ui0-7 (ui0-2 = host CS_N/SCK/MOSI, ui3-7 = lane inputs).
  */
 
 `default_nettype none
 
-module tt_um_edomitsus_protocol_emu (
+module tt_um_edomitsus_zeroslack (
     input  wire [7:0] ui_in,    // Dedicated inputs
     output wire [7:0] uo_out,   // Dedicated outputs
     input  wire [7:0] uio_in,   // IOs: Input path
@@ -22,42 +22,217 @@ module tt_um_edomitsus_protocol_emu (
     input  wire       rst_n     // reset_n - low to reset
 );
 
-  // Two-flop synchronizer on every external input we use, plus one extra
-  // flop on START for rising-edge detection.
-  reg [8:0] sync1, sync2;
-  reg       start_prev;
+  localparam NL = 4, NR = 20, NH = 8, NC = 15, AGE_W = 16, NDET = 8, PMW = 128, PAW = 7, DMB = 96, SLOW0 = 12;
 
-  always @(posedge clk) begin
-    if (!rst_n) begin
-      sync1      <= 9'd0;
-      sync2      <= 9'd0;
-      start_prev <= 1'b0;
-    end else begin
-      sync1      <= {uio_in[0], ui_in};
-      sync2      <= sync1;
-      start_prev <= sync2[8];
+  // ------------------------------------------------------------------ pads and synchronisers
+  wire [23:0] pad_in = {ui_in, 8'd0, uio_in};
+  wire [23:0] s2, s3, s4;
+  wire [NC-1:0] occ_in;
+
+  // ------------------------------------------------------------------ register bus
+  wire       hl_we, hl_rd, hl_re;
+  wire [9:0] hl_addr;
+  wire [7:0] hl_wdata;
+  wire       rb_we, rb_re;
+  wire [9:0] rb_addr;
+  wire [7:0] rb_wdata, rb_rdata;
+  wire       miso;
+
+`ifdef ZS_BACKDOOR
+  // Test-only register-bus backdoor (lockstep bench): driven by the testbench through
+  // hierarchical references, never synthesised.
+  reg       bd_en = 1'b0, bd_we = 1'b0, bd_re = 1'b0;
+  reg [9:0] bd_addr = 10'd0;
+  reg [7:0] bd_wdata = 8'd0;
+  assign rb_we    = bd_en ? bd_we    : hl_we;
+  assign rb_re    = bd_en ? bd_re    : hl_re;
+  assign rb_addr  = bd_en ? bd_addr  : hl_addr;
+  assign rb_wdata = bd_en ? bd_wdata : hl_wdata;
+`else
+  assign rb_we    = hl_we;
+  assign rb_re    = hl_re;
+  assign rb_addr  = hl_addr;
+  assign rb_wdata = hl_wdata;
+`endif
+
+  // host register outputs (declared before first use)
+  wire [NL-1:0] run_l, stop_l, clr_irq;
+  wire          sync, clr_err, clr_trip;
+  wire [NL-1:0] mailbox;
+  wire [7:0]    guard;
+  wire [2:0]    slow;
+  wire [7:0]    dm_rb_rdata;
+  wire [32*NL-1:0] status;
+  wire [8*NL-1:0]  irq;
+  wire [7:0]    pin_tripped, pin_conflict, why_dropped, why_rdata;
+  wire          pin_err, why_err;
+  wire [NL-1:0] err_spill;
+  wire [2:0]    err;
+  wire          irq_pin;
+
+  zs_sync_det #(.NDET(NDET), .NC(NC)) u_sync (
+      .clk(clk), .rst_n(rst_n), .pad_in(pad_in), .s2(s2), .s3(s3), .s4(s4), .occ_in(occ_in),
+      .sync(sync), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata));
+
+  zs_hostlink u_link (
+      .clk(clk), .rst_n(rst_n), .cs_n(s2[16]), .sck(s2[17]), .mosi(s2[18]), .miso(miso),
+      .rb_we(hl_we), .rb_rd(hl_rd), .rb_re(hl_re), .rb_addr(hl_addr), .rb_wdata(hl_wdata),
+      .rb_rdata(rb_rdata), .rb_wait(1'b0));
+
+  // ------------------------------------------------------------------ host registers
+  zs_hostregs #(.NL(NL)) u_regs (
+      .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata), .rb_rdata(rb_rdata),
+      .run_l(run_l), .stop_l(stop_l), .sync(sync), .clr_irq(clr_irq), .clr_err(clr_err), .clr_trip(clr_trip),
+      .mailbox(mailbox), .guard(guard), .slow(slow),
+      .dm_rdata(dm_rb_rdata), .status(status), .irq(irq), .tripped(pin_tripped), .err_pin(pin_err),
+      .conflict_pin(pin_conflict), .err_why(why_err), .why_dropped(why_dropped), .trace_rdata(why_rdata),
+      .err_spill(err_spill), .err(err), .irq_pin(irq_pin));
+
+  // ------------------------------------------------------------------ timing table
+  wire          rw_v, rw_hi_o, rw_add_o;
+  wire [4:0]    rw_row_o;
+  wire [15:0]   rw_val;
+  wire [NR*4-1:0] row_dst, row_ref, row_ccls;
+  wire [NR-1:0]   row_since, row_en;
+  wire [NR*2-1:0] row_mode, row_kind;
+  wire [NR*AGE_W-1:0] row_lo;
+  wire [NH*AGE_W-1:0] row_hi;
+  wire [NH*4-1:0] row_frac;
+  wire [NR*NL-1:0] row_owner_oh;
+  wire [NC*8-1:0] classlane;
+
+  zs_table #(.NL(NL), .NR(NR), .NH(NH), .NC(NC), .AGE_W(AGE_W)) u_table (
+      .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
+      .rw_v(rw_v), .rw_row(rw_row_o), .rw_hi(rw_hi_o), .rw_add(rw_add_o), .rw_val(rw_val),
+      .row_dst(row_dst), .row_ref(row_ref), .row_ccls(row_ccls), .row_since(row_since), .row_en(row_en),
+      .row_mode(row_mode), .row_kind(row_kind), .row_lo(row_lo), .row_hi(row_hi), .row_frac(row_frac),
+      .row_owner_oh(row_owner_oh), .classlane(classlane));
+
+  // ------------------------------------------------------------------ dispatcher
+  wire [NL-1:0]   slot_v, slot_np, slot_new, lane_run, watch_en;
+  wire [NL*4-1:0] slot_cls, watch_cls;
+  wire [NL-1:0]   divert, fire, park;
+  wire [NL*2-1:0] cause;
+  wire [NL*5-1:0] cause_row, bindrow;
+  wire [NC-1:0]   occ;
+  wire [NL*AGE_W-1:0] sch_age_prev;
+  wire [NC*AGE_W-1:0] sch_age;
+  wire [3*8-1:0]  sch_sub;
+  wire [NR-1:0]   sch_selfflag;
+  wire [NL*NC-1:0] sch_prevcol;
+  wire [NL*4-1:0] sch_phase;
+  wire [NL*NR-1:0] sch_pblk;
+  wire [NC-1:0]   sch_occ_prev;
+
+  zs_sched #(.NL(NL), .NR(NR), .NH(NH), .NC(NC), .AGE_W(AGE_W), .SLOW0(SLOW0)) u_sched (
+      .clk(clk), .rst_n(rst_n), .occ_in(occ_in),
+      .slot_v(slot_v), .slot_cls(slot_cls), .slot_np(slot_np), .slot_new(slot_new), .lane_run(lane_run),
+      .watch_en(watch_en), .watch_cls(watch_cls), .sync(sync), .run_l(run_l), .slow(slow),
+      .row_dst(row_dst), .row_ref(row_ref), .row_ccls(row_ccls), .row_since(row_since), .row_en(row_en),
+      .row_mode(row_mode), .row_kind(row_kind), .row_lo(row_lo), .row_hi(row_hi), .row_frac(row_frac),
+      .row_owner_oh(row_owner_oh), .classlane(classlane),
+      .divert(divert), .fire(fire), .park(park), .cause(cause), .cause_row(cause_row), .bind_row(bindrow), .occ(occ),
+      .age_prev(sch_age_prev), .age_q(sch_age), .sub_q(sch_sub), .selfflag_q(sch_selfflag),
+      .prevcol_q(sch_prevcol), .phase_q(sch_phase), .pblk_q(sch_pblk), .occ_prev_q(sch_occ_prev));
+
+  // ------------------------------------------------------------------ program memory
+  wire [NL-1:0]     pm_req, pm_gnt;
+  wire [NL*PAW-1:0] pm_addr;
+  wire [15:0]       pm_word;
+
+  zs_pmem #(.NL(NL), .PMW(PMW), .PAW(PAW), .RRW(2)) u_pmem (
+      .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
+      .req(pm_req), .addr(pm_addr), .gnt(pm_gnt), .word(pm_word));
+
+  // ------------------------------------------------------------------ lanes
+  wire [NL*3-1:0]  ev_act;
+  wire [NL*5-1:0]  ev_pin;
+  wire [NL-1:0]    ev_sym, ev_x, ev_w, pair;
+  wire [NL-1:0]    rw_req, rw_hi, rw_add, rw_gnt;
+  wire [NL*5-1:0]  rw_row;
+  wire [NL*16-1:0] capr;
+  wire [NL*71-1:0] crc_cfg;
+  wire [NL-1:0]    dm_rd_req, dm_rd_gnt, dm_wr_req, dm_wr_gnt;
+  wire [NL*7-1:0]  dm_rd_addr, dm_wr_addr;
+  wire [NL*8-1:0]  dm_wr_data;
+  wire [7:0]       dm_rd_data;
+
+  genvar l;
+  generate
+    for (l = 0; l < NL; l = l + 1) begin : g_lane
+      wire        run_nx, iss, op_v, need_byte, txbuf_v, tx_sym, tx_xbit;
+      wire        txdone_nx, rxdone_nx, arb_nx, op_ack, smp_bit, lrun_l;
+      wire [15:0] cand_word, op_word;
+      wire [8:0]  flags;
+      wire [7:0]  rxsr;
+
+      zs_seq #(.LANE(l), .PAW(PAW)) u_seq (
+          .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
+          .run(run_l[l]), .stop(stop_l[l]), .clr_irq(clr_irq[l]), .mailbox_bit(mailbox[l]),
+          .pm_req(pm_req[l]), .pm_addr(pm_addr[PAW*l +: PAW]), .pm_gnt(pm_gnt[l]), .pm_word(pm_word),
+          .slot_v(slot_v[l]), .slot_cls(slot_cls[4*l +: 4]), .slot_np(slot_np[l]), .slot_new(slot_new[l]),
+          .lane_run(lane_run[l]), .watch_en(watch_en[l]), .watch_cls(watch_cls[4*l +: 4]),
+          .fire(fire[l]), .divert(divert[l]), .park(park[l]), .cause_in(cause[2*l +: 2]),
+          .cause_row_in(cause_row[5*l +: 5]), .bind_row(bindrow[5*l +: 5]),
+          .ev_act(ev_act[3*l +: 3]), .ev_pin(ev_pin[5*l +: 5]), .ev_sym(ev_sym[l]), .ev_x(ev_x[l]), .ev_w(ev_w[l]),
+          .s3(s3), .smp_bit(smp_bit), .pair(pair[l]),
+          .run_nx(run_nx), .cand_word(cand_word), .iss(iss), .op_v(op_v), .op_word(op_word), .run_l(lrun_l),
+          .need_byte(need_byte), .txbuf_v(txbuf_v), .tx_sym(tx_sym), .tx_xbit(tx_xbit),
+          .txdone_nx(txdone_nx), .rxdone_nx(rxdone_nx), .arb_nx(arb_nx), .flags(flags), .op_ack(op_ack),
+          .rxsr(rxsr), .capr(capr[16*l +: 16]),
+          .rw_req(rw_req[l]), .rw_row(rw_row[5*l +: 5]), .rw_hi(rw_hi[l]), .rw_add(rw_add[l]), .rw_gnt(rw_gnt[l]),
+          .status(status[32*l +: 32]), .irq(irq[8*l +: 8]));
+
+      zs_dpath #(.LANE(l)) u_dpath (
+          .clk(clk), .rst_n(rst_n), .run_l(lrun_l), .lane_run(lane_run[l]), .run_nx(run_nx),
+          .fire(fire[l]), .ev_act(ev_act[3*l +: 3]), .ev_x(ev_x[l]), .ev_sym(ev_sym[l]), .smp_bit(smp_bit),
+          .age_prev(sch_age_prev[AGE_W*l +: AGE_W]),
+          .cand_word(cand_word), .iss(iss), .need_byte(need_byte), .txbuf_v(txbuf_v), .tx_sym(tx_sym),
+          .tx_xbit(tx_xbit), .op_v(op_v), .op_word(op_word), .op_ack(op_ack), .flags(flags),
+          .txdone_nx(txdone_nx), .rxdone_nx(rxdone_nx), .arb_nx(arb_nx), .capr(capr[16*l +: 16]), .rxsr(rxsr),
+          .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
+          .crc_cfg_own(crc_cfg[71*l +: 71]), .crc_cfg_alt(crc_cfg[71*(l ^ 1) +: 71]),
+          .dm_rd_req(dm_rd_req[l]), .dm_rd_addr(dm_rd_addr[7*l +: 7]), .dm_rd_gnt(dm_rd_gnt[l]),
+          .dm_rd_data(dm_rd_data), .dm_wr_req(dm_wr_req[l]), .dm_wr_addr(dm_wr_addr[7*l +: 7]),
+          .dm_wr_data(dm_wr_data[8*l +: 8]), .dm_wr_gnt(dm_wr_gnt[l]), .err_spill(err_spill[l]));
     end
-  end
+  endgenerate
 
-  wire start_pulse = sync2[8] & ~start_prev;
+  zs_rwarb #(.NL(NL)) u_rwarb (
+      .rw_req(rw_req), .rw_row(rw_row), .rw_hi(rw_hi), .rw_add(rw_add), .capr(capr), .rw_gnt(rw_gnt),
+      .rw_v(rw_v), .rw_row_o(rw_row_o), .rw_hi_o(rw_hi_o), .rw_add_o(rw_add_o), .rw_val(rw_val));
 
-  wire tx, busy;
+  // ------------------------------------------------------------------ data memory
+  wire dm_host_wpend;
+  zs_dmem #(.NL(NL), .DMB(DMB)) u_dmem (
+      .clk(clk), .rst_n(rst_n),
+      .rd_req(dm_rd_req), .rd_addr(dm_rd_addr), .rd_gnt(dm_rd_gnt), .rd_data(dm_rd_data),
+      .wr_req(dm_wr_req), .wr_addr(dm_wr_addr), .wr_data(dm_wr_data), .wr_gnt(dm_wr_gnt),
+      .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata), .rb_rdata(dm_rb_rdata), .host_wpend(dm_host_wpend));
 
-  uart_tx #(
-      .CLKS_PER_BIT(347)
-  ) u_tx (
-      .clk  (clk),
-      .rst_n(rst_n),
-      .start(start_pulse),
-      .data (sync2[7:0]),
-      .tx   (tx),
-      .busy (busy)
-  );
+  // ------------------------------------------------------------------ pins
+  wire [7:2] pin_uo;
+  wire [7:0] pin_uio_out, pin_uio_oe, pin_uio_oe_pad;
 
-  assign uo_out  = {6'b0, busy, tx};
-  assign uio_out = 8'b0;
-  assign uio_oe  = 8'b0;
+  zs_pins #(.NL(NL)) u_pins (
+      .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
+      .fire(fire), .ev_act(ev_act), .ev_pin(ev_pin), .ev_sym(ev_sym), .pair(pair),
+      .s2(s2[7:0]), .guard(guard),
+      .uo_out(pin_uo), .uio_out(pin_uio_out), .uio_oe(pin_uio_oe), .uio_oe_pad(pin_uio_oe_pad),
+      .tripped(pin_tripped), .err_pin(pin_err), .conflict_pin(pin_conflict));
 
-  wire _unused = &{ena, uio_in[7:1], 1'b0};
+  // ------------------------------------------------------------------ why FIFO
+  wire [2:0] why_count;
+  zs_trace #(.NL(NL)) u_trace (
+      .clk(clk), .rst_n(rst_n), .fire(fire), .ev_w(ev_w), .bindrow(bindrow), .ev_cls(slot_cls),
+      .pop(rb_re && rb_addr == 10'h3F0), .raddr(rb_addr[1:0]), .clr(clr_err),
+      .rdata(why_rdata), .err_why(why_err), .dropped(why_dropped), .count(why_count));
+
+  // ------------------------------------------------------------------ outputs
+  assign uo_out  = {pin_uo, irq_pin, miso};
+  assign uio_out = pin_uio_out;
+  assign uio_oe  = pin_uio_oe_pad;
+
+  wire _unused = &{ena, hl_rd, s4, s3[23:19], clr_trip, dm_host_wpend, sch_pblk, sch_occ_prev, 1'b0};
 
 endmodule
