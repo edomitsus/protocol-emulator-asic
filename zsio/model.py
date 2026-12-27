@@ -830,7 +830,7 @@ class Chip:
                         if L.rep_loading == 0:
                             L.rep_active, L.rep_idx, L.rep_iters = True, 0, 1
                     L.buf = None
-            elif d['op'] in ('jmp', 'djnz'):
+            elif d['op'] in ('jmp', 'djnz', 'rep'):      # control flow only: may run while an event is pending
                 self._exec(L, d)
                 L.buf = None
             elif L._slot_empty_at_start and L.slot is None:
