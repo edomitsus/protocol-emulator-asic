@@ -31,5 +31,8 @@ GATES = {
     5: [
         ('why_overflow', 'test_spec_v11', 'test_why_fifo_overflow_is_never_silent', ()),
         ('owner_lane_park', 'test_spec_v11', 'test_owner_lane_model_parks_with_cause_not_owner', ()),
+        ('why_pops_while_running', 'extra_cases', 'why_pops_while_running', ()),
+        ('mailbox_stop_run', 'extra_cases', 'mailbox_stop_run', ()),
+        ('uart_rx_read_dmem', 'extra_cases', 'uart_rx_then_read_dmem', ()),
     ],
 }

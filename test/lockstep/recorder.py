@@ -84,7 +84,7 @@ class Recorder:
         def host_read(chip, addr, n=1):
             out = []
             for a in range(addr, addr + n):
-                out.append(rec._read(chip, a, o_read, o_step))
+                out.append(rec._read(chip, a, a == addr, o_read, o_step))
             return bytes(out)
 
         M.Chip.step, M.Chip.host_write, M.Chip.host_read, M.Chip.__init__ = step, host_write, host_read, init
@@ -131,21 +131,29 @@ class Recorder:
         self.cycles[-1].w = (a, b)
         chip._wbyte(a, b)
 
-    def _read(self, chip, a, o_read, o_step):
+    def _read(self, chip, a, first, o_read, o_step):
+        """One byte of a host read frame. Only a frame starting at 0x3F0 pops the why FIFO
+        (architecture.md 14.1); 0x3F0 reached by auto-increment reads the head without a pop."""
         self._seal(chip)
-        if a == A_WHY and self.pending_pop:
+        pop = a == A_WHY and first
+        if pop and self.pending_pop:
             self._step(chip, self.last_pads, o_step)
         k = self.offset or 0
         if a == A_WHY:                  # RTL stamp = model stamp + K (the RTL counts from rst_n)
             stamp = (chip.why_fifo[0][0] + k) & 0xFFFF if chip.why_fifo else 0
-        v = o_read(chip, a, 1)[0]
+        if a == A_WHY and not first:
+            v = chip.why_fifo[0][0] & 0xFF if chip.why_fifo else 0
+        else:
+            v = o_read(chip, a, 1)[0]
         rv = v
         if a == A_WHY:
-            rv, self.pop_hi = stamp & 0xFF, stamp >> 8
+            rv = stamp & 0xFF
+            if pop:
+                self.pop_hi = stamp >> 8
         elif a == A_WHY + 1:
             rv = self.pop_hi
         latched = A_WHY < a < A_WHY + 4 and self.pending_pop
-        if a == A_WHY:
+        if pop:
             self.pending_pop = True
         self.pending_reads.append((a, rv, latched))
         return v
