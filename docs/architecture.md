@@ -764,6 +764,43 @@ synthesise the dispatcher at 20 rows; if the whole chip exceeds 0.6 mm², cut in
 `crci alt` select (-0.005, the toolchain can precompute a static header CRC instead), data
 memory 96 -> 80 bytes (-0.01), rows 20 -> 18 (-0.016), lanes 4 -> 3.
 
+### 16.1 Fallback cuts if program memory cannot move to SRAM (analysis, 2026-12-28)
+
+Hardening showed the flop-based design about 40 % over what routes on 8x4. Plan A moves program
+memory into an IHP SRAM macro. If that fails, these are the parameter cuts available. Each was
+run on the model test suite (`tests/model`, 128 tests; the 179 checker self-tests do not depend
+on chip parameters) in a scratch copy with only that parameter changed. Savings use the
+synthesised numbers where they exist (`zs_dpath` 0.038 mm² per lane, `zs_dmem` 0.077 mm², program
+memory 0.17 mm²) and the section 16 estimates otherwise.
+
+| Cut | Saves (approx.) | Model tests | What breaks | Flexibility lost |
+|---|---|---|---|---|
+| lanes 4 -> 3 | ~0.06 mm² (dpath 0.038 + sequencer + per-lane dispatcher state) | 128/128 pass | nothing in `programs/`: no program uses more than 2 lanes (CAN two nodes, I2C clock sync). Spec detail: lane 2 has no partner, so `crci alt` on lane 2 must be defined as "own configuration" | one fewer independent protocol at a time; hold-outs that spread a parallel bus or several lines over lanes (IEEE 488 C4, SD 4-bit, I2S) get tighter |
+| program memory 128 -> 96 words | ~0.04 mm² | 124/128 (4 CAN tests fail) | `can_two_nodes` is 98 words (2 too many); `sonar_i2c` is 95 words and just fits | CAN needs 2+ words squeezed out; any hold-out whose two-lane image exceeds 96 words; less room for one image carrying several protocols |
+| rows 20 -> 16 | ~0.03 mm² (4 rows without max) | 123/128 (4 CAN, 1 I2C clock-sync fail) | CAN needs 18 rows, I2C clock sync 20; `sonar_i2c` needs exactly 16 | the two strongest demos of the table idea (multi-node arbitration, multi-controller clock sync) need table squeezing or a feature dropped (for example tBUF); CAN is also the main hold-out demo |
+| data memory 96 -> 64 bytes | ~0.026 mm² | 121/128 (3 Ethernet, 3 I2C target, 1 pointer test) | Ethernet: with the stored preamble the frame cap drops from 74 to 42 payload bytes, below Ethernet's 46-byte minimum, so **no legal frame**, unless the preamble is sent with `ldi` (frame body 64 bytes: minimum frames only, 50 payload bytes max; not tested). I2C target: its register file sits at dmem[64..79] and needs moving (layout only). Pointer test: hard-coded 96 | 10BASE-T drops to minimum-size frames at best; WS281x strings 32 -> 21 LEDs; SD (512-byte blocks) and FlexRay payloads were already partial (holdouts C5) and get worse |
+| `crci alt` select | ~0.005 mm² | 127/128 (only the `crci alt` test) | nothing in `programs/` | one lane can no longer switch between two CRC setups mid-frame (CAN FD's CRC-17/21 choice, a dynamic header CRC). FlexRay (static header CRC precomputed) and SD (CMD and DAT on separate lanes) keep working |
+
+All five together save roughly 0.16 mm², which by itself would not cover a 40 % overrun.
+
+**If plan A gives a 256 x 16 SRAM (program memory doubles to 256 words):**
+
+| Item | Status |
+|---|---|
+| model/assembler parameter | `PMEM_WORDS` is a parameter, but 7-bit addresses are hard-coded: `decode` masks `0x7F`, lane start address `& 0x7F`, host window 0x000-0x0FF |
+| `jmp`, `djnz` | room: body is 12 bits, target uses 7. An 8-bit target is free |
+| `br [!]c, a` | **full**: `[11]` negate, `[10:7]` condition (11 used, needs 4 bits), `[6:0]` target. No room for an 8th bit |
+| `watch C, a` | **full**: `[11]` = 1 marker, `[10:7]` class, `[6:0]` target |
+| lane start address (config byte 0) | room: 8 bits available |
+| host address map | **no room**: the 10-bit link space has no free 256-byte block for the upper 128 words. Needs the 11th address bit (byte 0 bit 2 of the frame is free) and the upper half at, say, 0x400-0x4FF |
+| fetch timing | an SRAM read has a cycle of latency; the model assumes a zero-latency flop read. The model, the REP-loading and issue timing and the lockstep taps need a fetch-latency parameter: a cycle-behaviour change |
+
+So **256 words is a spec change and must be decided before the ISA freeze**. Smallest version:
+`br` and `watch` targets stay 7 bits and select a word **in the same 128-word half as the
+branch** (bit 7 taken from `pc`; the assembler checks it); `jmp`, `djnz` and the lane start
+address take 8 bits; the host link gets an 11th address bit. Programs of 128 words or fewer are
+unaffected.
+
 ## 17. What it is bad at (honest limits)
 
 - **Pure transmitters degenerate into a delay chain.** UART TX, USB TX, Ethernet TX have
