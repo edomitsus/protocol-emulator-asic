@@ -71,14 +71,10 @@ def drive(dut, c):
 
 
 def is_quiet(c, prev):
-    if c['taps']['dm_rd'] != -1 or c['taps']['dm_wr'] != -1:
+    """Quiet record (see dp_trace.record) with the same run_ok as the previous record."""
+    if not c['quiet']:
         return False
-    for li, l in enumerate(c['lanes']):
-        if l['fire'] or l['iss'] or l['cand'] is not None or l['ex'] is not None or l['halt'] or l['spill']:
-            return False
-        if prev is not None and prev['lanes'][li]['run_ok'] != l['run_ok']:
-            return False
-    return True
+    return prev is None or all(a['run_ok'] == b['run_ok'] for a, b in zip(prev['lanes'], c['lanes']))
 
 
 def bit(v, i):
@@ -158,27 +154,32 @@ async def replay(dut, name):
 
     chk = Checker(dut, name)
     cyc = rec['cycles']
-    n, prev = 0, None
-    while n < len(cyc):
-        c = cyc[n]
+    i, n, prev = 0, 0, None              # i: record index, n: cycle number
+    while i < len(cyc):
+        c = cyc[i]
         if is_quiet(c, prev):
-            m = n
-            while m + 1 < len(cyc) and is_quiet(cyc[m + 1], cyc[m]):
-                m += 1
+            j, k = i, c['n']
+            while j + 1 < len(cyc) and is_quiet(cyc[j + 1], cyc[j]):
+                j += 1
+                k += cyc[j]['n']
             drive(dut, c)
-            await ClockCycles(dut.clk, m - n + 1, rising=False)
-            chk.regs(m, cyc[m])
-            prev, n = cyc[m], m + 1
+            await ClockCycles(dut.clk, k, rising=False)
+            n += k
+            chk.regs(n - 1, cyc[j])
+            prev, i = cyc[j], j + 1
         else:
-            drive(dut, c)
-            await ReadOnly()
-            chk.comb(n, c)
-            await FallingEdge(dut.clk)
-            chk.regs(n, c)
-            prev, n = c, n + 1
+            for _ in range(c['n']):      # a non-quiet record is one cycle
+                drive(dut, c)
+                await ReadOnly()
+                chk.comb(n, c)
+                await FallingEdge(dut.clk)
+                chk.regs(n, c)
+                n += 1
+            prev, i = c, i + 1
         if len(chk.errs) > 30:
             break
-    dut._log.info(f'{name}: {len(cyc)} cycles, {chk.checks} comparisons, {len(chk.errs)} mismatches')
+    dut._log.info(f'{name}: {n} cycles, {chk.checks} comparisons, {len(chk.errs)} mismatches')
+    del rec, cyc
     assert not chk.errs, '\n'.join(chk.errs[:30])
 
 

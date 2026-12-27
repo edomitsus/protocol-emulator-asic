@@ -22,6 +22,9 @@ from zsio import isa as I            # noqa: E402
 from zsio import model as M          # noqa: E402
 
 _ACTIVE = []          # chips created while recording
+_KEEP = {'dm_rd', 'dm_wr'} | {f'lane{l}.{k}' for l in range(4) for k in
+                              ('txsr', 'txsr_cnt', 'rxsr', 'rxsr_cnt', 'txbuf_v', 'txbuf', 'wbuf_v', 'crc',
+                               'crcalt', 'capr', 'xp', 'yp', 'txn', 'rxn')}
 
 
 def _word_of_exec(d):
@@ -70,10 +73,9 @@ class _Patch:
                 rec[L.idx]['age_prev'] = L.age_prev
                 L.spillover = False
             chip._rec = rec
-            cfg = [dict(c) for c in chip.lanecfg]
             S['step'](chip, pads)
             chip._rec = None
-            t = chip.taps()
+            t = {k: v for k, v in chip.taps().items() if k in _KEEP}   # only the data-path taps (memory)
             lanes = []
             for L in chip.lanes:
                 r = rec[L.idx]
@@ -82,7 +84,16 @@ class _Patch:
                                   txdone=int(chip._txdone(L)), rxdone=int(L.rxn == 0), eq=int(L.eq),
                                   stufferr=int(L.stufferr), gt=int(L.gt), underrun=int(L.underrun))
                 lanes.append(r)
-            chip._trace.append(dict(lanes=lanes, taps=t, cfg=cfg))
+            quiet = t['dm_rd'] == -1 and t['dm_wr'] == -1 and not any(
+                l['fire'] or l['iss'] or l['cand'] is not None or l['ex'] is not None or l['halt'] or l['spill']
+                for l in lanes)
+            last = chip._trace[-1] if chip._trace else None
+            if quiet and last is not None and last['quiet'] and \
+                    all(a['run_ok'] == b['run_ok'] for a, b in zip(last['lanes'], lanes)):
+                last.update(lanes=lanes, taps=t)      # quiet stretch: keep only its end state
+                last['n'] += 1
+            else:
+                chip._trace.append(dict(lanes=lanes, taps=t, quiet=quiet, n=1))
 
         def _act(chip, L, ev):
             r = chip._rec[L.idx] if chip._rec else None
@@ -179,7 +190,7 @@ def _scenarios():
 SCENARIOS = ['uart_tx_115200', 'uart_tx_3M', 'uart_rx_115200_p3', 'uart_rx_921600', 'can_b_wins_2',
              'can_b_wins_12', 'can_a_wins_late', 'usb_tx_0', 'usb_tx_ff', 'usb_tx_final_stuff', 'usb_rx_0',
              'usb_rx_ff', 'usb_rx_bad_crc', 'usb_rx_missing_stuff', 'eth10_tx', 'onewire_readrom',
-             'onewire_nodev', 'sonar_i2c', 'sonar_slow']
+             'onewire_nodev', 'sonar_i2c', 'sonar_slow', 'spill0', 'spill1']
 
 
 # ------------------------------------------------------------------ random data-path programs
@@ -292,11 +303,53 @@ def random_scenario(seed):
     return run
 
 
+def spill_scenario(variant):
+    """Callable: lanes 0-2 keep the shared write port busy (strx, or stc in variant 1) while lane 3
+    receives 64 bits: lane 3's spills find its write buffer still full (dropped byte, ERR_SPILL)."""
+    import random
+    from zsio.sim import Sim
+
+    def run():
+        rng = random.Random(100 + variant)
+        chip = M.Chip()
+        for c in range(I.N_CLASSES):
+            chip.host_write(I.A_CLASSLANE + c, bytes([c // 2 if c < 8 else 0xFF]))
+        for ln in range(I.N_LANES):
+            cfg = bytearray(16)
+            cfg[0] = 32 * ln
+            chip.host_write(I.A_LANE + 16 * ln, bytes(cfg))
+            st = lambda reg, v: I.enc_op(I.OP_SET, (I.SETREG[reg] << 9) | v)       # noqa: E731
+            if ln < 3:
+                op = I.enc_op(I.OP_DATA, (I.DATA['stc' if variant and ln == 1 else 'strx'] << 8))
+                words = [st('yp', 30 * ln)] + [op] * 30 + [I.enc_op(I.OP_SYS, 0)]
+            else:
+                words = [st('coder', I.CODER_LSB), st('yp', 90), I.enc_op(I.OP_SETN, (1 << 11) | 64),
+                         I.enc_op(I.OP_REP, (0 << 10) | (1 << 7)), I.enc_ev(6, I.ACT['smp'], 19),
+                         I.enc_op(I.OP_SYS, 0)]
+            for k, w in enumerate(words):
+                chip.host_write(I.A_PMEM + 2 * (32 * ln + k), w.to_bytes(2, 'little'))
+        chip.host_write(I.A_DMEM, bytes(I.DMEM_BYTES))
+        chip.host_write(I.A_CTRL + 2, b'\x01')
+        chip.host_write(I.A_CTRL + 0, b'\x0f')
+        sim = Sim(chip, [_RandomPins(rng, ['ui3'])])
+        sim.run(until=lambda s: s.lanes_idle(0xF), max_cycles=1500)
+        sim.run(8)
+        assert chip.err & M.ERR_SPILL, 'scenario must provoke a dropped spill'
+    return run
+
+
 def record(name):
-    """Run scenario `name` (a SCENARIOS name, or 'random<seed>'); return dict(preload=[(addr, byte)],
+    """Quiet cycles (no fire, issue, candidate, execute, halt, spill or grant in any lane, same
+    run_ok) are merged into one record with a count `n` holding the state at the end of the stretch.
+    Run scenario `name` (a SCENARIOS name, or 'random<seed>'); return dict(preload=[(addr, byte)],
     hostw={cycle: [(addr, byte)]}, cycles=[...]) for the chip that ran (the one with the most cycles)."""
     _ACTIVE.clear()
-    fn = random_scenario(int(name[6:])) if name.startswith('random') else _scenarios()[name]
+    if name.startswith('random'):
+        fn = random_scenario(int(name[6:]))
+    elif name.startswith('spill'):
+        fn = spill_scenario(int(name[5:]))
+    else:
+        fn = _scenarios()[name]
     with _Patch():
         fn()
     chip = max(_ACTIVE, key=lambda c: len(c._trace))
@@ -305,7 +358,9 @@ def record(name):
     for (c, a, b) in chip._hw:
         if c > 0:
             later.setdefault(c, []).append((a, b))
-    return dict(preload=pre, hostw=later, cycles=chip._trace)
+    trace = chip._trace
+    _ACTIVE.clear()                     # do not keep the chips (and their traces) alive
+    return dict(preload=pre, hostw=later, cycles=trace)
 
 
 def cfg_vec(c):
@@ -318,5 +373,6 @@ if __name__ == '__main__':
     for n in sys.argv[1:] or SCENARIOS:
         r = record(n)
         cyc = r['cycles']
-        act = sum(1 for c in cyc if any(l['fire'] or l['iss'] or l['ex'] is not None for l in c['lanes']))
-        print(f'{n:24s} cycles={len(cyc):7d} active={act:6d} preload={len(r["preload"])} later={len(r["hostw"])}')
+        act = sum(1 for c in cyc if not c['quiet'])
+        print(f'{n:24s} cycles={sum(c["n"] for c in cyc):7d} active={act:6d} preload={len(r["preload"])} '
+              f'later={len(r["hostw"])}')
