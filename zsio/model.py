@@ -770,6 +770,9 @@ class Chip:
             elif s == 8:
                 L.gt = L.capr > (v << 2)
             elif s == 9:                             # roww: [4:0] row, [5] hi, [6] add
+                if self._roww_busy:                  # one table write port: lowest lane first, others wait
+                    return False
+                self._roww_busy = True
                 r = v & 31
                 f = 'hi' if v & 32 else 'lo'
                 if r < I.N_ROWS and (f == 'lo' or r < I.N_HIROWS):
@@ -810,6 +813,37 @@ class Chip:
                 L.watch_en = False
         return True
 
+    # ------------------------------------------------------------ lockstep taps
+    def taps(self):
+        """State after the last step, under the RTL signal names of docs/rtl-plan.md section 4.
+        The cocotb lockstep bench compares these with the RTL every cycle."""
+        t = dict(self.strobes) if hasattr(self, 'strobes') else {}
+        t.update({
+            'sched.age': list(self.ages), 'sched.sub': [self.sub[c] for c in I.SLOW_CLASSES],
+            'sched.selfflag': sum(f << r for r, f in enumerate(self.selfflag)),
+            'pins.uo_out': sum(v << i for i, v in enumerate(self.uo_out)),
+            'pins.uio_out': sum(v << i for i, v in enumerate(self.uio_out)),
+            'pins.uio_oe': sum(v << i for i, v in enumerate(self.uio_oe)),
+            'pins.tripped': self.tripped, 'pins.err': self.err, 'pins.conflict_pin': self.conflict_pin,
+            'trace.count': len(self.why_fifo), 'trace.dropped': self.why_dropped,
+            'table.lo': [R['lo'] for R in self.rows], 'table.hi': [R['hi'] for R in self.rows],
+        })
+        for L in self.lanes:
+            k = f'lane{L.idx}.'
+            t.update({
+                k + 'running': int(L.running), k + 'parked': int(L.parked), k + 'halted': int(L.halted),
+                k + 'pc': L.pc, k + 'buf_v': int(L.buf is not None), k + 'buf': L.buf or 0,
+                k + 'slot_v': int(L.slot is not None), k + 'slot_cls': L.slot.cls if L.slot else 0,
+                k + 'rep_active': int(L.rep_active), k + 'x': L.x, k + 'xp': L.xp, k + 'yp': L.yp,
+                k + 'txn': L.txn, k + 'rxn': L.rxn, k + 'txsr': L.txsr, k + 'txsr_cnt': L.txsr_cnt,
+                k + 'rxsr': L.rxsr, k + 'rxsr_cnt': L.rxsr_cnt,
+                k + 'txbuf_v': int(L.txbuf is not None), k + 'txbuf': L.txbuf or 0,
+                k + 'wbuf_v': int(L.wbuf is not None), k + 'crc': L.crc, k + 'crcalt': L.crcalt,
+                k + 'capr': L.capr, k + 'age_prev': L.age_prev, k + 'prevcol': L.prevcol,
+                k + 'phase': L.phase, k + 'cause': L.cause, k + 'last_bind': L.last_bind, k + 'irq': L.irq,
+            })
+        return t
+
     # ------------------------------------------------------------ one clock
     def step(self, pads):
         """Advance one cycle. `pads`: dict pin_name -> 0/1 (resolved values in this cycle)."""
@@ -821,6 +855,7 @@ class Chip:
         wr = next((L for L in self.lanes if L.wbuf is not None), None)
         for L in self.lanes:
             L.xp_set = False
+        self._roww_busy = False
         # 1. detectors (from synchronizer history = pad(n-2), pad(n-3), pad(n-4))
         occ = 0
         for i, D in enumerate(self.det):
@@ -850,6 +885,7 @@ class Chip:
         inp_occ = occ
 
         # 2. dispatch
+        parked_before = {L.idx for L in self.lanes if L.parked}
         fired = {}
         for L in self.lanes:
             L._slot_empty_at_start = L.slot is None
@@ -1017,6 +1053,14 @@ class Chip:
             v = pads.get(I.pin_name(p), 0)
             v = 1 if v in (1, '1') else 0
             s[3], s[2], s[1], s[0] = s[2], s[1], s[0], v
+        # lockstep taps: the combinational strobes of this cycle (docs/rtl-plan.md section 4)
+        self.strobes = dict(
+            occ=occ & 0x7FFF, occ_in=inp_occ & 0x7FFF,
+            fire=sum(1 << li for li in fired),
+            bind={li: (I.ORDER if b is None else b) for li, (_, b, _) in fired.items()},
+            park=sum(1 << L.idx for L in self.lanes if L.parked and L.idx not in parked_before),
+            divert=sum(1 << L.idx for L in self.lanes if L._diverted),
+            dm_rd=-1 if rd is None else rd.idx, dm_wr=-1 if wr is None else wr.idx)
         self.cycle = n + 1
 
 

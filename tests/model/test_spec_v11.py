@@ -351,3 +351,16 @@ h:  halt
         assert chip.lanes[0].crc == crc_ref(bits, 0x1021, 16, 0xFFFF)
     else:
         assert chip.lanes[0].crc == crc_ref(bits, 0x09, 7, 0)
+
+
+# ---------------------------------------------------------------- lockstep taps (docs/rtl-plan.md section 4)
+def test_lockstep_taps_cover_the_rtl_plan():
+    sim, chip, img, done, = run_program('uart_tx.zs')[:4]
+    t = chip.taps()
+    plan = open(os.path.join(HERE, '..', '..', 'docs', 'rtl-plan.md')).read()
+    for name in ('occ_in', 'occ', 'fire', 'bind', 'park', 'divert', 'dm_rd', 'dm_wr', 'sched.age',
+                 'sched.sub', 'sched.selfflag', 'table.lo', 'table.hi', 'pins.uo_out', 'pins.err',
+                 'trace.count', 'trace.dropped', 'lane0.pc', 'lane0.slot_cls', 'lane0.txbuf_v',
+                 'lane0.crc', 'lane0.phase', 'lane0.prevcol'):
+        assert name in t, name
+        assert name.split('.')[-1] in plan, name

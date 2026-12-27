@@ -1,0 +1,256 @@
+# ZeroSlack I/O: RTL plan (spec v1.1)
+
+This is the work breakdown for the RTL. Each module below can be written by a separate agent
+against [architecture.md](architecture.md) (the authority) and the golden model `zsio/model.py`
+(its executable form). The breakdown follows the RTL-readiness review, section 5.
+
+Rules for every module:
+
+- Plain Verilog-2005, one clock `clk` (40 MHz), active-low synchronous reset `rst_n`, no latches,
+  no `initial` for logic. Parameterise sizes (`NL`, `NR`, `NH`, `NC`, `AGE_W`) from day one, so
+  the formal proofs run small and the chip builds large.
+- **Never pipeline the dispatch decision.** A register in the path from ages to `fire` adds a
+  cycle and breaks "earliest".
+- Configuration is written through one internal **register bus** (`rb_*`, section 2). A write
+  strobed in cycle n is visible to all logic in cycle n+1.
+- Each module ships with a cocotb unit test that drives the module and compares it with the
+  matching part of the model, using the tap names of section 4.
+
+## 1. Parameters
+
+| Name | Chip | Formal | Meaning |
+|---|---|---|---|
+| `NL` | 4 | 2 | lanes |
+| `NR` | 20 | 8 | timing rows |
+| `NH` | 8 | 4 | rows 0..NH-1 have `hi` and `frac` |
+| `NC` | 15 | 6 | real classes (class 15 = PREV, never occurs) |
+| `AGE_W` | 16 | 6 | age width (saturating) |
+| `NDET` | 8 | 4 | edge detectors |
+| `PMW` | 128 | 16 | program words |
+| `DMB` | 96 | 16 | data bytes |
+| `SLOW0` | 12 | 3 | first slow-capable class (3 consecutive) |
+
+## 2. Shared buses
+
+Register bus, from `zs_hostregs` to every block holding configuration:
+
+| Signal | Width | Meaning |
+|---|---|---|
+| `rb_we` | 1 | write strobe (one cycle) |
+| `rb_re` | 1 | read strobe (one cycle, for side-effect reads: WHY pop) |
+| `rb_addr` | 10 | byte address (architecture.md section 14.2) |
+| `rb_wdata` | 8 | write data |
+| `rb_rdata` | 8 | read data, combinational from `rb_addr` (muxed in `zs_hostregs`) |
+
+Pin vectors (engine pin ids, architecture.md section 8.1): `pad_in[23:0]` (ui and uio_in; bits
+8-15 are 0), `s2/s3/s4[23:0]` (synchroniser stages; ids without a synchroniser read 0).
+
+Per-lane fire record (from `zs_sched` + `zs_seq` to `zs_pins`, `zs_dpath`, `zs_trace`):
+`fire[l]`, `ev_act[l][2:0]`, `ev_pin[l][4:0]`, `ev_sym[l]`, `ev_w[l]`, `ev_cls[l][3:0]`,
+`bind[l][4:0]`.
+
+## 3. Modules
+
+Timing column: **comb** = combinational within cycle n from start-of-cycle registers; **reg** =
+registered, visible in n+1.
+
+### 3.1 `zs_sync_det` (model: `step` section 1, synchroniser shift at the end of `step`, `flt`)
+
+| Port | Dir | Width | Timing | Notes |
+|---|---|---|---|---|
+| `pad_in` | in | 24 | async | |
+| `s2`, `s3`, `s4` | out | 24 | reg | `s2(n) = pad(n-2)` |
+| `occ_in` | out | 15 | comb | detector occurrences in cycle n |
+| `sync` | in | 1 | | SYNC strobe: `s3 := 0`, `s4 := 0`, filtered levels := 0 |
+| `rb_*` | in | | | detectors at 0x1C0-0x1DF |
+
+Detector rules: plain edge `s2 != s3`; filtered `s2 == s3 == s4 != flt`; qualifier read at `s2`
+(plain) or `s4` (filtered); class 15 ignored; disabled detectors ignored. Several detectors may
+OR into one class.
+
+### 3.2 `zs_table` (model: `_wbyte` rows, DATA sub 9)
+
+| Port | Dir | Width | Timing | Notes |
+|---|---|---|---|---|
+| `rb_*` | in | | | rows at 0x100-0x19F, CLASSLANE at 0x340-0x34F |
+| `rw_v`, `rw_row`, `rw_hi`, `rw_add`, `rw_val` | in | 1, 5, 1, 1, 16 | reg | one `roww` per cycle (the lowest lane's, chosen in `zs_seq` arbitration); applied before a same-cycle host write |
+| `row_dst/ref/ccls` | out | NR x 4 | reg | |
+| `row_since/en` | out | NR x 1 | reg | |
+| `row_mode/kind` | out | NR x 2 | reg | |
+| `row_lo` | out | NR x 16 | reg | |
+| `row_hi`, `row_frac` | out | NH x 16, NH x 4 | reg | rows NH.. have none (hi reads 65535) |
+| `row_owner_oh` | out | NR x NL | reg | decoded `CLASSLANE[dst]` one-hot, updated at write time (when a row's `dst` or a CLASSLANE byte is written), so it is plain configuration and off the critical path |
+| `classlane` | out | 15 x 8 | reg | for `zs_seq` STATUS and WATCH-free checks |
+
+### 3.3 `zs_sched` and `zs_rule` (model: `_evaluate`, `_owner`, `step` sections 2, 3 phase update, 6)
+
+The only owner of: ages, unit prescalers, self flags, PREV columns, `age_prev`, phase, blocking
+sets, `occ_prev`.
+
+| Port | Dir | Width | Timing | Notes |
+|---|---|---|---|---|
+| `occ_in` | in | 15 | comb | from `zs_sync_det` |
+| `slot_v[l]`, `slot_cls[l]`, `slot_np[l]` | in | 1, 4, 1 | reg | the pending event (constant while pending) |
+| `slot_new[l]` | in | 1 | reg | the slot was filled last cycle (clears the blocking set) |
+| `lane_run[l]` | in | 1 | reg | running and not parked |
+| `divert[l]` | out | 1 | comb | WATCH hit: `watch_en & occ_prev[watch_cls]` (WATCH regs come from `zs_seq`) |
+| `fire[l]` | out | 1 | comb | |
+| `park[l]`, `cause[l]`, `cause_row[l]` | out | 1, 2, 5 | comb | lowest overdue row; cause 3 if not owner (row 31) |
+| `bind[l]` | out | 5 | comb | binding row (31 = order) |
+| `age_prev[l]` | out | 16 | reg | for STAMP |
+| `occ` | out | 15 | comb | `occ_in` OR classes fired this cycle |
+| `row_*`, `slow` | in | | reg | from `zs_table`; SLOW register 0x35B |
+| `sync`, `run_l[l]` | in | 1 | | SYNC clears ages/prescalers/flags/PREV; RUN clears `age_prev`, phase := 8 for that lane |
+
+Structure (from the review, cycle behaviour identical to the model):
+
+1. Per row and lane, a registered "row applies to my slot" bit: `row_dst == slot_cls &&
+   row_owner_oh[l]`, computed when the slot is filled.
+2. Compare `age >= lo` and `age > lo` in parallel and select with the pacing carry at the end.
+3. Tree priority encoders (lowest row) for pacing, overdue, follow and binding row.
+4. `zs_rule` is a separate, naive combinational transcription of architecture.md section 4
+   (loops over rows, no sharing), written by a different agent. Formal: `zs_sched` decision
+   outputs are equivalent to `zs_rule` (SBY/eqy), then P1-P4 (architecture.md section 19) are
+   proven once on `zs_rule` plus the state invariants, at the formal parameters.
+
+### 3.4 `zs_seq` x NL (model: `step` section 4, `_exec`, `_issue`, `_rep_done`, `_start_lane`)
+
+| Port | Dir | Width | Timing | Notes |
+|---|---|---|---|---|
+| `pm_req` | out | 1 | comb | wants a word this cycle (buffer empty after this cycle's issue/execute, not REP-active, running, not parked); a diverted lane requests from `watch_addr` |
+| `pm_addr` | out | 7 | comb | `pc` (or `watch_addr` on divert) |
+| `pm_gnt`, `pm_word` | in | 1, 16 | comb | from `zs_pmem` (zero-latency flop read) |
+| slot to `zs_sched` | out | | reg | `slot_v`, `slot_cls` (after `cbase` and X select), `slot_np`, `slot_new` |
+| `fire`, `divert`, `park`, `cause*`, `bind` | in | | comb | from `zs_sched` |
+| `ev_*` | out | | reg | the slot's action, pin (after `pbase`), symbol, `w` |
+| issue interface to `zs_dpath` | out/in | | comb | `iss` strobe, `iss_tx` (takes a symbol), `need_byte`, `txbuf_v`, symbol and X bit back |
+| next-state flags from `zs_dpath` | in | | comb | `txdone_nx`, `rxdone_nx`, `arb_nx` for the REP head check |
+| DATA ops to `zs_dpath` | out | | comb | sub-op and immediate (ldi, cmp, rxnib, ptrx/ptry, crci, cadd, cmpc, capset, stc, rxclr, strx, movx, flagclr) |
+| `rw_req`, `rw_row/hi/add` | out | | comb | `roww` request; `rw_gnt` in (lowest lane first); no grant = instruction stays |
+| `mailbox_bit`, `run`, `stop` | in | 1 | | from `zs_hostregs` |
+| `status[31:0]`, `irq[7:0]` | out | | reg | STATUS bytes and irq byte |
+
+Issue rules exactly as architecture.md section 10.2; REP and WATCH as section 10.3; RUN/STOP as
+section 10.4.
+
+### 3.5 `zs_dpath` x NL (model: `_tx_*`, `_tx_needs_byte`, `_rx`, `_crc_feed`, `_crccfg`, DATA ops)
+
+| Port | Dir | Width | Timing | Notes |
+|---|---|---|---|---|
+| `iss`, `iss_tx` | in | 1 | comb | issue strobe from `zs_seq` |
+| `tx_sym`, `tx_xbit` | out | 1 | comb | the symbol for `sym`/`symod`, and the data bit for X class select |
+| `need_byte`, `txbuf_v` | out | 1 | comb | issue waits while `need_byte & !txbuf_v` |
+| `smp_fire`, `smp_bit` | in | 1 | comb | a sample event fired; `s3[pin]` |
+| `txdone_nx`, `rxdone_nx`, `arb_nx` | out | 1 | comb | next-state flags (no chaining through the full block) |
+| `dm_rd_req`, `dm_rd_addr`, `dm_rd_gnt`, `dm_rd_data` | | 1, 7, 1, 8 | | refill read (section 12 of architecture.md) |
+| `dm_wr_req`, `dm_wr_addr`, `dm_wr_data`, `dm_wr_gnt` | | 1, 7, 8, 1 | | write buffer |
+| `crc_cfg_own`, `crc_cfg_alt` | in | 71 each | reg | poly 32, width 5, init, xor, residue 32; `alt` is lane `l xor 1`'s |
+| `capr`, flags | out | 16, 6 | reg | to `zs_seq` branch conditions and `roww` |
+| `err_spill` | out | 1 | comb | a spill found the write buffer full |
+
+### 3.6 `zs_pmem` + fetch arbiter (model: `pmem`, fetch loop, `rr`)
+
+| Port | Dir | Width | Timing | Notes |
+|---|---|---|---|---|
+| `rb_*` | in | | | 0x000-0x0FF, little-endian words |
+| `req[NL]`, `addr[NL]` | in | 1, 7 | comb | |
+| `gnt[NL]`, `word` | out | 1, 16 | comb | round robin: first requesting lane at or after `rr`; then `rr := granted + 1` |
+
+### 3.7 `zs_dmem` (model: `dmem`, step sections 0 and 4b)
+
+| Port | Dir | Width | Timing | Notes |
+|---|---|---|---|---|
+| `rd_req[NL]`, `rd_addr[NL]` | in | | reg | grant from start-of-cycle state, lowest lane first |
+| `rd_gnt[NL]`, `rd_data` | out | 1, 8 | comb | data read at cycle start (old value if written this cycle) |
+| `wr_req[NL]`, `wr_addr[NL]`, `wr_data[NL]` | in | | reg | lowest lane first; written at end of cycle |
+| `wr_gnt[NL]` | out | 1 | comb | |
+| `rb_*` | in | | | host: uses a cycle with no lane grant (the host interface waits) |
+
+### 3.8 `zs_pins` (model: `_act`, `_drive`, step section 3 conflict check, section 5 guard)
+
+| Port | Dir | Width | Timing | Notes |
+|---|---|---|---|---|
+| fire records | in | | comb | per lane |
+| `pair[l]` | in | 1 | reg | lane configuration |
+| `uo_out[7:2]`, `uio_out`, `uio_oe` | out | 6, 8, 8 | reg | pad changes in n+1 |
+| `err_pin`, `conflict_pin` | out | 1, 8 | reg | highest lane wins; first conflict pin since CLEAR |
+| `s2` | in | 24 | reg | guard compare |
+| `guard`, `tripped` | in/out | 8, 8 | reg | 2-bit stable counters per pin |
+| `rb_*` | in | | | PINSET 0x358-0x35A (applied in the write cycle's next state) |
+
+### 3.9 `zs_trace` (why FIFO; model: `why_fifo`, `why_dropped`, `ERR_WHY`)
+
+| Port | Dir | Width | Timing | Notes |
+|---|---|---|---|---|
+| fire records (`fire`, `ev_w`, `bind`, `ev_cls`) | in | | comb | one push per cycle, lowest lane |
+| `pop` | in | 1 | | `rb_re` at 0x3F0: pop and latch |
+| `rdata` | out | 8 | comb | latched entry bytes |
+| `err_why`, `dropped` | out | 1, 8 | reg | |
+| cycle counter | | 16 | reg | counts since `rst_n` |
+
+### 3.10 `zs_hostlink` + `zs_hostregs` (model: `host_write`, `host_read`)
+
+`zs_hostlink`: SPI mode 0 target on `s2[16..18]` (CS_N, SCK, MOSI), MISO on `uo0`, producing the
+register bus (frame in architecture.md section 14.1). Its own test drives SPI frames and compares
+with `Chip.host_write/host_read` transactions. `zs_hostregs`: RUN, STOP, SYNC, CLEAR, MAILBOX,
+STATUS mux, IRQ (`uo1`, combinational OR), ERR registers, SLOW, GUARD, read mux.
+
+### 3.11 Top `tt_um_zeroslack`
+
+Glue and pin mapping only (ui, uo, uio, clk, rst_n, ena). No logic beyond wiring.
+
+## 4. Lockstep taps
+
+`Chip.taps()` returns the model state after each `step` under these names; `Chip.strobes` holds
+the combinational strobes of that cycle. The cocotb bench reads the RTL signals of the same
+name (hierarchical references) and compares every cycle. A module is not done until its taps
+match on every program in `programs/` and on random programs.
+
+| Tap | Module | Model source |
+|---|---|---|
+| `occ_in`, `occ` | `zs_sync_det`, `zs_sched` | `inp_occ`, `occ` in `step` |
+| `fire`, `bind[l]`, `park`, `divert` | `zs_sched` | `fired`, `_evaluate`, `L._diverted` |
+| `sched.age`, `sched.sub`, `sched.selfflag` | `zs_sched` | `ages`, `sub`, `selfflag` |
+| `laneN.age_prev`, `laneN.prevcol`, `laneN.phase` | `zs_sched` | `Lane` fields |
+| `laneN.running/parked/halted/pc/buf_v/buf/slot_v/slot_cls/rep_active` | `zs_seq` | `Lane` fields |
+| `laneN.x/xp/yp/txn/rxn/cause/last_bind/irq` | `zs_seq` | `Lane` fields |
+| `laneN.txsr/txsr_cnt/rxsr/rxsr_cnt/txbuf_v/txbuf/wbuf_v/crc/crcalt/capr` | `zs_dpath` | `Lane` fields |
+| `dm_rd`, `dm_wr` | `zs_dmem` | granted lane (-1 none) |
+| `table.lo`, `table.hi` | `zs_table` | `rows` (catches `roww`) |
+| `pins.uo_out/uio_out/uio_oe/tripped/err/conflict_pin` | `zs_pins` | pin flops, ERR |
+| `trace.count`, `trace.dropped` | `zs_trace` | `why_fifo`, `why_dropped` |
+
+Coder internals (stuff run length, NRZI state, Manchester/clock half pending) are compared only
+through their outputs (`tx_sym` via the pins, `rxsr`), so an implementation may encode them
+differently.
+
+## 5. Build order and gates
+
+Parallel where marked with ||.
+
+1. **Done (spec v1.1):** spec and model agree; assembler checks; taps exposed; 301 model tests.
+2. || `zs_sync_det`, `zs_table`, `zs_sched` + `zs_rule` + formal harness (equivalence, P1-P4 at
+   formal size). **Gate:** proofs pass; synthesis of `zs_sched` at chip size <= 0.23 mm².
+3. || `zs_pmem` + arbiter, `zs_seq` with events only (note/drv/rel/tog/smp, no data path),
+   `zs_pins`. **Gate:** lockstep, all taps, on `i2c_ctrl`, `i2c_target`, `spi_ctrl_cpha0/1`,
+   `i2c_clocksync`, `guard_demo`.
+4. || `zs_dpath` + `zs_dmem`. **Gate:** lockstep on `uart_tx/rx`, `can_two_nodes`,
+   `usb_ls_tx/rx`, `eth10_tx`, `onewire_readrom`, `sonar_i2c`.
+5. || `zs_hostlink`/`zs_hostregs` (SPI frame test against the transaction model), `zs_trace`.
+6. Random program and table lockstep (assembler-legal random generator), full-size hardening
+   with the Tiny Tapeout flow, timing closure. Critical path estimate from the review: 16-22 ns
+   of 25 ns. Fallback if it does not close: share comparators between two rows per age mux.
+   Never pipeline the decision.
+
+## 6. Lockstep bench
+
+A cocotb test owns one `zsio.model.Chip` and the RTL top. Each cycle it:
+
+1. computes the pad values from the device models (the same `tests/model/devices.py` objects),
+   applies them to both;
+2. steps the model and clocks the RTL once;
+3. compares output pads and enables, then `Chip.taps()` against the RTL signals.
+
+Loading uses a test-only register-bus backdoor with the timing of section 2, while all lanes are
+stopped (the model applies host writes between cycles, which matches the RTL only then). The
+bit-level host link is tested separately against the same transactions.

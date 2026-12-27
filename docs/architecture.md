@@ -590,7 +590,10 @@ Per lane:
 - **Capture.** STAMP, `capset v` (`capr := v`), `cadd`, `cmpc`, `stc` and `roww` (write `capr`
   into a row's `lo` or, rows 0-7 only, `hi`; with `add`, add `capr` to the field, saturating at
   65534, and leave a field of 65535, "no maximum", unchanged). This is how Sonar writes
-  measured values into the table.
+  measured values into the table. The table has one lane write port: if several lanes execute
+  `roww` in the same cycle, the lowest lane writes and the others wait (the instruction stays
+  in their prefetch buffer). A host write to the same field in the same cycle is applied after
+  it (the host wins).
 
 ## 12. Data memory and its ports
 
