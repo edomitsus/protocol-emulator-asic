@@ -160,6 +160,7 @@ A_DMEM = 0x200      # 96 bytes
 A_LANE = 0x300      # 4 lanes x 16 bytes
 A_CLASSLANE = 0x340  # 16 bytes: owning lane of each class (0..3), 0xFF = input / unused
 A_GUARD = 0x350     # contention guard enable, one bit per uio pin
+A_PINSET = 0x358    # host pin set: +0 uo levels (bits 2..7), +1 uio out, +2 uio oe (write-only)
 A_CTRL = 0x3C0      # +0 RUN mask, +1 STOP mask, +2 SYNC, +3 CLEAR, +4 MAILBOX
 A_STATUS = 0x3D0    # per lane 4 bytes: state, cause, row, class
 A_IRQ = 0x3E0       # per lane irq bits; +4 contention tripped mask

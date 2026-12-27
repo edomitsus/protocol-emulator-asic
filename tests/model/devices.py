@@ -459,8 +459,11 @@ class CANBus:
         self.ack_at = None
         self.node_drive = 1
         self.bus_prev = 1
+        self.ref_trace = [(0, {'REF': 1})]   # the reference node's own TX, for external checkers
 
     def drive(self, n, view):
+        if self.node_drive != self.ref_trace[-1][1]['REF']:
+            self.ref_trace.append((n, {'REF': self.node_drive}))
         bus = min([view.chip[p][0] for p in self.tx] + [self.node_drive])
         self.hist.append(bus)
         seen = self.hist[-1 - self.delay] if len(self.hist) > self.delay else 1

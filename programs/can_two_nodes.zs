@@ -3,6 +3,7 @@
 ; Both start at the same moment; the lower identifier wins arbitration bit by bit; the loser
 ; stays recessive, receives and ACKs the winner's frame, then retries and sends its own.
 ; Frames are given as packed bit streams (SOF..DATA, MSB first) by -D FA=.. FB=.. NA=.. NB=..
+.idle uo2=1 uo3=1                ; transceiver TXD high = recessive while loading
 .equ BIT = 2us
 .equ SP = 1.5us
 .equ SJW = 200ns

@@ -183,6 +183,13 @@ class Chip:
             self.class_lane[a - I.A_CLASSLANE] = b
         elif a == I.A_GUARD:
             self.guard = b
+        elif a == I.A_PINSET:                 # host sets idle levels directly in the output flops
+            for i in range(2, 8):
+                self.uo_out[i] = b >> i & 1
+        elif a == I.A_PINSET + 1:
+            self.uio_out = [b >> i & 1 for i in range(8)]
+        elif a == I.A_PINSET + 2:
+            self.uio_oe = [b >> i & 1 for i in range(8)]
         elif a == I.A_CTRL + 0:
             for ln in range(I.N_LANES):
                 if b >> ln & 1:

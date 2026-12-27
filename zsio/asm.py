@@ -9,12 +9,13 @@ The image is a JSON-able dict:
 Syntax summary (full reference in docs/isa.md):
     ; comment                    .equ NAME = expr          .include "file" [K=V ...]
     .pin NAME = uio3             .lane N start=LABEL [cbase=K] [pbase=P] [pair=1]
-    .class NAME kind lane=N [#num]          kind: out | smp | mark   (NAME may be "A,B" = data-selected pair)
+    .class NAME kind lane=N [#num]          kind: out | smp | mark   (NAME may be "A/B" = data-selected pair)
     .detect NAME pin=P edge=rise|fall|any [filter] [qual=P:0|1] [#num]
     .row [LABEL:] DST band|prefer|follow|before ref=REF|prev [lo=T] [hi=T] [cond=C] [since=self|prev] [mode=always|if|unless|need]
     .crc N poly=.. width=.. [init=ones|zeros] [xorout=ones|zeros] [residue=..]
     .dmem ADDR: b0, b1, ...  | .dmem ADDR "text"
     .guard PIN ...               .margin CYCLES             .run MASK
+    .idle PIN=0|1|z ...          pin levels the host sets while loading (before RUN)
 Times: 4.7us 250ns 1ms 12cyc, plain numbers are cycles; arithmetic + - * / ( ) and .equ names.
 Text macros: `$NAME` is replaced by include parameters.
 """
@@ -96,6 +97,7 @@ class Assembler:
         self.crc = {}
         self.dmem = {}
         self.guard = 0
+        self.idle = [0, 0, 0]    # uo levels, uio out, uio oe (applied by the host before RUN)
         self.margin = 1
         self.code = []           # (line_info, mnemonic, args)
         self.labels = {}
@@ -224,6 +226,22 @@ class Assembler:
                 if p > 7:
                     raise AsmError('guard only applies to uio pins')
                 self.guard |= 1 << p
+        elif d == '.idle':
+            for t in _split(rest):
+                pn, _, lv = t.partition('=')
+                p, lv = self._pin(pn.strip()), lv.strip()
+                if lv not in ('0', '1', 'z'):
+                    raise AsmError('.idle level must be 0, 1 or z')
+                if 10 <= p <= 15 and lv != 'z':
+                    self.idle[0] = (self.idle[0] & ~(1 << (p - 8))) | (int(lv) << (p - 8))
+                elif p <= 7:
+                    if lv == 'z':
+                        self.idle[2] &= ~(1 << p)
+                    else:
+                        self.idle[1] = (self.idle[1] & ~(1 << p)) | (int(lv) << p)
+                        self.idle[2] |= 1 << p
+                else:
+                    raise AsmError(f'.idle: {pn} is not a drivable pin')
         else:
             raise AsmError(f'unknown directive {d}')
 
@@ -492,6 +510,7 @@ class Assembler:
         words = self.gen()
         rows, rownames = self.build_rows()
         writes = []
+        writes.append([I.A_PINSET, bytes(self.idle).hex()])
         pm = b''.join(w.to_bytes(2, 'little') for w in words)
         if pm:
             writes.append([I.A_PMEM, pm.hex()])
