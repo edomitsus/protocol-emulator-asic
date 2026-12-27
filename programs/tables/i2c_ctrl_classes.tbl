@@ -1,0 +1,7 @@
+; classes of one I2C controller lane. Parameters: S (suffix), L (lane)
+.class START$S out lane=$L
+.class SCL_L$S out lane=$L
+.class SCL_R$S out lane=$L
+.class SDA_D$S out lane=$L
+.class SMP$S smp lane=$L
+.class STOP$S out lane=$L

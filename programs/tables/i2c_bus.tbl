@@ -1,0 +1,4 @@
+; input classes of one I2C bus. Parameters: B (suffix). Pins scl, sda must be defined.
+.detect SCLr$B pin=scl edge=rise
+.detect SCLf$B pin=scl edge=fall
+.detect STARTin$B pin=sda edge=fall qual=scl:1

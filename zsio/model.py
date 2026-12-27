@@ -1,0 +1,831 @@
+"""ZeroSlack I/O golden model, spec v1. Cycle-exact at the pin level.
+
+Timing discipline (identical to the intended RTL):
+  * Everything the chip drives comes straight from flops. Outputs during cycle n
+    are the register values after the clock edge that ended cycle n-1.
+  * `Chip.step(pads)` models one clock cycle n: `pads` are the resolved pad
+    values during cycle n. Logic in cycle n sees the synchronizer stage
+    s2 = pad(n-2). At the end of the cycle every register updates.
+  * An event that fires in cycle n changes its pad in cycle n+1.
+  * A class occurrence in cycle n is visible to rows from cycle n+1 (age 1).
+
+See docs/architecture.md for the prose version of every rule used here.
+"""
+from dataclasses import dataclass, field
+from . import isa as I
+
+
+@dataclass
+class Event:
+    cls: int
+    act: int
+    pin: int
+    x: int
+    trace: int
+    sym: int = None          # transmit symbol, taken at issue
+    first: bool = True       # first cycle pending
+
+
+@dataclass
+class Lane:
+    idx: int
+    running: bool = False
+    parked: bool = False
+    halted: bool = False
+    pc: int = 0
+    buf: int = None           # fetched instruction word (1-word prefetch buffer)
+    slot: Event = None        # the one pending event
+    prev_blocking: set = None
+    # zero-overhead loop
+    rep_n: int = 0
+    rep_cond: int = 0
+    rep_loading: int = 0      # body instructions still to be loaded
+    rep_active: bool = False  # body fully loaded, replaying from loopbuf
+    rep_idx: int = 0
+    rep_iters: int = 0
+    loopbuf: list = field(default_factory=list)
+    # registers
+    x: int = 0
+    txn: int = 0
+    rxn: int = 0
+    xp: int = 0
+    yp: int = 0
+    coder: int = 0
+    ctrl: int = 0
+    crcskip: int = 0
+    osr: int = 0
+    osr_cnt: int = 0
+    isr: int = 0
+    isr_cnt: int = 0
+    crc: int = 0
+    crc_rem: int = 0
+    crc_out: int = 0
+    crc_latched: bool = False
+    capr: int = 0
+    # coder state
+    st_run: int = 0
+    st_last: int = None
+    st_pending: int = None
+    rx_run: int = 0
+    rx_last: int = None
+    rx_expect: bool = False
+    nrzi: int = 1
+    nrzi_rx: int = 1
+    manch_pending: int = None
+    last_sym: int = 1
+    # flags
+    lastbit: int = 0
+    arblost: bool = False
+    eq: bool = False
+    gt: bool = False
+    stufferr: bool = False
+    underrun: bool = False
+    # dispatcher per-lane state
+    age_prev: int = I.AGE_MAX
+    prevcol: int = 0          # bit k: class k occurred since this lane's previous event
+    phase: int = 0            # 1/16-cycle accumulator for fractional rows
+    watch_en: bool = False
+    watch_cls: int = 0
+    watch_addr: int = 0
+    # status
+    cause: int = 0            # 1 = band maximum passed, 2 = before-edge passed
+    cause_row: int = 0
+    cause_cls: int = 0
+    irq: int = 0
+
+
+CAUSE = {0: 'none', 1: 'band-max', 2: 'before'}
+
+
+class Chip:
+    def __init__(self):
+        self.pmem = [0] * I.PMEM_WORDS
+        self.rows = [I.dec_row(bytes(8)) for _ in range(I.N_ROWS)]
+        self.det = [I.dec_det(bytes(4)) for _ in range(I.N_DET)]
+        self.dmem = [0] * I.DMEM_BYTES
+        self.lanecfg = [dict(start=0, cbase=0, pair=0, pbase=0, poly=0, width=1, init1=0, xor1=0, residue=0)
+                        for _ in range(I.N_LANES)]
+        self.class_lane = [0xFF] * I.N_CLASSES
+        self.guard = 0
+        self.lanes = [Lane(i) for i in range(I.N_LANES)]
+        self.reset()
+
+    # ------------------------------------------------------------ reset / host
+    def reset(self):
+        """rst_n asserted: lanes stop, pins released, dispatcher state cleared.
+        Configuration memories (pmem, rows, dmem, ...) are NOT reset: in silicon
+        they hold garbage after power-up and the host must load them."""
+        self.cycle = 0
+        self.uio_out = [0] * 8
+        self.uio_oe = [0] * 8
+        self.uo_out = [0] * 8
+        self.stable = [0] * 8           # cycles since uio pin (out, oe) last changed
+        self.tripped = 0                # contention-released uio pins
+        self.sync = {p: [0, 0, 0, 0] for p in list(range(8)) + list(range(16, 24))}
+        self.flt = [0] * I.N_DET
+        self.ages = [I.AGE_MAX] * 15
+        self.selfflag = [0] * I.N_ROWS
+        self.occ_prev = 0
+        self.rr = 0
+        self.trace_fifo = []
+        self.log = []                   # model-only: every fired event
+        self.faults = []                # model-only: overdue events
+        self.contention_log = []
+        for i in range(I.N_LANES):
+            self.lanes[i] = Lane(i)
+
+    def host_write(self, addr, data):
+        for k, b in enumerate(bytes(data)):
+            self._wbyte(addr + k, b)
+
+    def _wbyte(self, a, b):
+        if I.A_PMEM <= a < I.A_PMEM + 2 * I.PMEM_WORDS:
+            w = (a - I.A_PMEM) // 2
+            if (a & 1) == 0:
+                self.pmem[w] = (self.pmem[w] & 0xFF00) | b
+            else:
+                self.pmem[w] = (self.pmem[w] & 0x00FF) | (b << 8)
+        elif I.A_ROWS <= a < I.A_ROWS + 8 * I.N_ROWS:
+            r, o = divmod(a - I.A_ROWS, 8)
+            raw = bytearray(self._row_bytes(r))
+            raw[o] = b
+            self.rows[r] = I.dec_row(bytes(raw))
+        elif I.A_DET <= a < I.A_DET + 4 * I.N_DET:
+            d, o = divmod(a - I.A_DET, 4)
+            raw = bytearray(I.enc_det(**{k: v for k, v in self.det[d].items()}))
+            raw[o] = b
+            self.det[d] = I.dec_det(bytes(raw))
+        elif I.A_DMEM <= a < I.A_DMEM + I.DMEM_BYTES:
+            self.dmem[a - I.A_DMEM] = b
+        elif I.A_LANE <= a < I.A_LANE + 16 * I.N_LANES:
+            ln, o = divmod(a - I.A_LANE, 16)
+            c = self.lanecfg[ln]
+            if o == 0:
+                c['start'] = b & 0x7F
+            elif o == 1:
+                c['cbase'] = b & 15
+                c['pair'] = (b >> 4) & 1
+            elif o == 2:
+                c['pbase'] = b & 31
+            elif 4 <= o <= 7:
+                sh = 8 * (o - 4)
+                c['poly'] = (c['poly'] & ~(0xFF << sh)) | (b << sh)
+            elif o == 8:
+                c['width'] = max(1, min(32, b))
+            elif o == 9:
+                c['init1'] = b & 1
+                c['xor1'] = (b >> 1) & 1
+            elif 12 <= o <= 15:
+                sh = 8 * (o - 12)
+                c['residue'] = (c['residue'] & ~(0xFF << sh)) | (b << sh)
+        elif I.A_CLASSLANE <= a < I.A_CLASSLANE + 16:
+            self.class_lane[a - I.A_CLASSLANE] = b
+        elif a == I.A_GUARD:
+            self.guard = b
+        elif a == I.A_CTRL + 0:
+            for ln in range(I.N_LANES):
+                if b >> ln & 1:
+                    self._start_lane(ln)
+        elif a == I.A_CTRL + 1:
+            for ln in range(I.N_LANES):
+                if b >> ln & 1:
+                    self.lanes[ln].running = False
+        elif a == I.A_CTRL + 2:
+            self._sync()
+        elif a == I.A_CTRL + 3:
+            for L in self.lanes:
+                L.irq = 0
+            if b & 0x80:
+                self.tripped = 0
+        elif a == I.A_CTRL + 4:
+            self.mailbox = b
+
+    def _row_bytes(self, r):
+        R = self.rows[r]
+        return I.enc_row(R['dst'], R['ref'], R['ccls'], R['since'], R['mode'], R['kind'], R['frac'],
+                         R['lo'], R['hi'], R['en'])
+
+    def host_read(self, addr, n=1):
+        out = []
+        for a in range(addr, addr + n):
+            if I.A_DMEM <= a < I.A_DMEM + I.DMEM_BYTES:
+                out.append(self.dmem[a - I.A_DMEM])
+            elif I.A_STATUS <= a < I.A_STATUS + 16:
+                ln, o = divmod(a - I.A_STATUS, 4)
+                L = self.lanes[ln]
+                out.append([(L.running << 0) | (L.parked << 1) | (L.halted << 2), L.cause, L.cause_row,
+                            L.cause_cls][o])
+            elif I.A_IRQ <= a < I.A_IRQ + 4:
+                out.append(self.lanes[a - I.A_IRQ].irq)
+            elif a == I.A_IRQ + 4:
+                out.append(self.tripped)
+            elif a == I.A_TRACE:
+                e = self.trace_fifo.pop(0) if self.trace_fifo else (0, 0, ORDER_EMPTY, 0)
+                self._trace_pop = e
+                out.append(e[0] & 0xFF)
+            elif I.A_TRACE < a < I.A_TRACE + 4:
+                e = getattr(self, '_trace_pop', (0, 0, 0, 0))
+                out.append([None, (e[0] >> 8) & 0xFF, (e[1] << 5) | e[2], e[3]][a - I.A_TRACE])
+            else:
+                out.append(0)
+        return bytes(out)
+
+    mailbox = 0
+
+    def _sync(self):
+        """SYNC: forget edge history and dispatcher history. Every line that is
+        high now will appear to have just risen."""
+        for p in self.sync:
+            self.sync[p][2] = 0
+            self.sync[p][3] = 0
+        self.flt = [0] * I.N_DET
+        self.ages = [I.AGE_MAX] * 15
+        self.selfflag = [0] * I.N_ROWS
+        self.occ_prev = 0
+        for L in self.lanes:
+            L.prevcol = 0
+            L.age_prev = I.AGE_MAX
+
+    def _start_lane(self, ln):
+        old = self.lanes[ln]
+        L = Lane(ln)
+        L.running = True
+        L.pc = self.lanecfg[ln]['start']
+        L.prevcol = old.prevcol
+        self.lanes[ln] = L
+
+    # ------------------------------------------------------------ outputs
+    def outputs(self):
+        """Pad drive for the current cycle: dict pin_name -> (value, oe)."""
+        o = {}
+        for i in range(8):
+            o[f'uio{i}'] = (self.uio_out[i], self.uio_oe[i] and not (self.tripped >> i & 1))
+        irq = any(L.irq for L in self.lanes) or self.tripped != 0
+        self.uo_out[1] = 1 if irq else 0
+        for i in range(8):
+            o[f'uo{i}'] = (self.uo_out[i], 1)
+        return o
+
+    # ------------------------------------------------------------ helpers
+    def s2(self, pid):
+        return self.sync[pid][1]
+
+    def _drive(self, pid, val, oe):
+        if 0 <= pid <= 7:
+            self.uio_out[pid] = val
+            self.uio_oe[pid] = oe
+        elif 10 <= pid <= 15:
+            self.uo_out[pid - 8] = val
+
+    def _cur(self, pid):
+        if 0 <= pid <= 7:
+            return self.uio_out[pid]
+        if 8 <= pid <= 15:
+            return self.uo_out[pid - 8]
+        return 0
+
+    def _act(self, L, ev):
+        cfg = self.lanecfg[L.idx]
+        p, a = ev.pin, ev.act
+        pair = cfg['pair']
+        q = (p + 1) % 24
+        if a == I.ACT['drv0']:
+            self._drive(p, 0, 1)
+            if pair:
+                self._drive(q, 0, 1)
+        elif a == I.ACT['drv1']:
+            self._drive(p, 1, 1)
+            if pair:
+                self._drive(q, 0, 1)
+        elif a == I.ACT['rel']:
+            self._drive(p, self._cur(p), 0)
+            if pair:
+                self._drive(q, self._cur(q), 0)
+        elif a == I.ACT['tog']:
+            v = 1 - self._cur(p)
+            self._drive(p, v, 1)
+            if pair:
+                self._drive(q, 1 - v, 1)
+        elif a == I.ACT['sym']:
+            s = ev.sym
+            self._drive(p, s, 1)
+            if pair:
+                self._drive(q, 1 - s, 1)
+            L.last_sym = s
+        elif a == I.ACT['symod']:
+            s = ev.sym
+            if s:
+                self._drive(p, self._cur(p), 0)
+            else:
+                self._drive(p, 0, 1)
+            L.last_sym = s
+        elif a == I.ACT['smp']:
+            self._rx(L, self.s2(p) if p in self.sync else 0)
+        elif a == I.ACT['mark']:
+            if ev.x:
+                L.capr = L.age_prev     # STAMP
+
+    # ------------------------------------------------------------ transmit datapath
+    def _crc_feed(self, L, bit):
+        if not (L.ctrl & I.CTRL_CRCEN):
+            return
+        if L.crcskip > 0:
+            L.crcskip -= 1
+            return
+        cfg = self.lanecfg[L.idx]
+        w = cfg['width']
+        mask = (1 << w) - 1
+        fb = bit ^ ((L.crc >> (w - 1)) & 1)
+        L.crc = (L.crc << 1) & mask
+        if fb:
+            L.crc ^= cfg['poly'] & mask
+
+    def _tx_data_bit(self, L):
+        if L.txn > 0:
+            if L.osr_cnt == 0:
+                L.osr = self.dmem[L.xp]
+                L.xp = (L.xp + 1) % I.DMEM_BYTES
+                L.osr_cnt = 8
+            if L.coder & I.CODER_LSB:
+                bit = L.osr & 1
+                L.osr >>= 1
+            else:
+                bit = (L.osr >> 7) & 1
+                L.osr = (L.osr << 1) & 0xFF
+            L.osr_cnt -= 1
+            L.txn -= 1
+            if not (L.ctrl & I.CTRL_CRC_RX):
+                self._crc_feed(L, bit)
+            if L.txn == 0 and (L.ctrl & I.CTRL_APPEND):
+                L.crc_rem = self.lanecfg[L.idx]['width']
+                L.crc_latched = False
+            return bit
+        if L.crc_rem > 0:
+            cfg = self.lanecfg[L.idx]
+            if not L.crc_latched:
+                w = cfg['width']
+                L.crc_out = L.crc ^ (((1 << w) - 1) if cfg['xor1'] else 0)
+                L.crc_latched = True
+            bit = (L.crc_out >> (L.crc_rem - 1)) & 1
+            L.crc_rem -= 1
+            return bit
+        L.underrun = True
+        return 1
+
+    def _stuff_k(self, L):
+        return ((L.coder >> I.CODER_K_SHIFT) & 7) + 1
+
+    def _tx_line_bit(self, L):
+        if L.st_pending is not None:
+            b = L.st_pending
+            L.st_pending = None
+            if L.coder & I.CODER_ONES:
+                L.st_run = 0
+            else:
+                L.st_last, L.st_run = b, 1
+            return b
+        d = self._tx_data_bit(L)
+        if L.coder & I.CODER_STUFF:
+            k = self._stuff_k(L)
+            if L.coder & I.CODER_ONES:
+                L.st_run = L.st_run + 1 if d == 1 else 0
+                if L.st_run == k:
+                    L.st_pending = 0
+            else:
+                if d == L.st_last:
+                    L.st_run += 1
+                else:
+                    L.st_last, L.st_run = d, 1
+                if L.st_run == k:
+                    L.st_pending = 1 - d
+        return d
+
+    def _nrzi(self, L, b):
+        if L.coder & I.CODER_NRZI:
+            if b == 0:
+                L.nrzi ^= 1
+            return L.nrzi
+        return b
+
+    def _tx_symbol(self, L):
+        if L.manch_pending is not None:
+            s = L.manch_pending
+            L.manch_pending = None
+            return s
+        level = self._nrzi(L, self._tx_line_bit(L))
+        if L.coder & I.CODER_MANCH:
+            L.manch_pending = level
+            return 1 - level
+        return level
+
+    def _txdone(self, L):
+        return L.txn == 0 and L.crc_rem == 0 and L.st_pending is None and L.manch_pending is None
+
+    # ------------------------------------------------------------ receive datapath
+    def _rx(self, L, v):
+        L.lastbit = v
+        if (L.ctrl & I.CTRL_ARB) and L.last_sym == 1 and v == 0:
+            L.arblost = True
+        d = v
+        if L.coder & I.CODER_NRZI:
+            d = 1 if v == L.nrzi_rx else 0
+            L.nrzi_rx = v
+        if L.coder & I.CODER_STUFF:
+            k = self._stuff_k(L)
+            ones = L.coder & I.CODER_ONES
+            if L.rx_expect:
+                L.rx_expect = False
+                if ones:
+                    if d != 0:
+                        L.stufferr = True
+                    L.rx_run = 0
+                else:
+                    if d == L.rx_last:
+                        L.stufferr = True
+                    L.rx_last, L.rx_run = d, 1
+                return
+            if ones:
+                L.rx_run = L.rx_run + 1 if d == 1 else 0
+            else:
+                if d == L.rx_last:
+                    L.rx_run += 1
+                else:
+                    L.rx_last, L.rx_run = d, 1
+            if L.rx_run == k:
+                L.rx_expect = True
+        if L.ctrl & I.CTRL_CRC_RX:
+            self._crc_feed(L, d)
+        if L.rxn > 0:
+            if L.coder & I.CODER_LSB:
+                L.isr = (L.isr >> 1) | (d << 7)
+            else:
+                L.isr = ((L.isr << 1) | d) & 0xFF
+            L.isr_cnt += 1
+            L.rxn -= 1
+            if L.isr_cnt == 8:
+                self.dmem[L.yp] = L.isr
+                L.yp = (L.yp + 1) % I.DMEM_BYTES
+                L.isr_cnt = 0
+
+    def _coder_reset(self, L):
+        L.st_run, L.st_last, L.st_pending = 0, None, None
+        L.rx_run, L.rx_last, L.rx_expect = 0, None, False
+        L.nrzi = 1
+        L.nrzi_rx = 1
+        L.manch_pending = None
+        L.last_sym = 1
+
+    # ------------------------------------------------------------ dispatcher
+    def _fresh(self, L, r, R):
+        if R['since'] == 0:
+            return bool(self.selfflag[r])
+        c = R['ccls']
+        return c < 15 and bool(L.prevcol >> c & 1)
+
+    def _age(self, L, ref):
+        return L.age_prev if ref == I.PREV else self.ages[ref]
+
+    def _evaluate(self, L):
+        """Return (fire, overdue, binding_row, pacing_row, cause, cause_row)."""
+        ev = L.slot
+        rows = [(r, R) for r, R in enumerate(self.rows) if R['en'] and R['dst'] == ev.cls]
+        pacing = None
+        for r, R in rows:
+            if R['kind'] in (0, 1) and R['frac']:
+                fr = self._fresh(L, r, R)
+                m = R['mode']
+                if m == 0 or m == 3 or (m == 1 and fr) or (m == 2 and not fr):
+                    pacing = r
+                    break
+        band_ok, pref_ok = True, True
+        deadline, follow, overdue = None, None, None
+        blocking = set()
+        for r, R in rows:
+            fr = self._fresh(L, r, R)
+            age = self._age(L, R['ref'])
+            carry = ((L.phase + R['frac']) >> 4) if r == pacing else 0
+            lo = R['lo'] + carry
+            hi = R['hi'] + carry if R['hi'] != I.HI_NONE else None
+            k, m = R['kind'], R['mode']
+            if k == 2:                       # FOLLOW
+                if fr and age >= lo and follow is None:
+                    follow = r
+                continue
+            if k == 3:                       # BEFORE
+                if fr and overdue is None:
+                    overdue = (2, r)
+                continue
+            if m == 1 and not fr:
+                continue
+            if m == 2 and fr:
+                continue
+            ok = age >= lo and (m != 3 or fr)
+            if not ok:
+                blocking.add(r)
+                if k == 0:
+                    band_ok = False
+                else:
+                    pref_ok = False
+            if k == 0 and hi is not None:
+                if age > hi and overdue is None:
+                    overdue = (1, r)
+                elif age >= hi and deadline is None:
+                    deadline = r
+        if overdue is not None:
+            return False, overdue, None, pacing, blocking
+        if follow is not None:
+            return True, None, follow, pacing, blocking
+        if band_ok and (pref_ok or deadline is not None):
+            if not pref_ok:
+                bind = deadline
+            else:
+                prev = L.prev_blocking or set()
+                cand = sorted(prev - blocking)
+                bind = cand[0] if cand else I.ORDER
+            return True, None, bind, pacing, blocking
+        return False, None, None, pacing, blocking
+
+    # ------------------------------------------------------------ sequencer helpers
+    def _issue(self, L, w):
+        d = I.decode(w)
+        cfg = self.lanecfg[L.idx]
+        cls = (d['cls'] + cfg['cbase']) & 15
+        pin = (d['pin'] + cfg['pbase']) % 24
+        ev = Event(cls, d['act'], pin, d['x'], d['trace'])
+        if d['x']:
+            b = self._tx_line_bit(L)
+            ev.cls = cls | b
+            if d['act'] in I.TX_ACTS:
+                ev.sym = self._nrzi(L, b)
+        elif d['act'] in I.TX_ACTS:
+            ev.sym = self._tx_symbol(L)
+        L.slot = ev
+        L.prev_blocking = None
+
+    def _rep_done(self, L):
+        c = L.rep_cond
+        if c == 0:
+            return self._txdone(L)
+        if c == 1:
+            return L.rxn == 0
+        if c == 2:
+            L.x = (L.x - 1) & 0xFF
+            return L.x == 0
+        if c == 3:
+            return self._txdone(L) or L.arblost
+        if c == 4:
+            return L.rxn == 0 or L.arblost
+        return False
+
+    def _cond(self, L, c):
+        return {0: L.lastbit == 1, 1: L.arblost, 2: L.crc == self.lanecfg[L.idx]['residue'],
+                3: self._txdone(L), 4: L.rxn == 0, 5: L.x == 0, 6: L.eq, 7: L.stufferr, 8: L.gt,
+                9: bool(self.mailbox >> L.idx & 1), 10: L.underrun}.get(c, False)
+
+    def _exec(self, L, d):
+        """Execute a non-event instruction. Returns True if consumed."""
+        o = d['op']
+        if o == 'jmp':
+            L.pc = d['addr']
+        elif o == 'br':
+            if self._cond(L, d['cond']) ^ bool(d['neg']):
+                L.pc = d['addr']
+        elif o == 'djnz':
+            L.x = (L.x - 1) & 0xFF
+            if L.x != 0:
+                L.pc = d['addr']
+        elif o == 'rep':
+            L.rep_n, L.rep_cond = d['n'], d['cond']
+            L.rep_loading, L.rep_active, L.rep_idx, L.rep_iters = d['n'], False, 0, 0
+            L.loopbuf = []
+        elif o == 'set':
+            reg, v = d['reg'], d['imm']
+            if reg == 0:
+                L.x = v & 0xFF
+            elif reg == 1:
+                L.xp = v % I.DMEM_BYTES
+                L.osr_cnt = 0
+            elif reg == 2:
+                L.yp = v % I.DMEM_BYTES
+            elif reg == 3:
+                L.coder = v
+                self._coder_reset(L)
+            elif reg == 4:
+                L.ctrl = v
+            elif reg == 5:
+                L.crcskip = v
+        elif o == 'setn':
+            if d['which']:
+                L.rxn = d['imm']
+            else:
+                L.txn = d['imm']
+        elif o == 'data':
+            s, v = d['sub'], d['imm']
+            if s == 0:
+                L.osr, L.osr_cnt = v, 8
+            elif s == 1:
+                L.eq = L.isr == v
+            elif s == 2:
+                L.rxn = ((L.isr & 15) << 3) + v
+            elif s == 3:
+                L.xp = (v + (L.isr & 15)) % I.DMEM_BYTES
+                L.osr_cnt = 0
+            elif s == 4:
+                L.yp = (v + (L.isr & 15)) % I.DMEM_BYTES
+            elif s == 5:
+                cfg = self.lanecfg[L.idx]
+                L.crc = ((1 << cfg['width']) - 1) if cfg['init1'] else 0
+                L.crc_rem, L.crc_latched = 0, False
+                L.arblost = L.stufferr = L.underrun = False
+            elif s == 6:
+                L.irq |= v
+            elif s == 7:
+                L.capr = (L.capr + v) & 0xFFFF
+            elif s == 8:
+                L.gt = L.capr > (v << 2)
+            elif s == 9:
+                r = v & 31
+                if r < I.N_ROWS:
+                    if v & 32:
+                        self.rows[r]['hi'] = L.capr
+                    else:
+                        self.rows[r]['lo'] = L.capr
+            elif s == 10:
+                self.dmem[L.yp] = L.capr & 0xFF
+                L.yp = (L.yp + 1) % I.DMEM_BYTES
+                self.dmem[L.yp] = L.capr >> 8
+                L.yp = (L.yp + 1) % I.DMEM_BYTES
+            elif s == 11:
+                L.isr, L.isr_cnt = 0, 0
+            elif s == 12:
+                self.dmem[L.yp] = L.isr
+                L.yp = (L.yp + 1) % I.DMEM_BYTES
+            elif s == 13:
+                L.x = L.isr
+            elif s == 14:
+                L.arblost = L.stufferr = L.underrun = L.eq = L.gt = False
+        elif o == 'watch':
+            L.watch_en, L.watch_cls, L.watch_addr = True, (d['cls'] + self.lanecfg[L.idx]['cbase']) & 15, d['addr']
+        elif o == 'sys':
+            if d['sub'] == 0:
+                L.halted = True
+                L.running = False
+            elif d['sub'] == 2:
+                L.watch_en = False
+        return True
+
+    # ------------------------------------------------------------ one clock
+    def step(self, pads):
+        """Advance one cycle. `pads`: dict pin_name -> 0/1 (resolved values in this cycle)."""
+        n = self.cycle
+        # 1. detectors (from synchronizer history = pad(n-2), pad(n-3), pad(n-4))
+        occ = 0
+        for i, D in enumerate(self.det):
+            if not D['en'] or D['pin'] not in self.sync:
+                continue
+            s = self.sync[D['pin']]
+            if D['filt']:
+                if s[1] == s[2] == s[3] and s[1] != self.flt[i]:
+                    old, new = self.flt[i], s[1]
+                    self.flt[i] = new
+                else:
+                    continue
+            else:
+                if s[1] == s[2]:
+                    continue
+                old, new = s[2], s[1]
+            e = D['edge']
+            if (new == 1 and e & 1) or (new == 0 and e & 2):
+                if D['qen'] and D['qpin'] in self.sync and self.s2(D['qpin']) != D['qlevel']:
+                    continue
+                occ |= 1 << D['cls']
+        inp_occ = occ
+
+        # 2. dispatch
+        fired = {}
+        for L in self.lanes:
+            L._slot_empty_at_start = L.slot is None
+            L._diverted = False
+            if not L.running or L.parked:
+                continue
+            if L.watch_en and (self.occ_prev >> L.watch_cls & 1):
+                L.slot = None
+                L.rep_active, L.rep_loading = False, 0
+                L.buf = None
+                L.pc = L.watch_addr
+                L._diverted = True
+                continue
+            if L.slot is None:
+                continue
+            fire, overdue, bind, pacing, blocking = self._evaluate(L)
+            if overdue is not None:
+                L.parked = True
+                L.cause, L.cause_row, L.cause_cls = overdue[0], overdue[1], L.slot.cls
+                L.irq |= 0x80
+                self.faults.append((n, L.idx, L.slot.cls, CAUSE[overdue[0]], overdue[1]))
+                continue
+            if fire:
+                fired[L.idx] = (L.slot, bind, pacing)
+            else:
+                L.prev_blocking = blocking
+                L.slot.first = False
+
+        # 3. apply fires
+        for li, (ev, bind, pacing) in fired.items():
+            L = self.lanes[li]
+            self._act(L, ev)
+            occ |= 1 << ev.cls
+            if pacing is not None:
+                L.phase = (L.phase + self.rows[pacing]['frac']) & 15
+            self.log.append((n, li, ev.cls, ev.act, ev.pin, ev.sym, bind))
+            if ev.trace and len(self.trace_fifo) < 8:
+                self.trace_fifo.append((n & 0xFFFF, li, bind, ev.cls))
+            L.slot = None
+
+        # 4. sequencer: issue / execute, then fetch
+        for L in self.lanes:
+            if not L.running or L.parked or L._diverted:
+                continue
+            if L.rep_active:
+                if L.slot is None:
+                    if L.rep_idx == 0 and L.rep_iters > 0 and self._rep_done(L):
+                        L.rep_active = False
+                    else:
+                        self._issue(L, L.loopbuf[L.rep_idx])
+                        L.rep_idx += 1
+                        if L.rep_idx == L.rep_n:
+                            L.rep_idx = 0
+                            L.rep_iters += 1
+                continue
+            if L.buf is None:
+                continue
+            d = I.decode(L.buf)
+            if d['op'] == 'ev':
+                if L.slot is None:
+                    self._issue(L, L.buf)
+                    if L.rep_loading:
+                        L.loopbuf.append(L.buf)
+                        L.rep_loading -= 1
+                        if L.rep_loading == 0:
+                            L.rep_active, L.rep_idx, L.rep_iters = True, 0, 1
+                    L.buf = None
+            elif d['op'] in ('jmp', 'djnz'):
+                self._exec(L, d)
+                L.buf = None
+            elif L._slot_empty_at_start and L.slot is None:
+                self._exec(L, d)
+                L.buf = None
+        # fetch: one shared program-memory port, round-robin
+        for k in range(I.N_LANES):
+            li = (self.rr + k) % I.N_LANES
+            L = self.lanes[li]
+            if L.running and not L.parked and L.buf is None and not L.rep_active:
+                L.buf = self.pmem[L.pc]
+                L.pc = (L.pc + 1) % I.PMEM_WORDS
+                self.rr = (li + 1) % I.N_LANES
+                break
+
+        # 5. contention guard (Sonar): released after 3 stable cycles of mismatch
+        for i in range(8):
+            if (self.guard >> i & 1) and self.uio_oe[i] and not (self.tripped >> i & 1):
+                if self.stable[i] >= 3 and self.s2(i) != self.uio_out[i]:
+                    self.tripped |= 1 << i
+                    self.contention_log.append((n, f'uio{i}'))
+
+        # 6. register updates
+        for c in range(15):
+            self.ages[c] = 1 if occ >> c & 1 else min(I.AGE_MAX, self.ages[c] + 1)
+        for r, R in enumerate(self.rows):
+            if not R['en']:
+                continue
+            if occ >> R['ccls'] & 1 and R['ccls'] < 15:
+                self.selfflag[r] = 1
+            elif occ >> R['dst'] & 1:
+                self.selfflag[r] = 0
+        for L in self.lanes:
+            if L.idx in fired:
+                L.age_prev = 1
+                L.prevcol = occ & 0x7FFF
+            else:
+                L.age_prev = min(I.AGE_MAX, L.age_prev + 1)
+                L.prevcol |= occ & 0x7FFF
+        self.occ_prev = occ
+        self._inp_occ = inp_occ
+        # pin stability counters for the guard (compare with previous register values)
+        prev = getattr(self, '_pin_prev', None)
+        cur = [(self.uio_out[i], self.uio_oe[i]) for i in range(8)]
+        for i in range(8):
+            if prev is not None and prev[i] != cur[i]:
+                self.stable[i] = 0
+            else:
+                self.stable[i] = min(255, self.stable[i] + 1)
+        self._pin_prev = cur
+        # synchronizers: s1 <- pad(n), s2 <- s1, s3 <- s2, s4 <- s3
+        for p, s in self.sync.items():
+            v = pads.get(I.pin_name(p), 0)
+            v = 1 if v in (1, '1') else 0
+            s[3], s[2], s[1], s[0] = s[2], s[1], s[0], v
+        self.cycle = n + 1
+
+
+ORDER_EMPTY = 30

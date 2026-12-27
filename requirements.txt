@@ -1,0 +1,3 @@
+# Python tooling for the ZeroSlack I/O golden model, assembler and model tests.
+pytest>=8
+crc>=7          # independent CRC reference in tests (MIT licence)
