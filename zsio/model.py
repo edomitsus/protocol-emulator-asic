@@ -25,6 +25,7 @@ class Event:
     np: int = 0               # 1 = does not become this lane's PREV reference
     sym: int = None          # transmit symbol, taken at issue
     first: bool = True       # first cycle pending
+    issued: int = 0          # cycle the event entered the slot (model-only, for why-traces)
 
 
 @dataclass
@@ -130,6 +131,7 @@ class Chip:
         self.rr = 0
         self.trace_fifo = []
         self.log = []                   # model-only: every fired event
+        self.why = []                   # model-only: why-trace record per fired event (see _why)
         self.faults = []                # model-only: overdue events
         self.contention_log = []
         for i in range(I.N_LANES):
@@ -553,6 +555,50 @@ class Chip:
             return True, None, bind, pacing, blocking
         return False, None, None, pacing, blocking
 
+    def _anchor(self, L, ref):
+        """Who made the reference edge: 'own' (this lane), 'peer' (another lane), 'wire' (a pin)."""
+        if ref == I.PREV:
+            return 'own'
+        owner = self.class_lane[ref]
+        if owner == 0xFF:
+            return 'wire'
+        return 'own' if owner == L.idx else 'peer'
+
+    def _why(self, n, L, ev, bind, pacing):
+        """Why-trace record for an event that fires now (model-only; computed from the same
+        state the dispatcher used this cycle). Fields:
+          bind      binding row (lowest row that blocked last cycle and is satisfied now),
+                    ORDER if the event fired the first cycle it was pending
+          anchor    who made the binding row's reference edge: own / peer / wire
+          slack     age - lo of the binding row (0 when its minimum was met exactly now)
+          next      (row, age - lo) of the tightest other satisfied minimum, or None
+          room      (row, hi - age) of the tightest applicable maximum, or None
+          waited    cycles the event was pending"""
+        rec = dict(n=n, lane=L.idx, cls=ev.cls, act=ev.act, pin=ev.pin, bind=bind, anchor=None,
+                   slack=None, next=None, room=None, waited=n - ev.issued)
+        for r, R in enumerate(self.rows):
+            if not (R['en'] and R['dst'] == ev.cls) or R['kind'] == 3:
+                continue
+            fr = self._fresh(L, r, R)
+            m = R['mode']
+            if R['kind'] != 2 and ((m == 1 and not fr) or (m == 2 and fr)):
+                continue
+            if R['kind'] == 2 and not fr:
+                continue
+            age = self._age(L, R['ref'])
+            carry = ((L.phase + R['frac']) >> 4) if r == pacing else 0
+            lo = R['lo'] + carry
+            if r == bind:
+                rec['anchor'] = self._anchor(L, R['ref'])
+                rec['slack'] = age - lo
+            elif R['kind'] in (0, 1) and age >= lo and (rec['next'] is None or age - lo < rec['next'][1]):
+                rec['next'] = (r, age - lo)
+            if R['kind'] == 0 and R['hi'] != I.HI_NONE:
+                room = R['hi'] + carry - age
+                if rec['room'] is None or room < rec['room'][1]:
+                    rec['room'] = (r, room)
+        return rec
+
     # ------------------------------------------------------------ sequencer helpers
     def _issue(self, L, w):
         d = I.decode(w)
@@ -567,6 +613,7 @@ class Chip:
                 ev.sym = self._nrzi(L, b)
         elif d['act'] in I.TX_ACTS:
             ev.sym = self._tx_symbol(L)
+        ev.issued = self.cycle
         L.slot = ev
         L.prev_blocking = None
 
@@ -748,6 +795,7 @@ class Chip:
             else:
                 L.phase = 8           # a chain starts afresh at every non-fractional event
             self.log.append((n, li, ev.cls, ev.act, ev.pin, ev.sym, bind))
+            self.why.append(self._why(n, L, ev, bind, pacing))
             if ev.trace and len(self.trace_fifo) < 8:
                 self.trace_fifo.append((n & 0xFFFF, li, bind, ev.cls))
             L.slot = None

@@ -17,6 +17,7 @@ Syntax summary (full reference in docs/isa.md):
     .guard PIN ...               .margin CYCLES             .run MASK
     .idle PIN=0|1|z ...          pin levels the host sets while loading (before RUN)
 Times: 4.7us 250ns 1ms 12cyc, plain numbers are cycles; arithmetic + - * / ( ) and .equ names.
+A row's trailing ; comment is kept as its clause tag (shown in why-traces), e.g. "; UM10204 tLOW".
 Text macros: `$NAME` is replaced by include/-D parameters; `.param NAME = default` gives a default.
 """
 import ast
@@ -113,7 +114,8 @@ class Assembler:
         with open(path) as f:
             lines = f.read().splitlines()
         for ln, raw in enumerate(lines, 1):
-            line = raw.split(';', 1)[0]
+            line, _, comment = raw.partition(';')
+            self._comment = comment.strip()
             m = re.match(r'^\s*\.param\s+(\w+)\s*=\s*(.*?)\s*$', line)
             if m:                                                 # .param NAME = default (text)
                 params.setdefault(m.group(1), m.group(2).strip('"'))
@@ -290,8 +292,9 @@ class Assembler:
             kv[f.lower()] = '1'
         if kind not in I.KIND:
             raise AsmError(f'row kind must be one of {list(I.KIND)}')
+        # the row's trailing comment is its clause tag: printed in why-traces next to the row
         self.rows.append(dict(label=label or f'{dst}.{kind}.{len(self.rows)}', dst=dst, kind=kind, kv=kv,
-                              where=where))
+                              where=where, clause=getattr(self, '_comment', '')))
 
     def statement(self, line, where):
         m = re.match(r'^(\w+):\s*(.*)$', line)
@@ -562,7 +565,10 @@ class Assembler:
         sym = dict(classes={c['num']: name for name, c in self.classes.items()},
                    rows=rownames, pins={k: I.pin_name(v) for k, v in self.pins.items()}, labels=self.labels,
                    class_kind={name: c['kind'] for name, c in self.classes.items()},
-                   row_enc={r['label']: r['enc'] for r in self.rows})
+                   row_enc={r['label']: r['enc'] for r in self.rows},
+                   row_info={i: dict(label=r['label'], clause=r['clause'], dst=r['dst'], kind=r['kind'],
+                                     ref=r['kv'].get('ref', 'prev'), where=r['where'])
+                             for i, r in enumerate(self.rows)})
         return dict(writes=writes, run_mask=self.run_mask if self.run_mask is not None else run, symbols=sym,
                     words=len(words), nrows=len(rows))
 

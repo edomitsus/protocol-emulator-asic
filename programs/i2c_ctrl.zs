@@ -1,6 +1,10 @@
 ; I2C controller: write [reg, d0, d1] to 0x50, then repeated START and read 2 bytes.
 ; Bytes to send are in dmem[0..]; read bytes land in dmem[32..].
-; Timing table selected with -D M=SM|FM|FMP (default FM).
+; Timing table selected with -D M=SM|FM|FMP (default FM). -D MARGIN=n sets the guard in cycles
+; added to minimums anchored on observed edges (default 1; 0 = exactly the spec minimum).
+.param M = FM
+.param MARGIN = 1
+.margin $MARGIN
 .pin scl = uio0
 .pin sda = uio1
 .include "tables/i2c_timing.tbl"
