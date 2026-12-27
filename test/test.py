@@ -5,7 +5,7 @@ import random
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles, Edge, RisingEdge, Timer, with_timeout
+from cocotb.triggers import ClockCycles, RisingEdge, Timer, with_timeout
 from cocotb.utils import get_sim_time
 
 from uart_model import UartRx
@@ -72,7 +72,7 @@ async def test_bit_period(dut):
 
     async def record():
         while True:
-            await Edge(dut.tx)
+            await dut.tx.value_change
             edges.append(get_sim_time("ns"))
 
     rec = cocotb.start_soon(record())
