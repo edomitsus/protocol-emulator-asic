@@ -6,8 +6,16 @@ from zsio.sim import Sim, load_image
 from harness import run_program, prog
 from devices import SPITarget, SPIController
 from spec_checks import spi_decode
+from verif.checkers import Trace, check_spi
 
-PART = {'FAST': dict(tv=15, tsu=5, th=5), 'MID': dict(tv=60, tsu=10, th=10), 'SLOW': dict(tv=300, tsu=50, th=50)}
+# the datasheet numbers of programs/tables/spi_part.tbl, restated here for the external checker
+PART = {'FAST': dict(tv=15, tsu=5, th=5, css=50, csh=50, csd=100, tch=45),
+        'MID': dict(tv=60, tsu=10, th=10, css=100, csh=100, csd=200, tch=100),
+        'SLOW': dict(tv=300, tsu=50, th=50, css=500, csh=500, csd=1000, tch=400)}
+
+
+def words(bits):
+    return [sum(b << (7 - k) for k, b in enumerate(bits[i:i + 8])) for i in range(0, len(bits) - 7, 8)]
 
 
 def cyc(ns):
@@ -28,6 +36,13 @@ def test_spi_controller(mode, part):
     frames, probs = spi_decode(sim.trace, 'uo2', 'uo3', 'ui3', 'uo4', mode)
     assert probs == []
     assert frames == [([0x9F, 0x00, 0xA5, 0x3C], [0x11, 0x22, 0x33, 0x44])]
+    # external checker: CS lead/lag/idle, SCK idle level, MOSI setup/hold, f_max from the part's
+    # numbers; the MISO window is the cycle-quantised delay of the target model itself
+    r = check_spi(Trace(sim.trace), 'uo2', 'uo3', 'ui3', 'uo4', mode=mode, t_setup_ns=p['tsu'],
+                  t_hold_ns=p['th'], t_cs_setup_ns=p['css'], t_cs_hold_ns=p['csh'], t_cs_idle_ns=p['csd'],
+                  f_max_hz=1e9 / (2 * p['tch']), miso_delay_ns=cyc(p['tv']) * 25)
+    assert r.violations == [], r.summary()
+    assert [(f.mosi, f.miso) for f in r.transactions] == [([0x9F, 0x00, 0xA5, 0x3C], [0x11, 0x22, 0x33, 0x44])]
     assert chip.dmem[32:36] == [0x11, 0x22, 0x33, 0x44]
 
 
@@ -41,18 +56,38 @@ def test_spi_controller_speed_follows_the_part():
     assert cycles['FAST'] < cycles['MID'] < cycles['SLOW']
 
 
-@pytest.mark.parametrize('mode', [0, 1, 2, 3])
-@pytest.mark.parametrize('half', [20, 5, 3])          # 1 MHz, 4 MHz, 6.7 MHz SCK
-def test_spi_target(mode, half):
+def run_target(mode, half, out):
     edge = 'rise' if mode in (0, 3) else 'fall'
-    img = assemble(prog('spi_target.zs'), {'EDGE': edge})
+    if out == 'launch':
+        params = {'EDGE': edge, 'OEDGE': {'rise': 'fall', 'fall': 'rise'}[edge], 'NP': ''}
+    else:
+        params = {'EDGE': edge, 'OEDGE': edge, 'NP': 'np'}
+    img = assemble(prog('spi_target.zs'), params)
     chip = Chip()
     load_image(chip, img)
     ctl = SPIController('ui3', 'ui4', 'uio2', 'ui5', mode, [0x12, 0x34, 0x56, 0x78], half=half, lead=8)
     sim = Sim(chip, [ctl])
     sim.run(ctl.end + 200)
-    bits = ctl.bits()
-    got = [sum(b << (7 - k) for k, b in enumerate(bits[i:i + 8])) for i in range(0, 32, 8)]
-    assert got == [0xC5, 0x3A, 0x0F, 0xF0]
-    assert chip.dmem[32:36] == [0x12, 0x34, 0x56, 0x78]
+    kw = dict(miso_delay_ns=125) if out == 'launch' else {}       # 2 sync + fire + pad = 4 cycles
+    r = check_spi(Trace(sim.trace), 'ui3', 'ui4', 'uio2', 'ui5', mode=mode, miso_release_ns=150, **kw)
+    return chip, ctl, r
+
+
+@pytest.mark.parametrize('mode', [0, 1, 2, 3])
+@pytest.mark.parametrize('half,out', [(20, 'launch'), (5, 'launch'), (20, 'sample'), (5, 'sample'), (3, 'sample')])
+def test_spi_target(mode, half, out):
+    """1 MHz and 4 MHz SCK with the datasheet-style launch edge; up to 6.7 MHz when MISO moves
+    right after the sampling edge."""
+    chip, ctl, r = run_target(mode, half, out)
     assert not chip.faults
+    assert r.violations == [], r.summary()
+    assert [(f.mosi, f.miso) for f in r.transactions] == [([0x12, 0x34, 0x56, 0x78], [0xC5, 0x3A, 0x0F, 0xF0])]
+    assert words(ctl.bits()) == [0xC5, 0x3A, 0x0F, 0xF0]
+    assert chip.dmem[32:36] == [0x12, 0x34, 0x56, 0x78]
+
+
+def test_spi_target_launch_edge_too_slow_at_6M7():
+    """Honest limit: 4 cycles from SCK pad edge to MISO pad edge exceed a 75 ns half period, so
+    with the launch-edge style the controller reads every bit one position late."""
+    chip, ctl, r = run_target(0, 3, 'launch')
+    assert r.transactions[0].miso != [0xC5, 0x3A, 0x0F, 0xF0]

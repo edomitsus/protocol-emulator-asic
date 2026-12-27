@@ -5,6 +5,7 @@ from zsio.sim import Sim, load_image
 from harness import prog
 from devices import I2CController
 from spec_checks import i2c_decode, segments, edges
+from verif.checkers import Trace, check_i2c
 
 SCRIPT = ['S', ('w', 0xA0), ('w', 0x03), ('w', 0xAB), ('w', 0xCD), 'P',
           'S', ('w', 0xA0), ('w', 0x03), 'S', ('w', 0xA1), ('r', 0), ('r', 1), 'P',
@@ -22,7 +23,7 @@ def run(tlow, thigh, stretch='2us'):
     return sim, chip, ctl
 
 
-@pytest.mark.parametrize('tlow,thigh,mode', [(190, 190, 'SM'), (60, 30, 'FM')])
+@pytest.mark.parametrize('tlow,thigh,mode', [(190, 210, 'SM'), (60, 40, 'FM')])  # model meets tLOW, tHIGH, 1/fSCL
 def test_i2c_target_registers_restart_nack(tlow, thigh, mode):
     sim, chip, ctl = run(tlow, thigh)
     assert not chip.faults
@@ -32,10 +33,16 @@ def test_i2c_target_registers_restart_nack(tlow, thigh, mode):
     assert chip.dmem[64 + 3:64 + 5] == [0xAB, 0xCD]
     items, viol = i2c_decode(sim.trace, 'uio0', 'uio1', mode)
     assert viol == []
+    r = check_i2c(Trace(sim.trace), scl='uio0', sda='uio1', mode=mode.lower())
+    assert r.violations == [], r.summary()
+    assert [(t.addr, t.rw, t.data, t.end_kind) for t in r.transactions] == [
+        (0x50, 0, [(0x03, True), (0xAB, True), (0xCD, True)], 'P'), (0x50, 0, [(0x03, True)], 'Sr'),
+        (0x50, 1, [(0xAB, True), (0xCD, False)], 'P'), (0x58, 0, [], 'P')]
+    assert r.transactions[3].addr_ack is False
 
 
 def test_i2c_target_stretches_by_table_value():
-    sim, chip, ctl = run(60, 30, stretch='3us')
+    sim, chip, ctl = run(60, 40, stretch='3us')
     e = edges(sim.trace, 'uio0')
     lows = [(b[0] - a[0]) for a, b in zip(e, e[1:]) if a[1] == 0]
     assert max(lows) * 25 >= 3000           # one low phase held by the target for >= 3 us

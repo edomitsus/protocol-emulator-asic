@@ -5,6 +5,7 @@ from zsio.sim import Sim, load_image
 from harness import prog
 from devices import I2CTarget
 from spec_checks import i2c_decode, segments, edges, I2C_LIMITS
+from verif.checkers import Trace, check_i2c
 
 
 def test_two_controllers_synchronise_without_code():
@@ -19,6 +20,9 @@ def test_two_controllers_synchronise_without_code():
     items, viol = i2c_decode(sim.trace, 'uio0', 'uio1', 'FM')
     assert viol == []
     assert segments(items) == [['S', (0xA0, 0), (0x10, 0), (0x3C, 0), 'P']]
+    # the bus as a whole meets Fast-mode (the faster controller's) limits
+    r = check_i2c(Trace(sim.trace), scl='uio0', sda='uio1', mode='fm')
+    assert r.violations == [], r.summary()
     e = edges(sim.trace, 'uio0')
     started = [x for x in e if x[0] > 60]                     # skip the idle-high before START
     lows = Counter(b[0] - a[0] for a, b in zip(started, started[1:]) if a[1] == 0)
@@ -26,5 +30,5 @@ def test_two_controllers_synchronise_without_code():
     # UM10204 3.1.7: the low period is the LONGEST tLOW (Standard-mode controller),
     # the high period is the SHORTEST tHIGH (Fast-mode controller).
     assert min(lows) * 25 >= I2C_LIMITS['SM']['tLOW'] and max(lows) * 25 < I2C_LIMITS['SM']['tLOW'] + 100
-    assert min(highs) * 25 >= I2C_LIMITS['FM']['tHIGH'] and max(highs) * 25 < I2C_LIMITS['FM']['tHIGH'] + 100
+    assert min(highs) * 25 >= I2C_LIMITS['FM']['tHIGH'] and max(highs) * 25 < 1200 + 100   # FM high, raised to meet 1/fSCL: 2.5us - tLOW(FM)
     assert tgt.regs[0x10] == 0x3C

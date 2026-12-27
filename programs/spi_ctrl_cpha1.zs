@@ -5,6 +5,7 @@
 .pin mosi = uo3
 .pin cs = uo4
 .pin miso = ui3
+.idle sck=$CPOL cs=1               ; idle levels while the host loads: no stray frame at power-up
 .include "tables/spi_part.tbl"
 .equ RT = 25ns                   ; one board/pad cycle allowance for MISO coming back
 .class IDLE out lane=0

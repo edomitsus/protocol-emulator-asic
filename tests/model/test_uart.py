@@ -2,6 +2,7 @@ import pytest
 from harness import run_program
 from devices import UARTTx
 from spec_checks import uart_decode
+from verif.checkers import Trace, check_uart
 
 TX = [0x55, 0x00, 0xFF, 0xA7, 0x0D, 0x0A]
 
@@ -13,6 +14,9 @@ def test_uart_tx(baud):
     got, probs = uart_decode(sim.trace, 'uo2', baud, max_err=0.04)
     assert probs == []
     assert got == TX
+    r = check_uart(Trace(sim.trace), 'uo2', baud)
+    assert r.violations == [], r.summary()
+    assert [f.value for f in r.transactions] == TX
 
 
 @pytest.mark.parametrize('baud,err', [(115200, 0.0), (115200, 0.03), (115200, -0.03), (921600, 0.0),

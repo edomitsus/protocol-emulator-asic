@@ -17,7 +17,7 @@ Syntax summary (full reference in docs/isa.md):
     .guard PIN ...               .margin CYCLES             .run MASK
     .idle PIN=0|1|z ...          pin levels the host sets while loading (before RUN)
 Times: 4.7us 250ns 1ms 12cyc, plain numbers are cycles; arithmetic + - * / ( ) and .equ names.
-Text macros: `$NAME` is replaced by include parameters.
+Text macros: `$NAME` is replaced by include/-D parameters; `.param NAME = default` gives a default.
 """
 import ast
 import json
@@ -108,12 +108,16 @@ class Assembler:
     def read(self, path, params=None, _depth=0):
         if _depth > 8:
             raise AsmError('include depth')
-        params = params or {}
+        params = dict(params or {})
         base = os.path.dirname(os.path.abspath(path))
         with open(path) as f:
             lines = f.read().splitlines()
         for ln, raw in enumerate(lines, 1):
             line = raw.split(';', 1)[0]
+            m = re.match(r'^\s*\.param\s+(\w+)\s*=\s*(.*?)\s*$', line)
+            if m:                                                 # .param NAME = default (text)
+                params.setdefault(m.group(1), m.group(2).strip('"'))
+                continue
             for k in sorted(params, key=len, reverse=True):      # longest name first ($NBITS before $NB)
                 line = line.replace('$' + k, params[k])
             line = line.strip()
