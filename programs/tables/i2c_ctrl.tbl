@@ -1,16 +1,17 @@
 ; I2C controller timing table. Every number is a UM10204 parameter; nothing here is a delay.
 ; Parameters: S = class suffix of this controller, B = suffix of the shared bus input classes, M = SM|FM|FMP
+; Labelled rows (TLOW, THIGH, ...) are the ones Wire Sonar may rewrite on chip (programs/sonar_i2c.zs).
 ; Rows anchored on SCLr/SCLf use the OBSERVED bus clock, so clock stretching and multi-controller
 ; clock synchronisation need no code.
-.row START$S band   ref=SCLr$B   lo=$M_TSUSTA  cond=SCLr$B since=prev mode=need   ; tSU;STA, after an observed SCL rise
-.row START$S band   ref=STOP$S   lo=$M_TBUF                                       ; tBUF since my own last STOP
+.row TSUSTA$S: START$S band ref=SCLr$B lo=$M_TSUSTA  cond=SCLr$B since=prev mode=need   ; tSU;STA, after an observed SCL rise
+.row TBUF$S: START$S band ref=STOP$S lo=$M_TBUF                                       ; tBUF since my own last STOP
 .row START$S follow ref=STARTin$B           cond=STARTin$B since=prev            ; another controller started: join it
-.row SCL_L$S band   ref=START$S  lo=$M_THDSTA  cond=START$S since=prev mode=if    ; tHD;STA
-.row SCL_L$S band   ref=SCLr$B   lo=$M_THIGHC  cond=SCLr$B since=self mode=need   ; tHIGH and fSCL(max), from the observed rise
+.row THDSTA$S: SCL_L$S band ref=START$S lo=$M_THDSTA  cond=START$S since=prev mode=if    ; tHD;STA
+.row THIGH$S: SCL_L$S band ref=SCLr$B lo=$M_THIGHC  cond=SCLr$B since=self mode=need   ; tHIGH and fSCL(max), from the observed rise
 .row SCL_L$S follow ref=SCLf$B              cond=SCLf$B since=prev               ; someone else pulled SCL low already
 .row SDA_D$S band   ref=SCLf$B   lo=$M_THDDAT  cond=SCLf$B since=self mode=need   ; data hold after the observed fall
-.row SCL_R$S band   ref=SCLf$B   lo=$M_TLOW    cond=SCLf$B since=self mode=need   ; tLOW from the observed fall
+.row TLOW$S: SCL_R$S band ref=SCLf$B lo=$M_TLOW    cond=SCLf$B since=self mode=need   ; tLOW from the observed fall
 .row TSU$S: SCL_R$S band ref=SDA_D$S lo=$M_TSUDAT                                 ; tSU;DAT (Sonar may add rise time)
-.row SMP$S   band   ref=SCLr$B   lo=$M_THIGHC/2 cond=SCLr$B since=prev mode=need   ; sample mid-high
+.row TSMP$S: SMP$S band ref=SCLr$B lo=$M_THIGHC/2 cond=SCLr$B since=prev mode=need   ; sample mid-high
 .row SMP$S   follow ref=SCLf$B              cond=SCLf$B since=prev               ; high cut short (other controller): sample now
-.row STOP$S  band   ref=SCLr$B   lo=$M_TSUSTO  cond=SCLr$B since=prev mode=need   ; tSU;STO
+.row TSUSTO$S: STOP$S band ref=SCLr$B lo=$M_TSUSTO  cond=SCLr$B since=prev mode=need   ; tSU;STO

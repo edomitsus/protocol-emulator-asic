@@ -440,7 +440,10 @@ class Assembler:
 
     # ---------------------------------------------------------------- code generation
     def _imm(self, s):
-        return int(eval_expr(s, self.env))
+        v = eval_expr(s, self.env)
+        if abs(v - round(v)) < 1e-6:            # times like 4.7us are not exact in binary floating point
+            return int(round(v))
+        return int(v)
 
     def _addr(self, s, where):
         if s not in self.labels:

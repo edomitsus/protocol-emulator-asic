@@ -49,10 +49,10 @@ def test_every_edge_has_a_binding_row_and_zero_slack(mode, stretch):
     assert {r['source'] for r in held} <= {'own', 'peer', 'wire'}
 
 
-# Rows whose minimum is a Table 11 limit the checker measures directly. SCL_L.band.4 (tHIGH raised
+# Rows whose minimum is a Table 11 limit the checker measures directly. THIGH (tHIGH raised
 # to 1/fSCL - tLOW) is left out: moving an SCL fall earlier lengthens tLOW by as much as it
 # shortens tHIGH, and the checker measures the period rise to rise, so nothing is violated.
-CLAUSE_OF_ROW = {'SCL_R.band.7': {'tLOW'}, 'START.band.0': {'tSU;STA'}, 'STOP.band.11': {'tSU;STO'}}
+CLAUSE_OF_ROW = {'TLOW': {'tLOW'}, 'TSUSTA': {'tSU;STA'}, 'TSUSTO': {'tSU;STO'}}
 
 
 @pytest.mark.parametrize('mode', ['SM', 'FM', 'FMP'])
@@ -81,13 +81,13 @@ def test_renderers(tmp_path):
     txt = why_table(recs, limit=10)
     assert 'tLOW from the observed fall' in txt
     lanes = why_lanes(sim, recs, ['uio0', 'uio1'], 0, 400)
-    assert 'uio0 |' in lanes and '<- SCL_R.band.7' in lanes
+    assert 'uio0 |' in lanes and '<- TLOW' in lanes
     h = bind_histogram(recs)
-    assert h[('SCL_R.band.7', 'wire')] > 0
+    assert h[('TLOW', 'wire')] > 0
     p = os.path.join(tmp_path, 'why.vcd')
     write_why_vcd(sim, chip, img, p, pins=['uio0', 'uio1'])
     body = open(p).read()
-    assert 'bind_l0' in body and 'why_l0' in body and 'sSCL_R.band.7' in body
+    assert 'bind_l0' in body and 'why_l0' in body and 'sTLOW' in body
     t = Trace.from_vcd(p)
     assert check_i2c(t, scl='uio0', sda='uio1', mode='fm').violations == []
 

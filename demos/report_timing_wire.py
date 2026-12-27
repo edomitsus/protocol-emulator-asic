@@ -8,6 +8,12 @@ For every SCL clock period of the I2C controller this splits the time into
 and prints which constraint was the bottleneck. The attribution uses only what the chip
 itself knows: its why-trace (binding rows, sources) and its own Sonar measurement.
 
+Honesty note: the table share is exact (it is the binding row's own minimum). The wire/peer
+split is an ESTIMATE: the chip measures the rise time once, before the transfer, and this
+report assumes every later rise took exactly that long. A wait longer than the measured rise
+is attributed to the peer. The chip cannot tell, per edge, a slow wire from a target that
+released SCL a little late; doing that would need a per-edge level probe, which we do not have.
+
     python demos/report_timing_wire.py
 """
 import os
@@ -53,6 +59,7 @@ def split_periods(sim, chip, img, rise_cyc):
 
 def main():
     print('Fast-mode table, same firmware; share of SCL clock time:')
+    print('(wire/peer split is an estimate from the pre-transfer Sonar rise; table share is exact)')
     print(f"{'bus':<30} {'table':>7} {'wire':>7} {'peer':>7}   bottleneck")
     for name, r, c, stretch in SCENARIOS:
         tgt = I2CTarget('uio0', 'uio1', stretch=stretch, regs=[0] * 20)
