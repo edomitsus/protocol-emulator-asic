@@ -88,6 +88,6 @@ def test_spi_target(mode, half, out):
 
 def test_spi_target_launch_edge_too_slow_at_6M7():
     """Honest limit: 4 cycles from SCK pad edge to MISO pad edge exceed a 75 ns half period, so
-    with the launch-edge style the controller reads every bit one position late."""
+    with the launch-edge style the controller reads every bit one position behind."""
     chip, ctl, r = run_target(0, 3, 'launch')
     assert r.transactions[0].miso != [0xC5, 0x3A, 0x0F, 0xF0]

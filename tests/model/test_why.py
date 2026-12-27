@@ -4,7 +4,7 @@
   cycle that row's minimum was met (slack 0): the model never waits longer than the table says.
 * Counterfactual: with MARGIN=0 the I2C controller runs at exactly the UM10204 minimums, so
   moving any edge whose binding row is a Table 11 limit one cycle earlier makes the independent
-  checker (verif/checkers/i2c.py) flag that limit. Never early, never late.
+  checker (verif/checkers/i2c.py) flag that limit: never before the earliest legal cycle, never after it.
 """
 import os
 import pytest

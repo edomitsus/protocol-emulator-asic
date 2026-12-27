@@ -12,5 +12,5 @@
 .row SCL_R$S band   ref=SCLf$B   lo=$M_TLOW    cond=SCLf$B since=self mode=need   ; tLOW from the observed fall
 .row TSU$S: SCL_R$S band ref=SDA_D$S lo=$M_TSUDAT                                 ; tSU;DAT (Sonar may add rise time)
 .row SMP$S   band   ref=SCLr$B   lo=$M_THIGHC/2 cond=SCLr$B since=prev mode=need   ; sample mid-high
-.row SMP$S   follow ref=SCLf$B              cond=SCLf$B since=prev               ; high ended early (other controller): sample now
+.row SMP$S   follow ref=SCLf$B              cond=SCLf$B since=prev               ; high cut short (other controller): sample now
 .row STOP$S  band   ref=SCLr$B   lo=$M_TSUSTO  cond=SCLr$B since=prev mode=need   ; tSU;STO

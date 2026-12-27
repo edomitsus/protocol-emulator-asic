@@ -17,7 +17,7 @@
 .row SMP$S band   ref=prev:out lo=SP-SJW hi=SP+SJW                 ; resynchronisation limit
 .row SMP$S prefer ref=FE$S lo=SP cond=FE$S since=prev mode=if     ; edge in this bit: sample SP after it
 .row SMP$S prefer ref=prev:out lo=SP cond=FE$S since=prev mode=unless ; no edge: SP after our bit start
-.row SMPT$S band  ref=prev:out lo=SP hi=SP exact                ; transmitting: no resync on our own (late) edges
+.row SMPT$S band  ref=prev:out lo=SP hi=SP exact                ; transmitting: no resync on our own (delayed) edges
 .row TXB$S band   ref=prev:smp lo=BIT-SP hi=BIT-SP exact          ; next bit starts phase-segment-2 after the sample
 .lane $L start=boot$S
 
