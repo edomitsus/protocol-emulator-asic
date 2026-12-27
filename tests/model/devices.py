@@ -205,6 +205,24 @@ class OneWireTarget:
         return {}
 
 
+# ---------------------------------------------------------------- replay of an external trace
+class TraceReplay:
+    """Drives pins from a verif.checkers Trace (e.g. one built by a verif/synth generator):
+    value_at(cycle) per pin; 'z' releases the pin."""
+
+    def __init__(self, trace, pins, offset=0):
+        self.sig = {p: trace.pin(src) for p, src in pins.items()}
+        self.offset = offset
+        self.end = trace.end + offset
+
+    def drive(self, n, view):
+        out = {}
+        for p, s in self.sig.items():
+            v = s.value_at(n - self.offset) if n >= self.offset else s.value_at(0)
+            out[p] = None if v == 'z' else v
+        return out
+
+
 # ---------------------------------------------------------------- RC wire (for Sonar)
 class RCWire:
     """Open-drain line with pull-up R to 3.3 V and capacitance C, sampled by a digital input
