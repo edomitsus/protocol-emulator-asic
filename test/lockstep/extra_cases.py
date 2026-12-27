@@ -100,3 +100,58 @@ def uart_rx_then_read_dmem():
     assert done
     assert chip.host_read(I.A_DMEM, 8) == bytes(data)
     chip.host_read(I.A_DMEM + 94, 4)                    # last two bytes and two beyond the window
+
+
+# ---------------------------------------------------------------- gate 6: random images
+class RandomUio:
+    """Sometimes drives uio4-7 strongly (contention, guard trips, samples on bidirectional pins)."""
+    def __init__(self, rng):
+        self.rng, self.val, self.until = rng, {}, {}
+
+    def drive(self, n, view):
+        out = {}
+        for p in ('uio4', 'uio5', 'uio6', 'uio7'):
+            if n >= self.until.get(p, 0):
+                self.val[p] = self.rng.choice([None, None, None, 0, 1])
+                self.until[p] = n + self.rng.choice([3, 10, 40, 200])
+            out[p] = self.val[p]
+        return out
+
+
+def random_image_run(seed, cycles=4000):
+    """RTL-seq's random image generator (test/unit/zs_seq/record.py: random words incl. encodings
+    the assembler rejects, random table, detectors, lane configuration) on the full chip, with
+    random input pads, random uio drive and random host traffic (RUN/STOP/CLEAR/MAILBOX writes,
+    STATUS/ERR/irq/dmem reads, why pops) while it runs."""
+    import random
+    import sys
+    import os
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'unit', 'zs_seq'))
+    from record import random_image, RandomPads
+    rng = random.Random(seed)
+    img = random_image(rng)
+    img['writes'].append([I.A_GUARD, '%02x' % rng.randrange(256)])
+    chip = Chip()
+    load_image(chip, img)
+    sim = Sim(chip, [RandomPads(rng), RandomUio(rng)], pull={f'uio{i}': 'up' for i in range(8)})
+    for _ in range(cycles):
+        sim.step()
+        k = rng.random()
+        if k < 0.004:
+            chip.host_write(I.A_CTRL + 0, bytes([rng.randrange(16)]))
+        elif k < 0.006:
+            chip.host_write(I.A_CTRL + 1, bytes([rng.randrange(16)]))
+        elif k < 0.008:
+            chip.host_write(I.A_CTRL + 3, bytes([rng.randrange(16) | rng.randrange(4) << 6]))
+        elif k < 0.012:
+            chip.host_write(I.A_CTRL + 4, bytes([rng.randrange(16)]))
+        elif k < 0.016:
+            chip.host_read(I.A_WHY, 4)
+        elif k < 0.018:
+            chip.host_read(I.A_STATUS + 4 * rng.randrange(4), 4)
+        elif k < 0.020:
+            chip.host_read(I.A_IRQ, 8)
+        elif k < 0.021:
+            chip.host_read(I.A_DMEM + rng.randrange(96), 2)
+        elif k < 0.022:
+            chip.host_write(I.A_DMEM + rng.randrange(96), bytes([rng.randrange(256)]))

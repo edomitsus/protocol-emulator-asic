@@ -59,7 +59,7 @@ module tt_um_edomitsus_zeroslack (
   // host register outputs (declared before first use)
   wire [NL-1:0] run_l, stop_l, clr_irq;
   wire          sync, clr_err, clr_trip;
-  wire [NL-1:0] mailbox;
+  wire [NL-1:0] mbox;
   wire [7:0]    guard;
   wire [2:0]    slow;
   wire [7:0]    dm_rb_rdata;
@@ -84,7 +84,7 @@ module tt_um_edomitsus_zeroslack (
   zs_hostregs #(.NL(NL)) u_regs (
       .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata), .rb_rdata(rb_rdata),
       .run_l(run_l), .stop_l(stop_l), .sync(sync), .clr_irq(clr_irq), .clr_err(clr_err), .clr_trip(clr_trip),
-      .mbox(mailbox), .guard(guard), .slow(slow),
+      .mbox(mbox), .guard(guard), .slow(slow),
       .dm_rdata(dm_rb_rdata), .status(status), .irq(irq), .tripped(pin_tripped), .err_pin(pin_err),
       .conflict_pin(pin_conflict), .err_why(why_err), .why_dropped(why_dropped), .trace_rdata(why_rdata),
       .err_spill(err_spill), .err(err), .irq_pin(irq_pin));
@@ -169,7 +169,7 @@ module tt_um_edomitsus_zeroslack (
 
       zs_seq #(.LANE(l), .PAW(PAW)) u_seq (
           .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
-          .run(run_l[l]), .stop(stop_l[l]), .clr_irq(clr_irq[l]), .mailbox_bit(mailbox[l]),
+          .run(run_l[l]), .stop(stop_l[l]), .clr_irq(clr_irq[l]), .mailbox_bit(mbox[l]),
           .pm_req(pm_req[l]), .pm_addr(pm_addr[PAW*l +: PAW]), .pm_gnt(pm_gnt[l]), .pm_word(pm_word),
           .slot_v(slot_v[l]), .slot_cls(slot_cls[4*l +: 4]), .slot_np(slot_np[l]), .slot_new(slot_new[l]),
           .lane_run(lane_run[l]), .watch_en(watch_en[l]), .watch_cls(watch_cls[4*l +: 4]),
@@ -234,6 +234,8 @@ module tt_um_edomitsus_zeroslack (
   assign uio_out = pin_uio_out;
   assign uio_oe  = pin_uio_oe_pad;
 
-  wire _unused = &{ena, hl_rd, det_flt, s4, s3[23:19], clr_trip, dm_host_wpend, sch_pblk, sch_occ_prev, 1'b0};
+  // taps read only by the lockstep bench and formal (err, occ, sch_*, why_count, pin_uio_oe)
+  wire _unused = &{ena, hl_rd, det_flt, err, occ, sch_age, sch_sub, sch_selfflag, sch_prevcol, sch_phase,
+                   why_count, pin_uio_oe, s2[23:19], s2[15:8], s4, s3[23:19], clr_trip, dm_host_wpend, sch_pblk, sch_occ_prev, 1'b0};
 
 endmodule

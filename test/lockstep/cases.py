@@ -35,4 +35,5 @@ GATES = {
         ('mailbox_stop_run', 'extra_cases', 'mailbox_stop_run', ()),
         ('uart_rx_read_dmem', 'extra_cases', 'uart_rx_then_read_dmem', ()),
     ],
+    6: [(f'random_{s}', 'extra_cases', 'random_image_run', (s,)) for s in range(1, 41)],
 }
