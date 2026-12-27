@@ -1,6 +1,8 @@
 ; SPI controller, CPHA=0, CPOL=-D CPOL (0/1), MSB first. Sends dmem[0..N-1] in one CS frame,
 ; receives N bytes into dmem[32..]. -D P=FAST|MID|SLOW picks the target part's timing table:
 ; the SCK rate is not a parameter anywhere; it is whatever the part's numbers allow.
+.param CPOL = 0
+.param P = MID
 .pin sck = uo2
 .pin mosi = uo3
 .pin cs = uo4

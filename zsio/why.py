@@ -32,7 +32,7 @@ def why_records(chip, image, lanes=None):
         r = dict(w)
         r['event'] = cn.get(w['cls'], f"c{w['cls']}")
         r['action'] = I.ACT_NAME[w['act']]
-        r['pin_name'] = I.pin_name(w['pin'])
+        r['pin_name'] = '-' if w['act'] == I.ACT['mark'] else I.pin_name(w['pin'])
         if w['bind'] == I.ORDER or w['bind'] is None:
             r['row'], r['clause'] = 'order', 'program order (nothing held it back)'
         else:

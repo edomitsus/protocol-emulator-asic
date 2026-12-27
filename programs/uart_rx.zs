@@ -2,6 +2,8 @@
 ; Each data/stop sample prefers "half a bit after an edge seen since the previous sample";
 ; with no edge it prefers "one bit after the previous sample". A hard band of +/- BIT/4
 ; around the nominal point bounds the correction. Bytes land in dmem[0..].
+.param BAUD = 115200
+.param N = 8
 .pin rx = ui3
 .equ BIT = 40000000 / $BAUD
 .equ W = BIT / 4

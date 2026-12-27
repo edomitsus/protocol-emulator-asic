@@ -11,7 +11,7 @@ Syntax summary (full reference in docs/isa.md):
     .pin NAME = uio3             .lane N start=LABEL [cbase=K] [pbase=P] [pair=1]
     .class NAME kind lane=N [#num]          kind: out | smp | mark   (NAME may be "A/B" = data-selected pair)
     .detect NAME pin=P edge=rise|fall|any [filter] [qual=P:0|1] [#num]
-    .row [LABEL:] DST band|prefer|follow|before ref=REF|prev [lo=T] [hi=T] [cond=C] [since=self|prev] [mode=always|if|unless|need]
+    .row [LABEL:] DST band|prefer|follow|before ref=REF|prev [lo=T] [hi=T] [cond=C] [since=self|prev] [mode=always|if|unless|need] [exact] [last]
     .crc N poly=.. width=.. [init=ones|zeros] [xorout=ones|zeros] [residue=..]
     .dmem ADDR: b0, b1, ...  | .dmem ADDR "text"
     .guard PIN ...               .margin CYCLES             .run MASK
@@ -337,6 +337,11 @@ class Assembler:
                 cond_n = self._cls(cond)
             since = I.SINCE[kv.get('since', 'prev')]
             mode = I.MODE[kv.get('mode', 'always')]
+            if self._is_input(ref) and k in (0, 1) and kv.get('mode', 'always') == 'always' and 'last' not in kv:
+                self.warnings.append(f"{r['where']}: row {r['label']} is anchored on outside edge "
+                                     f"{kv.get('ref')} with mode=always: if no such edge happened since "
+                                     f"the previous event it measures from an old one (use mode=need/if, or flag "
+                                     f"'last' if the most recent edge, however old, is meant)")
             if k in (2, 3) and cond is None and ref == I.PREV:
                 raise AsmError(f"{r['where']}: follow/before rows need cond=")
             if ref == I.PREV:
@@ -569,7 +574,7 @@ class Assembler:
                    row_info={i: dict(label=r['label'], clause=r['clause'], dst=r['dst'], kind=r['kind'],
                                      ref=r['kv'].get('ref', 'prev'), where=r['where'])
                              for i, r in enumerate(self.rows)})
-        return dict(writes=writes, run_mask=self.run_mask if self.run_mask is not None else run, symbols=sym,
+        return dict(warnings=self.warnings, writes=writes, run_mask=self.run_mask if self.run_mask is not None else run, symbols=sym,
                     words=len(words), nrows=len(rows))
 
 

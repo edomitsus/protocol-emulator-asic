@@ -133,6 +133,9 @@ def disasm(w):
     d = decode(w)
     o = d['op']
     if o == 'ev':
+        if d['act'] == ACT['mark']:
+            return f"ev c{d['cls']} mark" + (' stamp' if d['x'] else '') + (' t' if d['trace'] else '') + \
+                (' np' if d['np'] else '')
         s = f"ev c{d['cls']} {ACT_NAME[d['act']]} {pin_name(d['pin']) if d['pin'] < 24 else d['pin']}"
         return s + (' x' if d['x'] else '') + (' t' if d['trace'] else '') + (' np' if d['np'] else '')
     if o == 'br':

@@ -2,6 +2,7 @@
 ; Write: [ptr, data...] stores at reg[ptr++]. Read: returns reg[ptr++] until the controller NACKs.
 ; Repeated START and STOP are handled by one watch vector (SDA edge while SCL is high).
 ; Before answering a read it stretches SCL for at least $STRETCH (a table entry, not code).
+.param STRETCH = 2us
 .pin scl = uio0
 .pin sda = uio1
 .equ THD = 300ns

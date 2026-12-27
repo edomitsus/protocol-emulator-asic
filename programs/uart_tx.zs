@@ -2,6 +2,7 @@
 ; Honest note: transmit-only UART is the degenerate case of this architecture: the table is
 ; a chain of exact separations from the previous event, i.e. a delay line with a fractional
 ; accumulator. The model is the same, it just has nothing to react to.
+.param BAUD = 115200
 .pin tx = uo2
 .equ BIT = 40000000 / $BAUD                 ; cycles per bit (fractional)
 .class TIDLE out lane=0

@@ -10,7 +10,7 @@
 .class TXB$S out lane=$L
 .class SMP$S smp lane=$L
 .class SMPT$S smp lane=$L
-.row SOF$S band   ref=FE$S lo=11*BIT                              ; bus idle: no dominant edge for 11 bits
+.row SOF$S band   ref=FE$S lo=11*BIT last                         ; bus idle: no dominant edge for 11 bits
 .row SOF$S band   ref=BOOT$S lo=11*BIT                            ; bus integration: watched it for 11 bits
 .row SOF$S band   ref=prev:smp lo=BIT-SP exact                   ; after a frame: at the end of the last intermission bit
 .row SOF$S follow ref=FE$S cond=FE$S since=prev                   ; someone else's SOF: hard sync, join
