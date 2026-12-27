@@ -112,8 +112,8 @@ class Assembler:
             lines = f.read().splitlines()
         for ln, raw in enumerate(lines, 1):
             line = raw.split(';', 1)[0]
-            for k, v in params.items():
-                line = line.replace('$' + k, v)
+            for k in sorted(params, key=len, reverse=True):      # longest name first ($NBITS before $NB)
+                line = line.replace('$' + k, params[k])
             line = line.strip()
             if not line:
                 continue
@@ -250,7 +250,7 @@ class Assembler:
         return I.pin_id(t)
 
     def _cls(self, t):
-        if t.lower() == 'prev':
+        if t.lower().split(':')[0] == 'prev':
             return I.PREV
         if t not in self.classes:
             raise AsmError(f'unknown class {t}')
@@ -314,7 +314,12 @@ class Assembler:
             mode = I.MODE[kv.get('mode', 'always')]
             if k in (2, 3) and cond is None and ref == I.PREV:
                 raise AsmError(f"{r['where']}: follow/before rows need cond=")
-            delta = 0 if ref == I.PREV else (self._pad_off(dst) - self._pad_off(ref))
+            if ref == I.PREV:
+                # ref=prev:KIND declares what kind of event precedes dst (default: same kind as dst)
+                pk = kv.get('ref', 'prev').lower().partition(':')[2]
+                delta = 0 if not pk else self._pad_off(dst) - PAD_OFF[pk]
+            else:
+                delta = self._pad_off(dst) - self._pad_off(ref)
             # pad-level time -> age:  pad_sep = age + off(dst) - off(ref)  =>  age = pad_sep - delta
             foreign = ref != I.PREV and self._is_input(ref)
             lo_s, hi_s = kv.get('lo'), kv.get('hi')

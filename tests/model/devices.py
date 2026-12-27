@@ -413,3 +413,112 @@ class I2CController:
             else:
                 self.cond = 'high'
         return dict(self.drv)
+
+
+# ---------------------------------------------------------------- CAN bus + reference node
+def can_crc15(bits):
+    """CRC-15/CAN per ISO 11898-1: x^15+x^14+x^10+x^8+x^7+x^4+x^3+1, init 0."""
+    crc = 0
+    for b in bits:
+        nxt = b ^ ((crc >> 14) & 1)
+        crc = (crc << 1) & 0x7FFF
+        if nxt:
+            crc ^= 0x4599
+    return crc
+
+
+def can_frame_bits(ident, data):
+    """SOF..DATA bits of a CAN 2.0A data frame (unstuffed)."""
+    bits = [0] + [(ident >> (10 - k)) & 1 for k in range(11)] + [0, 0, 0]
+    dlc = len(data)
+    bits += [(dlc >> (3 - k)) & 1 for k in range(4)]
+    for b in data:
+        bits += [(b >> (7 - k)) & 1 for k in range(8)]
+    return bits
+
+
+def pack_bits(bits):
+    out = []
+    for k in range(0, len(bits), 8):
+        chunk = bits[k:k + 8] + [0] * (8 - len(bits[k:k + 8]))
+        out.append(sum(b << (7 - i) for i, b in enumerate(chunk)))
+    return out
+
+
+class CANBus:
+    """Transceivers + bus: bus = AND of all chip TX pins and the reference node; every RX pin
+    sees the bus `delay` cycles later. The reference node decodes frames from the spec (bit
+    timing BIT cycles, sample point SP), checks CRC, stuffing and form, and ACKs good frames."""
+
+    def __init__(self, tx_pins, rx_pins, bit=80, sp=60, delay=2):
+        self.tx, self.rx, self.bit, self.sp, self.delay = tx_pins, rx_pins, bit, sp, delay
+        self.hist = []
+        self.frames, self.errors = [], []
+        self.state = 'idle'
+        self.idle_since = -10 ** 9
+        self.ack_at = None
+        self.node_drive = 1
+        self.bus_prev = 1
+
+    def drive(self, n, view):
+        bus = min([view.chip[p][0] for p in self.tx] + [self.node_drive])
+        self.hist.append(bus)
+        seen = self.hist[-1 - self.delay] if len(self.hist) > self.delay else 1
+        self._node(n, bus)
+        return {p: seen for p in self.rx}
+
+    def _node(self, n, bus):
+        bit, sp = self.bit, self.sp
+        if self.state == 'idle':
+            if bus == 0 and self.bus_prev == 1 and n - self.idle_since >= 0:   # SOF any time after intermission
+                self.state, self.t0, self.bits, self.raw, self.run, self.last = 'rx', n, [], [], 0, None
+                self.next_sample = n + sp
+        elif self.state == 'rx':
+            if bus == 0 and self.bus_prev == 1:              # resync on recessive->dominant edges
+                phase = (n - self.t0) % bit
+                if phase:
+                    self.t0 = n
+                    self.next_sample = n + sp
+            if n == self.next_sample:
+                self.next_sample += bit
+                self.t0 = self.next_sample - sp
+                self._bit(n, bus)
+        elif self.state == 'tail':
+            if n == self.next_sample:
+                self.next_sample += bit
+                self.tail_left -= 1
+                if self.tail_left == 0:
+                    self.state, self.idle_since = 'idle', n
+        if self.ack_at is not None:
+            s, e = self.ack_at
+            self.node_drive = 0 if s <= n < e else 1
+            if n >= e:
+                self.ack_at = None
+        self.bus_prev = bus
+
+    def _bit(self, n, v):
+        if self.run == 5:                                    # stuff bit expected
+            if v == self.last:
+                self.errors.append(('stuff error', n))
+            self.run, self.last = 1, v
+            return
+        if v == self.last:
+            self.run += 1
+        else:
+            self.run, self.last = 1, v
+        self.bits.append(v)
+        b = self.bits
+        if len(b) >= 19:
+            dlc = sum(x << (3 - k) for k, x in enumerate(b[15:19]))
+            need = 19 + 8 * min(dlc, 8) + 15
+            if len(b) == need:
+                ident = sum(x << (10 - k) for k, x in enumerate(b[1:12]))
+                data = [sum(x << (7 - k) for k, x in enumerate(b[19 + 8 * i:27 + 8 * i])) for i in range(min(dlc, 8))]
+                crc_rx = sum(x << (14 - k) for k, x in enumerate(b[need - 15:need]))
+                ok = can_crc15(b[:need - 15]) == crc_rx
+                self.frames.append((n, ident, data, ok))
+                # after CRC: delimiter (1 bit), then the ACK slot: drive dominant if CRC ok
+                slot_start = self.next_sample - self.sp + self.bit
+                if ok:
+                    self.ack_at = (slot_start, slot_start + self.bit)
+                self.state, self.tail_left = 'tail', 1 + 1 + 1 + 7 + 3
