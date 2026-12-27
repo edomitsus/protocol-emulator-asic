@@ -322,3 +322,94 @@ class SPIController:
 
     def bits(self):
         return [self.miso_hist[t - self.setup] for t in self.sample_at]
+
+
+# ---------------------------------------------------------------- I2C controller (chip is the target)
+class I2CController:
+    """Script-driven I2C controller (UM10204 timing given in cycles), stretch-aware: after
+    releasing SCL it waits until SCL is really high before counting tHIGH.
+    script items: 'S' start/repeated start, 'P' stop, ('w', byte) write (records ACK bit),
+    ('r', ack) read a byte and answer ack (0) or nack (1)."""
+
+    def __init__(self, scl, sda, script, tlow=60, thigh=30, start=200):
+        self.scl, self.sda = scl, sda
+        self.script = list(script)
+        self.tlow, self.thigh = tlow, thigh
+        self.t = start
+        self.drv = {scl: None, sda: None}
+        self.gen = self._run()
+        self.wait_until = start
+        self.cond = None
+        self.log = []
+        self.done = False
+        self.view = None
+
+    def _bit_out(self, v):
+        # SCL is low here
+        yield ('wait', self.tlow // 2)
+        self.drv[self.sda] = None if v else 0
+        yield ('wait', self.tlow - self.tlow // 2)
+        self.drv[self.scl] = None
+        yield ('high',)                      # wait for SCL really high (stretching)
+        yield ('wait', self.thigh // 2)
+        b = self.view.prev[self.sda]
+        yield ('wait', self.thigh - self.thigh // 2)
+        self.drv[self.scl] = 0
+        self.last_bit = b
+
+    def _run(self):
+        for item in self.script:
+            if item == 'S':
+                if self.drv[self.scl] == 0:          # repeated START: SDA high, SCL high first
+                    yield ('wait', self.tlow // 2)
+                    self.drv[self.sda] = None
+                    yield ('wait', self.tlow - self.tlow // 2)
+                    self.drv[self.scl] = None
+                    yield ('high',)
+                    yield ('wait', self.thigh)
+                self.drv[self.sda] = 0
+                yield ('wait', self.thigh)
+                self.drv[self.scl] = 0
+                self.log.append('S')
+            elif item == 'P':
+                yield ('wait', self.tlow // 2)
+                self.drv[self.sda] = 0
+                yield ('wait', self.tlow - self.tlow // 2)
+                self.drv[self.scl] = None
+                yield ('high',)
+                yield ('wait', self.thigh)
+                self.drv[self.sda] = None
+                yield ('wait', self.tlow)
+                self.log.append('P')
+            elif item[0] == 'w':
+                for k in range(7, -1, -1):
+                    yield from self._bit_out((item[1] >> k) & 1)
+                yield from self._bit_out(1)          # release SDA, read ACK
+                self.log.append(('w', item[1], self.last_bit))
+            elif item[0] == 'r':
+                b = 0
+                for k in range(8):
+                    yield from self._bit_out(1)
+                    b = (b << 1) | self.last_bit
+                yield from self._bit_out(item[1])
+                self.log.append(('r', b))
+        self.done = True
+        while True:
+            yield ('wait', 10 ** 9)
+
+    def drive(self, n, view):
+        self.view = view
+        while True:
+            if self.cond == 'high':
+                if view.prev[self.scl] == 1:
+                    self.cond = None
+                else:
+                    break
+            if n < self.wait_until:
+                break
+            op = next(self.gen)
+            if op[0] == 'wait':
+                self.wait_until = n + op[1]
+            else:
+                self.cond = 'high'
+        return dict(self.drv)
