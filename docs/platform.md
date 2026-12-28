@@ -236,7 +236,21 @@ Caveat: the image has magic 8.3.706, while the precheck pins magic 8.3.568 via N
 (the precheck requires 0.30.8 or newer). The precheck runs another full Magic DRC, so expect about 45 min.
 
 ### Parameter sweep (synthesis only, base = committed config, top-level `localparam` overrides on a scratch copy; no RTL edits)
-_Running (the Mac is on battery and keeps sleeping); results will be added here._
+Core = 1.208 mm². ABC delay = ABC's own post-mapping estimate (typ corner, no wires). Every flop is a `dfrbpq_1` with its own `tiehi`.
+| Variant | post-synth area | % of core | flops (= tiehi) | buffer area | ABC delay |
+|---|---|---|---|---|---|
+| base (committed config: pads excluded, `DEFAULT`) | 0.892 mm² | 73.8 % | 6799 | 35.2k um² | 7.6 ns |
+| (a) pads excluded + `SYNTH_ABC_NEW` | not finished: ABC9 still running after 39 CPU-min (stopped); too slow to be practical | | | | |
+| (b) `NL=3` | 0.809 mm² | 67.0 % | 6249 | 32.9k | 7.3 ns |
+| (c) `PMW=96` | 0.849 mm² | 70.3 % | 6287 | 33.4k | 7.6 ns |
+| (d) `NR=16` | 0.851 mm² | 70.4 % | 6627 | 30.8k | 7.4 ns |
+| (e) `DMB=64` | 0.866 mm² | 71.7 % | 6543 | 34.3k | 7.3 ns |
+| (f) b+c+d+e | 0.697 mm² | 57.7 % | 5317 | 26.2k | 6.8 ns |
+| (g) `zs_pmem` blackboxed + one `RM_IHPSG13_1P_256x16` | 0.707 + 0.028 = 0.735 mm² | 60.8 % | 4749 | 28.8k | 7.4 ns |
+Notes: (g) leaves out the macro's halo/keep-out, its power hookup and the arbiter that the stub drops, so the real figure is somewhat
+higher. Removing the 2048-bit flop pmem saves about 0.185 mm² of cells (and its wide 128:1 read mux, which is the kind of
+structure that congested Metal3 in the synthetic probe). Hold buffers in PnR (about 19 um² per short flop-to-flop path) come on
+top of every row.
 
 Plan B reference: `RM_IHPSG13_1P_256x16_c2_bm_bist` LEF is 236.8 x 118.78 um = **0.0281 mm²** (the 512x16 one is 236.8 x 191.34 = 0.0453 mm²).
 Row (g) replaces `zs_pmem` with a blackbox of the same ports (this also drops its round-robin arbiter, a few hundred um²) and adds the macro area.
