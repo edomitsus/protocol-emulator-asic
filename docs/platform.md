@@ -80,3 +80,166 @@ python, yosys and iverilog ahead of Homebrew and the venv.
 Smoke test (4-bit mod-10 counter, `assert (q <= 9)`, with tasks `bmc` depth 20 and `prove`, engine `smtbmc yices`):
 bmc PASS, prove PASS (k-induction), the same with `smtbmc z3` PASS, and a deliberately wrong bound (`q <= 8`)
 FAILs in bmc with a counterexample, so the setup can fail.
+
+## Local hardening (rehearsal 2026-12-28, macOS arm64)
+
+Goal: run the exact CI flow on this Mac so flow and capacity problems show up now. Done in a separate
+git worktree (scratchpad), not in the main checkout. Nothing here was pushed.
+
+### What the CI action does (tt-gds-action `ttihp27a`, read 2026-12-28)
+`pip install -r tt/requirements.txt` (tt-support-tools `main`, `18d837117b`), Python 3.11;
+`./tt/tt_tool.py --create-user-config --pdk ihp-sg13cmos5l`; `pip install librelane==3.1.0`;
+`./tt/tt_tool.py --harden --pdk ihp-sg13cmos5l`. `--harden` runs
+`python -m librelane --docker-no-tty --dockerized --pdk ihp-sg13cmos5l --run-tag wokwi --force-run-dir runs/wokwi src/config_merged.json`,
+i.e. LibreLane runs inside `ghcr.io/librelane/librelane:3.1.0` and fetches the PDK itself with ciel.
+The precheck action (`tt-gds-action/precheck@ttihp27a`) pins the PDK to `e73adb4045731ddec21634146d536380057f6a26`
+and runs `precheck.py` under Nix (magic + KLayout).
+
+**PDK match confirmed:** LibreLane 3.1.0 fetched exactly `ihp-sg13` version `e73adb4045…`, the same commit the
+precheck pins. Yosys in the 3.1.0 image is 0.72 (issue #54 was reported on 0.71 / 3.1.0rc1).
+
+### Host
+Docker Desktop 29.8.2 (already installed; VM: 14 CPUs, 7.7 GiB RAM, arm64). The LibreLane 3.1.0 image is
+native arm64, so no emulation. No Nix, Colima or Podman. Python 3.11 from Homebrew. tt-support-tools'
+requirements (incl. klayout, cairosvg) installed from wheels without extra brew packages.
+
+### Reproducible commands
+```sh
+S=<scratch dir>                       # anything outside the repo
+git worktree add --detach $S/harden overnight-build
+git clone https://github.com/TinyTapeout/tt-support-tools $S/harden/tt       # main = 18d837117b
+/opt/homebrew/bin/python3.11 -m venv $S/ttvenv
+$S/ttvenv/bin/pip install -r $S/harden/tt/requirements.txt
+$S/ttvenv/bin/pip install librelane==3.1.0
+cd $S/harden
+export PATH=$S/ttvenv/bin:$PATH PDK_ROOT=$S/pdk PDK=ihp-sg13cmos5l
+./tt/tt_tool.py --pdk $PDK --create-user-config
+caffeinate -s -i ./tt/tt_tool.py --pdk $PDK --harden          # caffeinate: see "Mac sleep" below
+./tt/tt_tool.py --pdk $PDK --print-stats ; ./tt/tt_tool.py --pdk $PDK --print-cell-category
+./tt/tt_tool.py --pdk $PDK --create-tt-submission
+```
+First run pulls the 7.5 GB (1.6 GB compressed) image and the PDK (a few minutes).
+
+### Result 1: flow check (small UART design, commit `ffbd42a`, stock config, 8x4): PASS
+| Item | Value |
+|---|---|
+| Std cells (excluding fill and tap) | 338 instances, 5380 um² (0.45 % of the 1.208 mm² core) |
+| Setup WS at 25 ns (worst corner nom_slow_1p08V_125C) | +18.19 ns (I/O paths; generic fallback SDC) |
+| Hold WS (worst corner nom_fast_1p32V_m40C) | +0.13 ns, 0 violations; 56 `dlygate4sd3` hold buffers for 42 flops |
+| Magic DRC / LVS / antenna / max slew / max cap | 0 / clean / 0 / 0 / 0 |
+| Runtime | all steps except Magic DRC: about 5 min. **Magic.DRC: 41 min CPU** (73 min wall, partly Mac sleep) |
+Warnings (all expected for TT): no PNR/SIGNOFF SDC (generic fallback), PDN-1051 no macro grid, DRT-0349
+LEF58_ENCLOSURE not supported, IR drop without VSRC_LOC_FILES, KLayout DRC skipped (TT config).
+**Magic DRC time scales with die area, not logic** (the 8x4 GDS is 5.8 MB of fill/decap cells), so every 8x4
+run costs at least 45 min. Budget for that, and for CI's 6 h limit.
+
+### Result 2: yosys-abc crash (tt-gds-action #54): NOT reproduced
+LibreLane 3.1.0 ships Yosys 0.72. Synthesis completed on a synthetic 6221-flop design (35 s),
+4173 flops (22 s) and on the real design (3 min stock, 13 min with `AREA 0`). No `Abc_NtkUpdateReverseLevel` assertion.
+
+### Result 3: capacity probe (synthetic, scratch only, never committed)
+N x 16-bit flop array with a serial write port, per-entry 16-bit comparators, a rotate mode, an N:1 read mux and a
+priority encoder.
+| N | flops | synth area | outcome |
+|---|---|---|---|
+| 384 | 6221 | 0.975 mm² | post-CTS resizer inserted **6721 hold buffers**; detailed placement failed (DPL-0033, 439 overlaps) at 83 % utilisation |
+| 256 | 4173 | 0.560 mm² | placed at 56 %; global routing **Metal3 demand 128 %**; detailed routing aborted (DRT-0218 "Guide is not connected") |
+| 128 | about 2100 | 0.292 mm² | global routing Metal3 72 % with local overflow; detailed routing still running after 60 min (stopped) |
+Lessons: (a) users route on **Metal2-Metal4 only** (Metal1 has 0 routing resource; Metal4 also carries the PDN straps),
+so wide muxes and broadcast buses run out of wires long before cells run out of area; (b) with the template hold margins
+every short flop-to-flop path gets about one `dlygate4sd3` (about 19 um²); (c) flops without reset map to `dfrbpq_1` plus a
+`tiehi` each (+7.3 um² per flop).
+
+### Result 4: real design `tt_um_edomitsus_zeroslack` (commit `193cf55`), 8x4
+**Run 1, stock template config: FAIL at global placement**, `GPL-0301 Utilization 134.825 % exceeds 100%`.
+Synthesis passed in 3 min, but the post-synthesis area was **1.842 mm²**, larger than the 1.208 mm² core. Two causes:
+1. **IO pad cells used as buffers.** LibreLane reads `sg13cmos5l_io_typ_*.lib` together with the stdcell lib for synthesis, and
+   the PDK's `synth_exclude.cells` does not list `sg13cmos5l_IOPad*`, so ABC mapped 20 `IOPadOut4mA` + 4 `IOPadOut16mA`
+   (0.346 mm²) as buffers inside the core. Small designs never hit this (they never needed a strong buffer).
+   Fix: `"EXTRA_EXCLUDED_CELLS": ["sg13cmos5l_IOPad*"]` (LibreLane variable, "Wildcards matching additional cells to
+   exclude from both synthesis and PnR"). Worth reporting upstream (tt-support-tools / IHP PDK).
+2. **ABC `DELAY 4` buffering.** The default `SYNTH_STRATEGY` here is `DELAY 4`. Even without pads it gave 1.633 mm², of which
+   about 0.66 mm² is `buf_1/2/4/8` (66k buffers; ABC's wire-load model "100k" with 69k gates).
+
+Synthesis-only knob sweep (native LibreLane 3.1.0 + `pyosys==0.72` wheel, same PDK, `--only Yosys.Synthesis`):
+| Variant | post-synth area | % of core | synth time |
+|---|---|---|---|
+| stock (`DELAY 4`, pads allowed) | 1.842 mm² | 152 % | 3 min |
+| `EXTRA_EXCLUDED_CELLS` pads | 1.633 mm² | 135 % | 3 min |
+| + `SYNTH_STRATEGY: "AREA 0"` | **0.860 mm²** (6799 flops = 0.333; tiehi 0.049; 2 buffers) | 71 % | 13 min |
+| pads excluded + `SYNTH_STRATEGY: "DEFAULT"` | **0.892 mm²** (35k um² buffers) | 74 % | 3.4 min |
+| pads excluded + `SYNTH_ABC_NEW: true` | not finished (ABC9 still running after 19 min CPU) | | |
+
+ABC's own delay estimate after mapping (typ 1.20 V liberty, no wire load, so optimistic):
+`DELAY 4` 8.2 ns, `DEFAULT` 7.6 ns, **`AREA 0` 25.6 ns**. AREA 0 is already over the 25 ns period before wires and
+the slow corner, so it is a real setup risk. `DEFAULT` gives nearly the same area without that risk.
+There is no native OpenSTA/OpenROAD on this Mac, so real setup and hold slack (including the scheduler dispatch path)
+stays unknown until a PnR run.
+
+Flops and tie cells: the sg13cmos5l stdcell liberty has **no flop without reset**. The only flops are `dfrbp`/`dfrbpq`
+(async active-low reset) and scan variants. With our synchronous-reset style, every one of the 6799 flops maps to
+`dfrbpq_1` with `RESET_B` on its own `tiehi` (6799 tiehi, 0.049 mm²). OpenROAD gives each load its own tie cell, so they cannot
+be shared. The only ways to recover that area are to connect `RESET_B` to a real (synchronised, async-asserted) reset
+net, which changes the reset style of every register, or to use latches (`dlhq`) for arrays. Neither is recommended
+this close to the RTL freeze. Non-reset arrays already cost the minimum: they cannot map to a smaller flop.
+
+**Committed to `src/config.json`:** `"EXTRA_EXCLUDED_CELLS": ["sg13cmos5l_IOPad*"]` and `"SYNTH_STRATEGY": "DEFAULT"`.
+Both are documented LibreLane variables: `EXTRA_EXCLUDED_CELLS` in "Common flow variables"
+(https://librelane.readthedocs.io/en/latest/reference/common_flow_vars.html), `SYNTH_STRATEGY` in "Step configuration
+variables", Yosys.Synthesis (https://librelane.readthedocs.io/en/latest/reference/step_config_vars.html); both are also present
+in the LibreLane 3.1.0 source (`config/flow.py`, `steps/pyosys.py`). DEFAULT was chosen over AREA 0 because of the
+timing estimate above. Neither has been confirmed by a PnR run yet.
+
+Not yet run with the knobs: placement, CTS, routing, STA (setup/hold, scheduler dispatch path), Magic DRC, LVS,
+precheck. Blocked by Docker (see below). Expectation from the synthetic probe: the post-CTS resizer will add about one
+hold buffer per short flop-to-flop path (about 0.1 mm² for 6.8k flops), so PnR utilisation would be over 80 %, which
+is where the 384-entry probe failed detailed placement. The 3-layer routing limit is the second risk.
+Neither knob idea comes from another entrant.
+
+Synthesis-only command (no Docker needed; uses the Ciel PDK already fetched):
+```sh
+$S/ttvenv/bin/pip install pyosys==0.72          # matches the Yosys 0.72 in the LibreLane 3.1.0 image
+cd $S/harden && python -m librelane --manual-pdk --pdk-root $S/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26 \
+  --pdk ihp-sg13cmos5l --run-tag syn_test --overwrite --only Yosys.Synthesis src/<variant config>.json
+grep "Chip area" src/runs/syn_test/01-yosys-synthesis/reports/stat.rpt
+```
+(`<variant config>` = `src/config_merged.json` with the knobs merged in, kept next to it so `dir::` paths resolve.)
+
+### Blockers and host problems found
+1. **Docker Desktop wedges after a run.** After a container from a long run exits (or is stopped), the next
+   `docker run` hangs with the container in state `Created`. The backend log stops at
+   `volumesharer: registering container ... with volumes`. LibreLane bind-mounts the whole home directory, which may be
+   related. Only a Docker Desktop restart (`docker desktop restart`) cleared it. That happened 4 times. Restarting
+   Docker affects every agent and auto mode now blocks it, so it needs the user's approval. Mitigation once it is up:
+   start ONE long-lived container first (`docker run -d --name platform-ll ... ghcr.io/librelane/librelane:3.1.0 sleep infinity`
+   with the same mounts LibreLane uses) and run `python3 -m librelane --pdk-root ... --pdk ihp-sg13cmos5l --run-tag wokwi --force-run-dir runs/wokwi src/config_merged.json`
+   through `docker exec`. That is exactly the command tt_tool runs inside the container.
+2. **Mac idle sleep pauses the Docker VM.** Wall time ran about 2x CPU time until runs were wrapped in `caffeinate -s -i`
+   (works on AC power).
+3. Docker Desktop's VM has 7.7 GiB RAM. That was enough for every run here (peak 2.9 GiB in detailed routing).
+4. Starting Docker Desktop also auto-starts an unrelated `geosight_worker` container (restart policy). It was left alone.
+5. **The Mac sleeps on battery.** From about 09:30 the logs show "Using Batt" and repeated `Maintenance Sleep`. `caffeinate -s` only
+   works on AC power, so long runs crawl (6 ABC jobs got about 1 CPU-min per 7 wall-min). Keep the Mac on AC power with the lid open
+   for overnight hardening.
+
+### Precheck (not run yet)
+The precheck needs the `magic` and `klayout` binaries (CI gets them from Nix; Nix is not installed here). Both are in the
+LibreLane image, so the plan is to run it in the long-lived container, against `tt_submission/` from
+`./tt/tt_tool.py --create-tt-submission`:
+```sh
+docker exec -w $S/harden/tt/precheck platform-ll sh -c \
+ "python3 -m venv $S/pcvenv && $S/pcvenv/bin/pip install -r requirements.txt && \
+  PDK_ROOT=$S/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26 \
+  $S/pcvenv/bin/python precheck.py --gds $S/harden/tt_submission/tt_um_edomitsus_zeroslack.gds --tech ihp-sg13cmos5l"
+```
+Caveat: the image has magic 8.3.706, while the precheck pins magic 8.3.568 via Nix. The KLayout version in the image is unverified
+(the precheck requires 0.30.8 or newer). The precheck runs another full Magic DRC, so expect about 45 min.
+
+### Parameter sweep (synthesis only, base = committed config, top-level `localparam` overrides on a scratch copy; no RTL edits)
+_Running (the Mac is on battery and keeps sleeping); results will be added here._
+
+Plan B reference: `RM_IHPSG13_1P_256x16_c2_bm_bist` LEF is 236.8 x 118.78 um = **0.0281 mm²** (the 512x16 one is 236.8 x 191.34 = 0.0453 mm²).
+Row (g) replaces `zs_pmem` with a blackbox of the same ports (this also drops its round-robin arbiter, a few hundred um²) and adds the macro area.
+Commands: `$S/platform/sweep/mk.py` makes the copies (it asserts the top `localparam` line is unchanged),
+`run.sh <variant>` runs `python -m librelane --manual-pdk ... --only Yosys.Synthesis config.json`, and `report.sh <dirs>` prints
+area, flop count, tiehi count, buffer area and the ABC delay estimate.

@@ -19,6 +19,16 @@
   "//": "The value is in nanoseconds, so 20ns == 50MHz.",
   "CLOCK_PERIOD": 25,
 
+  "//": "Project change (docs/platform.md, Local hardening): LibreLane reads the sg13cmos5l_io liberty during synthesis",
+  "//": "and the PDK synth exclude list does not cover the pad cells, so ABC used IOPadOut cells as core buffers.",
+  "//": "EXTRA_EXCLUDED_CELLS: LibreLane common flow variable, 'Wildcards matching additional cells to exclude from both synthesis and PnR.'",
+  "EXTRA_EXCLUDED_CELLS": ["sg13cmos5l_IOPad*"],
+
+  "//": "Project change: the default 'DELAY 4' ABC script made 1.63 mm2 of cells (0.66 mm2 buffers) on a 1.21 mm2 core.",
+  "//": "SYNTH_STRATEGY: LibreLane Yosys.Synthesis variable; 'DEFAULT uses whichever script Yosys applies by default.'",
+  "//": "Measured: DEFAULT 0.892 mm2 with ABC delay estimate 7.6 ns; 'AREA 0' 0.860 mm2 but 25.6 ns (over the 25 ns period).",
+  "SYNTH_STRATEGY": "DEFAULT",
+
   "//": "Hold slack margin - Increase them in case you are getting hold violations.",
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
