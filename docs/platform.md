@@ -416,3 +416,47 @@ so every flop's RESET_B is tied high **through its own tie cell**: **4636 `tiehi
 5. **Not available as a knob: clock gating to remove the enable loops.** LibreLane's `SYNTH_CLOCKGATE_MIN_WIDTH` / `SYNTH_CLOCKGATE_POSEDGE_ICG`
    (`steps/pyosys.py:198-208`) need an ICG cell. The PDK has `sg13cmos5l_lgcp_1`/`slgcp_1`, but lists both in `synth_exclude.cells` and
    `pnr_exclude.cells`, so using them would override a PDK exclusion whose reason is not documented. Not recommended.
+
+### Project SDC and hold margin (decision D-HOLD, 2026-12-30; no PnR run yet)
+**What changed:** `src/zeroslack.sdc` is LibreLane 3.1.0's `scripts/base.sdc` (the `FALLBACK_SDC` that every TT ttihp27a project gets)
+with one change: base.sdc line 72 `set_clock_uncertainty $::env(CLOCK_UNCERTAINTY_CONSTRAINT) $clocks` becomes
+`-setup $::env(CLOCK_UNCERTAINTY_CONSTRAINT)` (still the PDK's 0.25 ns) plus `-hold 0.10`. Clock definition, IO delays (20 % of the period = 5 ns),
+driving cells, load, transition, 5 % derate and the ideal/propagated clock switch are copied unchanged. It is wired in
+`src/config.json` and in the SRAM overlay `src/sram/config_sram.json` with `PNR_SDC_FILE` and `SIGNOFF_SDC_FILE` (`dir::zeroslack.sdc`;
+LibreLane `steps/openroad.py:163-169`). `PL_RESIZER_HOLD_SLACK_MARGIN` goes 0.1 -> 0.05 ns (default 0.1, "allows you to overfix", `:2959-2962`).
+`GRT_RESIZER_HOLD_SLACK_MARGIN` stays 0.05. Credit: docs/provenance.md "Hardening flow files".
+
+**The hold argument in plain words.** A hold check asks whether new data, launched by a clock edge, can reach the next flop before that
+flop has finished capturing the old data *on the same edge*. Two things can make the edges arrive at different times at the two flops:
+the clock tree (skew) and noise. After CTS, LibreLane times with a propagated clock, so the real skew of the built tree is computed path by path,
+with a 5 % early/late derate on every cell and wire. Clock reconvergence pessimism removal gives back only the part of the tree both flops share.
+The main reason for setup uncertainty is jitter between *consecutive* edges, and that does not apply to a same-edge check. So 0.25 ns on hold double-counts.
+The PDK sets that one number for both checks (`sg13cmos5l_stdcell/config.tcl:60`). We keep 0.10 ns on hold as a guard against model and extraction
+error. Setup is unchanged. In the analysed paths the setup margin is +9.3 ns in the slow corner, so the 0.25 ns there costs nothing.
+
+**Does the TT flow honour it? (checked at the pinned refs)**
+- tt-support-tools `18d83711`, `project.py:489-507`: `--create-user-config` writes `src/user_config.json` with only DESIGN_NAME,
+  VERILOG_FILES, DIE_AREA, FP_DEF_TEMPLATE, VDD_PIN, GND_PIN and RT_MAX_LAYER, then `config_utils.override_config` (`:87-99`) overlays it on `src/config.json`.
+  Our SDC keys pass through to `config_merged.json` untouched (verified in a scratch copy: `--create-user-config --pdk ihp-sg13cmos5l`).
+- No file in tt-support-tools mentions SDC. tt-gds-action `cb8b4224` (`ttihp27a`) runs `tt_tool.py --harden`, uploads `src/*` (so the SDC ships with
+  the logs and the submission), and runs precheck as `precheck.py --gds tt_submission/*.gds --tech ...` (`precheck/action.yml:90`). The precheck reads only the
+  GDS/LEF and never sees an SDC, so it cannot reject one.
+- Not known: whether Tiny Tapeout re-times projects at shuttle integration with its own constraints. The project-level GDS is what gets integrated,
+  and I found nothing in these two repos that does so.
+
+**Prediction: OpenSTA on the existing step-34 database (`cc54791`, before hold repair), new SDC, same method as the Result 7 addendum:**
+| Endpoints below the repair target | old SDC, margin 0.1 | **new SDC, margin 0.05** |
+|---|---|---|
+| fast corner | 4286 (3952 same-flop loops, 292 flop->flop, 42 SRAM) | **50** (41 SRAM pins, 9 flop->flop) |
+| slow corner | 47 | 40 (all SRAM pins) |
+| actually negative (slack < 0) | 3404 | 41 (all SRAM pins) |
+The self-loops now sit just above the new target. 1580 of them have 0.05-0.1 ns of slack, so margin 0.05 (not 0.1) is what removes them.
+Expected hold buffers: about 100-300 instead of 5304, mostly delay chains on the 41 SRAM input pins (up to 0.73 ns each in the slow corner). That frees about 0.08 mm² of cells
+(5304 x 16.3 um²) and many Metal2/Metal3 pin accesses. This is an estimate: placement parasitics, before the post-GRT repair. The next full run will measure it.
+
+**Tie-cell sharing (the 4636 `tiehi`, 0.034 mm²): no usable knob.** Yosys `hilomap -singleton` ("create only one hi/lo cell and connect all constant bits to that cell")
+exists, but LibreLane calls `hilomap` without it (`scripts/pyosys/synthesize.py:537-543`; no variable). More importantly, OpenROAD then runs
+`repair_tie_fanout` (`scripts/openroad/repair_design.tcl:61-66`, `DESIGN_REPAIR_TIE_FANOUT` default True, `steps/openroad.py:2818-2823`). That step gives every
+tied pin its own tie cell next to it (this run's log: RSZ-0042 "Inserted 4636 tie sg13cmos5l_tiehi instances"). Turning it off would leave one tie net with up to 4636
+loads across the die, which breaks `MAX_FANOUT_CONSTRAINT` 10 and the purpose of tie cells (no gate tied straight to a long rail net). Leave it. The tie cells are 7.3 um² each,
+placed next to their flop, with very short local wires.

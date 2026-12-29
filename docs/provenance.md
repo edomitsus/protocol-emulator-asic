@@ -63,6 +63,12 @@ the macro x). The facts that the CMOS5L precheck whitelists `SRAM.drawing`/`Digi
 come from reports by other entrants of this competition; we used those facts only (checked
 ourselves against the precheck's layer list), no code or configuration of theirs.
 
+## Hardening flow files (`src/`)
+
+| What | From | License |
+|---|---|---|
+| `src/zeroslack.sdc` (project SDC, decision D-HOLD) | LibreLane 3.1.0 `librelane/scripts/base.sdc` (the flow's `FALLBACK_SDC`), copied with one change: separate `-setup` (PDK value) and `-hold` (0.10 ns) clock uncertainty; see docs/platform.md "Project SDC" | Apache-2.0 (LibreLane, Copyright Efabless Corporation and LibreLane contributors); header and credit kept in the file |
+
 ## Hold-out peers and checkers (`verif/holdouts/`, `tests/verif_holdouts/`)
 
 Written for this project from the documents below; no decoder or driver
