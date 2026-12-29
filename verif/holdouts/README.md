@@ -59,6 +59,7 @@ assert r.ok, r.summary()
 | 7 | `aud` | SH7058-style target in branch-trace mode (all 4 size codes, interrupted branches, start sequence) | done | 4 + 14 mutants, sigrok | see below |
 | 8 | `swd` | SWD host (probe): line reset, JTAG-to-SWD, DP/AP reads and writes, WAIT retry, protocol-error recovery | done | 4 + 12 mutants, sigrok | see below |
 | 9 | `sle44xx` | SLE 4442 reader: ATR, reads, updates, protection, PSC verification, break | done | 3 + 11 mutants (no sigrok decoder) | see below |
+| 10 | `wiegand` | Wiegand reader (26-bit H10301, other lengths, SIA timing extremes, faults) | done | 4 + 8 mutants, sigrok | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -262,3 +263,22 @@ is checked too (t1-t6, t10-t18, fCLK 7-50 kHz).
 
 Self-tests run the bench at 4 MHz (250 ns resolution) to keep the 50 kHz
 card clock fast in Python.
+
+### 10. `wiegand` (chip = panel, receiver)
+
+SIA AC-01 is paywalled. The wire rules come from HID's MaxiProx and
+ProxPro installation guides (lines idle high, one low pulse per bit,
+DATA0 for 0 and DATA1 for 1; this reader uses 30-50 us pulses about 2 ms
+apart). The SIA range used for the checks (20-100 us width, 200 us to
+20 ms interval) is as vendors quote it (**flag**). The 26-bit H10301
+parity layout was read through the Wikipedia article's citation of HID's
+"Understanding Card Data Formats" (**flag**).
+
+The end of a message is not on the wire: messages split at a 25 ms gap (an
+assumption). It is unclear whether Tpi runs start to start or across the
+high gap; the checker measures start to start and also requires a gap.
+
+A receiver shows nothing on the wire, so the checks compare what the test
+reports from the chip: decoded messages and the indices it rejected for
+parity. The self-tests run at 1 MHz; sigrok's `wiegand` decoder agrees on
+the decoded messages.
