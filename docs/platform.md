@@ -257,3 +257,44 @@ Row (g) replaces `zs_pmem` with a blackbox of the same ports (this also drops it
 Commands: `$S/platform/sweep/mk.py` makes the copies (it asserts the top `localparam` line is unchanged),
 `run.sh <variant>` runs `python -m librelane --manual-pdk ... --only Yosys.Synthesis config.json`, and `report.sh <dirs>` prints
 area, flop count, tiehi count, buffer area and the ABC delay estimate.
+
+### Result 5: full PnR of the flop build (commit `e76d3e3`, NL=3, committed config), 2026-12-29
+Run through `docker exec` in one long-lived LibreLane 3.1.0 container (this avoids the Docker "Created" hang):
+```sh
+docker run -d --name platform-ll -v $HOME:$HOME -v $S/pdk:$S/pdk -v $S/harden:$S/harden -e PDK_ROOT=$S/pdk \
+  ghcr.io/librelane/librelane:3.1.0 sleep infinity                 # once
+./tt/tt_tool.py --pdk ihp-sg13cmos5l --create-user-config            # on the host, writes src/config_merged.json
+docker exec -w $S/harden platform-ll python3 -m librelane --pdk-root $S/pdk --pdk ihp-sg13cmos5l \
+  --run-tag wokwi --force-run-dir runs/wokwi --hide-progress-bar \
+  -c STA_THREADS=1 -c STA_MAX_VIOLATOR_COUNT=100 \
+  -S OpenROAD.STAMidPNR -S OpenROAD.STAMidPNR-1 -S OpenROAD.STAMidPNR-2 -S OpenROAD.STAMidPNR-3 \
+  src/config_merged.json
+```
+**Local-only overrides, not in `config.json`.** The four mid-PnR STA report steps run `report_checks ... -group_path_count 1000`
+on this design. That peaked at 6 GiB RSS, whatever `OPENROAD_THREADS`/`STA_THREADS` was set to, and the OOM killer ended OpenROAD
+inside the 7.7 GiB Docker VM. These are report-only steps. Skipping them leaves the design unchanged, and CI runners have 16 GB.
+
+| Stage | Result |
+|---|---|
+| Synthesis | 0.814 mm², 6258 flops (each `dfrbpq_1` + `tiehi`), 1 min |
+| Global placement / repair / CTS | 67.4 % / 70.1 % / 72.4 % std-cell utilisation; CTS 932 clock buffers, real hold skew about 0.08 ns |
+| Post-CTS hold repair (stock: uncertainty 0.25 ns, hold margin 0.1) | **6137 hold buffers** (`dlygate4sd3`, 16.3 um² each, about 0.10 mm²) -> 80.1 %; legaliser left 1 overlap: **DPL-0033, stop** |
+| same + `PL_TARGET_DENSITY_PCT=75` | 6137 hold buffers, same DPL-0033 |
+| same + `PL_RESIZER_HOLD_SLACK_MARGIN=0.05` | 5705 hold buffers, same DPL-0033 |
+| **Experiment only**: `CLOCK_UNCERTAINTY_CONSTRAINT=0.1` | 3566 hold buffers, 77.2 %, legalised; **global routing overflow 112 %** (Metal2 104 %, Metal3 140 %, Metal4 87 %); detailed routing aborted, DRT-0218. Run time 16 min |
+
+Why so many hold buffers: the generic fallback SDC sets `set_clock_uncertainty 0.25` (LibreLane's `CLOCK_UNCERTAINTY_CONSTRAINT`
+default for this PDK), and it applies to hold too. In the fast corner a flop -> 1-2 gates -> flop path arrives in about 0.15 ns,
+so almost every short register-to-register path misses hold by 0.1-0.2 ns (worst pre-repair -0.12 ns). 0.1 ns was tried only as a
+data point. It is **not** adopted, because neither Tiny Tapeout's docs nor the template justify a lower value.
+
+Where the hold buffers go (0.1 ns run; Q-net names keep the RTL path, `scratchpad/platform/hold_attr.py`):
+u_pmem.mem 1934 (54 %), u_dmem.mem 633, crc_cfg 193, g_lane[*].u_seq.loopbuf 129, u_trace.mem 93, g_lane[*].u_dpath.crc_out 86,
+everything else about 500. About 75 % sit on the host write-data paths into the flop arrays.
+Congestion (`scratchpad/platform/cong_attr.py`, nets per 7.2 um gcell from the GRT guides): broad, not a single hot spot
+(median 25, p95 33, max 46 nets per gcell on Metal3). Flops near the hottest 5 % of Metal3 gcells are over-represented for
+g_lane[*].u_seq.loopbuf (2.8x its global share), crc_cfg (1.8x), u_dpath.crc (1.8x) and row_lo (1.5x). The pmem array is
+not over-represented (0.8x); it congests by sheer size rather than locally.
+There is no LibreLane variable for choosing the hold-buffer cell. Excluding `dlygate4sd3` would force `dlygate4sd1/2`
+(14.5 vs 16.3 um²), at most 11 % less hold-buffer area, so it was not tried.
+**Conclusion: the flop-pmem build does not fit 8x4 with the stock TT timing constraints.** Plan of record: SRAM program memory (Result 6).
