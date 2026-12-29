@@ -123,6 +123,7 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | `avr_pdi` (target firmware, PROG-B) | Atmel 8331F "XMEGA AU Manual" chapter 32 (as cited by the `avr_pdi` checker); the KEY CRC-32 signature residue was computed by this project |
 | Microchip/SMSC LAN8720A/LAN8720Ai data sheet Rev 1.4 (2012) §3.5 and table 5.12, and TI DP83848C/I data sheet SNLS266E §6.4.3.2-6.4.3.3 (Clause 22 frame, turnaround, preamble, timing); IEEE 802.3 itself not read; sigrok `mdio` decoder used only as an oracle | `mdio` |
 | Guangzhou Aosong Electronics "AM2302 产品手册" (AM2302 product manual, Chinese) version 1.1, from aosong.com (copy served by the LCSC distributor, atta.szlcsc.com): §7.1-7.4, tables 5-6, figures 6-7; only facts and numbers used (the manual forbids reproducing it, so nothing is quoted at length); sigrok `am230x` decoder used only as an oracle (run, not copied) | `am230x` |
+| USB Power Delivery Specification R3.3 V1.0 (usb.org): licence page only (evaluation-only copyright licence); nothing built from it | `usb_power_delivery` (blocked) |
 | `xy2-100` (receiver firmware, PROG-B) | ScannerMAX Mach-DSP User's Manual MACH-DSP-9021 §3.2b and table 3.2c (as cited by the `xy2_100` checker) |
 | `cec` (follower firmware, PROG-A) | ST RM0041 Rev 6 ch. 24 and ST AN4066 (as cited by the `cec` checker); HDMI-CEC 1.3a not read |
 | `sae_j1850_vpw` (node firmware, PROG-A) | Freescale S12BDLC Block Guide V01.03 §4.1.1-4.1.2, tables 4-1/4-3 (as cited by the checker); SAE J1850 not read |

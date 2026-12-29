@@ -70,6 +70,7 @@ assert r.ok, r.summary()
 | 18 | `microwire` | Microwire host (93xx46 x16/x8: READ incl. sequential, WRITE, ERASE, ERAL, WRAL, EWEN/EWDS, Ready/Busy polling) | done | 3 + 8 mutants, sigrok | see below |
 | 19 | `flexray` | - | **BLOCKED: spec licence requires FlexRay Consortium agreement** (coordinator decision; quote in README) | - | `flexray/README.md` |
 | 20 | `avr_pdi` | PDI programmer (enable, BREAKs, KEY, NVMEN polling, LDCS/STCS, LDS/STS, LD/ST with REPEAT and pointer modes, parity-error recovery, collision, clock-stop disable) | done | 3 + 16 mutants, sigrok | see below |
+| 21 | `usb_power_delivery` | - | **BLOCKED: USB PD spec licence covers only evaluating a compliant product** (quote in README) | - | `usb_power_delivery/README.md` |
 | 22 | `xy2-100` | XY2-100 controller (16/18-bit frames, coherent and isolated, reserved control, clock 20 varied) | done (source: receiver vendor manual, **flag**) | 4 + 7 mutants (no sigrok decoder in 0.5.3) | see below |
 | 23 | `tlc5620` | TLC5620 host (11- and 16-clock writes, LOAD- and LDAC-controlled updates) | done | 4 + 12 mutants, sigrok | see below |
 | 24 | `ps2` | PS/2 system (host): receives with inhibit/abort, sends commands with request-to-send, parity and framing errors, Reset/BAT | done | 6 + 22 mutants, hand-built frame, sigrok (see below) | see below |
@@ -450,6 +451,14 @@ LDAC falling, **flag**). The chip has no analog output, so the test reports
 each output update (cycle, DAC, code, range) and the checker compares it with
 the updates the edges require. sigrok's `tlc5620` decoder reads the same
 DAC/gain/value for every load, including the 16-clock one.
+
+### 21. `usb_power_delivery`: blocked
+
+No checker: the USB PD 3.3 specification (free from usb.org) grants a
+copyright licence only "for the sole purpose of [...] evaluating whether to
+implement the specification in products that would comply with the
+specification"; an open-source partial sink PHY and a public checker are
+outside that, as for `swd` and `flexray`. See `usb_power_delivery/README.md`.
 
 ### 22. `xy2-100` (chip = galvo receiver; package `xy2_100`)
 
