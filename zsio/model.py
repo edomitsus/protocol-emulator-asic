@@ -276,6 +276,8 @@ class Chip:
         for a in range(addr, addr + n):
             if I.A_DMEM <= a < I.A_DMEM + I.DMEM_BYTES:
                 out.append(self.dmem[a - I.A_DMEM])
+            elif I.A_STATUS <= a < I.A_STATUS + 16 and (a - I.A_STATUS) // 4 >= I.N_LANES:
+                out.append(0)                    # lane not in this build: reads 0
             elif I.A_STATUS <= a < I.A_STATUS + 16:
                 ln, o = divmod(a - I.A_STATUS, 4)
                 L = self.lanes[ln]
@@ -283,7 +285,8 @@ class Chip:
                 out.append([(L.running << 0) | (L.parked << 1) | (L.halted << 2), L.cause,
                             L.cause_row if L.parked else L.last_bind, L.cause_cls][o])
             elif I.A_IRQ <= a < I.A_IRQ + 4:
-                out.append(self.lanes[a - I.A_IRQ].irq)
+                ln = a - I.A_IRQ
+                out.append(self.lanes[ln].irq if ln < I.N_LANES else 0)
             elif a == I.A_IRQ + 4:
                 out.append(self.tripped)
             elif a == I.A_IRQ + 5:

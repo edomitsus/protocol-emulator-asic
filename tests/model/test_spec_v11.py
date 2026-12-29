@@ -555,3 +555,14 @@ def test_pmem_host_write_same_word_or_free_port_no_conflict():
     chip.host_write(I.A_CTRL + 1, b'\x01')                   # STOP: the port goes free
     sim.run(2)
     assert chip.pm_wb is None
+
+
+def test_host_reads_of_nonexistent_lanes_return_zero():
+    chip = Chip()
+    for ln in range(I.N_LANES, I.NL_MAX):
+        assert chip.host_read(I.A_STATUS + 4 * ln, 4) == bytes(4)
+        assert chip.host_read(I.A_IRQ + ln, 1) == b'\x00'
+        assert chip.host_read(I.A_LANE + 16 * ln, 16) == bytes(16)
+        chip.host_write(I.A_LANE + 16 * ln, bytes(16))           # ignored, no error
+    chip.host_write(I.A_CTRL + 0, b'\x0f')                        # RUN mask with bit 3: no error
+    chip.host_write(I.A_CTRL + 3, b'\x0f')
