@@ -16,8 +16,8 @@ only in Shift-IR and Shift-DR). No TRST (optional in 1149.1; TMS reset is used).
   The opcode is IR[15:8] (the last 8 bits shifted in): `0x00` IDCODE, `0x01` DATA, `0xFF`
   BYPASS, every other opcode BYPASS (clause 8.1.1). Test-Logic-Reset and an empty IR scan
   (Capture-IR straight to Exit1-IR) both leave opcode `0x00` = IDCODE (clause 7.2.1 / 12.1.1).
-- **IDCODE** 32 bits `0x12B5A0FF` (LSB 1; manufacturer field 0x07F, the JEDEC continuation
-  code, which no real manufacturer holds).
+- **IDCODE** 32 bits `0x12B5A001` (LSB 1; manufacturer field 0, which has even parity and so
+  is not a JEDEC code: no real manufacturer is impersonated; 0x07F is forbidden by §12.1.1).
 - **DATA** 32-bit register: captures `dmem[32..35]` (the host writes it), and the bits shifted
   in land in `dmem[36..]`: a mailbox between a JTAG debugger and the host.
 - **BYPASS** 1 bit, captures 0 (clause 10.1.1).
@@ -51,7 +51,10 @@ firmware parks on a `before` row (Shift-IR entry is the slowest path). Claimed r
 - A scan longer than the data-memory buffer behind a register (IR 96 bits, IDCODE 160,
   DATA 512) shifts out 1s and stops recording TDI past that length.
 - TCK is limited to about 1.3 MHz by firmware latency (two lanes share one fetch port).
-- Opcode in IR[15:8]; IR[7:0] are ignored when decoding.
+- **Deviation from 1149.1 §7.2.1:** only IR[15:8] is decoded. IR values `0x00xx` all act as
+  IDCODE and `0x01xx` as DATA; a strict reading wants every unassigned 16-bit opcode to be
+  BYPASS (true here for the 65024 values with IR[15:8] not 0x00/0x01). The low byte is in data
+  memory, where a branch cannot read it.
 
 ## Spec sources
 
@@ -59,3 +62,13 @@ IEEE Std 1149.1-2013 (paywalled; clause numbers as cited in the table and commen
 diagram, Capture-IR value, BYPASS and IDCODE register definitions, TMS/TDI sampled on the
 rising edge and TDO changing on the falling edge of TCK. The opcode assignment and IDCODE
 value are this design's choice. TDOV is a datasheet-style maximum chosen for this part.
+
+## Evidence
+
+`tests/holdouts/test_jtag.py` (7 tests) runs the image against the independent host peer and
+checker `verif/holdouts/jtag` (written from the standard without seeing this firmware):
+default script (IDCODE after reset, BYPASS pattern, IDCODE via Pause-IR/Pause-DR, DATA) at TCK
+half periods 40, 20 and 15 cycles with zero violations, including TDO high-Z outside shifts
+and TDO edges only after the falling edge; DATA mailbox and chain pass-through (64-bit IDCODE
+scan, 40-bit IR scan); empty IR scan; too-fast TCK parks. `why.txt`: binding row and clause of
+every event of a short session (`REGEN_WHY=1 pytest tests/holdouts/test_jtag.py` regenerates).
