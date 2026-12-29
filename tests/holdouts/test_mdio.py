@@ -12,7 +12,6 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, HERE)
 
 from util_a import ChipProbe, merged_trace   # passive chip-drive probe (shared helper)
-from verif.holdouts.common import Peer
 from verif.holdouts.mdio.checker import check_mdio
 from verif.holdouts.mdio.peer import MDIOStation
 from zsio.asm import assemble
@@ -34,9 +33,6 @@ def run(script, phy=1, **kw):
     pr = ChipProbe([IO])
     sim = Sim(chip, [pr, sta], pull={IO: 'up'})
     sim.run(until=lambda s: sta.done, max_cycles=2_000_000)
-    # MDIOStation keeps a list attribute named `samples`, which hides Peer.samples(); call the
-    # base method directly (verif/ is not ours to edit; reported to the checker writer)
-    sta.samples = lambda: Peer.samples(sta)
     r = check_mdio(merged_trace(sim, pr, sta), MDC, {'chip': 'chip_' + IO, 'peer': 'ext_' + IO},
                    phy_addr=phy, regs=regs)
     return chip, img, sta, r, regs

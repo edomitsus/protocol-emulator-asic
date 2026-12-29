@@ -52,9 +52,6 @@ never from this program. The tests cover:
 - PHY addresses 0 and 31;
 - a why-trace golden (`why.txt`).
 
-The peer keeps a list attribute named `samples`, which hides `Peer.samples()`. The test calls
-the base method directly; `verif/` is left untouched.
-
 ## Spec sources
 
 IEEE 802.3 itself was not read. Its free copy needs an account login. The checker and this
