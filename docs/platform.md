@@ -332,3 +332,28 @@ scheduler/row-table block, fewer rows or lanes (the Result 4 sweep), or a differ
 long east-west buses all land on Metal3.
 Host note: two concurrent detailed routes (about 3-4.5 GiB each, 14 threads) are too much for this Mac (7.7 GiB Docker VM, it runs hot).
 Run one PnR at a time.
+
+### Result 7: SRAM build after the routing restructure (commit `cc54791`, includes `18b9543`), 2026-12-29/30
+Same overlay and command as Result 6 (`info.yaml` uses `zs_pmem_sram.v`, `src/sram/config_sram.json` merged; the merged LibreLane config is
+byte-identical to Result 6's), default 0.25 ns clock uncertainty, the local-only STA memory workaround, clean worktree, one job alone in the VM.
+| | Result 6 (`a0f782c`) | Result 7 (`cc54791`) |
+|---|---|---|
+| Std-cell area after synthesis (Yosys `Chip area`, excl. macro) | 0.626 mm² | 0.592 mm² |
+| Utilisation after placement / after hold repair | 58.2 / 64.0 % | 54.8 / **62.0 %** (legalised) |
+| Hold buffers (RSZ-0032) / endpoints with hold violations | 4298 / 3636 | **5304** / 4264 |
+| Global routing demand M2 / **M3** / M4 / total | 93.5 / **126.1** / 62.9 / 96.6 % | 91.5 / **103.6** / 54.9 / 84.9 % |
+| GRT overflow (total congestion count) | 82 632 | 29 443 (Metal3 27 961) |
+| Total wirelength after GRT | 6.35 m | 5.88 m |
+| Detailed routing | DRT-0218 abort (too congested to start) | **runs**: 103 275 violations at iter 0, 9 965 at iter 4, 4 801 at iter 16, 2 753 at iter 24, then 5 274 / 3 685 / 3 264 / 3 125 / 3 018 at iters 25-29 |
+| Post-CTS step metrics (before route), setup WS slow / typ / fast | 10.56 ns (slow) | 9.35 / 15.13 / 18.50 ns, setup TNS 0 |
+| Post-CTS step metrics, hold WS (worst corner) | -0.55 ns | -0.58 ns (same pattern as Result 6; reported by the resizer step's metrics, signoff STA after routing was not reached, so this is not settled) |
+| Max-fanout warnings (no slew/cap violations) | 3603 | 2683 |
+Runtime: 13.5 min to detailed routing, then **1 h 51 min of detailed routing to iteration 30**, about 3.5 GiB RSS, 5 cores.
+**Stopped on purpose** at 2 h 04 min total (hot Mac; the violation count plateaued at about 3 000 for the last 8 iterations,
+with oscillations at iters 17 and 25, so convergence to 0 within the default 64 iterations looked unlikely and would have cost about 2 more hours).
+Not reached: signoff STA, Magic/KLayout DRC, LVS, antenna, IR drop, `check_macro_power.py`, precheck.
+**Reading:** the restructure cut Metal3 demand from 126 % to 104 % and overflow by 64 %, enough for detailed routing to start and get
+down to about 3 000 violations. It is close but not routable yet. The remaining gap is a few percent of Metal3. Candidate next steps, cheapest first:
+(a) win back the extra 1006 hold buffers (they grew while the logic shrank; attribute them with `hold_attr.py` as in Result 6);
+(b) one more round of horizontal-wire cuts in the scheduler/row-table block, or a small area cut (Result 4 sweep);
+(c) only after that, retry `GRT_ADJUSTMENT=0.15` as a single job (it OOMed in Result 6 only because two routes shared the VM).
