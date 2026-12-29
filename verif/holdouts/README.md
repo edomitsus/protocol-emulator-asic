@@ -76,6 +76,7 @@ assert r.ok, r.summary()
 | 25 | `rgb_led_ws281x` | WS281x controller + next pixel (multi-pixel frames, jitter, window edges, 51 us reset) | done | 5 + 10 mutants, hand-built, sigrok | see below |
 | 26 | `dsi` | - | **BLOCKED: no reachable free spec** (Tridonic V2.0 only on a forum behind a bot challenge; coordinator decision) | - | `dsi/README.md` |
 | 27 | `swim` | STM8 target: entry detection, sync frames, SRST/ROTF/WOTF, NACK (not ready), parity faults, communication reset, high speed, HSI +/-5 % | done | 6 + 13 mutants, sigrok (session file) | see below |
+| 28 | `mdio` | Clause 22 station: reads/writes, other addresses, idle, preamble suppression, clock/setup variants | done (IEEE 802.3 not read: PHY data sheets, **flag**) | 5 + 13 mutants, sigrok | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -561,4 +562,30 @@ low speed bits are 2 T / 20 T low in a 22 T bit (windows 1.5-2.5 T and
 High speed needs the 2 T low within +/-4 % (+/-10 ns at 8 MHz), i.e. exactly
 10 cycles at 40 MHz and only with a nominal HSI: treat it as out of reach
 (R6) unless the target clock is exactly 8 MHz.
+
+### 28. `mdio` (chip = PHY, Clause 22)
+
+IEEE 802.3 was not read (the free IEEE GET copy needs an account login).
+Sources: Microchip/SMSC LAN8720A data sheet Rev 1.4 §3.5 and table 5.12
+(frame, MDC >= 400 ns period, >= 160 ns high/low, PHY output valid <= 300 ns
+after MDC rising, hold >= 0, station setup/hold 10 ns; "The SMI timing adheres
+to the IEEE 802.3 specification") and TI DP83848 data sheet SNLS266E
+§6.4.3.2-3 (`<Z0>` read turnaround: nobody drives the first bit, the PHY
+drives 0 in the second; write turnaround `10`; 32-one preamble; optional
+preamble suppression). MDC is a `ui` input; MDIO a `uio` line given as
+`{"chip": pin, "peer": "ext_" + pin}` with a pull-up.
+
+Checker: the PHY's output for each read bit by 300 ns after the preceding
+rising edge and not changing in the cycle of the sampling edge, no drive in
+the first turnaround bit, 0 in the second, data against a register model
+(`regs` initial values, `writable` masks; the values are the design's own),
+release within 300 ns of D0 (**flag**: no source gives the release time), no
+drive outside its own read replies, preamble rule (with or without
+`suppression`), contention, and the chip's `reported` writes; station
+clock, setup/hold and turnaround as `sta-` checks. sigrok's `mdio` decoder
+agrees on every frame (it reads FFFF where no PHY answers).
+
+Note for firmware: drive MDIO 0 after the rising edge of the first
+turnaround bit, then each data bit after each rising edge, within 300 ns
+(12 cycles at 40 MHz; MDC up to 2.5 MHz); release after D0.
 
