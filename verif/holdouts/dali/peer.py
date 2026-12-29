@@ -10,7 +10,10 @@ shared open-drain ``uio`` pin).  If the chip transmits on a separate pin,
 give it as ``chip_tx`` (``chip_tx_active_high=True`` if a 1 on it pulls the
 bus low, as with a transistor interface); the peer then also plays the bus:
 it drives ``bus`` low whenever either side pulls it low, so the chip hears
-its own backward frame as on a real bus.
+its own backward frame as on a real bus.  In that mode ``ext_<bus>`` (what the
+peer drives into the chip's receive pin) also carries the chip's pulls, so
+:meth:`samples` adds ``ext_<bus>_own``: the peer's own pulls only (0 = pulls
+low, 'z' = released).  :func:`..checker.check_dali` uses it when present.
 
 Script API (generators): ``r = yield from m.send(addr, data)`` (returns the
 backward byte or None), ``m.query``, ``m.send_twice``, ``m.dtr(value)``,
@@ -46,6 +49,7 @@ class DALIMaster(Peer):
         self.bus_level = 1
         self.edges = []
         self.n = 0
+        self.own_log = [(0, "z")]
         self._gen = self._main()
 
     def _level(self, rd):
@@ -66,9 +70,18 @@ class DALIMaster(Peer):
         except StopIteration:
             self.done = True
             out = {}
+        own = 0 if self.own == 0 else "z"
+        if own != self.own_log[-1][1]:
+            self.own_log.append((n, own))
         if self.chip_tx is not None and self.chip_tx != self.bus:
             return {self.bus: 0 if (self.own == 0 or lv == 0) else 1}
         return {self.bus: 0 if self.own == 0 else None}
+
+    def samples(self, prefix: str = "ext_"):
+        out = super().samples(prefix)
+        if self.chip_tx is not None and self.chip_tx != self.bus:
+            out += [(c, {f"{prefix}{self.bus}_own": v}) for c, v in self.own_log]
+        return out
 
     def wait_us(self, u):
         for _ in range(max(1, int(round(u * self.cpu)))):

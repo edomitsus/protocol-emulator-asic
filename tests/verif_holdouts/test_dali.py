@@ -102,3 +102,49 @@ MUTANTS = [
 @pytest.mark.parametrize("m", MUTANTS, ids=lambda m: m.name)
 def test_mutant_caught(m):
     assert_caught(m)
+
+
+# ---- R-PB1 (2026-12-29): trace end and the two-pin (separate chip TX) setup
+TX = "uo1"
+
+
+def simulate_two_pin(gear_kw=None):
+    """The chip receives on PIN and transmits on TX; the peer plays the wired bus
+    (drives PIN low when either side pulls low).  The trace merges the chip pins
+    with the peer's own samples (which carry ext_<PIN>_own)."""
+    from verif.checkers.trace import Trace
+    m = DALIMaster(PIN, chip_tx=TX, script=DALIMaster.default_script(0), clk_hz=CLK)
+    g = RefGear(PIN, CLK, tx_pin=TX, **(gear_kw or {}))
+    b = Bench(g, m, [PIN, TX], pullups=[PIN, TX], clk_hz=CLK)
+    b.run(until=lambda b: m.done, max_cycles=2_000_000)
+    assert m.done
+    chip = [s for s in b.samples if not any(k.startswith("ext_") for k in s[1])]
+    return Trace(chip + m.samples() + [(b.n, {"_end": 0})], CLK), m
+
+
+def test_two_pin_bus_attributes_only_the_peers_own_pulls():
+    # old checker: ext_<PIN> carries the chip's backward frames too -> collision + fwd-format
+    tr, m = simulate_two_pin()
+    assert any(isinstance(r[2], int) for r in m.results)          # backward frames were sent
+    r = check_dali(tr, {"chip": TX, "peer": "ext_" + PIN}, Gear(0))
+    assert r.ok, r.summary()
+    assert "ext_" + PIN + "_own" in tr.pins
+
+
+def test_two_pin_mutant_still_caught():
+    tr, m = simulate_two_pin(dict(wrong_dtr=True))
+    r = check_dali(tr, {"chip": TX, "peer": "ext_" + PIN}, Gear(0))
+    assert not r.ok
+
+
+def test_decode_trace_ending_on_the_last_edge():
+    # old decoder: IndexError when the trace ends within 2.5 Te of the last bus edge
+    from verif.checkers.trace import Trace
+    tr, m = good()
+    lv = line(tr, BUS, pull=1, od=True)
+    last = lv.changes()[-1][0]
+    cut = Trace([(c, s) for c, s in [(c, {k: v}) for k in (PIN, "ext_" + PIN) for c, v in tr.pin(k).changes()]
+                 if c <= last], CLK)
+    assert cut.end == last
+    r = check(cut)
+    assert r.ok, r.summary()

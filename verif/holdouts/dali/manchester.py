@@ -50,9 +50,12 @@ def decode(edges: Sequence[Tuple[int, int]], cyc_per_us: float, te_us: float = D
         while True:
             nxt = edges[j][0] if j < n else (end_cycle if end_cycle is not None else None)
             d = (nxt - t) if nxt is not None else None
-            if d is None or d > 2.5 * te:
+            # no edge left: the trace ends inside this interval, so the frame ends here too
+            # (the level holds to the end; there is no next edge to classify)
+            if d is None or d > 2.5 * te or j >= n:
                 if level == 0:
-                    err = "bus low for more than 2.5 Te"
+                    err = ("bus low for more than 2.5 Te" if d is None or d > 2.5 * te
+                           else "trace ends with the bus low inside a frame")
                     halves.append(0)
                 else:
                     halves.append(1)
