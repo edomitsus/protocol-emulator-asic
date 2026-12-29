@@ -120,3 +120,4 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | Worldsemi "WS2812B Intelligent control LED integrated light source" data sheet (five-page English edition, copy at cdn-shop.adafruit.com/datasheets/WS2812B.pdf): data transfer time table, tPLZ, data transmission method, 24-bit composition | `rgb_led_ws281x` |
 | Tridonic DSI-A/D and DSI-V/T data sheets, consulted only (no wire protocol in them); Tridonic DSI specification V2.0 not obtained, no checker written | `dsi` (blocked) |
 | ST UM0470 "STM8 SWIM communication protocol and debug module" DocID14024 Rev 4 (2016), §3.2-3.10, from st.com; sigrok `swim` decoder used only as an oracle (run, not copied) | `swim` |
+| `avr_pdi` (target firmware, PROG-B) | Atmel 8331F "XMEGA AU Manual" chapter 32 (as cited by the `avr_pdi` checker); the KEY CRC-32 signature residue was computed by this project |
