@@ -96,3 +96,4 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | G. B. Martino et al., "PJDL specification v5.0" and "PJON protocol specification v4.0" (public domain, github.com/gioblu/PJON); specification text only, no PJON source code read | `pjdl` |
 | Cirrus Logic CS8416 and Texas Instruments DIR9001 datasheets (S/PDIF / AES3 format description), IEC 60958 itself not read | `spdif` |
 | Renesas SH-2E SH7058 F-ZTAT hardware manual Rev. 3.00 (REJ09B0046-0300H), section 20 AUD and table 27.17 | `aud` |
+| ARM IHI 0031A "ARM Debug Interface v5 Architecture Specification" chapters 3, 5, 6 (licence terms flagged in verif/holdouts/README.md); ARM DSTREAM target-interface timing (figure 2-3, table 2-2) for the edge convention | `swd` |

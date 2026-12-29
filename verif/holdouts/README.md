@@ -57,6 +57,7 @@ assert r.ok, r.summary()
 | 5 | `pjdl` | PJDL node (sends, receives, ACKs) | done | 7 + 10 mutants (no sigrok decoder in 0.7.2) | see below |
 | 6 | `spdif` | S/PDIF transmitter (32/44.1/48 kHz, ppm, jitter, faults) | done | 3 + 9 mutants (sigrok xfail, see below) | see below |
 | 7 | `aud` | SH7058-style target in branch-trace mode (all 4 size codes, interrupted branches, start sequence) | done | 4 + 14 mutants, sigrok | see below |
+| 8 | `swd` | SWD host (probe): line reset, JTAG-to-SWD, DP/AP reads and writes, WAIT retry, protocol-error recovery | done | 4 + 12 mutants, sigrok | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -208,3 +209,29 @@ peer runs it at 5 MHz by default (R6), 10 MHz in one test. The manual does
 not say what the target outputs during AUDRST; the peer outputs idle. A
 1.5-vs-2-cycle header latency (§20.3.2) is not visible to the debugger and
 is not checked. sigrok's `aud` decoder agrees on every completed address.
+
+### 8. `swd` (chip = SW-DP target)
+
+Source: ARM IHI 0031A, ADIv5.0 (2006), chapters 5 and 6, free from
+documentation-service.arm.com. Edge convention and the setup/hold numbers
+are not in IHI 0031A ("these are not timing diagrams"). They come from ARM's
+DSTREAM target-interface document: the probe writes on the falling edge, the
+target writes on the rising edge, both sample on the rising edge, Tis 4 ns,
+Tih 1 ns (**flag**: probe-vendor source). The checker decodes slot by slot,
+follows the ACK on the wire as a host would, and replays every request into
+a golden DP (`model.py`): IDCODE, ABORT, CTRL/STAT with emulated power-up
+ACKs, SELECT, RESEND, RDBUFF, posted AP reads, sticky WDATAERR leading to
+FAULT, and ORUNDETECT data phases. Programmers configure it with their
+IDCODE and an AP register file (`RegAP`).
+
+Out of scope: pushed compare/verify, TRNCNT and MASKLANE (not compared),
+non-default TURNROUND, and a MEM-AP with memory behind it. Spec ambiguity,
+handled leniently: ADIv5.0 does not say whether a non-IDCODE first request
+after a line reset is answered, so both outcomes are accepted. After a
+protocol error, everything up to the next line reset is checked only for
+the target staying off the line.
+
+**Licence flag:** the IHI 0031A licence excludes using it to build models
+of ARM programmer's models other than for tools for ARM-core software. This
+is a verification tool; the coordinator should weigh this for the chip-side
+firmware.
