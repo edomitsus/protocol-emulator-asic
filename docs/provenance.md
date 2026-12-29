@@ -107,3 +107,4 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | ST RM0041 Rev 6 ch. 24 (HDMI-CEC controller: bit timing, ACK, SFT, arbitration, error bit, retransmission) and ST AN4066 / AN3127 (same figures); HDMI-CEC 1.3a itself not read | `cec` |
 | `wiegand` (panel firmware, PROG-B) | Same documents as the `wiegand` checker row (HID MaxiProx / ProxPro guides, SIA range as quoted by vendors, H10301 via a secondary source); SIA AC-01 not read |
 | NXP UM11732 Rev. 3.0 "I2S bus specification" (reissued Philips spec): framing, WS, table 3 timing | `i2s` |
+| `i2s` (transmitter firmware, PROG-B) | NXP UM11732 "I2S bus specification" Rev. 3.0 (reissue of the Philips 1986/1996 specification), sections 3.1-3.2 and table 3 |
