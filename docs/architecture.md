@@ -376,6 +376,15 @@ The blocking set used by this rule is updated in every cycle the event stays pen
 cleared when an event enters the slot and is not updated in the cycle of a fire, park or
 divert.
 
+**Host rewrites while an event is pending.** If the host rewrites a blocking row's `dst` or
+`en` in the cycle before a fire, the row can stop blocking because it no longer covers the
+event's class, and the rule above names it as the binding row although the rewritten row no
+longer constrains that class. Model, RTL and the formal spec agree on this, and it is
+reachable (formal cover in `formal/fv_reload.sv`). The binding-row property P4c is therefore
+proved only for rows not rewritten in the previous cycle. Read such an entry as "released by
+a host rewrite of row r". Firmware cannot cause it: its only row write, `roww` (used by Wire
+Sonar), changes `lo` or `hi`, never `dst` or `en`; only host writes can.
+
 Renderings: a text table, ASCII waveforms with the binding row under each edge, a VCD with an
 integer `bind_lN` and a string `why_lN` signal per lane (shown next to the pins in GTKWave or
 Surfer), and a histogram of binding rows split by source: which constraint was the bottleneck,
