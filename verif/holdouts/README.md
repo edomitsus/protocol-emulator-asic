@@ -75,6 +75,7 @@ assert r.ok, r.summary()
 | 24 | `ps2` | PS/2 system (host): receives with inhibit/abort, sends commands with request-to-send, parity and framing errors, Reset/BAT | done | 6 + 22 mutants, hand-built frame, sigrok (see below) | see below |
 | 25 | `rgb_led_ws281x` | WS281x controller + next pixel (multi-pixel frames, jitter, window edges, 51 us reset) | done | 5 + 10 mutants, hand-built, sigrok | see below |
 | 26 | `dsi` | - | **BLOCKED: no reachable free spec** (Tridonic V2.0 only on a forum behind a bot challenge; coordinator decision) | - | `dsi/README.md` |
+| 27 | `swim` | STM8 target: entry detection, sync frames, SRST/ROTF/WOTF, NACK (not ready), parity faults, communication reset, high speed, HSI +/-5 % | done | 6 + 13 mutants, sigrok (session file) | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -527,4 +528,37 @@ sigrok's `rgb_led_ws281x` decoder reads the same words on DIN and on DOUT.
 No checker: the only defining document (Tridonic DSI specification V2.0, 2001)
 is reachable only behind a bot challenge, and the secondary sources disagree
 on the bit time. See `dsi/README.md`.
+
+### 27. `swim` (chip = host)
+
+Source: ST UM0470 Rev 4 (2016): §3.2 entry sequence (16 us low, 4 pulses at
+1 kHz, 4 at 2 kHz, sync frame of 128 SWIM clocks, >= 300 ns high before
+communication), §3.3 bit formats (low speed 22 clocks: 2/20 low; high speed
+10 clocks: 2/8 low; receiver thresholds 8/9 and 4/5 samples), §3.4 packets
+(host header 0, target header 1, parity = XOR, ack by the receiver, NACK on a
+parity error or not ready), §3.5 commands and resend rules, §3.6
+communication reset, §3.10.1 SWIM_CSR (HS bit 4), §3.9 table 3 low times.
+One open-drain `uio` line with pull-up, given as `{"chip": pin, "peer":
+"ext_" + pin}`.
+
+Checker: entry shape, readiness after each sync frame, every host low time
+against table 3 in units of the SWIM clock T measured from the target's
+sync frame (R7: the host must time from the target's clock), a host bit
+never starting before the target's previous bit has run its 22 (10) clocks,
+slot ownership (no host drive in the target's data frame or ack slot),
+host parity, reserved commands, N = 0, resend after NACK, NACK of target
+bytes with a parity error, the communication reset length, and the chip's
+`reported` ROTF data. **Flags:** table 3 is given for a 100 ns clock while
+§3.2 says 8 MHz, so the windows are applied in units of T; the entry
+sequence has no tolerances (checker: +/-25 % per period, ratio 1.6..2.4); a
+communication reset must be >= 128 T (the target detects > 64 T). sigrok's
+`swim` decoder (0.5.3) only starts from a session file (the test converts
+the VCD) and agrees on every command, address and data byte.
+
+Note for firmware: measure T from the 128-clock sync frame (16 us at 8 MHz);
+low speed bits are 2 T / 20 T low in a 22 T bit (windows 1.5-2.5 T and
+16-24 T); wait for the target's ack bit to run 22 T before the next host bit.
+High speed needs the 2 T low within +/-4 % (+/-10 ns at 8 MHz), i.e. exactly
+10 cycles at 40 MHz and only with a nominal HSI: treat it as out of reach
+(R6) unless the target clock is exactly 8 MHz.
 
