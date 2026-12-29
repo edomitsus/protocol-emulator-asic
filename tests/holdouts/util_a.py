@@ -41,12 +41,12 @@ def prog(hid, name=None):
 
 
 def run(hid, devices, params=None, pull=None, lanes=1, max_cycles=2_000_000, tail=200,
-        probe=(), name=None, setup=None):
+        probe=(), name=None, setup=None, nets=()):
     img = assemble(prog(hid, name), params or {})
     chip = Chip()
     load_image(chip, img)
     pr = ChipProbe(probe)
-    sim = Sim(chip, [pr] + list(devices), pull=pull)
+    sim = Sim(chip, [pr] + list(devices), pull=pull, nets=nets)
     if setup:
         setup(chip, img, sim)
     done = sim.run(until=lambda s: s.lanes_idle(lanes), max_cycles=max_cycles)

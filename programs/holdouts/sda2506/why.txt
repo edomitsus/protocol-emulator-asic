@@ -1,0 +1,571 @@
+559 events; table below omits classes (none)
+binding rows (events held back by each row):
+  SB                 wire    112  ##########
+  SB1                wire    112  ##########
+  PAIR               peer     80  #######
+  AND                peer     80  #######
+  DO                 wire     61  #####
+  DR                 wire     12  #
+  WR                 wire     12  #
+by source: wire 66%, peer 34%
+  cycle        time ln event      act   pin   binding row      source slack   room  clause
+------------------------------------------------------------------------------------------
+   1305    32.625us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+   1305    32.625us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+   2005    50.125us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+   2005    50.125us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+   2705    67.625us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+   2705    67.625us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+   3405    85.125us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+   3405    85.125us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+   4105   102.625us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+   4105   102.625us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+   4805   120.125us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+   4805   120.125us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+   5505   137.625us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+   5505   137.625us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+   6205   155.125us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+   6205   155.125us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+   7404   185.100us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+   8004   200.100us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+   8604   215.100us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+   9204   230.100us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+   9804   245.100us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+  10404   260.100us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+  11004   275.100us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+  11604   290.100us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+  12404   310.100us  0 DREL       rel   uio0  DR               wire       1     95  SDA2506 Read: output off when /CE goes 0->1
+  12404   310.100us  1 W1         note  -     WR               wire       1         lane 1: next control word starts with /CE high
+  13106   327.650us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+  13106   327.650us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+  13806   345.150us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+  13806   345.150us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+  14506   362.650us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+  14506   362.650us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+  15206   380.150us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+  15206   380.150us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+  15906   397.650us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+  15906   397.650us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+  16606   415.150us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+  16606   415.150us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+  17306   432.650us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+  17306   432.650us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+  18006   450.150us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+  18006   450.150us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+  18706   467.650us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+  18706   467.650us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+  19406   485.150us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+  19406   485.150us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+  20106   502.650us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+  20106   502.650us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+  20806   520.150us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+  20806   520.150us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+  21506   537.650us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+  21506   537.650us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+  22206   555.150us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+  22206   555.150us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+  22906   572.650us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+  22906   572.650us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+  23606   590.150us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+  23606   590.150us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+  24209   605.225us  1 ORD1       smp   uio0  order                                 program order (nothing held it back)
+  24222   605.550us  0 ORD        smp   uio0  order                                 program order (nothing held it back)
+  24805   620.125us  0 DOUT       rel   uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+  24810   620.250us  0 LA         symod uio6  order                                 program order (nothing held it back)
+  24811   620.275us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+  24816   620.400us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+  24817   620.425us  0 LA         symod uio6  order                                 program order (nothing held it back)
+  24818   620.450us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+  24823   620.575us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+  24824   620.600us  0 LA         symod uio6  order                                 program order (nothing held it back)
+  24825   620.625us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+  24830   620.750us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+  24831   620.775us  0 LA         symod uio6  order                                 program order (nothing held it back)
+  24832   620.800us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+  24837   620.925us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+  24838   620.950us  0 LA         symod uio6  order                                 program order (nothing held it back)
+  24839   620.975us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+  24844   621.100us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+  24845   621.125us  0 LA         symod uio6  order                                 program order (nothing held it back)
+  24846   621.150us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+  24851   621.275us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+  24852   621.300us  0 LA         symod uio6  order                                 program order (nothing held it back)
+  24853   621.325us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+  24858   621.450us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+  24859   621.475us  0 LA         symod uio6  order                                 program order (nothing held it back)
+  24860   621.500us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+  24865   621.625us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+  24872   621.800us  0 LA         symod uio6  order                                 program order (nothing held it back)
+  24873   621.825us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+  24878   621.950us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+  24879   621.975us  0 LA         symod uio6  order                                 program order (nothing held it back)
+  24880   622.000us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+  24885   622.125us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+  24886   622.150us  0 LA         symod uio6  order                                 program order (nothing held it back)
+  24887   622.175us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+  24892   622.300us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+  24893   622.325us  0 LA         symod uio6  order                                 program order (nothing held it back)
+  24894   622.350us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+  24899   622.475us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+  24900   622.500us  0 LA         symod uio6  order                                 program order (nothing held it back)
+  24901   622.525us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+  24906   622.650us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+  24907   622.675us  0 LA         symod uio6  order                                 program order (nothing held it back)
+  24908   622.700us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+  24913   622.825us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+  24914   622.850us  0 LA         symod uio6  order                                 program order (nothing held it back)
+  24915   622.875us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+  24920   623.000us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+  24921   623.025us  0 LA         symod uio6  order                                 program order (nothing held it back)
+  24922   623.050us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+  24927   623.175us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 445005 11125.125us  0 DREL       rel   uio0  DR               wire       1     95  SDA2506 Read: output off when /CE goes 0->1
+ 445005 11125.125us  1 W1         note  -     WR               wire       1         lane 1: next control word starts with /CE high
+ 445411 11135.275us  1 ORD1       smp   uio0  order                                 program order (nothing held it back)
+ 445422 11135.550us  0 ORD        smp   uio0  order                                 program order (nothing held it back)
+ 446006 11150.150us  0 DOUT       rel   uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 446011 11150.275us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 446012 11150.300us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 446017 11150.425us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 446018 11150.450us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 446019 11150.475us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 446024 11150.600us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 446025 11150.625us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 446026 11150.650us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 446031 11150.775us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 446032 11150.800us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 446033 11150.825us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 446038 11150.950us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 446039 11150.975us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 446040 11151.000us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 446045 11151.125us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 446046 11151.150us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 446047 11151.175us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 446052 11151.300us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 446053 11151.325us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 446054 11151.350us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 446059 11151.475us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 446060 11151.500us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 446061 11151.525us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 446066 11151.650us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 446073 11151.825us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 446074 11151.850us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 446079 11151.975us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 446080 11152.000us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 446081 11152.025us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 446086 11152.150us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 446087 11152.175us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 446088 11152.200us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 446093 11152.325us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 446094 11152.350us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 446095 11152.375us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 446100 11152.500us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 446101 11152.525us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 446102 11152.550us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 446107 11152.675us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 446108 11152.700us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 446109 11152.725us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 446114 11152.850us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 446115 11152.875us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 446116 11152.900us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 446121 11153.025us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 446122 11153.050us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 446123 11153.075us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 446128 11153.200us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 866206 21655.150us  0 DREL       rel   uio0  DR               wire       1     95  SDA2506 Read: output off when /CE goes 0->1
+ 866206 21655.150us  1 W1         note  -     WR               wire       1         lane 1: next control word starts with /CE high
+ 866908 21672.700us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 866908 21672.700us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 867608 21690.200us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 867608 21690.200us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 868308 21707.700us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 868308 21707.700us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 869008 21725.200us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 869008 21725.200us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 869708 21742.700us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 869708 21742.700us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 870408 21760.200us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 870408 21760.200us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 871108 21777.700us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 871108 21777.700us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 871808 21795.200us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 871808 21795.200us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 873007 21825.175us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 873607 21840.175us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 874207 21855.175us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 874807 21870.175us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 875407 21885.175us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 876007 21900.175us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 876607 21915.175us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 877207 21930.175us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 878007 21950.175us  0 DREL       rel   uio0  DR               wire       1     95  SDA2506 Read: output off when /CE goes 0->1
+ 878007 21950.175us  1 W1         note  -     WR               wire       1         lane 1: next control word starts with /CE high
+ 878709 21967.725us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 878709 21967.725us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 879409 21985.225us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 879409 21985.225us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 880109 22002.725us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 880109 22002.725us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 880809 22020.225us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 880809 22020.225us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 881509 22037.725us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 881509 22037.725us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 882209 22055.225us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 882209 22055.225us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 882909 22072.725us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 882909 22072.725us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 883609 22090.225us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 883609 22090.225us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 884808 22120.200us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 885408 22135.200us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 886008 22150.200us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 886608 22165.200us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 887208 22180.200us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 887808 22195.200us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 888408 22210.200us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 889008 22225.200us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 889808 22245.200us  0 DREL       rel   uio0  DR               wire       1     95  SDA2506 Read: output off when /CE goes 0->1
+ 889808 22245.200us  1 W1         note  -     WR               wire       1         lane 1: next control word starts with /CE high
+ 890510 22262.750us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 890510 22262.750us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 891210 22280.250us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 891210 22280.250us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 891910 22297.750us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 891910 22297.750us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 892610 22315.250us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 892610 22315.250us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 893310 22332.750us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 893310 22332.750us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 894010 22350.250us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 894010 22350.250us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 894710 22367.750us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 894710 22367.750us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 895410 22385.250us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+ 895410 22385.250us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+ 896013 22400.325us  1 ORD1       smp   uio0  order                                 program order (nothing held it back)
+ 896026 22400.650us  0 ORD        smp   uio0  order                                 program order (nothing held it back)
+ 896609 22415.225us  0 DOUT       rel   uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+ 896614 22415.350us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 896615 22415.375us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 896620 22415.500us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 896621 22415.525us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 896622 22415.550us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 896627 22415.675us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 896628 22415.700us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 896629 22415.725us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 896634 22415.850us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 896635 22415.875us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 896636 22415.900us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 896641 22416.025us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 896642 22416.050us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 896643 22416.075us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 896648 22416.200us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 896649 22416.225us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 896650 22416.250us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 896655 22416.375us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 896656 22416.400us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 896657 22416.425us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 896662 22416.550us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 896663 22416.575us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 896664 22416.600us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 896669 22416.725us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 896676 22416.900us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 896677 22416.925us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 896682 22417.050us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 896683 22417.075us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 896684 22417.100us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 896689 22417.225us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 896690 22417.250us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 896691 22417.275us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 896696 22417.400us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 896697 22417.425us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 896698 22417.450us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 896703 22417.575us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 896704 22417.600us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 896705 22417.625us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 896710 22417.750us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 896711 22417.775us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 896712 22417.800us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 896717 22417.925us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 896718 22417.950us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 896719 22417.975us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 896724 22418.100us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+ 896725 22418.125us  0 LA         symod uio6  order                                 program order (nothing held it back)
+ 896726 22418.150us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+ 896731 22418.275us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1316809 32920.225us  0 DREL       rel   uio0  DR               wire       1     95  SDA2506 Read: output off when /CE goes 0->1
+1316809 32920.225us  1 W1         note  -     WR               wire       1         lane 1: next control word starts with /CE high
+1317511 32937.775us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1317511 32937.775us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1318211 32955.275us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1318211 32955.275us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1318911 32972.775us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1318911 32972.775us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1319611 32990.275us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1319611 32990.275us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1320311 33007.775us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1320311 33007.775us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1321011 33025.275us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1321011 33025.275us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1321711 33042.775us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1321711 33042.775us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1322411 33060.275us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1322411 33060.275us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1323610 33090.250us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1324210 33105.250us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1324810 33120.250us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1325410 33135.250us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1326010 33150.250us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1326610 33165.250us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1327210 33180.250us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1327810 33195.250us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1328610 33215.250us  0 DREL       rel   uio0  DR               wire       1     95  SDA2506 Read: output off when /CE goes 0->1
+1328610 33215.250us  1 W1         note  -     WR               wire       1         lane 1: next control word starts with /CE high
+1329312 33232.800us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1329312 33232.800us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1330012 33250.300us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1330012 33250.300us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1330712 33267.800us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1330712 33267.800us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1331412 33285.300us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1331412 33285.300us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1332112 33302.800us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1332112 33302.800us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1332812 33320.300us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1332812 33320.300us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1333512 33337.800us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1333512 33337.800us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1334212 33355.300us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1334212 33355.300us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1334912 33372.800us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1334912 33372.800us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1335612 33390.300us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1335612 33390.300us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1336312 33407.800us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1336312 33407.800us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1337012 33425.300us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1337012 33425.300us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1337712 33442.800us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1337712 33442.800us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1338412 33460.300us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1338412 33460.300us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1339112 33477.800us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1339112 33477.800us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1339812 33495.300us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1339812 33495.300us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1340415 33510.375us  1 ORD1       smp   uio0  order                                 program order (nothing held it back)
+1340427 33510.675us  0 ORD        smp   uio0  order                                 program order (nothing held it back)
+1341011 33525.275us  0 DOUT       rel   uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1341016 33525.400us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1341017 33525.425us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1341022 33525.550us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1341023 33525.575us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1341024 33525.600us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1341029 33525.725us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1341030 33525.750us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1341031 33525.775us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1341036 33525.900us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1341037 33525.925us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1341038 33525.950us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1341043 33526.075us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1341044 33526.100us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1341045 33526.125us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1341050 33526.250us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1341051 33526.275us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1341052 33526.300us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1341057 33526.425us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1341058 33526.450us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1341059 33526.475us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1341064 33526.600us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1341065 33526.625us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1341066 33526.650us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1341071 33526.775us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1341078 33526.950us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1341079 33526.975us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1341084 33527.100us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1341085 33527.125us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1341086 33527.150us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1341091 33527.275us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1341092 33527.300us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1341093 33527.325us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1341098 33527.450us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1341099 33527.475us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1341100 33527.500us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1341105 33527.625us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1341106 33527.650us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1341107 33527.675us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1341112 33527.800us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1341113 33527.825us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1341114 33527.850us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1341119 33527.975us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1341120 33528.000us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1341121 33528.025us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1341126 33528.150us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1341127 33528.175us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1341128 33528.200us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1341133 33528.325us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1761211 44030.275us  0 DREL       rel   uio0  DR               wire       1     95  SDA2506 Read: output off when /CE goes 0->1
+1761211 44030.275us  1 W1         note  -     WR               wire       1         lane 1: next control word starts with /CE high
+1761913 44047.825us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1761913 44047.825us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1762613 44065.325us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1762613 44065.325us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1763313 44082.825us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1763313 44082.825us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1764013 44100.325us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1764013 44100.325us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1764713 44117.825us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1764713 44117.825us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1765413 44135.325us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1765413 44135.325us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1766113 44152.825us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1766113 44152.825us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1766813 44170.325us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1766813 44170.325us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1768012 44200.300us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1768612 44215.300us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1769212 44230.300us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1769812 44245.300us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1770412 44260.300us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1771012 44275.300us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1771612 44290.300us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1772212 44305.300us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1773012 44325.300us  0 DREL       rel   uio0  DR               wire       1     95  SDA2506 Read: output off when /CE goes 0->1
+1773012 44325.300us  1 W1         note  -     WR               wire       1         lane 1: next control word starts with /CE high
+1773714 44342.850us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1773714 44342.850us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1774414 44360.350us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1774414 44360.350us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1775114 44377.850us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1775114 44377.850us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1775814 44395.350us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1775814 44395.350us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1776514 44412.850us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1776514 44412.850us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1777214 44430.350us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1777214 44430.350us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1777914 44447.850us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1777914 44447.850us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1778614 44465.350us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1778614 44465.350us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1779314 44482.850us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1779314 44482.850us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1780014 44500.350us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1780014 44500.350us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1780714 44517.850us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1780714 44517.850us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1781414 44535.350us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1781414 44535.350us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1782114 44552.850us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1782114 44552.850us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1782814 44570.350us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1782814 44570.350us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1783514 44587.850us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1783514 44587.850us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1784214 44605.350us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+1784214 44605.350us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+1784817 44620.425us  1 ORD1       smp   uio0  order                                 program order (nothing held it back)
+1784829 44620.725us  0 ORD        smp   uio0  order                                 program order (nothing held it back)
+1785413 44635.325us  0 DOUT       rel   uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+1785418 44635.450us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1785419 44635.475us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1785424 44635.600us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1785425 44635.625us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1785426 44635.650us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1785431 44635.775us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1785432 44635.800us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1785433 44635.825us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1785438 44635.950us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1785439 44635.975us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1785440 44636.000us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1785445 44636.125us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1785446 44636.150us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1785447 44636.175us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1785452 44636.300us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1785453 44636.325us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1785454 44636.350us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1785459 44636.475us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1785460 44636.500us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1785461 44636.525us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1785466 44636.650us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1785467 44636.675us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1785468 44636.700us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1785473 44636.825us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1785480 44637.000us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1785481 44637.025us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1785486 44637.150us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1785487 44637.175us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1785488 44637.200us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1785493 44637.325us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1785494 44637.350us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1785495 44637.375us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1785500 44637.500us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1785501 44637.525us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1785502 44637.550us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1785507 44637.675us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1785508 44637.700us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1785509 44637.725us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1785514 44637.850us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1785515 44637.875us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1785516 44637.900us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1785521 44638.025us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1785522 44638.050us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1785523 44638.075us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1785528 44638.200us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+1785529 44638.225us  0 LA         symod uio6  order                                 program order (nothing held it back)
+1785530 44638.250us  1 B          symod uio7  PAIR             peer       1         LOOP: lane 1's bit follows lane 0's bit
+1785535 44638.375us  0 S2         smp   uio6  AND              peer       0         LOOP: sample after both open-drain bits are on t
+2205613 55140.325us  0 DREL       rel   uio0  DR               wire       1     95  SDA2506 Read: output off when /CE goes 0->1
+2205613 55140.325us  1 W1         note  -     WR               wire       1         lane 1: next control word starts with /CE high
+2206315 55157.875us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+2206315 55157.875us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+2207015 55175.375us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+2207015 55175.375us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+2207715 55192.875us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+2207715 55192.875us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+2208415 55210.375us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+2208415 55210.375us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+2209115 55227.875us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+2209115 55227.875us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+2209815 55245.375us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+2209815 55245.375us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+2210515 55262.875us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+2210515 55262.875us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+2211215 55280.375us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+2211215 55280.375us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+2212414 55310.350us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+2213014 55325.350us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+2213614 55340.350us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+2214214 55355.350us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+2214814 55370.350us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+2215414 55385.350us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+2216014 55400.350us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+2216614 55415.350us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+2217414 55435.350us  0 DREL       rel   uio0  DR               wire       1     95  SDA2506 Read: output off when /CE goes 0->1
+2217414 55435.350us  1 W1         note  -     WR               wire       1         lane 1: next control word starts with /CE high
+2218116 55452.900us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+2218116 55452.900us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+2218816 55470.400us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+2218816 55470.400us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+2219516 55487.900us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+2219516 55487.900us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+2220216 55505.400us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+2220216 55505.400us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+2220916 55522.900us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+2220916 55522.900us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+2221616 55540.400us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+2221616 55540.400us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+2222316 55557.900us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+2222316 55557.900us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+2223016 55575.400us  0 S          smp   uio0  SB               wire       0         SDA2506: D held tHD around the F falling edge; s
+2223016 55575.400us  1 S1         smp   uio0  SB1              wire       0         same bit, lane 1
+2224215 55605.375us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+2224815 55620.375us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+2225415 55635.375us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+2226015 55650.375us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+2226615 55665.375us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+2227215 55680.375us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+2227815 55695.375us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+2228415 55710.375us  0 DOUT       symod uio0  DO               wire       1     95  SDA2506 Read: next bit after each trailing edge 
+2229215 55730.375us  0 DREL       rel   uio0  DR               wire       1     95  SDA2506 Read: output off when /CE goes 0->1
+2229215 55730.375us  1 W1         note  -     WR               wire       1         lane 1: next control word starts with /CE high
