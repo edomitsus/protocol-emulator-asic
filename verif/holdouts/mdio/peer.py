@@ -23,7 +23,7 @@ class MDIOStation(Peer):
         self.mdc, self.mdio = mdc, mdio
         self.k = clk_hz / 1e9
         c = lambda x: int(round(x * self.k))
-        self.reads, self.samples = [], []
+        self.reads = []
         self._rd = []                       # (rise_cycle, frame index, bit index)
         t = c(start_ns)
         self.s.at(0, mdc, 0)

@@ -114,3 +114,19 @@ MUTANTS = [
 @pytest.mark.parametrize("m", MUTANTS, ids=lambda m: m.name)
 def test_mutant_caught(m):
     assert_caught(m)
+
+
+def test_peer_samples_merge_into_a_trace():
+    """Peer.samples() must stay callable (an attribute named ``samples`` once
+    shadowed it): merge the station's drive log into a trace, as a firmware
+    bench does, and check the result."""
+    from verif.checkers.trace import Trace
+    sta = MDIOStation(MDC, MDIO, SCRIPT)
+    phy = RefPHY(MDC, MDIO, ADDR, REGS, writable=WRITABLE)
+    b = Bench(phy, sta, [MDC, MDIO], pullups=[MDIO])
+    b.run(until=lambda b: sta.done, max_cycles=500_000)
+    assert callable(sta.samples)
+    chip = [s for s in b.samples if not any(k.startswith("ext_") for k in s[1])]
+    merged = sorted(chip + sta.samples() + [(b.n, {"_end": 0})], key=lambda s: s[0])
+    r = check(Trace(merged, b.clk_hz), phy)
+    assert r.ok, r.summary()
