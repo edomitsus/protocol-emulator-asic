@@ -35,7 +35,7 @@ module zs_dmem #(
     output wire [NL-1:0]   wr_gnt,
     // register bus (data memory window 0x200 .. 0x200 + DMB - 1)
     input  wire            rb_we,
-    input  wire [9:0]      rb_addr,
+    input  wire [10:0]     rb_addr,
     input  wire [7:0]      rb_wdata,
     output wire [7:0]      rb_rdata,     // 0 outside the window
     output wire            host_wpend    // a host write is waiting for the port
@@ -49,7 +49,7 @@ module zs_dmem #(
 
   // host window decode
   wire [6:0] rb_off  = rb_addr[6:0];               // offset in the window (0x200 is 128-aligned)
-  wire       rb_hit  = (rb_addr >= 10'h200) && (rb_addr < 10'h200 + DMB);
+  wire       rb_hit  = (rb_addr >= 11'h200) && (rb_addr < 11'h200 + DMB);
   wire       h_new   = rb_we && rb_hit;
 
   reg        hp_v;

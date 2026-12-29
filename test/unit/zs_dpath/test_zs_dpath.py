@@ -23,7 +23,7 @@ from zsio import isa as I     # noqa: E402
 TAPS = ['txsr', 'txsr_cnt', 'rxsr', 'rxsr_cnt', 'txbuf_v', 'txbuf', 'wbuf_v', 'crc', 'crcalt', 'capr',
         'xp', 'yp', 'txn', 'rxn']
 FLAGS = ['lastbit', 'arblost', 'crcok', 'txdone', 'rxdone', 'eq', 'stufferr', 'gt', 'underrun']
-NL = 4
+NL = I.N_LANES
 
 
 def zero_inputs(dut):
@@ -139,7 +139,7 @@ async def replay(dut, name):
     # model defaults: data memory 0, lane configuration 0 (width byte 0 -> width 1)
     for a in range(I.A_DMEM, I.A_DMEM + I.DMEM_BYTES):
         await rb_write(dut, a, 0)
-    for a in range(I.A_LANE, I.A_LANE + 16 * I.N_LANES):
+    for a in range(I.A_LANE, I.A_LANE + 16 * 4):          # all four bench instances (config flops are X)
         await rb_write(dut, a, 0)
     run_mask = 0
     for a, b in rec['preload']:

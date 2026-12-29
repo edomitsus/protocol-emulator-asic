@@ -113,7 +113,7 @@ async def read_dmem(dut, a, n):
 async def start_clean(dut):
     """Reset, then lane configuration to 0 (configuration flops are not reset)."""
     await start(dut)
-    for a in range(I.A_LANE, I.A_LANE + 16 * I.N_LANES):
+    for a in range(I.A_LANE, I.A_LANE + 16 * 4):          # all four bench instances (config flops are X)
         await rb_write(dut, a, 0)
 
 
@@ -328,3 +328,23 @@ async def test_capture_compare(dut):
         await Timer(1, unit='ns')
         gt = (int(dut.flags.value) >> 7) & 1
         assert gt == int(got_capr > 4 * imm), f'capr={got_capr} imm={imm}: gt={gt}'
+
+
+@cocotb.test()
+async def test_address_decode_11bit(dut):
+    """Spec v1.2: rb_addr has 11 bits and every decode compares all of them, so writes to
+    0x4xx-0x7xx never alias onto lane configuration (0x3xx) or data memory (0x2xx)."""
+    await start_clean(dut)
+    for a in range(I.A_DMEM, I.A_DMEM + I.DMEM_BYTES):
+        await rb_write(dut, a, 0x5A)
+    before = [int(getattr(dut, f'u_dp{l}').crc_cfg_own.value) for l in range(4)]
+    for a in list(range(0x700, 0x740)) + list(range(0x600, 0x660)):   # 0x3xx / 0x2xx with bit 10 set
+        await rb_write(dut, a, 0xFF)
+    after = [int(getattr(dut, f'u_dp{l}').crc_cfg_own.value) for l in range(4)]
+    assert after == before, 'lane configuration changed by an aliased write'
+    got = await read_dmem(dut, 0, I.DMEM_BYTES)
+    assert got == [0x5A] * I.DMEM_BYTES, 'data memory changed by an aliased write'
+    for a in (0x600, 0x630, 0x65F):
+        dut.rb_addr.value = a
+        await Timer(1, unit='ns')
+        assert int(dut.rb_rdata.value) == 0, f'rb_rdata at {a:#x} must be 0'

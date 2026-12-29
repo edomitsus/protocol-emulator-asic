@@ -113,7 +113,8 @@ async def test_random_ports(dut, load):
         await Timer(1, unit='ns')
         if int(dut.rb_rdata.value) != ref.mem[a]:
             errs.append(f'final mem[{a}] {int(dut.rb_rdata.value)} ref {ref.mem[a]}')
-    dut.rb_addr.value = 0x1FF
-    await Timer(1, unit='ns')
-    assert int(dut.rb_rdata.value) == 0, 'rb_rdata outside the window must be 0'
+    for a in (0x1FF, 0x260, 0x600, 0x65F):       # outside the window; 0x6xx = 0x2xx with bit 10 (11-bit bus)
+        dut.rb_addr.value = a
+        await Timer(1, unit='ns')
+        assert int(dut.rb_rdata.value) == 0, f'rb_rdata at {a:#x} must be 0'
     assert not errs, '\n'.join(errs[:20])

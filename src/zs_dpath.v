@@ -19,7 +19,8 @@
 `default_nettype none
 
 module zs_dpath #(
-    parameter LANE = 0              // lane index: CRC configuration bytes at 0x300 + 16*LANE + 4..15
+    parameter LANE = 0,             // lane index: CRC configuration bytes at 0x300 + 16*LANE + 4..15
+    parameter NL   = 3              // number of lanes: `crci alt` without a partner lane uses its own profile
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -55,7 +56,7 @@ module zs_dpath #(
     output reg  [7:0]  rxsr,
     // CRC configuration (stored here, written over the register bus)
     input  wire        rb_we,
-    input  wire [9:0]  rb_addr,
+    input  wire [10:0] rb_addr,
     input  wire [7:0]  rb_wdata,
     output wire [70:0] crc_cfg_own,  // this lane's configuration (to the partner lane's crc_cfg_alt)
     input  wire [70:0] crc_cfg_alt,  // lane (LANE xor 1)'s configuration
@@ -106,8 +107,8 @@ module zs_dpath #(
   reg         cf_init1, cf_xor1;
   assign crc_cfg_own = {cf_res, cf_xor1, cf_init1, cf_wm1, cf_poly};
 
-  localparam [5:0] CF_ROW = 6'h30 + LANE;          // 16-byte row of this lane's configuration
-  wire       cf_hit  = rb_we && (rb_addr[9:4] == CF_ROW);
+  localparam [6:0] CF_ROW = 7'h30 + LANE;          // 16-byte row of this lane's configuration (all 11 bits)
+  wire       cf_hit  = rb_we && (rb_addr[10:4] == CF_ROW);
   always @(posedge clk) begin
     if (cf_hit) begin
       case (rb_addr[3:0])
@@ -143,7 +144,10 @@ module zs_dpath #(
     end
   endfunction
 
-  wire [70:0] cfg = crcalt ? crc_cfg_alt : crc_cfg_own;   // the CRC profile in use (start of cycle)
+  // spec v1.2: no partner lane (LANE xor 1 >= NL) -> `crci alt` uses the lane's own profile
+  localparam HAS_ALT = ((LANE ^ 1) < NL);
+  wire [70:0] alt_cfg = HAS_ALT ? crc_cfg_alt : crc_cfg_own;
+  wire [70:0] cfg = crcalt ? alt_cfg : crc_cfg_own;   // the CRC profile in use (start of cycle)
   wire [4:0]  cfg_wm1 = cfg[36:32];
   wire [31:0] cfg_res = cfg[70:39];
   wire [31:0] mask = wmask(cfg_wm1);
@@ -226,7 +230,7 @@ module zs_dpath #(
         if (n_crcskip != 9'd0) begin
           n_crcskip = n_crcskip - 9'd1;
         end else begin
-          c = n_crcalt ? crc_cfg_alt : crc_cfg_own;
+          c = n_crcalt ? alt_cfg : crc_cfg_own;
           m = wmask(c[36:32]);
           if (bit_in ^ n_crc[c[36:32]])
             n_crc = ((n_crc << 1) & m) ^ (c[31:0] & m);
@@ -237,17 +241,16 @@ module zs_dpath #(
     end
   endtask
 
-  // same, on the block A variables: uses the CRC profile selected by the current r_crcalt
+  // same, on the block A variables (crcalt cannot change in block A: profile = cfg)
   task crc_feed_r;
-    input bit_in;
+    input        bit_in;
+    input [70:0] c;               // passed in, so block A's sensitivity list sees the configuration
     reg   [31:0] m;
-    reg   [70:0] c;
     begin
       if (r_ctrl[K_CRCEN]) begin
         if (r_crcskip != 9'd0) begin
           r_crcskip = r_crcskip - 9'd1;
         end else begin
-          c = r_crcalt ? crc_cfg_alt : crc_cfg_own;
           m = wmask(c[36:32]);
           if (bit_in ^ r_crc[c[36:32]])
             r_crc = ((r_crc << 1) & m) ^ (c[31:0] & m);
@@ -263,7 +266,7 @@ module zs_dpath #(
     reg [70:0] c;
     reg [5:0]  rem_m1;
     begin
-      c = n_crcalt ? crc_cfg_alt : crc_cfg_own;
+      c = n_crcalt ? alt_cfg : crc_cfg_own;
       if (n_txn != 11'd0) begin
         if (n_txsr_cnt == 4'd0) begin
           n_txsr = n_txbuf_v ? n_txbuf : 8'd0;
@@ -409,7 +412,7 @@ module zs_dpath #(
           end
         end
         if (!r_skip) begin
-          if (r_ctrl[K_CRCRX]) crc_feed_r(rd);
+          if (r_ctrl[K_CRCRX]) crc_feed_r(rd, cfg);         // r_crcalt == crcalt in block A
           if (r_rxn != 11'd0) begin
             if (r_coder[C_LSB]) r_rxsr = {rd, r_rxsr[7:1]};
             else                r_rxsr = {r_rxsr[6:0], rd};
@@ -566,7 +569,7 @@ module zs_dpath #(
             4'd4: n_yp = ptr({1'b0, imm} + {5'd0, rxsr[3:0]});                   // ptry
             4'd5: begin                                                          // crci [alt]
               n_crcalt = imm[0];
-              ecfg = imm[0] ? crc_cfg_alt : crc_cfg_own;
+              ecfg = imm[0] ? alt_cfg : crc_cfg_own;
               n_crc = ecfg[37] ? wmask(ecfg[36:32]) : 32'd0;
               n_crc_rem = 6'd0;  n_crc_latched = 1'b0;
               n_arblost = 1'b0;  n_stufferr = 1'b0;  n_underrun = 1'b0;
