@@ -58,6 +58,17 @@ MUTANTS = {
                     'top_prove', 'zs_seq never reports slot_new', 'zs_seq.v'),
     'seq_divert_iss': ("if (active && !parked_n && !dv) begin", "if (active && !parked_n) begin",
                     'top_prove', 'zs_seq issues in the divert cycle', 'zs_seq.v'),
+    # --- spec v1.2 control-flow targets (fv_branch, PMW 256)
+    'br_abs':      ("assign t_half = {pc[PAW-1:7], buf_w[6:0]};", "assign t_half = buf_w[PAW-1:0];",
+                    'branch_256', 'br/watch use 8 target bits instead of the same-half rule', 'zs_seq.v'),
+    'br_low':      ("assign t_half = {pc[PAW-1:7], buf_w[6:0]};", "assign t_half = {{(PAW-7){1'b0}}, buf_w[6:0]};",
+                    'branch_256', 'br/watch always land in the low half', 'zs_seq.v'),
+    'watch_abs':   ("watch_addr_n = t_half;", "watch_addr_n = t_abs;",
+                    'branch_256', 'watch target ignores the same-half rule', 'zs_seq.v'),
+    'jmp_7bit':    ("wire [PAW-1:0] t_abs = buf_w[PAW-1:0];", "wire [PAW-1:0] t_abs = {1'b0, buf_w[PAW-2:0]};",
+                    'branch_256', 'jmp/djnz lose the 8th target bit', 'zs_seq.v'),
+    'djnz_half':   ("if (xd != 8'd0) pc_n = t_abs;", "if (xd != 8'd0) pc_n = t_half;",
+                    'branch_256', 'djnz uses the br same-half rule', 'zs_seq.v'),
     # --- pins (fv_top: PAD-1..3)
     'pins_nofire': ("act = fire[l] && (a <= SYMOD);", "act = (a <= SYMOD);",
                     'top_prove', 'zs_pins applies actions without a fire', 'zs_pins.v'),

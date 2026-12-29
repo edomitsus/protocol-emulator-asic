@@ -17,6 +17,14 @@ top_prove    top prove
 top_bmc      top bmc
 top_cover    top cover
 chip_top     top prove
+top_256      top prove
+top_sram     top prove sram
+chip_top256  top prove
+branch_128   branch fpdr
+branch_256   branch fpdr
+branch_sram  branch fpdr sram
+branch_bmc   branch bmc
+branch_cover branch cover
 chip_rule3   rule3 prove
 slow_bmc     slow srtl bmc deep
 slow_spec    slow sspec prove
@@ -35,6 +43,9 @@ deep: depth 300
 prove: mode prove
 prove: depth 3
 top_prove: depth 8
+top_256: depth 8
+top_sram: depth 8
+branch: depth 8
 top_bmc: depth 14
 
 [engines]
@@ -55,8 +66,8 @@ equiv: read_verilog -formal -sv fv_equiv.sv
 equivfree: read_verilog -formal -sv fv_equiv.sv
 rtl: chparam -set PSW 8 fv_sched
 equivfree: chparam -set CONTRACT 0 fv_equiv
-chip_equiv: chparam -set NL 4 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 -set SLOW0 12 fv_equiv
-chip_rtl: chparam -set NL 4 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 -set SLOW0 12 fv_sched
+chip_equiv: chparam -set NL 3 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 -set SLOW0 12 fv_equiv
+chip_rtl: chparam -set NL 3 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 -set SLOW0 12 fv_sched
 spec: prep -top fv_sched
 rtl: prep -top fv_sched
 equiv: prep -top fv_equiv
@@ -71,11 +82,19 @@ slow: read_verilog -formal -sv fv_slow.sv
 slow: prep -top fv_slow
 rule3: read_verilog -formal zs_rule.v
 rule3: read_verilog -formal -sv fv_rule3.sv
-chip_rule3: chparam -set NL 4 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 fv_rule3
+chip_rule3: chparam -set NL 3 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 fv_rule3
 rule3: prep -top fv_rule3
+sram: verilog_defines -DZS_PMEM_SRAM
 top: read_verilog -formal zs_sched.v dut_rtl.v zs_seq.v zs_pins.v
+branch: read_verilog -formal zs_seq.v
+branch: read_verilog -formal -sv fv_branch.sv
+branch_128: chparam -set PAW 7 fv_branch
+branch: prep -top fv_branch
 top: read_verilog -formal -sv fv_top.sv
-chip_top: chparam -set NL 4 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 -set SLOW0 12 -set PAW 7 fv_top
+chip_top: chparam -set NL 3 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 -set SLOW0 12 -set PAW 7 fv_top
+chip_top256: chparam -set NL 3 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 -set SLOW0 12 -set PAW 8 fv_top
+top_256: chparam -set PAW 8 fv_top
+top_sram: chparam -set PAW 8 fv_top
 top: prep -top fv_top
 # Out-of-range part-selects (guarded, unreachable) become 'x' after techmap; abc refuses 'x'.
 # Replace each by a free value per cycle: sound (a proof then holds for every choice).
@@ -113,3 +132,5 @@ top: dut_rtl.v
 top: ../src/zs_seq.v
 top: ../src/zs_pins.v
 top: fv_top.sv
+branch: ../src/zs_seq.v
+branch: fv_branch.sv

@@ -1,6 +1,6 @@
 # Formal proofs: "never early, never late", from the timing table to the pads
 
-> **Proved end to end (unbounded, formal size and chip size):** for every program, every timing
+> **Proved end to end (unbounded, formal size and chip size, PMW 128 and 256, flop or SRAM program memory):** for every program, every timing
 > table that obeys the assembler's three value limits, and every input and host sequence, the
 > real `zs_seq` + `zs_sched` + `zs_pins` change an output pad only in the cycle right after a fire
 > of a lane that was not parked and whose rows all allowed that fire (never early). A lane whose
@@ -12,6 +12,7 @@
 > except that grants come only on request, the table's class/ownership fields and SLOW stay
 > constant while lanes run (`lo`/`hi` may change any cycle), and the assembler limits hold
 > (`lo <= AGE_MAX-1`; `hi <= AGE_MAX-2` on fractional rows; no fraction on slow-referenced rows).
+> `zs_seq` also fetches only from addresses the ISA v1 control-flow rules allow (fv_branch).
 > Synchroniser and detector timing (`zs_sync_det`) is not in the proof: the input occurrences
 > are free.
 
@@ -28,7 +29,7 @@ cd formal
 make all            # every formal-size proof below, about 3-6 minutes
 make rtl_prove      # one proof (target names = task names in sched.sby)
 make chip           # chip-size runs (equivalence, P1-P4, rule cross-check, composed), about 16 minutes
-make mutate         # inject 21 bugs into scratch copies of zs_sched/zs_seq/zs_pins; each must be caught
+make mutate         # inject 26 bugs into scratch copies of zs_sched/zs_seq/zs_pins; each must be caught
 ./run.sh            # same as make all, with a one-line status and time per proof
 ```
 
@@ -49,6 +50,7 @@ overrides the default `~/tools/oss-cad-suite/bin/sby`.
 | `fv_slow.sv` | Slow classes: 256-cycle units, never early, never late, with the chip's 8-bit prescaler. |
 | `fv_rule3.sv` | RTL-core's naive rule `src/zs_rule.v` equals `spec_rule.v` (combinational, all inputs free). |
 | `fv_top.sv` | Composed: real `zs_seq` x2 + `zs_sched` + `zs_pins`, program memory and data path free. Asserts the sequencer clauses of `contract.vh` (assume-guarantee) and re-runs P1-P4, then PAD-1..3 at the pads. |
+| `fv_branch.sv` | Every fetch address of a real `zs_seq` is one the ISA v1 control-flow rules allow (8-bit jmp/djnz, same-half br/watch), PMW 128 and 256, flop and SRAM program memory. |
 | `props.vh` | Shadow model + P1-P4 / INV / covers, shared by `fv_sched.sv` and `fv_top.sv`. |
 | `run.sh` | Runs proofs and prints task, status, seconds. |
 | `mutate.py` | Mutation check of the proofs themselves. |
@@ -80,37 +82,39 @@ itself.
 | PAD-1 | A pad bit (uio out, uio pad enable, uo2-7) changes only in the cycle after a fire whose pin action targets that pin, or after a host PINSET / CLEAR, or a guard trip (enable only). |
 | PAD-2 | Never early at the pads: that fire came from a lane that was not parked and whose shadow rule said LEGAL. So after a park a lane's pins hold. |
 | PAD-3 | Never late at the pads: a fire on a uio pin that no other lane and no PINSET touches puts the action's level/enable (drv0, drv1, rel, tog, sym, symod) on the pad register in the next cycle. |
+| BR (fetch) | After any word at address A, the next fetch is: A+1 for events and plain instructions; the 8-bit target (mod PMW) for jmp, A+1 or that target for djnz; A+1 or `{(A+1)[7], a[6:0]}` for br; after a WATCH divert, the target armed when the watch executed, `{(A_w+1)[7], a[6:0]}`; and the start address after RUN. |
 | Covers | Each interesting behaviour is reachable under the contract (so P1-P4 are not vacuous): fire on a cleared blocking row, each park cause, follow beating a band minimum, a fire with a pacing carry, divert of a pending slot, a due maximum beating a preference, order at once, two lanes in one cycle. |
 
 ## Results
 
-Run on `src/zs_sched.v` fb86f0b, `src/zs_rule.v` 3468403, `src/zs_seq.v` and `src/zs_pins.v` at
-f638d3d, 2026-12-28, on a shared laptop. Wall times vary up to 5x with load. With
-the machine quiet, `./run.sh` (all formal-size proofs) takes about 3 minutes.
+Run on spec v1.2 / isa-v1: `src/zs_sched.v` fb86f0b, `src/zs_rule.v` 3468403, `src/zs_seq.v` and
+`src/zs_pins.v` at e706361 (11-bit register bus, PAW 7/8, NL=3), 2026-12-29, on a shared laptop.
+Wall times vary up to 5x with load. With the machine quiet, `./run.sh` (all 19 formal-size
+proofs) takes about 4 minutes.
 
 | Task | What | Size | Method | Result | Wall time |
 |---|---|---|---|---|---|
-| `rtl_prove` | P1, P2, P3, P4, P4b, P4c, AUX, INV on the RTL | formal | k-induction, unbounded | PASS | 34 s |
-| `spec_prove` | the same on the independent reference | formal (2-bit prescaler) | k-induction | PASS | 38 s |
-| `equiv_prove` | EQ under the contract | formal | k-induction | PASS | 31 s |
-| `free_prove` | EQ with **no** contract: any inputs, any power-up state, one reset cycle (gives determinism) | formal | k-induction | PASS | 31 s |
-| `frac_rtl` / `frac_spec` | FRAC, any lo >= 1, any fraction | formal | IC3 (`abc pdr`) | PASS / PASS | 37 s / 54 s |
-| `slow_prove` / `slow_spec` | slow classes, 8-bit prescaler | formal | k-induction | PASS / PASS | 28 s / 31 s |
-| `rule3` | `zs_rule.v` == `spec_rule.v` | formal | one step, all inputs free | PASS | 27 s |
-| `rtl_cover` / `spec_cover` | the 10 covers | formal | BMC depth 16 | all reached | 34 s / 34 s |
-| `top_prove` | SEQ, SEQ-NEW, P1-P4, AUX, INV, PAD-1..3 on zs_seq x2 + zs_sched + zs_pins | formal (16-word programs) | k-induction, base depth 8 | PASS | 27 s |
-| `top_cover` | the 10 covers plus 4 composed ones (a fire moves a pad, two lanes fire together, a real lane parks, a real WATCH divert) | formal | BMC depth 16 | all reached | 38 s |
-| `chip_top` | the same as top_prove | **chip** (4 lanes, 128-word programs) | k-induction | PASS | 286 s |
-| `chip_rtl` | P1-P4, AUX, INV on the RTL | **chip** (4 lanes, 20 rows, 15 classes, 16-bit ages) | k-induction | PASS | 173 s |
-| `chip_equiv` | EQ with no contract | **chip** | k-induction | PASS | 128 s |
-| `chip_rule3` | `zs_rule.v` == `spec_rule.v` | **chip** | one step | PASS | 83 s |
+| `rtl_prove` | P1, P2, P3, P4, P4b, P4c, AUX, INV on the RTL | formal | k-induction, unbounded | PASS | 8 s |
+| `spec_prove` | the same on the independent reference | formal (2-bit prescaler) | k-induction | PASS | 5 s |
+| `equiv_prove` | EQ under the contract | formal | k-induction | PASS | 5 s |
+| `free_prove` | EQ with **no** contract: any inputs, any power-up state, one reset cycle (gives determinism) | formal | k-induction | PASS | 5 s |
+| `frac_rtl` / `frac_spec` | FRAC, any lo >= 1, any fraction | formal | IC3 (`abc pdr`) | PASS / PASS | 23 s / 28 s |
+| `slow_prove` / `slow_spec` | slow classes, 8-bit prescaler | formal | k-induction | PASS / PASS | 1 s / 1 s |
+| `rule3` | `zs_rule.v` == `spec_rule.v` | formal | one step, all inputs free | PASS | 5 s |
+| `top_prove` / `top_256` | SEQ, SEQ-NEW, P1-P4, AUX, INV, PAD-1..3 on zs_seq x2 + zs_sched + zs_pins | formal, PMW 128 / 256 | k-induction, base depth 8 | PASS / PASS | 27 s / 28 s |
+| `top_sram` | the same with the SRAM program-memory variant of zs_seq (`ZS_PMEM_SRAM`) | formal, PMW 256 | k-induction, base depth 8 | PASS | 24 s |
+| `branch_128` / `branch_256` / `branch_sram` | BR: every fetch address obeys the ISA v1 target rules | one lane, PMW 128 / 256 / 256 SRAM | IC3 (`abc pdr`) | PASS / PASS / PASS | 2 s / 1 s / 2 s |
+| `rtl_cover` / `spec_cover` / `top_cover` / `branch_cover` | 10 + 10 + 14 + 3 covers | formal | BMC | all reached | 13 s / 8 s / 41 s / 1 s |
+| `chip_rtl` | P1-P4, AUX, INV on the RTL | **chip** (3 lanes, 20 rows, 15 classes, 16-bit ages) | k-induction | PASS | 153 s |
+| `chip_equiv` | EQ with no contract | **chip** | k-induction | PASS | 117 s |
+| `chip_rule3` | `zs_rule.v` == `spec_rule.v` | **chip** | one step | PASS | 63 s |
+| `chip_top` / `chip_top256` | the composed proof (top_prove) | **chip**, PMW 128 / 256 | k-induction | PASS / PASS | 238 s / 272 s |
 
-**Mutation check** (`make mutate`, `make mutate_equiv`): 21 hand-made bugs, each a plausible
-mistake: 15 in a scratch copy of `zs_sched.v`, 4 in `zs_seq.v` and 2 in `zs_pins.v`. All 21 are
-caught. The 6 sequencer/pin mutants each give a counterexample trace in `top_prove`. With their own proof: 14 give a
-counterexample trace, and `prevcol_tie` only fails induction at depth 3. Under `free_prove`
-(equivalence) every one of them except `slow_wrap` gives a trace. `slow_wrap` needs 256 cycles,
-so it is caught by `slow_bmc` (300-cycle BMC, trace in 237 s).
+**Mutation check** (`make mutate`, `make mutate_equiv`): 26 hand-made bugs, each a plausible
+mistake: 15 in a scratch copy of `zs_sched.v`, 9 in `zs_seq.v` (4 contract, 5 of the v1.2
+control-flow targets, including the same-half br/watch rule) and 2 in `zs_pins.v`. All 26 are
+caught. 25 give a counterexample trace in their own proof. `prevcol_tie` fails induction in
+`rtl_prove` and gives a trace in `free_prove`.
 
 | Mutant | Bug | Caught by |
 |---|---|---|
@@ -133,6 +137,9 @@ so it is caught by `slow_bmc` (300-cycle BMC, trace in 237 s).
 | seq_divert_iss | zs_seq issues in the divert cycle | SEQ (divert empties slot) |
 | pins_nofire | zs_pins applies actions without a fire | PAD-1 |
 | pins_rel | zs_pins rel also flips the level | PAD-3 |
+| br_abs / br_low | br/watch target: 8 raw bits / always the low half, instead of `{pc_next[7], a}` | BR-2 |
+| watch_abs | watch target ignores the same-half rule | BR-3 |
+| jmp_7bit / djnz_half | jmp/djnz lose bit 7 / use the br half rule | BR-1 |
 
 All prove-mode results are unbounded (true for every cycle of every run), not bounded model
 checks. The FRAC proofs use `abc pdr` (IC3), the others k-induction (`smtbmc`, bitwuzla,
@@ -159,7 +166,11 @@ set) and is now in both.
 ## Limits, and why formal size generalises
 
 - **Formal size** is NL=2 lanes, NR=8 rows (NH=4 with a maximum and a fraction), NC=6 classes,
-  AGE_W=6. The chip is NL=4, NR=20, NH=8, NC=15, AGE_W=16. **The headline proofs were also run at chip size** (`make chip`): P1-P4 on the RTL, the contract-free equivalence, and the rule cross-check all pass with 4 lanes, 20 rows, 15 classes and 16-bit ages. FRAC, slow and covers run at formal size only.
+  AGE_W=6, with program counters of the real widths (PMW 128 and 256). The chip (spec v1.2) is
+  NL=3, NR=20, NH=8, NC=15, AGE_W=16, PMW 128 or 256. **The headline proofs also run at chip
+  size** (`make chip`): P1-P4 on the RTL, the contract-free equivalence, the rule cross-check,
+  and the composed seq + sched + pins proof for both PMW values. FRAC, slow, branch and covers
+  run at formal size; the branch proof does not depend on the lane count or table size.
 - Why the small size is enough for the rest: every row, lane and class in `zs_sched.v` is made
   by the same `generate` loop with no size-specific code; rows interact only through
   lowest-index priority encoders (uniform prefix-OR trees) and lanes only through the OR of fired

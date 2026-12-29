@@ -23,7 +23,7 @@
 `define C_LIVE (cyc != 2'd0)
 module fv_top #(
     parameter NL = 2, parameter NR = 8, parameter NH = 4, parameter NC = 6,
-    parameter AGE_W = 6, parameter SLOW0 = 3, parameter PSW = 8, parameter PAW = 4,
+    parameter AGE_W = 6, parameter SLOW0 = 3, parameter PSW = 8, parameter PAW = 7,
     parameter ASM_LEGAL = 1
 ) (
     input wire clk
@@ -46,7 +46,7 @@ module fv_top #(
     (* anyseq *)   reg             sync;
     (* anyseq *)   reg [NL-1:0]    run, stop, clr_irq, mailbox;
     (* anyseq *)   reg             rb_we;
-    (* anyseq *)   reg [9:0]       rb_addr;
+    (* anyseq *)   reg [10:0]      rb_addr;
     (* anyseq *)   reg [7:0]       rb_wdata;
     (* anyseq *)   reg [NL-1:0]    pm_gnt;
     (* anyseq *)   reg [NL*16-1:0] pm_word;
@@ -154,10 +154,10 @@ module fv_top #(
             any_tgt = any_tgt | tgt[aa];
         end
     end
-    wire pinset_uo  = rb_we && rb_addr == 10'h358;
-    wire pinset_out = rb_we && rb_addr == 10'h359;
-    wire pinset_oe  = rb_we && rb_addr == 10'h35A;
-    wire clr_trip   = rb_we && rb_addr == 10'h3C3 && rb_wdata[7];
+    wire pinset_uo  = rb_we && rb_addr == 11'h358;
+    wire pinset_out = rb_we && rb_addr == 11'h359;
+    wire pinset_oe  = rb_we && rb_addr == 11'h35A;
+    wire clr_trip   = rb_we && rb_addr == 11'h3C3 && rb_wdata[7];
 
     // previous-cycle copies
     reg [7:2] uo_q; reg [7:0] out_q, oe_q, oepad_q, trip_q;
