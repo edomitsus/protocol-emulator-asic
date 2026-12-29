@@ -102,3 +102,4 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | `dali` (control gear firmware, PROG-B) | Same documents as the `dali` checker row above (Microchip DALI library docs, AN1465 command tables, Silicon Labs AN1220 / TI for the IEC 62386-101 timing); IEC 62386 itself not read |
 | `spdif` (receiver firmware, PROG-B) | Cirrus Logic CS8416 and TI DIR9001 datasheets (biphase-mark coding, preambles, subframe layout); IEC 60958 not read |
 | `swd` (target firmware, PROG-B) | ARM IHI 0031A (ADIv5) chapters 5-6; ARM DSTREAM DUI 100956 fig. 2-3 / table 2-2 for the edge convention (as cited by the `swd` checker). IDCODE and AP IDR values are this design's own (designer field 0) |
+| TI SWCU185G (CC13x2/CC26x2 TRM) ch. 6.2 cJTAG and SEGGER KB "J-Link cJTAG specifics", consulted only; IEEE 1149.7 paywalled, so no checker was written | `cjtag` (blocked) |

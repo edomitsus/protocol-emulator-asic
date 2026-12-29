@@ -60,6 +60,7 @@ assert r.ok, r.summary()
 | 8 | `swd` | SWD host (probe): line reset, JTAG-to-SWD, DP/AP reads and writes, WAIT retry, protocol-error recovery | done | 4 + 12 mutants, sigrok | see below |
 | 9 | `sle44xx` | SLE 4442 reader: ATR, reads, updates, protection, PSC verification, break | done | 3 + 11 mutants (no sigrok decoder) | see below |
 | 10 | `wiegand` | Wiegand reader (26-bit H10301, other lengths, SIA timing extremes, faults) | done | 4 + 8 mutants, sigrok | see below |
+| 11 | `cjtag` | - | **blocked: no trustworthy free spec** | - | `cjtag/README.md` |
 
 ### 1. `sdcard_sd` (chip = host)
 
