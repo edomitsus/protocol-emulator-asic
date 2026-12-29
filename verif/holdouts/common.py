@@ -151,19 +151,24 @@ class Bench:
     """
 
     def __init__(self, chip, peer, pins: Sequence[str], pullups: Iterable[str] = (),
-                 open_drain: Iterable[str] = (), extra: Sequence = (), clk_hz: float = CLK_HZ):
+                 open_drain: Iterable[str] = (), extra: Sequence = (), clk_hz: float = CLK_HZ,
+                 pulldowns: Iterable[str] = ()):
         self.clk_hz = clk_hz
+        self.pulldowns = set(pulldowns)
         self.chip, self.peer = chip, peer
         self.extra = list(extra)
         self.pins = list(pins)
         self.pullups = set(pullups)
         self.od = set(open_drain)
         self.view = _View()
-        self.view.prev = {p: (1 if p in self.pullups else "z") for p in self.pins}
+        self.view.prev = {p: self._idle(p) for p in self.pins}
         self.n = 0
         self.samples: List[Tuple[int, Dict[str, object]]] = []
         self._last: Dict[str, object] = {}
         self.contention: List[Tuple[int, str]] = []
+
+    def _idle(self, p):
+        return 1 if p in self.pullups else (0 if p in self.pulldowns else "z")
 
     def _rec(self, n, name, v):
         v = "z" if v is None else v
@@ -181,14 +186,14 @@ class Bench:
             vals = [d.get(p) for d in [dc, dp] + dx]
             vals = [v for v in vals if v is not None and v != "z"]
             if p in self.od:
-                r = 0 if 0 in vals else (1 if p in self.pullups else "z")
+                r = 0 if 0 in vals else self._idle(p)
             elif 0 in vals and 1 in vals:
                 self.contention.append((n, p))
                 r = 0
             elif vals:
                 r = vals[0]
             else:
-                r = 1 if p in self.pullups else "z"
+                r = self._idle(p)
             new[p] = r
             # a ui pin is a chip input: its trace shows the input value, as ui_in would
             is_input = p.startswith("ui") and not p.startswith("uio")

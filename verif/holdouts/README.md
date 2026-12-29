@@ -54,6 +54,7 @@ assert r.ok, r.summary()
 | 2 | `jtag` | JTAG host (probe), scripted scans | done | 4 + 9 mutants, sigrok | see below |
 | 3 | `sda2506` | controller: read, erase, write, erase+write | done | 4 + 12 mutants, sigrok (1 recorded disagreement) | see below |
 | 4 | `dali` | control device (master) + bus model | done | 4 + 10 mutants, sigrok | see below |
+| 5 | `pjdl` | PJDL node (sends, receives, ACKs) | done | 7 + 10 mutants (no sigrok decoder in 0.7.2) | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -137,3 +138,25 @@ settling window. Pins: one open-drain `uio` pin, or separate chip TX/RX (the
 peer then plays the bus; `chip_tx_active_high` for a transistor interface).
 Self-tests run at a 1 MHz bench clock (bits are 833 us); the peer and checker
 take the clock from the trace, the chip runs them at 40 MHz.
+
+### 5. `pjdl` (chip = node)
+
+Sources (public domain, github.com/gioblu/PJON): PJDL specification v5.0
+(modes 1-4 table, tolerance table, byte = sync pad + 8 bits LSB first,
+frame = preamble + 3 sync pads + bytes, medium idle one byte + latency,
+synchronous response with keep-busy bits, timeout 20 us/byte + latency) and
+PJON protocol specification v4.0 (local-mode packet, header bits, CRC8
+polynomial 0x97 Koopman notation, CRC32, ACK = 6, broadcast id 0 never
+acknowledged). **Flags:** keep-busy low time not specified (peer listens
+2 x latency); "latency" read as the maximum from the keep-busy falling edge
+to the response pad; CRC8 init/reflection not specified (0, none assumed;
+`spec.crc8` is the one place to change); data-bit tolerance applied per run
+of equal bits, since receivers only resynchronise on pads.
+
+Caveat: the self-tests' chip side is a second `PJDLNode`, so peer and
+reference share the codec; the known-value tests (PJON packet example, CRC8
+polynomial, hand-built waveform) pin it to the spec text, and sigrok 0.7.2
+has no PJDL decoder to cross-check. A defect outside the tolerance windows
+usually makes a frame undecodable; the checker then reports `format`
+("activity that is neither a frame, a response nor a keep-busy bit") rather
+than staying silent.
