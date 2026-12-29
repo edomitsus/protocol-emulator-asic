@@ -37,6 +37,9 @@ from . import spec as S
 from .codec import Decoder
 
 
+KB_MIN_US = 0.5      # a high ending this close after the frame end is the frame's own last bit
+
+
 def check_pjdl(trace: Trace, bus, mode: int, chip_id: int, peer_id: Optional[int] = None, *,
                ack_rule: Callable = S.wants_ack) -> Result:
     res = Result("pjdl")
@@ -91,10 +94,13 @@ def check_pjdl(trace: Trace, bus, mode: int, chip_id: int, peer_id: Optional[int
         resp = nxt if (nxt is not None and nxt.kind == "response" and nxt.start <= timeout + 5 * m.pad * cpu) else None
         # keep-busy highs of the frame's sender
         stop = resp.start if resp else int(timeout + 2 * m.latency * cpu)
+        # a frame ending in a run of 1 bits (any length) merges with the first keep-busy high
+        # ([PJDL] "Synchronous response": the sender transmits a high 1/4 data bit after the frame),
+        # so take every high that extends past the frame end and count only the part after it
         kb = [(r, f) for r, f in zip(rises, falls[1:] if falls and falls[0] < rises[0] else falls)
-              if u.end - m.data * cpu <= r < stop and f > r]
+              if r < stop and f > r and (f - max(r, u.end)) / cpu >= KB_MIN_US]
         for r, f in kb:
-            w = (f - max(r, u.end)) / cpu        # a last data bit 1 merges with the first keep-busy bit
+            w = (f - max(r, u.end)) / cpu
             if not (m.keep_busy - m.tol_kb[0] < w < m.keep_busy + m.tol_kb[1]) and w < m.pad - m.tol_pad[0]:
                 res.add(r, pre + "keep-busy", "[PJDL] synchronous response", "keep-busy high", w, m.keep_busy)
         rp = "" if ow == "peer" else "peer-"     # the responder is the other side

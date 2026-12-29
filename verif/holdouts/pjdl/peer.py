@@ -81,15 +81,24 @@ class PJDLNode(Peer):
             return {}
 
     def _on_fall(self, n):
-        """A falling edge made by someone else: is it the end of a keep-busy bit after a frame?"""
+        """A falling edge made by someone else: is it the end of a keep-busy bit after a frame?
+
+        A frame that ends in a run of 1 bits merges with the sender's first keep-busy high
+        ([PJDL] "Synchronous response": the sender transmits a high 1/4 data bit after the
+        frame), so the high may start before the frame's end: only the part after it counts.
+        """
         if len(self.edges) < 2:
             return
-        rise = self.edges[-2][0]
-        hi = (self.edges[-1][0] - rise) / self.cpu
-        if hi >= self.m.pad - self.m.tol_pad[0]:
-            return
-        units = Decoder(self.edges[-4000:], self.cpu, self.m).units()
-        frames = [u for u in units if u.kind == "frame" and u.end <= rise and u.end > self.handled_end
+        rise, fall = self.edges[-2][0], self.edges[-1][0]
+        hi = (fall - rise) / self.cpu
+        m = self.m
+        if hi >= m.pad - m.tol_pad[0]:
+            k = round((hi - self.m.keep_busy) / m.data)      # merged: k trailing 1 bits + keep-busy
+            if k < 1 or abs(hi - m.keep_busy - k * m.data) > m.tol_kb[1] + k * m.tol_data[0]:
+                return
+        units = Decoder(self.edges[-4000:], self.cpu, m).units()
+        frames = [u for u in units if u.kind == "frame" and u.end < fall and u.end > self.handled_end
+                  and m.keep_busy - m.tol_kb[0] <= (fall - max(rise, u.end)) / self.cpu < m.pad - m.tol_pad[0]
                   and not (self.send_start <= u.start <= self.send_end)]
         if not frames:
             return

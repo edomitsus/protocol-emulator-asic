@@ -163,6 +163,15 @@ usually makes a frame undecodable; the checker then reports `format`
 ("activity that is neither a frame, a response nor a keep-busy bit") rather
 than staying silent.
 
+Fix (reported by a firmware writer, checked against [PJDL] "Synchronous
+response"): a frame that ends in a run of 1 bits merges with the sender's
+first keep-busy high, whose falling edge is a valid point to synchronise
+the response to. The checker accepted that only for a run of one bit, and
+the peer never synchronised to a merged high. Both now count every high
+that extends past the frame end, using only the part after the end as its
+width. Tests cover runs of 2, 4 and 8 bits, in both directions, plus a
+late-response mutant.
+
 ### 6. `spdif` (chip = receiver)
 
 IEC 60958 is paywalled. Sources: Cirrus Logic CS8416 and TI DIR9001

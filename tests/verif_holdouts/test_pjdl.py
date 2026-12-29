@@ -148,3 +148,68 @@ def _early(nd):
 @pytest.mark.parametrize("m", MUTANTS, ids=lambda m: m.name)
 def test_mutant_caught(m):
     assert_caught(m)
+
+
+# ---- frames that end in a run of 1 bits: the sender's first keep-busy high merges with the run
+# ([PJDL] "Synchronous response"); a responder may synchronise to that merged high's falling edge.
+# Payloads chosen so the final CRC8 byte (sent LSB first) ends in 2 / 4 / 8 one bits.
+TRAIL = {2: b"\x41\x04", 4: b"\x41\x1b", 8: b"\x41\xb4"}
+
+
+def _trailing_ones(b):
+    return next(i for i in range(9) if i == 8 or not b >> (7 - i) & 1)
+
+
+def _to_chip(p):
+    def s(nd):
+        yield from nd.pause(500)
+        yield from nd.send_packet(CHIP_ID, p)
+        yield from nd.pause(3000)
+    return s
+
+
+def _idle(nd):
+    yield from nd.pause(6000)
+
+
+def _first_response(tr):
+    from verif.holdouts.common import line
+    m = S.MODES[1]
+    units = Decoder(list(line(tr, BUS, pull=0).changes()), CLK / 1e6, m).units()
+    fr = next(u for u in units if u.kind == "frame")
+    return fr, next(u for u in units if u.kind == "response")
+
+
+@pytest.mark.parametrize("run", sorted(TRAIL))
+def test_response_to_merged_keep_busy_bit(run):
+    for dst in (CHIP_ID, PEER_ID):
+        assert _trailing_ones(S.packet(dst, TRAIL[run])[-1]) == run
+    tr, peer, chip = simulate(peer_sc=_to_chip(TRAIL[run]), chip_sc=_idle)
+    r = check(tr)
+    assert r.ok, r.summary()
+    fr, resp = _first_response(tr)
+    # the chip answered within one keep-busy bit of the frame end: it synchronised to the merged high
+    assert resp.start - fr.end < (S.MODES[1].keep_busy + S.MODES[1].latency + 2) * CLK / 1e6
+
+
+def test_peer_responds_to_merged_keep_busy_bit():
+    def s(nd):
+        yield from nd.pause(12000)
+        yield from nd.send_packet(PEER_ID, TRAIL[8])
+    tr, peer, chip = simulate(chip_sc=s)
+    r = check(tr)
+    assert r.ok, r.summary()
+    assert TRAIL[8] in [S.parse(p)[3] for p in peer.received if S.parse(p)[0]]
+
+
+MUTANTS_TRAIL = [
+    Mutant("pjdl", "ack-latency-merged", "response 20 us after the merged keep-busy fall (frame ends in 4 one "
+           "bits; max latency 13 us)",
+           lambda: check(simulate(chip_kw=dict(ack_delay_us=20), peer_sc=_to_chip(TRAIL[4]), chip_sc=_idle)[0]),
+           "ack-latency"),
+]
+
+
+@pytest.mark.parametrize("m", MUTANTS_TRAIL, ids=lambda m: m.name)
+def test_mutant_caught_trailing_ones(m):
+    assert_caught(m)
