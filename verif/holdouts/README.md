@@ -73,6 +73,7 @@ assert r.ok, r.summary()
 | 22 | `xy2-100` | XY2-100 controller (16/18-bit frames, coherent and isolated, reserved control, clock 20 varied) | done (source: receiver vendor manual, **flag**) | 4 + 7 mutants (no sigrok decoder in 0.5.3) | see below |
 | 23 | `tlc5620` | TLC5620 host (11- and 16-clock writes, LOAD- and LDAC-controlled updates) | done | 4 + 12 mutants, sigrok | see below |
 | 24 | `ps2` | PS/2 system (host): receives with inhibit/abort, sends commands with request-to-send, parity and framing errors, Reset/BAT | done | 6 + 22 mutants, hand-built frame, sigrok (see below) | see below |
+| 25 | `rgb_led_ws281x` | WS281x controller + next pixel (multi-pixel frames, jitter, window edges, 51 us reset) | done | 5 + 10 mutants, hand-built, sigrok | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -515,4 +516,25 @@ rising edge to the next falling edge (sample 5-25 us after the rise, T9);
 drive the line-control low between the 10th rising edge's sample and the
 11th falling edge, release <= 50 us after the 11th rise; reply within 20 ms.
 Self-tests run at 1 MHz; the peer takes `clk_hz`.
+
+### 25. `rgb_led_ws281x` (chip = LED: receive, keep 24 bits, forward)
+
+Source: Worldsemi WS2812B data sheet (five-page English edition, copy at
+cdn-shop.adafruit.com): NZR code, T0H 0.4 / T1H 0.8 / T0L 0.85 / T1L 0.45 us
+each +/-150 ns, TH+TL 1.25 us +/-600 ns, reset low above 50 us, first 24
+bits (G7..B0, MSB first) kept, the rest reshaped to DOUT, DIN -> DOUT delay
+tPLZ <= 300 ns. The peer drives DIN on a `ui` pin and reads DOUT as the next
+pixel would; the chip reports its latched word as `(cycle, 0xGGRRBB)`.
+
+Checker: DOUT stays low for the kept bits, every later bit is forwarded with
+the right value within (0, 300 ns] of its DIN rise, and DOUT meets the same
+high/low/period windows as DIN (it is the next pixel's input); one report
+per frame of >= 24 bits, after the 24th bit is decided and before the
+frame's reset ends. **Flags:** the +/-150 ns windows vs the +/-600 ns sum
+(applied to every high and low inside a frame, on both lines); tPLZ applied
+to rising edges; the latch time is not given (report window above); a DIN low
+between a bit low and 50 us is undefined (flagged on the controller). Note
+for firmware: echoing DIN to DOUT with a fixed delay keeps every window the
+controller met; regenerating highs needs DOUT lows to stay within T0L/T1L.
+sigrok's `rgb_led_ws281x` decoder reads the same words on DIN and on DOUT.
 
