@@ -81,3 +81,14 @@ decoder, as for `verif/checkers/`.
 Written for this project by Claude Code (Claude Opus 5.5, HOLDOUT-PROG-A role) from the protocol
 documents named in each `programs/holdouts/<id>/README.md`; no third-party firmware, driver or
 decoder source was read or copied. Peers and checkers come from `verif/holdouts/` (above).
+
+## Hold-out firmware, HOLDOUT-PROG-B (even work-order numbers)
+
+Written for this project by Claude Code (Claude Opus 5.5, HOLDOUT-PROG-B role) from the protocol
+documents named in each `programs/holdouts/<id>/README.md`; no third-party firmware, driver or
+decoder source was read or copied. Tests use the peers and checkers in `verif/holdouts/` and the
+passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
+
+| Protocol | Documents |
+|---|---|
+| `jtag` | IEEE Std 1149.1 (paywalled): TAP state diagram, IR capture, BYPASS, IDCODE, TCK edge rules, as commonly restated (clause numbers in the source comments). Opcodes, IDCODE value and TDOV are this design's choices |

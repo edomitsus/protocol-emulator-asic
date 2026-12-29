@@ -58,7 +58,7 @@
 .lane 0 start=tap
 .lane 1 start=sh
 .dmem 0: 0x01, 0x00                 ; IR capture value 0x0001
-.dmem 12: 0xFF, 0xA0, 0xB5, 0x12    ; IDCODE 0x12B5A0FF: version 1, part 0x2B5A, manufacturer 0x07F (JEDEC continuation code: no real maker), LSB 1
+.dmem 12: 0x01, 0xA0, 0xB5, 0x12    ; IDCODE 0x12B5A001: version 1, part 0x2B5A, manufacturer field 0 (even parity: not a JEDEC code, no real maker), LSB 1
 .dmem 32: 0x44, 0x33, 0x22, 0x11    ; DATA capture word (host-writable)
 
 ; ---------------------------------------------------------------- lane 0: TAP controller
