@@ -16,6 +16,9 @@ is frozen at tag `isa-v1` (isa.md). This text is the
 authority. The Python golden model in `zsio/` (`model.py`, `isa.py`) implements it; a
 disagreement between them is a bug in the model, to be fixed in the model. Bit layouts and the
 assembler are in [isa.md](isa.md); the RTL module plan is in [rtl-plan.md](rtl-plan.md).
+The RTL (`src/`) exists and matches the model cycle for cycle in the lockstep bench; every
+claim with its reproduction command and limits is listed in the evidence index
+[evidence/README.md](evidence/README.md).
 Changes from v1 and v1.1 are listed in section 20.
 
 Contents
@@ -342,8 +345,18 @@ wrong way; the assembler subtracts the margin from those maximums.
   tSU;STO; moving any such edge one cycle sooner makes the independent checker in
   `verif/checkers/i2c.py` flag that limit
   (`test_why.py::test_counterfactual_one_cycle_earlier_is_flagged`).
-- Planned: a SymbiYosys proof of the statement for all programs and tables on a reduced-size
-  configuration (section 19, rtl-plan.md).
+- Proved (SymbiYosys, unbounded, details in [formal/README.md](../formal/README.md)): for every
+  program, every table within the assembler's value limits and every input and host sequence,
+  the real `zs_seq` + `zs_sched` + `zs_pins` change an output pad only in the cycle after a fire
+  of a lane that was not parked and whose rows all allowed it (never early); a lane whose rows
+  all allow its pending event fires in that cycle and its pin action is on the pad register the
+  next cycle (never late); a missed maximum parks the lane and its pins then hold. This runs at
+  formal size and at chip size (3 lanes, 20 rows, 15 classes, 16-bit ages), for PMW 128 and 256
+  and the SRAM program-memory variant. Assumed: program memory contents, data path, table
+  writes and host strobes are free inputs; table class/ownership fields and SLOW are constant
+  while lanes run; the assembler limits hold. Not covered: synchronisers and detectors
+  (`zs_sync_det`, input occurrences are free), the why FIFO, the host link, the data path. The
+  statement is about synchronised time (section 8).
 
 ## 6. Why-traces: the binding row of every edge
 
@@ -524,7 +537,9 @@ allow up to 4). `PMW` program words: **128** (flops) or **256** (the IHP SRAM ma
 below holds for both values of each; programs written for 128 words run unchanged on 256.
 
 The lanes share one program memory (PMW x 16 bits, one read per cycle, round-robin among lanes
-that need a word). Either a combinational flop read in the grant cycle or a synchronous SRAM
+that need a word). Two implementations exist: flops (`src/zs_pmem.v`) and the IHP SRAM macro
+(`src/zs_pmem_sram.v`, selected by the define `ZS_PMEM_SRAM`, described in
+[sram_pmem.md](sram_pmem.md)). Either a combinational flop read in the grant cycle or a synchronous SRAM
 read whose data appears in the next cycle gives the same behaviour, because a fetched word is
 first used from the prefetch buffer in the cycle after the grant. Each lane has:
 
@@ -865,8 +880,9 @@ unaffected.
   characterised for this shuttle; the margin is the guard.
 - **Sonar** measures at one threshold, before the transfer; the wire/peer split is an estimate
   (section 7).
-- **The model is the spec's executable form; the RTL does not exist yet.** Everything above is
-  checked in the model against independent checkers, not in silicon.
+- **Nothing has run on silicon or on a hardened netlist yet.** The protocol programs are checked
+  in the model against independent checkers; the RTL matches the model in the lockstep bench;
+  the scheduling properties are proved formally (section 19). Pad timing is not characterised.
 
 ### 17.1 Hold-out gap decisions (ISA freeze)
 
@@ -934,16 +950,26 @@ pass a hold-out.
    loads through a register-bus backdoor (write in cycle n visible in cycle n+1), and compares
    every output pad and enable every cycle plus internal taps (rtl-plan.md lists them). Then
    random programs and tables.
-3. **Formal (SymbiYosys)** on a reduced configuration (6-bit ages, 8 rows, 6 classes, 2 lanes):
-   - the optimised decision logic of `zs_sched` is proven equivalent to `zs_rule`, a naive
-     transcription of section 4 written by a different agent;
-   - P1 never early: fire implies the shadow `LEGAL`, against a shadow absolute-time model
-     (`age == sat(now - t_last)`);
-   - P2 never late: pending, shadow `LEGAL` and no divert imply fire in that cycle;
-   - P3 overdue: the lane parks in the first cycle `O` holds, and pins hold from then on;
-   - P4 determinism (two-copy miter);
-   - a separate `zs_pins` property: a fire with a pin action in cycle n changes the pad
-     register in cycle n+1 and at no other time, except PINSET and a guard trip.
+3. **Formal (SymbiYosys)**, all unbounded; full list, results and limits in
+   [formal/README.md](../formal/README.md):
+   - P1 never early, P2 never late, P3 overdue/park, P4 binding row, against a shadow clock wider
+     than the chip's ages, on the RTL `zs_sched` and on an independent reference written from
+     this text;
+   - equivalence of `zs_sched` with that reference with no contract, from any power-up state
+     after one reset cycle (which also gives determinism); `src/zs_rule.v` equals the
+     reference's naive rule;
+   - composed proof on the real `zs_seq` + `zs_sched` + `zs_pins`: the sequencer guarantees the
+     contract the scheduler proofs assume, and never early / never late / pins hold at the pads;
+   - fractional rows stay within half a cycle with no drift; slow classes with the 8-bit
+     prescaler; every fetch address obeys the ISA v1 control-flow target rules;
+   - the headline proofs run at chip size as well as formal size, for PMW 128 and 256 and the
+     SRAM variant; 26 injected bugs are all caught (mutation check).
+   Assumptions and gaps are as stated in section 5.
+
+Status (2026-12-29): items 1-4 are in place. Lockstep gates 3-6 pass (8/12/5/40 cases) with
+flop program memory; the SRAM variant and the bit-level host link test were reported passing
+by the RTL integrator. The evidence index [evidence/README.md](evidence/README.md) gives the
+command and result file for each claim.
 4. **Counterfactual regression**: for each protocol, moving any edge whose binding row is a
    checked datasheet limit one cycle sooner must make the checker flag exactly that limit.
 
