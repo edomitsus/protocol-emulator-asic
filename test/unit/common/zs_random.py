@@ -7,6 +7,7 @@ capset + roww, the occasional halt), then runs it against random pad activity wi
 host actions between cycles (RUN restarts, STOP, SYNC, row and CLASSLANE rewrites).
 Every cycle is recorded by zs_record, so the RTL sees exactly the model's slot sequence.
 """
+import os
 import random
 
 import zsio.isa as I
@@ -58,7 +59,7 @@ def _rand_prog(rnd, lane, base, n, owned, nrows):
     return words
 
 
-def random_chip(seed, cycles=3000, cap=None, name=None, keep=False):
+def random_chip(seed, cycles=3000, cap=None, name=None, keep=False, stress=None):
     rnd = random.Random(seed)
     zs_record.install_once()
     chip = Chip()
@@ -68,11 +69,12 @@ def random_chip(seed, cycles=3000, cap=None, name=None, keep=False):
     for c in range(15):
         u = rnd.random()
         cl[c] = rnd.randrange(4) if u < 0.75 else (0xFF if u < 0.95 else rnd.choice([4, 7, 0x80]))
-    owned = {l: [c for c in range(15) if cl[c] == l] for l in range(4)}
-    all_owned = [c for c in range(15) if cl[c] < 4]
+    NL = I.N_LANES
+    owned = {l: [c for c in range(15) if cl[c] == l] for l in range(NL)}
+    all_owned = [c for c in range(15) if cl[c] < NL]
     w = []
     pm = [0] * I.PMEM_WORDS
-    for l in range(4):
+    for l in range(NL):
         prog = _rand_prog(rnd, l, 32 * l, 32, owned[l] or all_owned, I.N_ROWS)
         pm[32 * l:32 * l + 32] = prog
         w.append((I.A_LANE + 16 * l, bytes([32 * l, 0, 0])))
@@ -89,7 +91,8 @@ def random_chip(seed, cycles=3000, cap=None, name=None, keep=False):
     for a, b in w:
         chip.host_write(a, b)
     chip.host_write(I.A_CTRL + 2, b'\x01')
-    chip.host_write(I.A_CTRL + 0, bytes([rnd.randrange(1, 16)]))
+    chip.host_write(I.A_CTRL + 0, bytes([rnd.randrange(1, 1 << NL)]))
+    stress = bool(os.environ.get('ZS_RELOAD_STRESS')) if stress is None else stress
     pads = {p: 0 for p in I.ALL_PINS}
     flip = rnd.choice([0.01, 0.05, 0.2])
     for n in range(cycles):
@@ -97,12 +100,21 @@ def random_chip(seed, cycles=3000, cap=None, name=None, keep=False):
             if rnd.random() < flip:
                 pads[p] ^= 1
         chip.step(pads)
-        if rnd.random() < 0.01:
+        if stress and rnd.random() < 0.04:
+            # reload stress: writes that change a row's age source or freshness class while lanes run
+            u = rnd.random()
+            if u < 0.4:      # byte 0: dst / ref
+                chip.host_write(I.A_ROWS + 8 * rnd.randrange(I.N_ROWS), bytes([rnd.randrange(256)]))
+            elif u < 0.7:    # byte 1: ccls / since / mode / en
+                chip.host_write(I.A_ROWS + 8 * rnd.randrange(I.N_ROWS) + 1, bytes([rnd.randrange(256)]))
+            else:            # CLASSLANE: owner change of PREV rows
+                chip.host_write(I.A_CLASSLANE + rnd.randrange(15), bytes([rnd.choice([0, 1, 2, 0xFF])]))
+        elif rnd.random() < 0.01:
             u = rnd.random()
             if u < 0.5:
-                chip.host_write(I.A_CTRL + 0, bytes([rnd.randrange(16)]))
+                chip.host_write(I.A_CTRL + 0, bytes([rnd.randrange(1 << NL)]))
             elif u < 0.6:
-                chip.host_write(I.A_CTRL + 1, bytes([rnd.randrange(16)]))
+                chip.host_write(I.A_CTRL + 1, bytes([rnd.randrange(1 << NL)]))
             elif u < 0.75:
                 chip.host_write(I.A_CTRL + 2, b'\x01')
             elif u < 0.8:

@@ -32,6 +32,8 @@ module dut_sched #(
         .row_dst(row_dst), .row_ref(row_ref), .row_ccls(row_ccls), .row_since(row_since),
         .row_en(row_en), .row_mode(row_mode), .row_kind(row_kind), .row_lo(row_lo),
         .row_hi(row_hi), .row_frac(row_frac), .row_owner_oh(row_owner_oh), .classlane(classlane),
+        // row-local reload strobes: none, the harness keeps the class fields constant
+        .rl_age({NR{1'b0}}), .rl_cc({NR{1'b0}}), .rl_ref(4'd0), .rl_lane({NL{1'b0}}), .rl_ccls(4'd0),
         .divert(divert), .fire(fire), .park(park), .cause(cause), .cause_row(cause_row),
         .bind_row(bind_row), .occ(occ), .age_prev(age_prev), .age_q(t_age), .sub_q(t_sub),
         .selfflag_q(t_sf), .prevcol_q(t_pc), .phase_q(phase), .pblk_q(t_blk),

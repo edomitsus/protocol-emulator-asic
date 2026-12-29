@@ -6,8 +6,13 @@
 //
 // Structure (cycle behaviour identical to zsio/model.py `_evaluate` and `step` sections 2, 3, 6):
 //   * row-major: every row is evaluated once, against its owner lane (row_owner_oh, decoded
-//     CLASSLANE[dst] from zs_table). The owner lane's slot class, age_prev, PREV column and phase
-//     are selected by AND-OR with the one-hot owner.
+//     CLASSLANE[dst] from zs_table). The owner lane's slot class is selected by AND-OR.
+//   * row-local copies (routing): each row keeps its own age of its reference (`ra`) and its
+//     since-prev freshness per lane (`fp`), updated from 1-bit broadcasts (occurrences, unit
+//     ticks, per-lane fire / RUN), so the 16-bit age bus and the PREV columns do not fan out to
+//     every row. A host write that changes a row's age source or freshness class loads the new
+//     source's next-state value through one shared mux (rl_* strobes from zs_table). The central
+//     ages, age_prev and PREV columns remain: taps, STAMP and the reload source.
 //   * every comparator result is computed for both values of the pacing carry; the carry,
 //     which arrives late (freshness -> applicability -> pacing priority -> phase add), selects
 //     at the end.
@@ -34,7 +39,7 @@ module zs_lowest #(
         for (b = 0; b < 5; b = b + 1) begin : g_idx
             wire [N-1:0] sel;
             for (i = 0; i < N; i = i + 1) begin : g_m
-                assign sel[i] = oh[i] & ((i >> b) & 1);
+                assign sel[i] = oh[i] && (((i >> b) & 1) != 0);
             end
             assign idx[b] = (|sel) | ~any;
         end
@@ -80,6 +85,14 @@ module zs_sched #(
     input  wire [NH*4-1:0]      row_frac,
     input  wire [NR*NL-1:0]     row_owner_oh, // bit r*NL+l: lane l owns class row_dst[r]
     input  wire [NC*8-1:0]      classlane,
+    // row-local state reload (zs_table): in the cycle a host write changes a row's age source
+    // (ref, dst -> owner, or CLASSLANE of a PREV row's dst) or its freshness class, the row
+    // loads the new source's next-state value
+    input  wire [NR-1:0]        rl_age,
+    input  wire [NR-1:0]        rl_cc,
+    input  wire [3:0]           rl_ref,
+    input  wire [NL-1:0]        rl_lane,
+    input  wire [3:0]           rl_ccls,
     // decision (combinational)
     output wire [NL-1:0]        divert,
     output wire [NL-1:0]        fire,
@@ -113,22 +126,6 @@ module zs_sched #(
     reg [NR-1:0]    selff;
     reg [NC-1:0]    occ_prev;
 
-    // flat copies of the per-lane arrays (read by the per-row generate blocks)
-    wire [NL*AGE_W-1:0] agep_f;
-    wire [NL*NC-1:0]    pcol_f;
-
-    // ages padded to 16 entries: entries >= NC never occur (age MAX); entry 15 is PREV (per row)
-    wire [AGE_W-1:0] agex [0:15];
-    generate
-        for (gr = 0; gr < 16; gr = gr + 1) begin : g_agex
-            if (gr < NC) begin : g_r
-                assign agex[gr] = age[gr];
-            end else begin : g_n
-                assign agex[gr] = AMAX;
-            end
-        end
-    endgenerate
-
     // ------------------------------------------------------------------ WATCH divert
     generate
         for (gl = 0; gl < NL; gl = gl + 1) begin : g_div
@@ -136,6 +133,80 @@ module zs_sched #(
             assign divert[gl] = lane_run[gl] & watch_en[gl] & op[watch_cls[gl*4 +: 4]];
         end
     endgenerate
+
+    // ------------------------------------------------------------------ next state of the class ages,
+    // prescalers, age_prev and PREV columns (also the reload source for the row-local copies)
+    wire [15:0]      occx = {{(16-NC){1'b0}}, occ};
+    wire [NL-1:0]    fire_np;               // lane fires an event that becomes its PREV reference
+    reg  [AGE_W-1:0] age_n  [0:15];
+    reg  [7:0]       sub_n  [0:2];
+    reg  [AGE_W-1:0] agep_n [0:NL-1];
+    reg  [15:0]      pcol_n [0:NL-1];
+    reg  [15:0]      slowx, wrapx;          // per class: counts 256-cycle units / unit tick this cycle
+    // slow-capable class mask as a plain wire: @* does not see signals read inside functions
+    wire [15:0] slow_m;
+    genvar gs;
+    generate
+        for (gs = 0; gs < 16; gs = gs + 1) begin : g_slowm
+            if (gs >= SLOW0 && gs < SLOW0 + 3 && gs < NC) begin : g_s
+                assign slow_m[gs] = slow[gs - SLOW0];
+            end else begin : g_n
+                assign slow_m[gs] = 1'b0;
+            end
+        end
+    endgenerate
+    integer cn, ln;
+    always @* begin
+        for (cn = 0; cn < 16; cn = cn + 1) begin
+            slowx[cn] = slow_m[cn];
+            wrapx[cn] = slow_m[cn] && (sub[slow_idx(cn)] == 8'hFF);
+            age_n[cn] = AMAX;
+        end
+        for (cn = 0; cn < 3; cn = cn + 1) sub_n[cn] = sub[cn];
+        for (cn = 0; cn < NC; cn = cn + 1) begin
+            if (slow_m[cn]) begin
+                if (occ[cn]) begin
+                    sub_n[slow_idx(cn)] = 8'd1;
+                    age_n[cn] = {AGE_W{1'b0}};
+                end else begin
+                    sub_n[slow_idx(cn)] = sub[slow_idx(cn)] + 8'd1;
+                    age_n[cn] = (sub[slow_idx(cn)] == 8'hFF && age[cn] != AMAX) ? age[cn] + 1'b1 : age[cn];
+                end
+            end else begin
+                age_n[cn] = occ[cn] ? {{(AGE_W-1){1'b0}}, 1'b1} : (age[cn] == AMAX ? AMAX : age[cn] + 1'b1);
+            end
+            if (sync) age_n[cn] = AMAX;
+        end
+        if (sync) for (cn = 0; cn < 3; cn = cn + 1) sub_n[cn] = 8'd0;
+        for (ln = 0; ln < NL; ln = ln + 1) begin
+            if (fire_np[ln]) begin
+                agep_n[ln] = {{(AGE_W-1){1'b0}}, 1'b1};
+                pcol_n[ln] = {{(16-NC){1'b0}}, occ};
+            end else begin
+                agep_n[ln] = (agep[ln] == AMAX) ? AMAX : agep[ln] + 1'b1;
+                pcol_n[ln] = {{(16-NC){1'b0}}, pcol[ln] | occ};
+            end
+            if (sync) begin
+                agep_n[ln] = AMAX;
+                pcol_n[ln] = 16'd0;
+            end
+            if (run_l[ln]) agep_n[ln] = AMAX;
+        end
+    end
+
+    // shared reload values (one host write per cycle)
+    reg  [AGE_W-1:0] rl_val;
+    reg  [NL-1:0]    rl_fp;
+    always @* begin
+        rl_val = age_n[rl_ref];
+        if (rl_ref == 4'd15) begin
+            rl_val = {AGE_W{1'b0}};
+            for (ln = 0; ln < NL; ln = ln + 1)
+                rl_val = rl_val | (agep_n[ln] & {AGE_W{rl_lane[ln]}});
+        end
+        for (ln = 0; ln < NL; ln = ln + 1)
+            rl_fp[ln] = pcol_n[ln][rl_ccls];
+    end
 
     // ------------------------------------------------------------------ per-row evaluation
     // Per row r (owner lane ol): two result sets, for pacing carry 0 and 1.
@@ -158,25 +229,76 @@ module zs_sched #(
             wire [1:0]       kind  = row_kind[gr*2 +: 2];
             wire [AGE_W-1:0] lo    = row_lo[gr*AGE_W +: AGE_W];
 
-            // owner lane's state, selected by the one-hot owner
+            // owner lane's slot, selected by the one-hot owner
             reg  [3:0]       s_cls;
             reg              s_v;
-            reg  [AGE_W-1:0] s_ap;
-            reg  [NC-1:0]    s_pc;
             integer          j;
             always @* begin
-                s_cls = 4'd0; s_v = 1'b0; s_ap = {AGE_W{1'b0}}; s_pc = {NC{1'b0}};
+                s_cls = 4'd0; s_v = 1'b0;
                 for (j = 0; j < NL; j = j + 1) begin
                     s_cls = s_cls | (slot_cls[j*4 +: 4] & {4{oh[j]}});
                     s_v   = s_v   | (slot_v[j] & oh[j]);
-                    s_ap  = s_ap  | (agep_f[j*AGE_W +: AGE_W] & {AGE_W{oh[j]}});
-                    s_pc  = s_pc  | (pcol_f[j*NC +: NC] & {NC{oh[j]}});
                 end
             end
 
-            wire [15:0]      pcx   = {{(16-NC){1'b0}}, s_pc};
-            wire             fr    = row_since[gr] ? pcx[ccls] : selff[gr];   // pcx[15] = 0
-            wire [AGE_W-1:0] a     = (rref == 4'd15) ? s_ap : agex[rref];
+            // Row-local copies of what this row reads (invariant: ra == age of the reference,
+            // i.e. age[rref] or the owner lane's age_prev; fp[l] == prevcol[l][ccls]). They are
+            // updated from 1-bit broadcasts (occurrences, unit ticks, per-lane fire / RUN) instead
+            // of 16:1 muxes of the 16-bit age bus and the PREV columns, so the age and PREV
+            // buses no longer fan out to every row.
+            reg  [AGE_W-1:0] ra;
+            reg  [NL-1:0]    fp;
+            wire             own_fire = |(oh & fire_np);
+            wire             own_run  = |(oh & run_l);
+            wire             ra_sat   = (ra == AMAX);
+            wire [AGE_W-1:0] ra_inc   = ra_sat ? AMAX : ra + 1'b1;
+            wire             oc_ref   = occx[rref];
+            wire             oc_cc    = occx[ccls];
+            reg  [AGE_W-1:0] ra_n;
+            always @* begin
+                if (rref == 4'd15)
+                    ra_n = own_run ? AMAX : (own_fire ? {{(AGE_W-1){1'b0}}, 1'b1} : ra_inc);
+                else if (oc_ref)
+                    ra_n = slowx[rref] ? {AGE_W{1'b0}} : {{(AGE_W-1){1'b0}}, 1'b1};
+                else if (slowx[rref])
+                    ra_n = wrapx[rref] ? ra_inc : ra;
+                else
+                    ra_n = ra_inc;
+                if (sync)         ra_n = AMAX;
+                if (rl_age[gr])   ra_n = rl_val;
+            end
+            integer jj;
+            always @(posedge clk) begin
+                if (!rst_n) begin
+                    ra <= AMAX;
+                    fp <= {NL{1'b0}};
+                end else begin
+                    ra <= ra_n;
+                    for (jj = 0; jj < NL; jj = jj + 1)
+                        fp[jj] <= rl_cc[gr] ? rl_fp[jj] :
+                                  sync ? 1'b0 :
+                                  fire_np[jj] ? oc_cc : (fp[jj] | oc_cc);
+                end
+            end
+
+`ifdef FORMAL
+            // invariants of the row-local copies (inductive while the class fields are constant)
+            reg [AGE_W-1:0] src_age;
+            integer kk;
+            always @* begin
+                src_age = (rref < NC) ? age[rref < NC ? rref : 0] : AMAX;
+                if (rref == 4'd15) begin
+                    src_age = {AGE_W{1'b0}};
+                    for (kk = 0; kk < NL; kk = kk + 1)
+                        if (oh[kk]) src_age = agep[kk];
+                end
+                if (rst_n && (oh != 0 || rref != 4'd15)) assert (ra == src_age);
+                for (kk = 0; kk < NL; kk = kk + 1)
+                    if (rst_n) assert (fp[kk] == ((ccls < NC) ? pcol[kk][ccls < NC ? ccls : 0] : 1'b0));
+            end
+`endif
+            wire             fr    = row_since[gr] ? |(oh & fp) : selff[gr];
+            wire [AGE_W-1:0] a     = ra;
             wire             match = row_en[gr] & s_v & (dst == s_cls);
             wire             bp    = ~kind[1];
             wire             mok   = ~((mode == 2'd1) & ~fr) & ~((mode == 2'd2) & fr);
@@ -279,7 +401,7 @@ module zs_sched #(
             always @* begin
                 own = 8'hFF;
                 for (cc = 0; cc < NC; cc = cc + 1)
-                    if (scls == cc) own = classlane[cc*8 +: 8];
+                    if (scls == cc[3:0]) own = classlane[cc*8 +: 8];
             end
             wire       owner_ok = (own == gl);
             wire       ev = lane_run[gl] & slot_v[gl] & ~divert[gl];
@@ -319,21 +441,15 @@ module zs_sched #(
     endgenerate
 
     assign occ = fire_occ[NL];
-    wire [15:0] occx = {{(16-NC){1'b0}}, occ};
-
-    // class c is slow-capable and its SLOW bit is set
-    function is_slow;
-        input integer cl;
-        begin
-            is_slow = (cl >= SLOW0) && (cl < SLOW0 + 3) && slow[slow_idx(cl)];
-        end
-    endfunction
+    assign fire_np = fire & ~slot_np;
 
     // prescaler index of a slow-capable class (0 for the others, never out of range)
     function [1:0] slow_idx;
         input integer cl;
+        integer d;
         begin
-            slow_idx = (cl >= SLOW0 && cl < SLOW0 + 3) ? cl - SLOW0 : 0;
+            d = (cl >= SLOW0 && cl < SLOW0 + 3) ? cl - SLOW0 : 0;
+            slow_idx = d[1:0];
         end
     endfunction
 
@@ -352,20 +468,8 @@ module zs_sched #(
             occ_prev <= {NC{1'b0}};
         end else begin
             // ages: fast classes count cycles, slow classes count 256-cycle units
-            for (c = 0; c < NC; c = c + 1) begin
-                if (is_slow(c)) begin
-                    if (occ[c]) begin
-                        sub[slow_idx(c)] <= 8'd1;
-                        age[c] <= {AGE_W{1'b0}};
-                    end else begin
-                        sub[slow_idx(c)] <= sub[slow_idx(c)] + 8'd1;
-                        if (sub[slow_idx(c)] == 8'hFF && age[c] != AMAX)
-                            age[c] <= age[c] + 1'b1;
-                    end
-                end else begin
-                    age[c] <= occ[c] ? {{(AGE_W-1){1'b0}}, 1'b1} : (age[c] == AMAX ? AMAX : age[c] + 1'b1);
-                end
-            end
+            for (c = 0; c < NC; c = c + 1) age[c] <= age_n[c];
+            for (c = 0; c < 3; c = c + 1)  sub[c] <= sub_n[c];
             // self flags: every row, enabled or not; set wins over clear
             for (k = 0; k < NR; k = k + 1) begin
                 if (occx[row_ccls[k*4 +: 4]])           // class 15 never occurs
@@ -375,13 +479,8 @@ module zs_sched #(
             end
             // per lane: PREV column, age_prev, phase, blocking set
             for (l = 0; l < NL; l = l + 1) begin
-                if (fire[l] && !slot_np[l]) begin
-                    agep[l] <= {{(AGE_W-1){1'b0}}, 1'b1};
-                    pcol[l] <= occ;
-                end else begin
-                    agep[l] <= (agep[l] == AMAX) ? AMAX : agep[l] + 1'b1;
-                    pcol[l] <= pcol[l] | occ;
-                end
+                agep[l] <= agep_n[l];
+                pcol[l] <= pcol_n[l][NC-1:0];
                 if (fire[l])
                     phs[l] <= has_pac[l] ? phs[l] + pfrac[l*4 +: 4] : 4'd8;
                 if (lane_run[l] && slot_v[l] && !divert[l] && !park[l] && !fire[l])
@@ -392,18 +491,11 @@ module zs_sched #(
             occ_prev <= occ;
             // host strobes act after this cycle's updates (the model applies them between steps)
             if (sync) begin
-                for (c = 0; c < NC; c = c + 1) age[c] <= AMAX;
-                for (c = 0; c < 3; c = c + 1)  sub[c] <= 8'd0;
                 selff    <= {NR{1'b0}};
                 occ_prev <= {NC{1'b0}};
-                for (l = 0; l < NL; l = l + 1) begin
-                    pcol[l] <= {NC{1'b0}};
-                    agep[l] <= AMAX;
-                end
             end
             for (l = 0; l < NL; l = l + 1) begin
                 if (run_l[l]) begin
-                    agep[l] <= AMAX;
                     phs[l]  <= 4'd8;
                     pblk[l] <= {NR{1'b0}};
                 end
@@ -414,8 +506,6 @@ module zs_sched #(
     // ------------------------------------------------------------------ taps
     generate
         for (gl = 0; gl < NL; gl = gl + 1) begin : g_tap_l
-            assign agep_f[gl*AGE_W +: AGE_W]   = agep[gl];
-            assign pcol_f[gl*NC +: NC]         = pcol[gl];
             assign age_prev[gl*AGE_W +: AGE_W] = agep[gl];
             assign prevcol_q[gl*NC +: NC]      = pcol[gl];
             assign phase_q[gl*4 +: 4]          = phs[gl];

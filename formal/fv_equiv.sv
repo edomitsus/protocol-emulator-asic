@@ -75,6 +75,8 @@ module fv_equiv #(
         .row_dst(row_dst), .row_ref(row_ref), .row_ccls(row_ccls), .row_since(row_since),
         .row_en(row_en), .row_mode(row_mode), .row_kind(row_kind), .row_lo(row_lo),
         .row_hi(row_hi), .row_frac(row_frac), .row_owner_oh(row_owner_oh), .classlane(classlane),
+        // row-local reload strobes: none, the harness keeps the class fields constant (RTL-core-2, 2026-12-29)
+        .rl_age({NR{1'b0}}), .rl_cc({NR{1'b0}}), .rl_ref(4'd0), .rl_lane({NL{1'b0}}), .rl_ccls(4'd0),
         .divert(r_divert), .fire(r_fire), .park(r_park), .cause(r_cause), .cause_row(r_cause_row),
         .bind_row(r_bind), .occ(r_occ), .age_prev(r_age_prev), .age_q(r_age), .sub_q(r_sub),
         .selfflag_q(r_sf), .prevcol_q(r_pc), .phase_q(r_phase), .pblk_q(r_pblk), .occ_prev_q(r_occp));

@@ -47,7 +47,13 @@ module zs_table #(
     output wire [NH*AGE_W-1:0]  row_hi,
     output wire [NH*4-1:0]      row_frac,
     output wire [NR*NL-1:0]     row_owner_oh,
-    output wire [NC*8-1:0]      classlane
+    output wire [NC*8-1:0]      classlane,
+    // row-local state reload strobes for zs_sched (valid in the write cycle)
+    output wire [NR-1:0]        rl_age,       // row's age source changes: ref/dst write, or CLASSLANE of a PREV row's dst
+    output wire [NR-1:0]        rl_cc,        // row's freshness class (ccls) changes
+    output wire [3:0]           rl_ref,       // new reference (15 = PREV of rl_lane)
+    output wire [NL-1:0]        rl_lane,      // new owner lane (one-hot)
+    output wire [3:0]           rl_ccls       // new ccls
 );
     localparam [AGE_W-1:0] AMAX = {AGE_W{1'b1}};
 
@@ -79,6 +85,39 @@ module zs_table #(
         end
     endgenerate
 
+    // roww: one write per cycle, so one shared saturating adder on the selected field
+    wire [AGE_W-1:0] rw_old;            // current value of the addressed field
+    wire [NR*AGE_W-1:0] lo_all;
+    wire [NH*AGE_W-1:0] hi_all;
+    reg  [AGE_W-1:0] rw_sel;
+    integer q;
+    always @* begin
+        rw_sel = AMAX;
+        for (q = 0; q < NR; q = q + 1)
+            if (rw_row == q[4:0]) rw_sel = (rw_hi && q < NH) ? hi_all[(q < NH ? q : 0)*AGE_W +: AGE_W] : lo_all[q*AGE_W +: AGE_W];
+    end
+    assign rw_old = rw_sel;
+    wire [16:0]      rw_sum  = {{(17-AGE_W){1'b0}}, rw_old} + {1'b0, rw_val};
+    wire [AGE_W-1:0] rw_new  = !rw_add ? rw_val[AGE_W-1:0] :
+                               (rw_old == AMAX) ? AMAX :
+                               (rw_sum >= {{(17-AGE_W){1'b0}}, AMAX}) ? AMAX - 1'b1 : rw_sum[AGE_W-1:0];
+
+    // reload strobes
+    wire [NR*4-1:0] dst_all, ref_all;
+    reg  [NR-1:0]   rla, rlc;
+    always @* begin
+        for (q = 0; q < NR; q = q + 1) begin
+            rla[q] = (hw_row && hw_r == q[4:0] && hw_o == 3'd0) ||
+                     (hw_cl && dst_all[q*4 +: 4] == rb_addr[3:0] && ref_all[q*4 +: 4] == 4'd15);
+            rlc[q] = hw_row && hw_r == q[4:0] && hw_o == 3'd1;
+        end
+    end
+    assign rl_age  = rla;
+    assign rl_cc   = rlc;
+    assign rl_ref  = hw_cl ? 4'd15 : rb_wdata[7:4];
+    assign rl_lane = hw_cl ? cl_oh_nx[rb_addr[3:0]] : cl_oh_nx[rb_wdata[3:0]];
+    assign rl_ccls = rb_wdata[3:0];
+
     // rows
     generate
         for (gr = 0; gr < NR; gr = gr + 1) begin : g_row
@@ -90,10 +129,7 @@ module zs_table #(
 
             // roww on lo
             wire             rw_lo = rw_v && (rw_row == gr) && !rw_hi;
-            wire [16:0]      lo_sum = {{(17-AGE_W){1'b0}}, lo} + {1'b0, rw_val};
-            wire [AGE_W-1:0] lo_add = (lo == AMAX) ? AMAX :
-                                      (lo_sum >= {{(17-AGE_W){1'b0}}, AMAX}) ? AMAX - 1'b1 : lo_sum[AGE_W-1:0];
-            wire [AGE_W-1:0] lo_rw  = rw_lo ? (rw_add ? lo_add : rw_val[AGE_W-1:0]) : lo;
+            wire [AGE_W-1:0] lo_rw  = rw_lo ? rw_new : lo;
             reg  [AGE_W-1:0] lo_nx;
             always @* begin
                 lo_nx = lo_rw;
@@ -116,6 +152,9 @@ module zs_table #(
             assign row_en[gr]          = b1[7];
             assign row_kind[gr*2 +: 2] = kind;
             assign row_lo[gr*AGE_W +: AGE_W] = lo;
+            assign lo_all[gr*AGE_W +: AGE_W] = lo;
+            assign dst_all[gr*4 +: 4] = b0[3:0];
+            assign ref_all[gr*4 +: 4] = b0[7:4];
 
             // owner one-hot, registered from next-state dst and CLASSLANE
             reg [NL-1:0] own;
@@ -126,10 +165,7 @@ module zs_table #(
                 reg  [3:0]       frac;
                 reg  [AGE_W-1:0] hi;
                 wire             rw_h   = rw_v && (rw_row == gr) && rw_hi;
-                wire [16:0]      hi_sum = {{(17-AGE_W){1'b0}}, hi} + {1'b0, rw_val};
-                wire [AGE_W-1:0] hi_add = (hi == AMAX) ? AMAX :
-                                          (hi_sum >= {{(17-AGE_W){1'b0}}, AMAX}) ? AMAX - 1'b1 : hi_sum[AGE_W-1:0];
-                wire [AGE_W-1:0] hi_rw  = rw_h ? (rw_add ? hi_add : rw_val[AGE_W-1:0]) : hi;
+                wire [AGE_W-1:0] hi_rw  = rw_h ? rw_new : hi;
                 reg  [AGE_W-1:0] hi_nx;
                 always @* begin
                     hi_nx = hi_rw;
@@ -141,6 +177,7 @@ module zs_table #(
                     hi <= hi_nx;
                 end
                 assign row_hi[gr*AGE_W +: AGE_W] = hi;
+                assign hi_all[gr*AGE_W +: AGE_W] = hi;
                 assign row_frac[gr*4 +: 4]       = frac;
             end
         end

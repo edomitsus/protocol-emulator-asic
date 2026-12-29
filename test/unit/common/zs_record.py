@@ -209,3 +209,31 @@ def pytest_unconfigure(config):
     if d:
         for R in _recs:
             R.dump(d)
+
+
+def reload_rule(rows, cl, hw, nl, nr=20, nc=15):
+    """zs_table's row-local reload strobes (docs/rtl-plan.md, zs_table rl_*) for the table writes
+    `hw` [(addr, byte)] applied in this cycle; `rows` (row_tuple form) and `cl` are the contents
+    before the write. Returns (rl_age, rl_cc, rl_ref, rl_lane, rl_ccls); rl_ref / rl_lane are
+    meaningful only when rl_age != 0 and rl_ccls only when rl_cc != 0."""
+    rla = rlc = rref = rlane = rccls = 0
+    for a, b in hw:
+        if 0x100 <= a < 0x100 + 8 * nr:
+            r, o = divmod(a - 0x100, 8)
+            if o == 0:
+                rla |= 1 << r
+                rref = b >> 4
+                d = b & 15
+                own = cl[d] if d < nc else 0xFF
+                rlane = (1 << own) if own < nl else 0
+            elif o == 1:
+                rlc |= 1 << r
+                rccls = b & 15
+        elif 0x340 <= a < 0x340 + nc:
+            c = a - 0x340
+            for r, R in enumerate(rows):
+                if R[0] == c and R[1] == 15:
+                    rla |= 1 << r
+            rref = 15
+            rlane = (1 << b) if b < nl else 0
+    return rla, rlc, rref, rlane, rccls

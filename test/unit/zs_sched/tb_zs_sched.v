@@ -4,7 +4,7 @@
 `timescale 1ns / 1ps
 
 module tb_zs_sched;
-    localparam NL = 4, NR = 20, NH = 8, NC = 15, AGE_W = 16;
+    localparam NL = 3, NR = 20, NH = 8, NC = 15, AGE_W = 16;
     reg clk = 0, rst_n = 0;
     reg [NC-1:0] occ_in = 0;
     reg [NL-1:0] slot_v = 0, slot_np = 0, slot_new = 0, lane_run = 0, watch_en = 0, run_l = 0;
@@ -19,6 +19,9 @@ module tb_zs_sched;
     reg [NH*4-1:0] row_frac = 0;
     reg [NR*NL-1:0] row_owner_oh = 0;
     reg [NC*8-1:0] classlane = 0;
+    reg [NR-1:0] rl_age = 0, rl_cc = 0;
+    reg [3:0] rl_ref = 0, rl_ccls = 0;
+    reg [NL-1:0] rl_lane = 0;
 
     wire [NL-1:0] divert, fire, park;
     wire [NL*2-1:0] cause;
@@ -38,6 +41,7 @@ module tb_zs_sched;
         .run_l(run_l), .slow(slow), .row_dst(row_dst), .row_ref(row_ref), .row_ccls(row_ccls),
         .row_since(row_since), .row_en(row_en), .row_mode(row_mode), .row_kind(row_kind), .row_lo(row_lo),
         .row_hi(row_hi), .row_frac(row_frac), .row_owner_oh(row_owner_oh), .classlane(classlane),
+        .rl_age(rl_age), .rl_cc(rl_cc), .rl_ref(rl_ref), .rl_lane(rl_lane), .rl_ccls(rl_ccls),
         .divert(divert), .fire(fire), .park(park), .cause(cause), .cause_row(cause_row), .bind_row(bind_row), .occ(occ),
         .age_prev(age_prev), .age_q(age_q), .sub_q(sub_q), .selfflag_q(selfflag_q), .prevcol_q(prevcol_q),
         .phase_q(phase_q), .pblk_q(pblk_q), .occ_prev_q(occ_prev_q));

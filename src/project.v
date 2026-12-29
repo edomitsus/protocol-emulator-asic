@@ -108,13 +108,17 @@ module tt_um_edomitsus_zeroslack (
   wire [NH*4-1:0] row_frac;
   wire [NR*NL-1:0] row_owner_oh;
   wire [NC*8-1:0] classlane;
+  wire [NR-1:0]   rl_age, rl_cc;        // row-local reload strobes, zs_table -> zs_sched
+  wire [3:0]      rl_ref, rl_ccls;
+  wire [NL-1:0]   rl_lane;
 
   zs_table #(.NL(NL), .NR(NR), .NH(NH), .NC(NC), .AGE_W(AGE_W)) u_table (
       .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
       .rw_v(rw_v), .rw_row(rw_row_o), .rw_hi(rw_hi_o), .rw_add(rw_add_o), .rw_val(rw_val),
       .row_dst(row_dst), .row_ref(row_ref), .row_ccls(row_ccls), .row_since(row_since), .row_en(row_en),
       .row_mode(row_mode), .row_kind(row_kind), .row_lo(row_lo), .row_hi(row_hi), .row_frac(row_frac),
-      .row_owner_oh(row_owner_oh), .classlane(classlane));
+      .row_owner_oh(row_owner_oh), .classlane(classlane),
+      .rl_age(rl_age), .rl_cc(rl_cc), .rl_ref(rl_ref), .rl_lane(rl_lane), .rl_ccls(rl_ccls));
 
   // ------------------------------------------------------------------ dispatcher
   wire [NL-1:0]   slot_v, slot_np, slot_new, lane_run, watch_en;
@@ -139,6 +143,7 @@ module tt_um_edomitsus_zeroslack (
       .row_dst(row_dst), .row_ref(row_ref), .row_ccls(row_ccls), .row_since(row_since), .row_en(row_en),
       .row_mode(row_mode), .row_kind(row_kind), .row_lo(row_lo), .row_hi(row_hi), .row_frac(row_frac),
       .row_owner_oh(row_owner_oh), .classlane(classlane),
+      .rl_age(rl_age), .rl_cc(rl_cc), .rl_ref(rl_ref), .rl_lane(rl_lane), .rl_ccls(rl_ccls),
       .divert(divert), .fire(fire), .park(park), .cause(cause), .cause_row(cause_row), .bind_row(bindrow), .occ(occ),
       .age_prev(sch_age_prev), .age_q(sch_age), .sub_q(sch_sub), .selfflag_q(sch_selfflag),
       .prevcol_q(sch_prevcol), .phase_q(sch_phase), .pblk_q(sch_pblk), .occ_prev_q(sch_occ_prev));
