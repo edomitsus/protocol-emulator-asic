@@ -534,3 +534,34 @@ RTL wiring. The register-bus broadcast alone is 13.5 % of Metal3. Decoding `rb_a
 (one cycle of latency on configuration writes), should remove most of the 410 mm. The row-table copies (`g_row[*].a`) and `crc_cfg` are the next targets.
 **Recommended combo for the next full run:** `mright` (macro at x 1445.76, y 340.2, orientation N; the PDN check passes) with everything else as Result 8.
 It is expected to stay unroutable on its own, so run it only after the RTL broadcast cut. Not started.
+
+### Result 10: GRT-only run on routing round 2 (commit `5109306`: regional host register-bus copies, partner-CRC buses removed), 2026-12-30
+Result 8 config (D-HOLD SDC, hold margin 0.05) plus the Result 9 `mright` macro position (x 1445.76, y 340.2, N). The merged config is byte-identical
+to `cfg_mright.json`; only the RTL differs. Worktree `scratchpad/platform/sram_r2`. One run, `--to OpenROAD.GlobalRouting`, 10.5 min.
+| | Result 9 `mright` (`8616d46`) | **Result 10 (`5109306`)** |
+|---|---|---|
+| Std-cell area after synthesis / flops | 0.592 mm², 4635 | 0.624 mm² (+5.4 %), 4993 |
+| Utilisation after placement / after hold repair | 53.0 / 54.9 % | 55.7 / 57.6 % |
+| Hold endpoints / buffers | - / 71 | 45 / 90 |
+| GRT usage M2 / **M3** / M4 / total | 91.0 / **102.0** / 52.4 / 83.4 % | 85.1 / **91.5** / 41.8 / 74.3 % |
+| **Metal3 demand vs resources** | 259.6k vs 254.7k (base) | **233.0k vs 254.5k** |
+| Overflow total (Metal3), max H per gcell | 25 142 (23 848), 13 | **13 324 (12 720), 9** |
+| Wirelength after GRT | 5.73 m (base) | 5.06 m (-12 %) |
+| Metal3 guide length, all nets | 3044 mm (base) | 2654 mm (-13 %) |
+Metal3 per gcell: median 15 (was 18), p95 27, max 40. The hottest 5 % now sit **only at x = 300-600 um** (was 300-1000). Registers there:
+`u_sync.g_det[*].c1` 12x enriched, `row_ccls` 7.8x, `row_en` 7.5x, `row_dst` 7.0x, `row_owner_oh` 6.4x, `g_row[*].fp` 4.6x, `row_hi` 3.6x,
+`g_row[*].a` 2.2x. **This is the row table and the row-local scheduler copies.**
+Top 20 nets by Metal3 length (`grtsweep/m3nets_r2.txt`): 1.6-2.2 mm each. The register-bus broadcast is no longer among them. They are now:
+(a) the synchronised reset tree (`rst_n` buffer nets to `sch_age`, `age_prev`, `g_row[*].a/fp`, `u_trace.latch`);
+(b) **the output ports** `uo_out[0,3,6,7]`, `uio_out[5,6,7]` and `uio_oe[0,5]` (registered at their source, then routed 1.6-2.0 mm to the pins);
+(c) row-table to scheduler logic (`row_kind/row_hi/row_dst` -> `sch_age`, `sch_prevcol`, `loopbuf`; `classlane/row_owner_oh` -> `sch_age`, `g_row[*].a`);
+(d) `u_seq.buf_q`/`sch_occ_prev`/`watch_cls` cones.
+Metal3 by dominant source: `cp_addr` 165 mm and `cp_wdata` 143 mm (the regional copies still fan out widely, 11.6 % of Metal3), `classlane` 80, `row_lo` 70,
+`row_owner_oh` 66, `slot_cls` 57, `crc_cfg` 54. By destination: `g_row[*].a` 276, `row_lo` 178, `u_dmem.mem` 151, `row_owner_oh` 119, `sch_age` 94.
+
+**Reading:** a large step. Metal3 demand is now under capacity in total (91.5 %) and overflow halved. That is still not "comfortably under with small overflow":
+13k overflow is about half of Result 8's, and Result 8 ended detailed routing at about 2000 violations. For comparison, Result 7 (103.6 %, 29k) plateaued at about 3000
+violations and Result 8 (101.9 %, 26k) at about 2000. A full run now has a realistic chance of converging, but I can't promise it. The remaining hot spot is local (row table and scheduler
+at x 300-600). Cheap next RTL levers if it doesn't converge: localise `cp_addr`/`cp_wdata` further, and place the output-port registers' logic closer to the pins.
+**Proposal:** one full run of exactly this configuration (Result 8 stop rules: stop by PID if detailed routing is above about 1000 violations after iteration 30, or after about 2.5 h).
+Not started.
