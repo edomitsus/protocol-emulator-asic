@@ -68,6 +68,7 @@ assert r.ok, r.summary()
 | 16 | `st7735` | ST7735 host (MCU): 4-line and 3-line writes, 8/24/32-bit reads, CSX break | done (**tACC 50 ns: see R6 flag**) | 4 + 9 mutants, sigrok (writes) | see below |
 | 17 | `ieee488` | GPIB controller-in-charge + talker (IFC, commands under ATN, data with EOI, T1) | done | 3 + 9 mutants, sigrok | see below |
 | 18 | `microwire` | Microwire host (93xx46 x16/x8: READ incl. sequential, WRITE, ERASE, ERAL, WRAL, EWEN/EWDS, Ready/Busy polling) | done | 3 + 8 mutants, sigrok | see below |
+| 19 | `flexray` | - | **blocked: licensing question** (only free spec says use needs FlexRay Consortium membership; coordinator decision) | - | `flexray/README.md` |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -292,7 +293,7 @@ reports from the chip: decoded messages and the indices it rejected for
 parity. The self-tests run at 1 MHz; sigrok's `wiegand` decoder agrees on
 the decoded messages.
 
-### 11. `cjtag` and 12. `lfast`: blocked
+### 11. `cjtag` and 12. `lfast`: blocked (19. `flexray`: licensing, see `flexray/README.md`)
 
 No checker: see `cjtag/README.md` and `lfast/README.md` for the sources
 tried, what they give and what is missing.

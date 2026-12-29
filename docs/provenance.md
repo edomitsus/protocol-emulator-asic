@@ -113,3 +113,4 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | TI TMS9914A GPIB Controller Data Manual (1982), copy at xdevs.com: acceptor handshake states (fig. 3-2, table 3-3), listener function, T1, td14; IEEE 488.1 not read | `ieee488` |
 | Microchip DS20001749K 93AA46A/B/C, 93LC46A/B/C, 93C46A/B/C data sheet (instructions, Ready/Busy, AC table 1-2) | `microwire` |
 | `st7735` (display interface firmware, PROG-B) | Sitronix ST7735R datasheet V0.2, sections 9.4-9.5, tables 8.3.1/8.4.1 (as cited by the `st7735` checker). ID bytes are this design's own |
+| FlexRay Protocol Specification v2.1 Rev A, disclaimer page only (quoted for the licensing block; no protocol content used) | `flexray` |
