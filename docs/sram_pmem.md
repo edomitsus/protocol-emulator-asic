@@ -114,12 +114,20 @@ the model can adopt the same rule as for the data memory (proposal R7 in 51_inte
   supplies are left out of the netlist. Tiny Tapeout's own macro example (tt06-dffram-example)
   solves this by aligning the design's stripes with the macro's (`FP_PDN_VPITCH`,
   `FP_PDN_VOFFSET` from the macro x); we do the same, plus two post-steps, in
-  `src/sram/pdn_sram.tcl`:
+  `src/sram/pdn_sram.tcl`. That file defines the whole grid itself instead of sourcing
+  LibreLane's `pdn_cfg.tcl`: the stock file always adds a default `-macro` grid that connects
+  Metal4 to TopMetal1, which is empty here, and pdngen stops on an empty grid ("PDN-0232 ... does
+  not contain any shapes or vias", then "PDN-0233 Failed to generate full power grid"; found by
+  the platform agent's first PDN-stage run, 2026-12-29). Our file defines **no macro grid**: an
+  instance no grid covers is an obstruction to pdngen (its OBS and pins, bloated by the Metal4
+  spacing), so the stripes are cut just short of the macro and the bridges below close the gap.
+  The standard-cell grid itself is the stock single-layer TT grid (Metal4 stripes as pins, Metal1
+  follow-pin rails, Metal1-Metal4 connect), written with documented pdngen commands only.
   1. `PDN_VPITCH` 44.96 (= 4 x the 11.24 µm column pitch), `PDN_VSPACING` 3.52 (VPWR to VGND
      centre 5.62 µm, as VDD! to VSS! in the macro), `PDN_VOFFSET` and the macro x chosen so that
      two stripe pairs land on the left array's supply columns 0 and 4;
   2. after `pdngen`, a Metal4 bridge from each such stub to the column it ends at (stub above:
-     VDDARRAY!/VSS!; stub below: VDD!/VSS!);
+     VDDARRAY!/VSS!; stub below: VDD!/VSS!); the step stops the flow if it makes no bridge;
   3. the precheck requires each VPWR/VGND pin shape to reach within 10 µm of the tile's top and
      bottom (`precheck/pin_check.py`), so the pin is rebuilt from the full-height stripes only;
      stubs remain power wires tied to the cell rails.
@@ -146,4 +154,22 @@ the model can adopt the same rule as for the data memory (proposal R7 in 51_inte
 
 ## 6. Hardening experiment
 
-Not run yet (2026-12-28 07:30): Docker on the shared Mac was wedged by then (the platform agent's container stuck in Created), and the queue allows one run at a time. Ready to go: worktree `scratchpad/harden_sram` (config merged, info.yaml uses `zs_pmem_sram.v`) and `scratchpad/sram_r/run_pdn.sh` (LibreLane up to PDN first: macro placement, PDN, check_power_grid, then `src/sram/check_macro_power.py` on the PDN DEF; `FULL=1` for the whole flow). The PDN Tcl has not been run yet, so expect a first round of API fixes. Log: `research_notes/Overnight design log/52_rtl_log_sram.md`.
+**PDN stage, 2026-12-29** (overnight-build 3e0c7f0 with `src/sram/config_sram.json` merged and
+`zs_pmem_sram.v` in `info.yaml`, LibreLane 3.1.0 `--to OpenROAD.GeneratePDN`, run by docker exec
+in the platform agent's container):
+
+| Check | Result |
+|---|---|
+| First attempt (stock `pdn_cfg.tcl` sourced) | PDN-0232/0233: empty default macro grid (Metal4-TopMetal1) |
+| Fixed `pdn_sram.tcl` (own grid, no macro grid) | pdngen PASS, 0.05 s |
+| Bridges made | 8 = 2 stripe pairs x (VPWR, VGND) x (above, below the macro) |
+| Pins rebuilt | VPWR 33 full-height stripes kept, 12 stubs dropped; VGND 32 kept, 12 dropped |
+| `check_power_grid` VPWR / VGND | no errors (empty reports) |
+| Powered netlist | `u_pmem.u_sram (.VSS!(VGND), .VDD!(VPWR), .VDDARRAY!(VPWR), ...)` |
+| `check_macro_power.py` on the PDN DEF | PASS: VDD! 2/20, VDDARRAY! 2/16, VSS! 2/20 columns touch their net; 0 touches of the wrong net; no power shape over the macro |
+| Same check with the 8 bridges deleted from the DEF | FAIL (so the check can fail) |
+
+Bridge geometry: the stripes stop 0.48 µm short of the macro (the Metal4 spacing kept by pdngen);
+each bridge is a 2.1 x 0.48 µm Metal4 rect inside the 2.81 µm column. Only 2 of the 16-20 columns
+per supply are fed directly; the rest rely on the macro's internal supply connections (one net in
+the macro's CDL). Placement, routing, DRC, LVS and STA have not been run on this variant yet.

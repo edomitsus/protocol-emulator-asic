@@ -42,7 +42,7 @@ def def_data(path, inst):
     orient = m.group(4)
     shapes = {'VPWR': [], 'VGND': []}
     sn = re.search(r'\nSPECIALNETS \d+ ;(.*?)\nEND SPECIALNETS', t, re.S).group(1)
-    for block in sn.split('\n- ')[1:]:
+    for block in re.split(r'\n\s*- ', sn)[1:]:
         net = block.split()[0]
         if net not in shapes:
             continue
