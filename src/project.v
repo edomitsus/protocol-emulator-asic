@@ -63,11 +63,6 @@ module tt_um_edomitsus_zeroslack (
   assign rb_wdata = hl_wdata;
 `endif
 
-  // Interim (spec v1.2): blocks whose rb_addr port is still 10 bits see only 0x000-0x3FF
-  // (51_interface_requests.md R8); exact for all of them except a 256-word program memory.
-  wire       rb_we_lo   = rb_we & ~rb_addr[10];
-  wire [9:0] rb_addr_lo = rb_addr[9:0];
-
   // host register outputs (declared before first use)
   wire [NL-1:0] run_l, stop_l, clr_irq;
   wire          sync, clr_err, clr_trip;
@@ -202,14 +197,14 @@ module tt_um_edomitsus_zeroslack (
           .status(status[32*l +: 32]), .irq(irq[8*l +: 8]));
 
       // crci alt: lane l^1's CRC configuration, or its own when lane l^1 does not exist (NL = 3)
-      zs_dpath #(.LANE(l)) u_dpath (
+      zs_dpath #(.LANE(l), .NL(NL)) u_dpath (
           .clk(clk), .rst_n(rst_n), .run_l(lrun_l), .lane_run(lane_run[l]), .run_nx(run_nx),
           .fire(fire[l]), .ev_act(ev_act[3*l +: 3]), .ev_x(ev_x[l]), .ev_sym(ev_sym[l]), .smp_bit(smp_bit),
           .age_prev(sch_age_prev[AGE_W*l +: AGE_W]),
           .cand_word(cand_word), .iss(iss), .need_byte(need_byte), .txbuf_v(txbuf_v), .tx_sym(tx_sym),
           .tx_xbit(tx_xbit), .op_v(op_v), .op_word(op_word), .op_ack(op_ack), .flags(flags),
           .txdone_nx(txdone_nx), .rxdone_nx(rxdone_nx), .arb_nx(arb_nx), .capr(capr[16*l +: 16]), .rxsr(rxsr),
-          .rb_we(rb_we_lo), .rb_addr(rb_addr_lo), .rb_wdata(rb_wdata),
+          .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
           .crc_cfg_own(crc_cfg[71*l +: 71]), .crc_cfg_alt(crc_cfg[71*(((l ^ 1) < NL) ? (l ^ 1) : l) +: 71]),
           .dm_rd_req(dm_rd_req[l]), .dm_rd_addr(dm_rd_addr[7*l +: 7]), .dm_rd_gnt(dm_rd_gnt[l]),
           .dm_rd_data(dm_rd_data), .dm_wr_req(dm_wr_req[l]), .dm_wr_addr(dm_wr_addr[7*l +: 7]),
@@ -227,7 +222,7 @@ module tt_um_edomitsus_zeroslack (
       .clk(clk), .rst_n(rst_n),
       .rd_req(dm_rd_req), .rd_addr(dm_rd_addr), .rd_gnt(dm_rd_gnt), .rd_data(dm_rd_data),
       .wr_req(dm_wr_req), .wr_addr(dm_wr_addr), .wr_data(dm_wr_data), .wr_gnt(dm_wr_gnt),
-      .rb_we(rb_we_lo), .rb_addr(rb_addr_lo), .rb_wdata(rb_wdata), .rb_rdata(dm_rb_rdata), .host_wpend(dm_host_wpend));
+      .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata), .rb_rdata(dm_rb_rdata), .host_wpend(dm_host_wpend));
 
   // ------------------------------------------------------------------ pins
   wire [7:2] pin_uo;
