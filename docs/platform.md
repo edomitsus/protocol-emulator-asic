@@ -460,3 +460,28 @@ exists, but LibreLane calls `hilomap` without it (`scripts/pyosys/synthesize.py:
 tied pin its own tie cell next to it (this run's log: RSZ-0042 "Inserted 4636 tie sg13cmos5l_tiehi instances"). Turning it off would leave one tie net with up to 4636
 loads across the die, which breaks `MAX_FANOUT_CONSTRAINT` 10 and the purpose of tie cells (no gate tied straight to a long rail net). Leave it. The tie cells are 7.3 um² each,
 placed next to their flop, with very short local wires.
+
+### Result 8: SRAM build with the D-HOLD project SDC (commit `8616d46`), 2026-12-30
+Clean worktree `scratchpad/platform/sram_d`. Same overlay and command as Results 6/7. The merged config differs from Result 7 only by
+`PNR_SDC_FILE`/`SIGNOFF_SDC_FILE` = `dir::zeroslack.sdc` and `PL_RESIZER_HOLD_SLACK_MARGIN` 0.05. The run's `resolved.sdc` shows
+`set_clock_uncertainty -setup 0.2500` / `-hold 0.1000`. One job, the local STA memory workaround only.
+| | Result 7 (`cc54791`, base.sdc) | **Result 8 (`8616d46`, project SDC)** |
+|---|---|---|
+| Endpoints with hold violations (RSZ-0046) | 4264 | **49** (prediction from step-34 STA: 50) |
+| Hold buffers (RSZ-0032, all `dlygate4sd3_1`) | 5304 | **86** |
+| Utilisation after placement / after hold repair | 54.8 / 62.0 % | 53.0 / **54.9 %** |
+| GRT M2 / **M3** / M4 / total | 91.5 / **103.6** / 54.9 / 84.9 % | 90.8 / **101.9** / 53.0 / 83.5 % |
+| GRT overflow (total / Metal3) | 29 443 / 27 961 | 26 169 / 24 805 |
+| Wirelength after GRT | 5.88 m | 5.73 m |
+| DRT violations, iterations 0-30 | 103k ... 3018 at iter 29 | 103 241, 53 392, 43 588, 13 273, 7554, 5977, 5488, 5301, 5202, 4931, 4405, 4122, 3891, 3810, 3719, 3668, 3519, 6912, 3699, 2982, 2631, 2291, 2084, 2082, 2047, 4140, 2632, 2391, 2206, 2138, **2064** |
+| Setup WS (step-35 metric, slow) | 9.35 ns | 9.35 ns (setup unchanged, as intended) |
+Runtime: start 02:36, detailed routing from about 02:44, iteration 31 at 04:11. **Stopped by PID at 1 h 35 min** under the agreed stop rule
+(more than 1000 violations after iteration 30). Not reached: signoff STA, DRC, LVS, antenna, IR drop, `check_macro_power.py`, precheck.
+(The step-35 metric "hold WS -0.43 ns" again matches the SRAM-pin paths before repair. See the Result 7 addendum.)
+
+**Reading:** D-HOLD worked exactly as predicted: 5304 -> 86 hold buffers and -7 points of utilisation, with setup unchanged. But it barely moved
+routing (Metal3 103.6 -> 101.9 %, DRT plateau about 3000 -> about 2000). The hold buffers were an area problem, not the congestion driver.
+**The remaining blocker is Metal3 demand from the logic itself**, still concentrated in the scheduler/row-table region (Result 6 attribution),
+because Metal3 is the only horizontal layer. Utilisation is now 55 %, so there is room to trade area for wiring. Candidates, none tried yet:
+lower `PL_TARGET_DENSITY_PCT` (spreads the hot block: more Metal3 tracks per net, documented placement knob), retry `GRT_ADJUSTMENT` 0.15 as a single job,
+or the next RTL wiring cut in `zs_sched`/`zs_table`.
