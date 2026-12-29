@@ -58,6 +58,7 @@ assert r.ok, r.summary()
 | 6 | `spdif` | S/PDIF transmitter (32/44.1/48 kHz, ppm, jitter, faults) | done | 3 + 9 mutants (sigrok xfail, see below) | see below |
 | 7 | `aud` | SH7058-style target in branch-trace mode (all 4 size codes, interrupted branches, start sequence) | done | 4 + 14 mutants, sigrok | see below |
 | 8 | `swd` | SWD host (probe): line reset, JTAG-to-SWD, DP/AP reads and writes, WAIT retry, protocol-error recovery | done | 4 + 12 mutants, sigrok | see below |
+| 9 | `sle44xx` | SLE 4442 reader: ATR, reads, updates, protection, PSC verification, break | done | 3 + 11 mutants (no sigrok decoder) | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -235,3 +236,29 @@ the target staying off the line.
 of ARM programmer's models other than for tools for ARM-core software. This
 is a verification tool; the coordinator should weigh this for the chip-side
 firmware.
+
+### 9. `sle44xx` (chip = SLE 4442 card)
+
+Source: the free data sheet of the Integral IZE4442, a pin- and
+protocol-compatible second source whose text, figures and AC table follow
+the Siemens SLE 4432/4442 data sheet (**flag**: the Siemens original could
+not be fetched; ISO/IEC 7816-10 is paywalled). The checker decodes ATR,
+commands (start / 24 bits / stop), outgoing data and processing by counting
+CLK pulses exactly as figures 2, 3, 7, 8, 10, 16 and 17 number them. The
+golden card (`model.py`) gives the expected bits and processing lengths:
+255 / 124 clocks for updates, 3 for a protected byte or a compare, at most
+9 for failures. The card's I/O changes must follow a CLK fall or RST edge
+within 2.5 us (t7/t8/t9/t13/t17/t19), the card must never drive I/O high
+(open drain), and it must stay off I/O outside its windows. Reader timing
+is checked too (t1-t6, t10-t18, fCLK 7-50 kHz).
+
+**Assumptions (flagged):**
+- The data sheet gives no processing length for an update that changes
+  nothing (any 1-124 is accepted).
+- A WRITE PROTECTION with unequal data is treated as a §2.7 failure.
+- An unsuccessful COMPARE is a failure (at most 9 clocks); a successful one
+  takes 3 clocks (figure 10).
+- The error-counter byte is stored whole and read as (0,0,0,0,0,D2,D1,D0).
+
+Self-tests run the bench at 4 MHz (250 ns resolution) to keep the 50 kHz
+card clock fast in Python.
