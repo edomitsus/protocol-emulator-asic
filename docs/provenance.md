@@ -133,3 +133,4 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | `swim` (host firmware, PROG-A) | ST UM0470 DocID14024 Rev 4 §3.2-3.5, §3.9 (as cited by the checker) |
 | `am230x` (host firmware, PROG-A) | Aosong AM2302 product manual v1.1 (as cited by the checker) |
 | `mdio` (PHY firmware, PROG-B) | Microchip LAN8720A data sheet Rev 1.4 §3.5, table 5.12; TI DP83848C/I SNLS266E §6.4.3.2-6.4.3.3 (as cited by the `mdio` checker); IEEE 802.3 not read |
+| `ps2` (keyboard firmware, PROG-B) | IBM PS/2 Hardware Interface Technical Reference, Common Interfaces 84F9735 (keyboard/auxiliary device controller figures 7-11, Keyboards chapter) and the 1988 Technical Reference (as cited by the `ps2` checker) |
