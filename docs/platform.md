@@ -485,3 +485,52 @@ routing (Metal3 103.6 -> 101.9 %, DRT plateau about 3000 -> about 2000). The hol
 because Metal3 is the only horizontal layer. Utilisation is now 55 %, so there is room to trade area for wiring. Candidates, none tried yet:
 lower `PL_TARGET_DENSITY_PCT` (spreads the hot block: more Metal3 tracks per net, documented placement knob), retry `GRT_ADJUSTMENT` 0.15 as a single job,
 or the next RTL wiring cut in `zs_sched`/`zs_table`.
+
+### Result 9: global-routing-only sweep on the SRAM build (commit `8616d46`, D-HOLD SDC), 2026-12-30
+Each run is the full flow up to and including `OpenROAD.GlobalRouting` (`--to OpenROAD.GlobalRouting`, about 8.5-13 min), one at a time,
+with 3 min cool-downs. Same worktree and local STA workaround as Result 8. Variant configs: `scratchpad/platform/sram_d/src/cfg_<tag>.json`.
+I used 5 of the 6 allowed runs.
+
+**Knobs (definitions read at LibreLane 3.1.0):**
+- `PL_TARGET_DENSITY_PCT` (`steps/openroad.py:1654`), currently 60, enters `global_placement -density` (`scripts/openroad/gpl.tcl:42`).
+- `PL_ROUTABILITY_DRIVEN` (`:1771`, default True) is **already on**: `-routability_driven` (`gpl.tcl:49-57`). The log says GPL-0097 "Total routability inflation 30.00 % of the movable
+  area spent the 30.00 % budget": the placer used its whole inflation budget. That budget is OpenROAD's default, and LibreLane exposes no variable for it. `PL_ROUTABILITY_OVERFLOW_THRESHOLD` (`:1777`) only
+  changes when the routability phase starts. Not run.
+- `GPL_CELL_PADDING` (`:1694`, "integer divided by 2 and placed on both sides") and `DPL_CELL_PADDING` (`steps/common.py:400`), both 0 today.
+- `GRT_ADJUSTMENT` (`steps/common.py:358`, default 0.3) and `GRT_LAYER_ADJUSTMENTS` (`:370`, `pdk=True`; the PDK sets `"0.00,0.00,0.00,0.00,0.00"` in
+  `libs.tech/librelane/config.tcl:141`), applied by `scripts/openroad/common/set_layer_adjustments.tcl:14-31` (global first, then per layer).
+  The run's log reports "Global adjustment: 30%". Result 6's `GRT_ADJUSTMENT=0.15` raised every layer's resource by about 25 %, so the global value is the one in effect.
+  **Not run, on purpose.** Adjustments change the capacity the router is told about, not the wiring demand. Raising Metal3's reservation would raise the reported
+  usage (the opposite of the goal). Lowering it makes the number look better, and Result 6 already showed detailed routing then fails harder (94k violations at iteration 0).
+- Macro position: the `MACROS` instance `location` (`MACRO_PLACEMENT_CFG` is deprecated in favour of it, `steps/odb.py:424-447`). Moves were made in x steps
+  of 134.88 um = lcm(PDN pitch 44.96 um, site 0.48 um), so the Metal4 stripes still land on the macro's power columns. Orientation N was kept, because the macro's pins are on its bottom edge.
+
+| Tag | Change | M2 / **M3** / M4 / total usage | Overflow total (M3) | Hold buffers | Notes |
+|---|---|---|---|---|---|
+| base (Result 8) | none (density 60, macro at x 771, y 340) | 90.8 / **101.9** / 53.0 / 83.5 % | 26 169 (24 805) | 86 | |
+| d56 | `PL_TARGET_DENSITY_PCT` 56 | 91.0 / **102.7** / 52.5 / 83.7 % | 27 934 (26 731) | 87 | worse. Utilisation is already 54.8 %, so 56 is the floor; no 2nd/3rd step possible |
+| pad2 | `GPL_CELL_PADDING` 2, `DPL_CELL_PADDING` 2, density 70 | 91.5 / **103.1** / 54.8 / 84.7 % | 28 558 (27 413) | 85 | worse |
+| mtop | macro to the top edge (y 582.12) | 91.5 / **107.1** / 53.7 / 85.9 % | 35 509 (34 379) | 57 | much worse; also **17 PSM power-grid violations** (flow stopped after GRT with exit 2) |
+| mleft | macro to the left edge (x 96.96) | 89.6 / **107.2** / 41.5 / 81.6 % | 36 457 (35 916) | 64 | much worse |
+| **mright** | macro to the right edge (x 1445.76) | 91.0 / **102.0** / 52.4 / 83.4 % | **25 142 (23 848)** | 71 | best, but only -4 % overflow; no PSM error; `check_macro_power.py` on the PDN DEF: PASS (2/20, 2/16, 2/20 columns) |
+
+**Where Metal3 is crowded (base GRT guides, `cong_attr.py`, 7.2 um gcells):** median 18 nets per gcell, p95 28, max 43. The hottest 5 % of gcells sit at
+x = 300-1000 um, peaking at x = 800-900 um, which is right over the macro (x 771-1008). The macro's obstructions cover Metal1-Metal4, so
+horizontal wires detour around it. Registers over-represented near the hot gcells: `g_lane[*].u_dpath.age_prev` 5.0x, `u_pmem.wb_d` 7.1x,
+`u_trace.mem` 2.9x, `u_sync.g_det[*].c0/c2` 2.6-2.9x, `row_hi` 2.5x, `row_lo` 1.9x.
+
+**Which nets use Metal3 (`m3nets.py`: GRT guide Metal3 length per net, then a walk through the netlist to the nearest named flops):** total Metal3 guide length 3044 mm over 28 486 nets.
+- **The top 20 nets are all the lanes' register-bus broadcast**, 2.5-3.3 mm of Metal3 each (1.5-1.9x the die width). The sources are `g_lane[*].u_dpath.rb_addr` and `rb_wdata`. The destinations are config
+  registers spread over the whole die: `crc_cfg`, `row_ccls`/`row_ref`/`row_kind`/`row_mode`/`row_since`/`row_owner_oh`, `u_sync.g_det[*].c0..c2`, `classlane`, `u_pins.stable`, `uo_out`/`uio_out`.
+  Most of them are buffer-tree nets (`netNNNN`, fanout 8) that the resizer built for those broadcasts.
+- Metal3 by dominant **source** register: `rb_addr` 261 mm, `rb_wdata` 149 mm (together **13.5 % of all Metal3**), then `classlane` 67, `u_seq.buf_q` 64, `row_lo` 63, `row_owner_oh` 60,
+  `row_ref` 59, `crc_cfg` 58, `row_dst` 55, `g_row[*].a` 50, `u_dmem.mem` 50.
+- By dominant **destination** register: `u_sched.g_row[*].a` 288 mm, `crc_cfg` 212, `row_lo` 188, `u_dmem.mem` 145, `sch_age` 106, `u_dpath.crc` 94, `row_owner_oh` 83, `sch_pblk` 81.
+Full lists: `scratchpad/platform/grtsweep/{m3nets_base.txt,cong_base.txt}`.
+
+**Conclusion.** Metal3 is over 100 % **in total**: demand 259.6k against 254.7k resources over the whole die, not just in a hot spot. Placement knobs move demand around but cannot remove it,
+and every density or padding change made it slightly worse. The only flow-side gain is moving the macro to the right edge (-4 % overflow). The real lever is
+RTL wiring. The register-bus broadcast alone is 13.5 % of Metal3. Decoding `rb_addr` once into per-block select lines, and/or registering `rb_wdata` once per block region
+(one cycle of latency on configuration writes), should remove most of the 410 mm. The row-table copies (`g_row[*].a`) and `crc_cfg` are the next targets.
+**Recommended combo for the next full run:** `mright` (macro at x 1445.76, y 340.2, orientation N; the PDN check passes) with everything else as Result 8.
+It is expected to stay unroutable on its own, so run it only after the RTL broadcast cut. Not started.
