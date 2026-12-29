@@ -35,7 +35,7 @@
 .lane 1 start=dog
 
 main:   set coder, lsb nrzi
-        set x, 2
+        set x, 1
         set ctrl, crcen crcrx          ; 1-bit CRC = parity, fed from receive
         watch T, pre
 loop:   rep 2, forever
@@ -43,8 +43,8 @@ loop:   rep 2, forever
         ev S smp rx
 pre:    ev F note                      ; the edge 1.5 cells into the preamble
         br xz, chk
-        djnz pok                       ; first preamble after RUN: lock only (may be mid-preamble)
-        set yp, 0                      ; second preamble: store from dmem[0]
+        set x, 0                       ; first preamble after RUN: no parity yet; store from dmem[0]
+        set yp, 0
         jmp pok
 chk:    br crcok, pok                  ; parity of the subframe just finished
         irq 2

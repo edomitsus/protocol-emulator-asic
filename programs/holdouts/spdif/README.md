@@ -30,12 +30,20 @@ of the sample.
 
 One 32-bit little-endian word per subframe in a circular buffer of 24 words (dmem 0-95):
 bits 0-2 preamble code (Z/B = 5, X/M = 6, Y/W = 0), bits 3-26 audio (24 bits, LSB first),
-27 V, 28 U, 29 C, 30 P, 31 always 0. The first preamble after RUN is used only to lock.
+27 V, 28 U, 29 C, 30 P, 31 always 0. Storage starts at the first preamble after RUN (if the
+chip joins a running stream mid-subframe, that first word can be wrong).
 
-## Measured (prototype, own BMC transmitter; independent checker pending)
+## Evidence
 
-Correct words with +/-1 cycle (25 ns) random jitter per edge, and with clock error up to
-+/-5 %. Fails (parity irq raised, data wrong) at +/-1.5 cycles jitter or +/-10 % rate.
+`tests/holdouts/test_spdif.py` (8 tests) against the independent transmitter peer and checker
+`verif/holdouts/spdif` (written from the CS8416/DIR9001 descriptions without seeing this
+firmware). The test plays the host: it reads each subframe word from data memory as the chip
+completes it and reads/clears the irq byte. Zero violations at 0 and +/-1000 ppm, with
+alternating 0.1 UI edge jitter; parity errors injected in frames 3 and 17 are flagged exactly
+there; B preamble code every 192 frames. `why.txt`: binding row of every event of one frame.
+
+Prototype sweeps with my own transmitter (scratch): +/-1 cycle random jitter per edge and
+clock error up to +/-5 % decode correctly; +/-1.5 cycles or +/-10 % do not (parity irq raised).
 IEC 60958-3 Level II accuracy is +/-1000 ppm.
 
 ## Limits
