@@ -8,7 +8,7 @@ one transaction per cycle) and compares, in every cycle:
   * after the clock edge: every registered tap of taps.py.
 It stops at the first mismatching cycle and prints every differing tap.
 
-Environment: GATE=3|4|5 (default 3), CASES=name,name (subset), MAXCYC=n (cycle limit per case).
+Environment: GATE=3|4|5|6|6r (default 3), CASES=name,name (subset), MAXCYC=n (cycle limit per case).
 """
 import importlib
 import os
@@ -20,7 +20,8 @@ import taps as T
 import cases
 from recorder import record
 
-GATE = int(os.environ.get('GATE', '3'))
+_G = os.environ.get('GATE', '3')
+GATE = int(_G) if _G.isdigit() else _G      # 3..6, or '6r' (gate 6 with reload stress)
 PICK = [c for c in os.environ.get('CASES', '').split(',') if c]
 MAXCYC = int(os.environ.get('MAXCYC', '400000'))
 CASES = [c for c in cases.GATES[GATE] if not PICK or c[0] in PICK]

@@ -36,4 +36,6 @@ GATES = {
         ('uart_rx_read_dmem', 'extra_cases', 'uart_rx_then_read_dmem', ()),
     ],
     6: [(f'random_{s}', 'extra_cases', 'random_image_run', (s,)) for s in range(1, 41)],
+    # 6r: gate 6 plus row byte 0 / byte 1 / CLASSLANE rewrites in ~4% of cycles (row-local reload path)
+    '6r': [(f'reload_{s}', 'extra_cases', 'random_image_reload', (s,)) for s in range(1, 21)],
 }

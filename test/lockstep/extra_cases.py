@@ -118,11 +118,15 @@ class RandomUio:
         return out
 
 
-def random_image_run(seed, cycles=4000):
+def random_image_run(seed, cycles=4000, reload=False):
     """RTL-seq's random image generator (test/unit/zs_seq/record.py: random words incl. encodings
     the assembler rejects, random table, detectors, lane configuration) on the full chip, with
     random input pads, random uio drive and random host traffic (RUN/STOP/CLEAR/MAILBOX writes,
-    STATUS/ERR/irq/dmem reads, why pops) while it runs."""
+    STATUS/ERR/irq/dmem reads, why pops) while it runs.
+    reload=True (gate 6r): additionally, in about 4% of cycles, a host write that changes a row's
+    age source or freshness class (row byte 0 dst/ref, byte 1 ccls/since/mode/en, or CLASSLANE),
+    which exercises zs_sched's row-local reload path (rl_* from zs_table). It draws from its own
+    random stream, so reload=False keeps gate 6 unchanged."""
     import random
     import sys
     import os
@@ -134,8 +138,18 @@ def random_image_run(seed, cycles=4000):
     chip = Chip()
     load_image(chip, img)
     sim = Sim(chip, [RandomPads(rng), RandomUio(rng)], pull={f'uio{i}': 'up' for i in range(8)})
+    rrl = random.Random(seed + 7777)
     for _ in range(cycles):
         sim.step()
+        if reload and rrl.random() < 0.04:
+            u = rrl.random()
+            if u < 0.4:
+                chip.host_write(I.A_ROWS + 8 * rrl.randrange(I.N_ROWS), bytes([rrl.randrange(256)]))
+            elif u < 0.7:
+                chip.host_write(I.A_ROWS + 8 * rrl.randrange(I.N_ROWS) + 1, bytes([rrl.randrange(256)]))
+            else:
+                chip.host_write(I.A_CLASSLANE + rrl.randrange(15), bytes([rrl.choice([0, 1, 2, 3, 0xFF])]))
+            continue
         k = rng.random()
         if k < 0.004:
             chip.host_write(I.A_CTRL + 0, bytes([rng.randrange(16)]))
@@ -155,3 +169,8 @@ def random_image_run(seed, cycles=4000):
             chip.host_read(I.A_DMEM + rng.randrange(96), 2)
         elif k < 0.022:
             chip.host_write(I.A_DMEM + rng.randrange(96), bytes([rng.randrange(256)]))
+
+
+def random_image_reload(seed, cycles=4000):
+    """Gate 6r: random_image_run with the row-local reload stress."""
+    random_image_run(seed, cycles, reload=True)

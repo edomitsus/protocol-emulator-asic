@@ -85,6 +85,11 @@ OR into one class.
 | `row_hi`, `row_frac` | out | NH x 16, NH x 4 | reg | rows NH.. have none (hi reads 65535) |
 | `row_owner_oh` | out | NR x NL | reg | decoded `CLASSLANE[dst]` one-hot, updated at write time (when a row's `dst` or a CLASSLANE byte is written), so it is plain configuration and off the critical path |
 | `classlane` | out | 15 x 8 | reg | for `zs_seq` STATUS and WATCH-free checks |
+| `rl_age`, `rl_cc` | out | NR, NR | comb | reload strobes for `zs_sched`'s row-local copies, in the write cycle: `rl_age[r]` on a write to row r byte 0 (new `ref`/`dst`), or on a CLASSLANE write to row r's `dst` when r is a PREV row (`ref` 15); `rl_cc[r]` on a write to row r byte 1 (new `ccls`) |
+| `rl_ref`, `rl_lane`, `rl_ccls` | out | 4, NL, 4 | comb | the new reference (15 on a CLASSLANE write), the new owner lane one-hot (next-state CLASSLANE), the new `ccls`; meaningful only while the matching strobe is set |
+
+`roww` uses one shared saturating adder on the addressed field (one `roww` per cycle), not one
+adder per `lo`/`hi` field (routing change of 2026-12-29, `54_routing_restructure.md` option B).
 
 ### 3.3 `zs_sched` and `zs_rule` (model: `_evaluate`, `_owner`, `step` sections 2, 3 phase update, 6)
 
@@ -105,6 +110,26 @@ sets, `occ_prev`.
 | `occ` | out | 15 | comb | `occ_in` OR classes fired this cycle |
 | `row_*`, `slow` | in | | reg | from `zs_table`; SLOW register 0x35B |
 | `sync`, `run_l[l]` | in | 1 | | SYNC clears ages/prescalers/flags/PREV; RUN clears `age_prev`, phase := 8 for that lane |
+
+**Row-local structure (2026-12-29, routing; `54_routing_restructure.md` option A).** Detailed
+routing overflowed Metal3, the only horizontal layer, around the scheduler and row table
+(platform.md Results 5-6): every row pulled a 16:1 mux of the 16-bit age bus and all lanes' PREV
+columns, about 300 bits broadcast to 20 rows. Each row now keeps its own copy of what it reads:
+`ra`, the 16-bit age of its reference (`age[ref]`, or `age_prev` of its owner lane for `ref` 15),
+and `fp[l]`, one since-PREV freshness bit per lane (`prevcol[l][ccls]`). They are updated from
+1-bit broadcasts with the same rules as the central state: `occ[ref]` (load 1, or 0 for a slow
+class), the class's unit tick, the owner lane's `fire & ~np` and RUN, `occ[ccls]`, and SYNC. A
+host write that changes a row's age source or freshness class raises `rl_age`/`rl_cc` from
+`zs_table`. The row then loads the new source's *next-state* value through one shared mux of
+`age_n`, `agep_n` and the PREV columns, which is enough because there is one host write per
+cycle. Invariants (asserted under `ifdef FORMAL`): `ra == (ref == 15 ? age_prev[owner] :
+age[ref])` and `fp[l] == prevcol[l][ccls]`. The central ages, `age_prev` and PREV columns stay
+for the taps, STAMP and the reload mux, so taps and every existing port are unchanged. The new
+interface, `zs_table` -> `zs_sched`, is `rl_age[NR]`, `rl_cc[NR]`, `rl_ref[4]`, `rl_lane[NL]` and
+`rl_ccls[4]`. The formal harnesses keep the class fields constant and tie `rl_*` to 0, so the
+reload path is covered by simulation: the unit reload-stress tests and lockstep gate 6r.
+Measured on the block alone: zs_sched has +380 flops but 35% fewer cell input pins and 60% fewer
+pins on nets with fan-out > 16.
 
 Structure (from the review, cycle behaviour identical to the model):
 
