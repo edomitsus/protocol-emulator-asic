@@ -53,6 +53,7 @@ assert r.ok, r.summary()
 | 1 | `sdcard_sd` | SD card, SDSC v1/v2 or SDHC, 1-bit DAT0 | done | 7 + 19 mutants, sigrok | see below |
 | 2 | `jtag` | JTAG host (probe), scripted scans | done | 4 + 9 mutants, sigrok | see below |
 | 3 | `sda2506` | controller: read, erase, write, erase+write | done | 4 + 12 mutants, sigrok (1 recorded disagreement) | see below |
+| 4 | `dali` | control device (master) + bus model | done | 4 + 10 mutants, sigrok | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -115,3 +116,24 @@ the output is open drain and goes high-impedance when /CE rises. sigrok's
 idle-high 1 first); the self-test records that disagreement and follows the
 datasheet text. Checker keeps a memory model (erase = 0xFF, write clears
 bits, program shorter than 10 ms = word unknown) and checks every read bit.
+
+### 4. `dali` (chip = control gear)
+
+IEC 62386-101/-102 are paywalled. Sources: Microchip DALI library docs
+("1.4 Bus Communication": 1200 bit/s, Te 416.67 us, MSB first, 1 = rising
+mid-bit edge, frame layouts, YES = 0xFF, DALI-2 backward window 5.5..10.5 ms,
+2.4 ms after a backward frame); Silicon Labs AN1220 / TI as quoted (Ed. 1
+window 7..22 Te); Microchip AN1465 command tables. **Flags:** transmitter
+tolerance taken as +/-10 % of Te (the free sources' "1200 bit/s +/-10 %"),
+not the 2014 edition's §8.1.1 table; command numbers from AN1465, and sigrok's
+`dali` decoder independently names 0x91, 0x98 and 0xA3 the same way.
+
+The checker has a golden gear for a command subset (DAPC, OFF, RECALL
+MAX/MIN, DTR, STORE DTR AS MAX/MIN sent twice within 100 ms, RESET, QUERY
+CONTROL GEAR / CONTENT DTR / ACTUAL / MAX / MIN / LAMP POWER ON / VERSION);
+other commands are "don't care" so extra features are not penalised, but any
+answer to a non-query or unaddressed frame is flagged. `ed=1|2` selects the
+settling window. Pins: one open-drain `uio` pin, or separate chip TX/RX (the
+peer then plays the bus; `chip_tx_active_high` for a transistor interface).
+Self-tests run at a 1 MHz bench clock (bits are 833 us); the peer and checker
+take the clock from the trace, the chip runs them at 40 MHz.

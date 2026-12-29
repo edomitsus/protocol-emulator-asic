@@ -92,3 +92,4 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | Protocol | Documents |
 |---|---|
 | `jtag` | IEEE Std 1149.1 (paywalled): TAP state diagram, IR capture, BYPASS, IDCODE, TCK edge rules, as commonly restated (clause numbers in the source comments). Opcodes, IDCODE value and TDOV are this design's choices |
+| Microchip DALI library online docs ("1.4 Bus Communication"), Microchip AN1465 (DALI command tables), Silicon Labs AN1220 / TI as quoted for the IEC 62386-101 Ed. 1 settling window | `dali` |

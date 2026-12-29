@@ -151,7 +151,8 @@ class Bench:
     """
 
     def __init__(self, chip, peer, pins: Sequence[str], pullups: Iterable[str] = (),
-                 open_drain: Iterable[str] = (), extra: Sequence = ()):
+                 open_drain: Iterable[str] = (), extra: Sequence = (), clk_hz: float = CLK_HZ):
+        self.clk_hz = clk_hz
         self.chip, self.peer = chip, peer
         self.extra = list(extra)
         self.pins = list(pins)
@@ -206,7 +207,7 @@ class Bench:
 
     def trace(self) -> Trace:
         s = list(self.samples) + [(self.n, {"_end": 0})]
-        return Trace(s, CLK_HZ)
+        return Trace(s, self.clk_hz)
 
 
 # --------------------------------------------------------------- line access
