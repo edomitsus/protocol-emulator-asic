@@ -14,7 +14,7 @@ COMPILE_ARGS += -DZS_BACKDOOR -I$(SRC_DIR)
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES)) $(PWD)/$(SIM_BUILD)/tb_lockstep.v
 TOPLEVEL = tb
 COCOTB_TEST_MODULES = rtl_capture
-export PYTHONPATH := $(PWD):$(PWD)/..:$(LOCKSTEP):$(REPO):$(REPO)/tests/model:$(PYTHONPATH)
+export PYTHONPATH := $(PWD):$(PWD)/..:$(LOCKSTEP):$(REPO):$(REPO)/tests/model:$(REPO)/tests/holdouts:$(PYTHONPATH)
 
 include $(shell cocotb-config --makefiles)/Makefile.sim
 

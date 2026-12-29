@@ -151,7 +151,27 @@ def all_runs():
     sys.path.insert(0, os.path.join(ROOT, 'demos'))
     import report_timing_wire
     runs.update(report_timing_wire.RUNS)
+    runs.update(HOLDOUT_RUNS)
     return runs
+
+
+def _holdout(module, fn, *args):
+    """A hold-out test (tests/holdouts) run as-is under the lockstep recorder: its own peer, checker
+    and assertions run in the model; the capture replays its pads on the RTL and compares."""
+    def run():
+        sys.path.insert(0, os.path.join(ROOT, 'tests', 'holdouts'))
+        import importlib
+        getattr(importlib.import_module(module), fn)(*args)
+    return run
+
+
+HOLDOUT_RUNS = {
+    'ho_jtag_default_h15': _holdout('test_jtag', 'test_default_script', 15),
+    'ho_jtag_mailbox': _holdout('test_jtag', 'test_data_mailbox_and_chain_passthrough'),
+    'ho_jtag_too_fast': _holdout('test_jtag', 'test_too_fast_tck_parks_instead_of_lying'),
+    'ho_sdcard_ncr64': _holdout('test_sdcard_sd', 'test_init_and_read_block', {'ncr': 64}, {}),
+    'ho_sdcard_no_card': _holdout('test_sdcard_sd', 'test_no_card_parks_at_ncr_row'),
+}
 
 
 # --------------------------------------------------------------------------- data

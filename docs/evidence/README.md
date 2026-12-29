@@ -142,7 +142,7 @@ written independently in `verif/holdouts/`.
 | 4 | dali (control gear) | yes | yes | passes (model) |
 | 5 | pjdl (node) | yes | yes | passes (model) |
 | 6 | spdif (receiver) | yes | yes | passes (model) |
-| 7 | aud (debugger) | in progress | yes | TBD |
+| 7 | aud (debugger) | yes (no README yet) | yes | tests pass (model); write-up pending |
 | 8 | swd (target) | not started | yes | TBD |
 | 9 | sle44xx (card) | not started | in progress | TBD |
 | 10 | wiegand (panel) | in progress | not started | TBD |
