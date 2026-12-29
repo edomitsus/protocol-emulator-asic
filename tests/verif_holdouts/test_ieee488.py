@@ -97,3 +97,25 @@ MUTANTS = [
 @pytest.mark.parametrize("m", MUTANTS, ids=lambda m: m.name)
 def test_mutant_caught(m):
     assert_caught(m)
+
+
+IFC_SCRIPT = [("ifc",), ("cmd", [S.UNL, S.mla(ADDR)]), ("data", [0x11, 0x22]), ("ifc",), ("data", [0x33]),
+              ("cmd", [S.mla(ADDR)]), ("data", [0x44])]
+
+
+def test_ifc_unaddresses_at_its_edge():
+    """IFC true unaddresses the listener (TMS9914A §3.4, LIDS): a listener that drops out of the handshake
+    (releases NDAC) right after the IFC edge is correct.  Regression: the addressed-state lookup used to
+    apply only IFC edges strictly before an interval's start, so [IFC edge, next mark) counted as addressed
+    and the release was flagged ndac-early."""
+    tr, lis, ctl = simulate(script=IFC_SCRIPT)
+    r = check(tr, lis)
+    assert r.ok, r.summary()
+    assert [b for b, _ in lis.received] == [0x11, 0x22, 0x44]
+
+
+def test_ifc_mutant_listener_ignoring_ifc_still_caught():
+    """A listener that stays addressed through IFC takes part in the next data byte: still flagged."""
+    tr, lis, ctl = simulate(dict(ignore_ifc=True), script=IFC_SCRIPT)
+    r = check(tr, lis)
+    assert {"idle-hold", "rx-count", "rx-data"} & r.checks_failed(), r.summary()

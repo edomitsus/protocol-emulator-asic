@@ -16,13 +16,14 @@ from verif.holdouts.ieee488 import spec as S
 
 class RefListener(Peer):
     def __init__(self, dio, dav, atn, eoi, ifc, nrfd, ndac, *, addr, atn_delay=2, ready_cyc=8, accept_cyc=8,
-                 ready_early=False, ndac_first=False, no_unl=False, never_accept=False, skip_ndac=False):
+                 ready_early=False, ndac_first=False, no_unl=False, never_accept=False, skip_ndac=False, ignore_ifc=False):
         super().__init__([nrfd, ndac])
         self.dio, self.dav, self.atn, self.eoi, self.ifc, self.nrfd, self.ndac = dio, dav, atn, eoi, ifc, nrfd, ndac
         self.addr = addr
         self.k = dict(atn_delay=atn_delay, ready=ready_cyc, accept=accept_cyc)
         self.ready_early, self.ndac_first, self.no_unl = ready_early, ndac_first, no_unl
         self.never_accept, self.skip_ndac = never_accept, skip_ndac
+        self.ignore_ifc = ignore_ifc
         self.state, self.t, self.addressed = "AIDS", 0, False
         self.received = []
         self.out = (1, 1)
@@ -30,7 +31,7 @@ class RefListener(Peer):
     def step(self, n, rd):
         if n == 0:
             return {self.nrfd: 1, self.ndac: 1}
-        if rd(self.ifc) == 0:
+        if rd(self.ifc) == 0 and not self.ignore_ifc:
             self.addressed = False
         atn = rd(self.atn) == 0
         dav = rd(self.dav) == 0

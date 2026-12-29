@@ -144,13 +144,21 @@ def check_ieee488(trace: Trace, dio: Sequence[str], dav, atn, eoi, ifc, nrfd, nd
 
 
 def _addressed_at(c, events, L, D, addr):
-    """Listener addressed state just before cycle c (from command bytes and IFC before c)."""
+    """Listener addressed state for the interval starting at cycle c.
+
+    A command byte accepted at DAV edge t takes effect from t + 1 (its mark),
+    so command events count only when t < c; IFC true unaddresses at once
+    (TMS9914A §3.4: IFC puts the listener in LIDS), so an IFC edge at t == c
+    applies to the interval starting at c.
+    """
     st = False
     for t, kind in events:
-        if t >= c:
+        if t > c:
             break
         if kind == "ifc":
             st = False
+            continue
+        if t >= c:
             continue
         if L["atn"].value_at(t) == 0:
             byte = sum((1 - (D[i].value_at(t) if D[i].value_at(t) in (0, 1) else 1)) << i for i in range(8))
