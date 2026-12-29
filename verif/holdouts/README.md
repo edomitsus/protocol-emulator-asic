@@ -63,6 +63,7 @@ assert r.ok, r.summary()
 | 11 | `cjtag` | - | **blocked: no trustworthy free spec** | - | `cjtag/README.md` |
 | 12 | `lfast` | - | **blocked: LFAST header/ICLC layout is in device reference manuals not obtained** (AN5134 read) | - | `lfast/README.md` |
 | 13 | `cec` | CEC device (TV, address 0): initiator with SFT, arbitration, retransmission; follower with ACK | done | 8 + 18 mutants, sigrok | see below |
+| 14 | `i2s` | I2S controller receiver (SCK + WS, any period/word length, WS on either edge, jitter) | done | 10 + 10 mutants, sigrok | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -319,3 +320,21 @@ Hand-built waveforms from the figure numbers pin the checker without the
 device model, and sigrok's `cec` decoder agrees on every frame up to its
 first not-acknowledged block (where it stops printing). Self-tests run at
 100 kHz (10 us resolution).
+
+### 14. `i2s` (chip = transmitter, target mode)
+
+Source: NXP UM11732 Rev. 3.0 (2022), the reissued Philips I2S specification
+(free): MSB first one clock after the WS change, zeros after the LSB, WS 0 =
+left, receiver latches on the SCK rising edge, table 3 / figure 2: tdtr <=
+0.8 T and thtr >= 0 measured from the rising edge, tHC/tLC >= 0.35 T, figure 3
+tsr >= 0.2 T. The peer is the controller (generates SCK and WS on `ui` pins)
+and latches SD; the checker decodes words, compares them with `expect`
+(`tx_bits`-bit signed samples, truncated or zero-padded to the system word),
+and checks every SD change against the clock period it falls in. Leading
+(0, 0) frames are skipped so the chip may start late.
+
+Discrete-time reading (**flag**): SD is read at the cycle of the SCK rise,
+so an SD change in that cycle is a hold violation. Note for firmware: SD
+driven from the falling edge must settle within 0.8 T - tHC of it, e.g.
+4.4 cycles at T = 13 cycles (3.08 MHz, 48 kHz x 64); the self-tests use 4.
+sigrok's `i2s` decoder decodes the same samples.
