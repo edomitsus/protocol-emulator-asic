@@ -86,7 +86,7 @@ difficulty column, and the rule was not revised after the qualifier count (29) w
 | 5 | `pjdl` (3c1fff2a) | PJON PJDL single-wire | node | medium |
 | 6 | `spdif` (3f594593) | S/PDIF (IEC 60958) | receiver | high |
 | 7 | `aud` (4275d71e) | Renesas AUD (branch trace) | debugger (receiver) | medium |
-| 8 | `swd` (49bf43cf) | ARM Serial Wire Debug | target | low-medium |
+| 8 | `swd` (49bf43cf) | ARM Serial Wire Debug | target | **dropped** (ARM licence) |
 | 9 | `sle44xx` (4a194afe) | Siemens/Infineon SLE44xx memory card | card | low-medium |
 | 10 | `wiegand` (4ddb6fb2) | Wiegand access-control interface | panel (receiver) | low |
 | 11 | `cjtag` (5351041a) | IEEE 1149.7 compact JTAG (OScan1) | target | high |
@@ -115,7 +115,7 @@ they are weak evidence of generality and the README must say so.
 **Status (2026-12-29).** Passing against the independent peer and checker in `verif/holdouts/`
 (model, `tests/holdouts`): #1 sdcard_sd, #2 jtag, #3 sda2506, #4 dali, #5 pjdl, #6 spdif; #7 aud
 has firmware and passing tests, write-up pending. #1 and #2 are also replayed on the full-chip
-RTL with every pad and tap equal to the model. In progress: #8 swd and #9 sle44xx (checkers),
+RTL with every pad and tap equal to the model. Dropped: #8 swd (ARM's ADI licence restricts a target emulation). In progress: #9 sle44xx (checkers),
 #10 wiegand (firmware). Not started: #11-29. Current table: `docs/evidence/README.md`, claim 7;
 each qualifying row at work: `docs/evidence/clause_coverage.md`.
 
@@ -185,7 +185,7 @@ difficulty (only for qualifiers, filled after the verdicts).
 | `spi` | SPI | n | R8: design set. | - | - |
 | `st7735` | Sitronix ST7735 | **y** | Display target role. Tie-break on R8: the 4-line serial interface looks like SPI mode 0 plus a D/CX line, but we have not confirmed that the datasheet calls it SPI; the 3-line mode carries D/CX as a 9th bit, which is not SPI framing. R7: samples on the host's SCL edges. Weak. | Sitronix ST7735 datasheet | low (weak) |
 | `stepper_motor` | Stepper step/dir | n | R2(b): actuator drive. | - | - |
-| `swd` | ARM SWD | **y** | Target role. R7: target drives SWDIO after the turnaround, on the host's SWCLK edges; line reset (>= 50 clocks high). Clock rate free. Parity = CRC width 1. | ARM ADIv5.2 IHI0031 (free with registration) | low-medium |
+| `swd` | ARM SWD | **DROPPED 2026-12-29 (ARM ADI licence restricts a wire-level target emulation).** **y** | Target role. R7: target drives SWDIO after the turnaround, on the host's SWCLK edges; line reset (>= 50 clocks high). Clock rate free. Parity = CRC width 1. | ARM ADIv5.2 IHI0031 (free with registration) | low-medium |
 | `swim` | STM8 SWIM | **y** | Host role. R7: bit durations are in units of the target's HSI clock (8 MHz +/-5%), so the host must time from the target's sync pulse and edges; ACK/NACK windows; entry sequence 4 pulses at 1 kHz + 4 at 2 kHz. Shortest element 2 HSI cycles = 250 ns (R6). | ST UM0470 (free) | medium |
 | `t55xx` | T55xx RFID | n | R2(c): inductive RFID. | - | - |
 | `tdm_audio` | TDM audio | n | R3: generic family, vendor-specific variants, no defining document. | - | - |

@@ -32,3 +32,6 @@ Entries below record meaningful decisions and any AI mistakes the author correct
 - **Rejected because other entries already do it** (no-plagiarism rule): one program for both ends of the wire, margin/shmoo testing, pin hypervisor with isolation proofs, sub-cycle timestamping, clock-recovery PLLs, prepared-reply tables.
 - **Rejected on feasibility:** a nondeterministic-automaton fabric (most unique, but about 17k um² per element; 64 elements cannot fit in 8x4).
 - **Chosen: ZeroSlack I/O**: firmware cannot express a duration; a table of min/max separations decides when each event fires, and hardware fires it at the earliest legal cycle. Plus a Wire Sonar subset that measures the bus and writes the chip's own timing rows. Inspirations credited: Ku & De Micheli relative scheduling, simple temporal networks.
+
+### 2026-12-29: SWD hold-out dropped (author decision)
+- An AI agent wrote an SWD checker and target firmware from ARM IHI 0031A, then flagged that the document's licence does not cover (and arguably excludes) a wire-level target emulation on a non-ARM chip. The AI deferred the call to the author, who chose to drop it. The SWD files were removed from the unpublished branch history before the first push, so no derived material is public. FlexRay was blocked earlier for a similar licence reason, before any code was written.

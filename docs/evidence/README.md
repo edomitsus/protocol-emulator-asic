@@ -158,7 +158,7 @@ written independently in `verif/holdouts/`.
 | 5 | pjdl (node) | yes | yes | passes (model) |
 | 6 | spdif (receiver) | yes | yes | passes (model) |
 | 7 | aud (debugger) | yes (no README yet) | yes | tests pass (model); write-up pending |
-| 8 | swd (target) | not started | yes | TBD |
+| 8 | swd (target) | dropped (ARM licence) | - | - |
 | 9 | sle44xx (card) | not started | in progress | TBD |
 | 10 | wiegand (panel) | in progress | not started | TBD |
 | 11-29 | see `docs/holdouts.md` | not started | not started | TBD |

@@ -96,12 +96,10 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | G. B. Martino et al., "PJDL specification v5.0" and "PJON protocol specification v4.0" (public domain, github.com/gioblu/PJON); specification text only, no PJON source code read | `pjdl` |
 | Cirrus Logic CS8416 and Texas Instruments DIR9001 datasheets (S/PDIF / AES3 format description), IEC 60958 itself not read | `spdif` |
 | Renesas SH-2E SH7058 F-ZTAT hardware manual Rev. 3.00 (REJ09B0046-0300H), section 20 AUD and table 27.17 | `aud` |
-| ARM IHI 0031A "ARM Debug Interface v5 Architecture Specification" chapters 3, 5, 6 (licence terms flagged in verif/holdouts/README.md); ARM DSTREAM target-interface timing (figure 2-3, table 2-2) for the edge convention | `swd` |
 | Integral IZE4442 data sheet (SLE 4442-compatible second source, integral.by): protocol, commands, PSC procedure, AC table; Siemens SLE 4432/4442 original not reachable | `sle44xx` |
 | HID Global MaxiProx (5375-901) and ProxPro (5355-900) installation guides (Wiegand data pulses); SIA AC-01 range as quoted by Suprema and HID; H10301 parity via Wikipedia's citation of HID "Understanding Card Data Formats" | `wiegand` |
 | `dali` (control gear firmware, PROG-B) | Same documents as the `dali` checker row above (Microchip DALI library docs, AN1465 command tables, Silicon Labs AN1220 / TI for the IEC 62386-101 timing); IEC 62386 itself not read |
 | `spdif` (receiver firmware, PROG-B) | Cirrus Logic CS8416 and TI DIR9001 datasheets (biphase-mark coding, preambles, subframe layout); IEC 60958 not read |
-| `swd` (target firmware, PROG-B) | ARM IHI 0031A (ADIv5) chapters 5-6; ARM DSTREAM DUI 100956 fig. 2-3 / table 2-2 for the edge convention (as cited by the `swd` checker). IDCODE and AP IDR values are this design's own (designer field 0) |
 | TI SWCU185G (CC13x2/CC26x2 TRM) ch. 6.2 cJTAG and SEGGER KB "J-Link cJTAG specifics", consulted only; IEEE 1149.7 paywalled, so no checker was written | `cjtag` (blocked) |
 | NXP AN5134 "Introduction to the Zipwire Interface" Rev. 0 (sync pattern, clocking, bring-up sequence), read; LFAST reference-manual chapter not obtained, no checker written | `lfast` (blocked) |
 | ST RM0041 Rev 6 ch. 24 (HDMI-CEC controller: bit timing, ACK, SFT, arbitration, error bit, retransmission) and ST AN4066 / AN3127 (same figures); HDMI-CEC 1.3a itself not read | `cec` |

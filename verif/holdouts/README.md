@@ -57,7 +57,7 @@ assert r.ok, r.summary()
 | 5 | `pjdl` | PJDL node (sends, receives, ACKs) | done | 7 + 10 mutants (no sigrok decoder in 0.7.2) | see below |
 | 6 | `spdif` | S/PDIF transmitter (32/44.1/48 kHz, ppm, jitter, faults) | done | 3 + 9 mutants (sigrok xfail, see below) | see below |
 | 7 | `aud` | SH7058-style target in branch-trace mode (all 4 size codes, interrupted branches, start sequence) | done | 4 + 14 mutants, sigrok | see below |
-| 8 | `swd` | SWD host (probe): line reset, JTAG-to-SWD, DP/AP reads and writes, WAIT retry, protocol-error recovery | done (**ARM licence restricts this use: coordinator decision pending**) | 4 + 12 mutants, sigrok | see below |
+| 8 | `swd` | - | **DROPPED: ARM ADI licence restricts a wire-level SW-DP target emulation** (author decision 2026-12-29; checker and firmware removed before publication) | - | - |
 | 9 | `sle44xx` | SLE 4442 reader: ATR, reads, updates, protection, PSC verification, break | done | 3 + 11 mutants (no sigrok decoder) | see below |
 | 10 | `wiegand` | Wiegand reader (26-bit H10301, other lengths, SIA timing extremes, faults) | done | 4 + 8 mutants, sigrok | see below |
 | 11 | `cjtag` | - | **blocked: no trustworthy free spec** | - | `cjtag/README.md` |
@@ -226,33 +226,16 @@ not say what the target outputs during AUDRST; the peer outputs idle. A
 1.5-vs-2-cycle header latency (§20.3.2) is not visible to the debugger and
 is not checked. sigrok's `aud` decoder agrees on every completed address.
 
-### 8. `swd` (chip = SW-DP target)
+### 8. `swd`: dropped
 
-Source: ARM IHI 0031A, ADIv5.0 (2006), chapters 5 and 6, free from
-documentation-service.arm.com. Edge convention and the setup/hold numbers
-are not in IHI 0031A ("these are not timing diagrams"). They come from ARM's
-DSTREAM target-interface document: the probe writes on the falling edge, the
-target writes on the rising edge, both sample on the rising edge, Tis 4 ns,
-Tih 1 ns (**flag**: probe-vendor source). The checker decodes slot by slot,
-follows the ACK on the wire as a host would, and replays every request into
-a golden DP (`model.py`): IDCODE, ABORT, CTRL/STAT with emulated power-up
-ACKs, SELECT, RESEND, RDBUFF, posted AP reads, sticky WDATAERR leading to
-FAULT, and ORUNDETECT data phases. Programmers configure it with their
-IDCODE and an AP register file (`RegAP`).
-
-Out of scope: pushed compare/verify, TRNCNT and MASKLANE (not compared),
-non-default TURNROUND, and a MEM-AP with memory behind it. Spec ambiguity,
-handled leniently: ADIv5.0 does not say whether a non-IDCODE first request
-after a line reset is answered, so both outcomes are accepted. After a
-protocol error, everything up to the next line reset is checked only for
-the target staying off the line.
-
-**Licence flag:** see `swd/README.md`. IHI 0031A licenses use only for
-software, tools and ICs around ARM-licensed cores and excludes models of its
-programmer's models; IHI 0031E grants no licence at all. A wire-level SW-DP
-emulation on a non-ARM chip is outside the grant and arguably excluded, so
-the licence wording **restricts** it (plain statement in `swd/README.md`).
-Whether the SWD firmware stays is the coordinator's decision.
+ARM's IHI 0031A licenses the ADIv5 document only for software, tools and ICs
+around ARM-licensed cores and excludes models of its programmer's models;
+IHI 0031E grants no licence at all. A wire-level SW-DP target emulation on a
+non-ARM chip is outside that grant, so the hold-out was dropped on
+2026-12-29. A checker and firmware had been written from the document; both
+were removed from the repository history before it was published, and
+nothing derived from IHI 0031 remains. `jtag` (#2) covers the debug-port
+role with a freely usable source.
 
 ### 9. `sle44xx` (chip = SLE 4442 card)
 
