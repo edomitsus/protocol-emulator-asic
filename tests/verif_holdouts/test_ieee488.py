@@ -86,6 +86,8 @@ MUTANTS = [
            "accept-order"),
     Mutant("ieee488", "skip-ndac", "listener leaves NDAC released when ready", run(dict(skip_ndac=True)), "ndac-ready"),
     Mutant("ieee488", "no-unl", "listener ignores UNL", run(dict(no_unl=True)), "idle-hold"),
+    Mutant("ieee488", "ndac-reassert", "listener pulls NDAC true again while DAV is still true",
+           run(dict(reassert_ndac=True), dict(dav_hold_ns=500)), "ndac-reassert"),
     Mutant("ieee488", "never", "listener never accepts", run(dict(never_accept=True), dict(timeout_us=1500)), "stall"),
     Mutant("ieee488", "rx", "listener reports a wrong byte", run(reported=WANT[:2] + [(0x4F, False)] + WANT[3:]),
            "rx-data"),
@@ -119,3 +121,20 @@ def test_ifc_mutant_listener_ignoring_ifc_still_caught():
     tr, lis, ctl = simulate(dict(ignore_ifc=True), script=IFC_SCRIPT)
     r = check(tr, lis)
     assert {"idle-hold", "rx-count", "rx-data"} & r.checks_failed(), r.summary()
+
+
+def test_ndac_reassert_while_dav_true_is_flagged():
+    # fails on the checker before 2026-12-29: the re-asserted NDAC went unnoticed
+    tr, lis, ctl = simulate(dict(reassert_ndac=True), dict(dav_hold_ns=500))      # a slow (legal) talker
+    # the knob really does pull NDAC low again inside a DAV-true window
+    dav, ndac = tr.pin(DAV), tr.pin(NDAC)
+    assert any(x == 0 and dav.value_at(c) == 0 and ndac.value_at(c - 1) == 1 for c, x in ndac.changes())
+    r = check(tr, lis)
+    assert "ndac-reassert" in r.checks_failed(), r.summary()
+    assert set(r.checks_failed()) == {"ndac-reassert"}, r.summary()
+
+
+def test_good_with_slow_talker():
+    tr, lis, ctl = simulate(ctl_kw=dict(dav_hold_ns=500))
+    r = check(tr, lis)
+    assert r.ok, r.summary()

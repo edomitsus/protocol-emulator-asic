@@ -12,7 +12,9 @@ goes idle.  ``accepted`` = [(atn, byte, eoi)]; ``timeouts`` counts bytes
 nobody accepted within ``timeout_us`` (the byte is then dropped).
 
 Knobs (defects): ``t1_ns``, ``atn_lead_ns`` (ATN true before the first
-command byte), ``timeout_us``.
+command byte), ``timeout_us``.  ``dav_hold_ns`` (legal, default 0): keep DAV
+true this long after seeing NDAC false (the source handshake has no maximum
+there; a slow talker).
 """
 from __future__ import annotations
 
@@ -22,7 +24,8 @@ from . import spec as S
 
 class GPIBController(Peer):
     def __init__(self, dio, dav, atn, eoi, ifc, nrfd, ndac, script=(), *, t1_ns: float = S.T1_NS,
-                 atn_lead_ns: float = 1000.0, timeout_us: float = 200.0):
+                 atn_lead_ns: float = 1000.0, timeout_us: float = 200.0,
+                 dav_hold_ns: float = 0.0):
         self.dio = list(dio)
         super().__init__(self.dio + [dav, atn, eoi, ifc])
         self.dav, self.atn, self.eoi, self.ifc, self.nrfd, self.ndac = dav, atn, eoi, ifc, nrfd, ndac
@@ -30,6 +33,7 @@ class GPIBController(Peer):
         self.t1 = max(1, int(round(t1_ns / 25)))
         self.lead = max(1, int(round(atn_lead_ns / 25)))
         self.timeout = int(timeout_us * 40)
+        self.dav_hold = int(round(dav_hold_ns / 25))
         self.accepted, self.timeouts = [], 0
         self.done = False
         self._gen = self._main()
@@ -73,6 +77,8 @@ class GPIBController(Peer):
             self.timeouts += 1
         else:
             self.accepted.append((atn, byte, eoi))
+            if self.dav_hold:
+                yield from self._wait(self.dav_hold)
         yield {self.dav: 1}
         yield from self._wait(4)
 

@@ -8,7 +8,8 @@ Active when ATN is true or addressed (MLA; UNL and IFC unaddress).
 Knobs (defects): ``atn_delay`` (cycles before leaving AIDS), ``ready_cyc``,
 ``accept_cyc``, ``ready_early`` (releases NRFD while DAV is true),
 ``ndac_first`` (releases NDAC without asserting NRFD), ``no_unl``,
-``never_accept``, ``skip_ndac`` (leaves NDAC released when ready).
+``never_accept``, ``skip_ndac`` (leaves NDAC released when ready),
+``reassert_ndac`` (pulls NDAC true again in AWNS while DAV is still true).
 """
 from verif.holdouts.common import Peer
 from verif.holdouts.ieee488 import spec as S
@@ -16,7 +17,8 @@ from verif.holdouts.ieee488 import spec as S
 
 class RefListener(Peer):
     def __init__(self, dio, dav, atn, eoi, ifc, nrfd, ndac, *, addr, atn_delay=2, ready_cyc=8, accept_cyc=8,
-                 ready_early=False, ndac_first=False, no_unl=False, never_accept=False, skip_ndac=False, ignore_ifc=False):
+                 ready_early=False, ndac_first=False, no_unl=False, never_accept=False, skip_ndac=False, ignore_ifc=False,
+                 reassert_ndac=False):
         super().__init__([nrfd, ndac])
         self.dio, self.dav, self.atn, self.eoi, self.ifc, self.nrfd, self.ndac = dio, dav, atn, eoi, ifc, nrfd, ndac
         self.addr = addr
@@ -24,6 +26,7 @@ class RefListener(Peer):
         self.ready_early, self.ndac_first, self.no_unl = ready_early, ndac_first, no_unl
         self.never_accept, self.skip_ndac = never_accept, skip_ndac
         self.ignore_ifc = ignore_ifc
+        self.reassert_ndac = reassert_ndac
         self.state, self.t, self.addressed = "AIDS", 0, False
         self.received = []
         self.out = (1, 1)
@@ -67,4 +70,6 @@ class RefListener(Peer):
             nr = 1
         if self.state == "ACDS" and self.ndac_first and self.t > 2:
             nr, nd = 1, 1
+        if self.state == "AWNS" and self.reassert_ndac and self.t >= 1 and dav:
+            nd = 0
         return {self.nrfd: nr, self.ndac: nd}
