@@ -148,9 +148,18 @@ written independently in `verif/holdouts/`.
 | 10 | wiegand (panel) | in progress | not started | TBD |
 | 11-29 | see `docs/holdouts.md` | not started | not started | TBD |
 
-- Limits: results are from the Python model plus the lockstep argument of claim 2 (same ISA, same
-  RTL); the hold-out programs themselves have not been replayed on the RTL yet. Each hold-out's
-  README lists its deviations.
+- Model run 2026-12-29: `tests/holdouts` 176 passed, 1 skipped (DALI full script, needs
+  `ZS_SLOW=1`), 1 xfailed; about 8 minutes.
+- On the RTL: five hold-out tests run unchanged under the lockstep recorder (their peer, checker
+  and assertions pass in the model) and replay on the full-chip RTL with all pads and taps equal
+  every cycle: JTAG default script at TCK half-period 15, JTAG data mailbox + chain passthrough,
+  JTAG too-fast TCK (the lane parks), SD init + CID + block read with NCR 64, SD no card (parks
+  at the NCR row). Reproduce: `ZS_EVIDENCE_RTL=1 python -m pytest -q
+  tests/evidence/test_holdouts_rtl.py` (runs listed in `tests/evidence/whyevidence.py`,
+  `HOLDOUT_RUNS`; about 15-20 min, mostly model recording).
+- Limits: hold-outs 3-7 have been run in the model only (the RTL is the same ISA and passes the
+  lockstep gates, but those programs were not replayed). Each hold-out's README lists its
+  deviations.
 
 ## What does not work yet
 
@@ -160,7 +169,7 @@ written independently in `verif/holdouts/`.
   precheck, no post-layout timing.
 - **No gate-level simulation** and no pad timing: Tiny Tapeout CMOS5L pad delays are not
   characterised; the margin row is the only guard.
-- **Hold-outs** 7-29 are unfinished (table above), and none has been replayed on the RTL.
+- **Hold-outs** 8-29 are unfinished (table above); only JTAG and SD runs have been replayed on the RTL.
 - **Why-trace from the why FIFO over the host link** is lockstep-tested but not used to produce
   the golden files; those use the scheduler taps, which a real chip does not expose. On silicon
   only `w`-flagged events reach the host, at most one per cycle, through a 4-entry FIFO.
