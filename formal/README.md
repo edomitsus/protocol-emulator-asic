@@ -19,7 +19,7 @@ cd formal
 make all            # every formal-size proof below, about 3-6 minutes
 make rtl_prove      # one proof (target names = task names in sched.sby)
 make chip           # chip-size runs (equivalence, P1-P4, rule cross-check, composed), about 16 minutes
-make mutate         # inject 26 bugs into scratch copies of zs_sched/zs_seq/zs_pins; each must be caught
+make mutate         # inject 29 bugs (formal/mutate.py, 601e9ac) into scratch copies of zs_sched/zs_table/zs_seq/zs_pins; each must be caught
 ./run.sh            # same as make all, with a one-line status and time per proof
 ```
 

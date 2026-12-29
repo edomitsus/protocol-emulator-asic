@@ -972,7 +972,7 @@ pass a hold-out.
    - fractional rows stay within half a cycle with no drift; slow classes with the 8-bit
      prescaler; every fetch address obeys the ISA v1 control-flow target rules;
    - the headline proofs run at chip size as well as formal size, for PMW 128 and 256 and the
-     SRAM variant; 26 injected bugs are all caught (mutation check).
+     SRAM variant; 29 injected bugs are all caught (mutation check, `formal/mutate.py`, 601e9ac).
    Assumptions and gaps are as stated in section 5.
 
 Status (2026-12-29): items 1-4 are in place. Lockstep gates 3-6 pass (8/12/5/40 cases) with

@@ -174,7 +174,9 @@ edge first). So the hold-outs are every protocol that qualifies by having one of
 R7, with feasibility clauses, in [`docs/holdouts.md`](docs/holdouts.md), which also gives the
 source list, the work order and who wrote what). That gives 29. They were written as firmware
 and tables only, after the ISA freeze tag `isa-v1`: `docs/isa.md` and `zsio/isa.py` are unchanged
-since (`git diff isa-v1 HEAD`).
+since (`git diff isa-v1 HEAD`). The RTL did change after the tag (implementing the frozen spec
+v1.2, the SRAM power grid, a routing restructure); none of it was requested by a hold-out
+(commit list in `docs/holdouts.md` section 3, "RTL and model after the freeze").
 
 The row that made each one qualify (R7 column of `docs/holdouts.md` section 4) and its result
 against an independent peer and checker (`verif/holdouts/`, status in
@@ -224,7 +226,8 @@ What isa-v1 turned out to lack: a data-memory read into the pin path, an adder o
 - **Clause coverage and why-traces.** Because every edge names its row, coverage is counted per
   datasheet clause: tLOW binds 455 SCL rises with slack 0; tSU;DAT never binds because tLOW is
   always later (`docs/evidence/clause_coverage.md`). RTL and model agree on all 918 events of the
-  four golden why-trace runs (`docs/evidence/README.md` section 4).
+  four golden why-trace runs, captured from the RTL at `src/` 5c6342a, before the routing
+  restructure 18b9543 (`docs/evidence/README.md` section 4).
 - **The hold-outs tested the checkers too.** Firmware writers found checker bugs, fixed against
   the specs with a regression test each: ieee488 IFC timing (`70f5413`), J1850 co-started SOF
   (`8f7074a`), ieee488 NDAC re-assert and end-of-trace (`53fbaf4`, `92f2b8e`), and an MDIO peer
@@ -236,14 +239,15 @@ What isa-v1 turned out to lack: a data-memory read into the pin path, an adder o
 - **Independent checkers.** `verif/checkers/` was written from the specifications by an author
   who did not read the ISA, architecture or model, and never imports chip code. The checkers
   catch 72/72 injected trace defects (`verif/README.md`); CRCs are cross-checked against the
-  `crc` package and published examples; sigrok decodes the same traces as a second opinion when
-  `sigrok-cli` is installed.
+  `crc` package and published examples; sigrok (`sigrok-cli` 0.7.2) decodes the same traces as a
+  second opinion; those cross-checks ran for the evidence index.
 - **RTL against the model.** The full-chip bench (`test/lockstep/`, Verilator) compares pads,
   enables, fire/park strobes, binding rows and registered state with the Python model every
   cycle. Case groups (`test/lockstep/cases.py`): I2C, SPI, clock sync and guard (8 cases);
   UART, CAN, USB, 10BASE-T, 1-Wire and Sonar (12); why FIFO, mailbox and host reads (5); 40
-  random assembler-legal images; all pass (`docs/evidence/README.md` section 2). A fifth group
-  adds random host rewrites of table rows while lanes run (`GATE=6r`).
+  random assembler-legal images (40); the same with random host rewrites of table rows while
+  lanes run (`GATE=6r`, 20). All pass for both builds (flop and SRAM program memory) at
+  `cc54791` (`docs/evidence/README.md` section 2).
 
 Every claim with its command, result file and limits: [`docs/evidence/README.md`](docs/evidence/README.md).
 
@@ -256,8 +260,10 @@ source .venv/bin/activate
 
 # model, assembler, checkers (seconds to minutes)
 python -m zsio run programs/i2c_ctrl.zs -D M=FM --cycles 2000 --pull uio0=up --pull uio1=up --why
-python -m pytest -q tests/model tests/checkers
-python -m pytest -q tests/holdouts tests/verif_holdouts   # about 8 min
+python -m pytest -q tests/model tests/checkers           # model 136, checkers 179 tests
+python -m pytest -q tests/verif_holdouts                  # 424 pass + 1 xfail, about 4 min
+python -m pytest -q tests/holdouts                        # 131 pass, 4 skip (ZS_SLOW=1), 3 xfail;
+                                                          # about 45 min on an M-series Mac while another job ran
 
 # evidence (add --rtl to capture from Verilator instead of the model)
 python tests/evidence/whyevidence.py --rtl
@@ -300,9 +306,9 @@ table and data after every reset. Datasheet text: [`docs/info.md`](docs/info.md)
   layer, at 126 %, and detailed routing aborts. Routing knobs alone did not fix it; the
   scheduler/row-table wiring is being restructured. No precheck, no signoff STA, no gate-level
   simulation.
-- **The evidence index numbers predate the latest RTL change.** They are at `src/` 5c6342a; the
-  row-local scheduler restructure (`18b9543`) came later and the index has not been regenerated.
-  `make chip` includes `chip_reload`, which has not been run yet (the reload proof has passed at
+- **Some RTL captures predate the latest RTL change.** The evidence index names the commit of
+  every number; the `--rtl` captures (why-traces, counterfactual, report_timing, clause counts)
+  are still at `src/` 5c6342a, before the routing restructure `18b9543`. `make chip` includes `chip_reload`, which has not been run yet (the reload proof has passed at
   formal size: `reload_prove`).
 - **Pad timing is not characterised** for this shuttle. "Never late" is with respect to
   synchronised time: an outside edge is seen 2 cycles after the pad, an output moves 1 cycle
@@ -324,8 +330,6 @@ table and data after every reset. Datasheet text: [`docs/info.md`](docs/info.md)
   reach the host, through a 4-entry FIFO (lockstep-tested, gate 5).
 - **Hold-outs**: 6 partial and 6 blocked or dropped (above). Only JTAG and SD were replayed on
   the RTL.
-- `sigrok-cli` was absent on the machine that produced the evidence index, so those cross-checks
-  were skipped there.
 
 ## Credits and AI use
 
