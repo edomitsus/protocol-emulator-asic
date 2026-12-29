@@ -47,8 +47,8 @@
 .class DSMP smp lane=1          ; data bit sample on DAT0
 .class DDONE note lane=1        ; data block done: lane 0 stops clocking
 
-.row NCR:  WSMP  band ref=CEND hi=64*T+HALF            ; SD PLS 4.12 NCR <= 64 clocks: response start bit
-.row NAC:  DWSMP band ref=DARM hi=$NACMS*1ms            ; SD PLS 4.12 NAC: read data within the access time (<= 100 ms SDSC)
+.row NCR:  WSMP  band ref=CEND hi=65*T+HALF            ; SD 4.12 NCR <= 64 clocks between end bit and response start bit (start bit at the 65th rise)
+.row NAC:  DWSMP band ref=DARM lo=-100ns hi=$NACMS*1ms  ; SD 4.12 NAC: read data within the access time (<= 100 ms SDSC); lo -100 ns = the sample's pad offset, so the slow unit adds no delay
 .row TWL:  CLKR  band ref=CLKF lo=HALF                  ; SD PLS 6.7 fOD <= 400 kHz / tWL: clock low half period
 .row TWH:  CLKF  band ref=CLKR lo=HALF                  ; SD PLS 6.7 tWH: clock high half period
 .row TISU: CLKR  band ref=CMDO lo=5ns                   ; SD PLS 6.7 tISU >= 5 ns: CMD setup before the card's CLK rise

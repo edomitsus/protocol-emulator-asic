@@ -75,3 +75,9 @@ decoder, as for `verif/checkers/`.
 | SD Group (MEI, SanDisk, Toshiba), "SD Memory Card Specifications Part 1 Physical Layer Specification" Version 1.0 (March 2000), §4.12, Table 26, Table 53 | `sdcard_sd` timing values (absent from the Simplified Spec) |
 | IEEE Std 1149.1-2001 (paywalled), rules as stated in TI SSYA002 "IEEE Std 1149.1 (JTAG) Testability Primer" and vendor TAP notes | `jtag` |
 | Siemens "Nonvolatile Memory 1-Kbit E2PROM SDA 2506-5", Preliminary Data 06.94 (scanned copy) | `sda2506` |
+
+## Hold-out firmware (`programs/holdouts/`, `tests/holdouts/`), HOLDOUT-PROG-A
+
+Written for this project by Claude Code (Claude Opus 5.5, HOLDOUT-PROG-A role) from the protocol
+documents named in each `programs/holdouts/<id>/README.md`; no third-party firmware, driver or
+decoder source was read or copied. Peers and checkers come from `verif/holdouts/` (above).
