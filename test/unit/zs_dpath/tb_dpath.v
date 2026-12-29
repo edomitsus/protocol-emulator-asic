@@ -51,7 +51,14 @@ module tb_dpath #(
       .wr_req(wr_req), .wr_addr(wr_addr), .wr_data(wr_data), .wr_gnt(wr_gnt),
       .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata), .rb_rdata(rb_rdata), .host_wpend());
 
-  zs_dpath #(.LANE(0), .NL(NL)) u_dp0 (
+  // ALT_LOCAL=1 (make ALT_LOCAL=1): each lane keeps its own copy of the partner's CRC profile,
+  // as in the chip top; crc_cfg_alt is then unused.
+`ifdef ALT_LOCAL_ON
+  localparam ALT_LOCAL = 1;
+`else
+  localparam ALT_LOCAL = 0;
+`endif
+  zs_dpath #(.LANE(0), .NL(NL), .ALT_LOCAL(ALT_LOCAL)) u_dp0 (
       .clk(clk), .rst_n(rst_n), .run_l(run_l[0]), .lane_run(lane_run[0]), .run_nx(run_nx[0]),
       .fire(fire[0]), .ev_act(ev_act[0 +: 3]), .ev_x(ev_x[0]), .ev_sym(ev_sym[0]), .smp_bit(smp_bit[0]),
       .age_prev(age_prev[0 +: 16]), .cand_word(cand_word[0 +: 16]), .iss(iss[0]),
@@ -64,7 +71,7 @@ module tb_dpath #(
       .dm_wr_req(wr_req[0]), .dm_wr_addr(wr_addr[0 +: 7]), .dm_wr_data(wr_data[0 +: 8]),
       .dm_wr_gnt(wr_gnt[0]), .err_spill(err_spill[0]));
 
-  zs_dpath #(.LANE(1), .NL(NL)) u_dp1 (
+  zs_dpath #(.LANE(1), .NL(NL), .ALT_LOCAL(ALT_LOCAL)) u_dp1 (
       .clk(clk), .rst_n(rst_n), .run_l(run_l[1]), .lane_run(lane_run[1]), .run_nx(run_nx[1]),
       .fire(fire[1]), .ev_act(ev_act[3 +: 3]), .ev_x(ev_x[1]), .ev_sym(ev_sym[1]), .smp_bit(smp_bit[1]),
       .age_prev(age_prev[16 +: 16]), .cand_word(cand_word[16 +: 16]), .iss(iss[1]),
@@ -77,7 +84,7 @@ module tb_dpath #(
       .dm_wr_req(wr_req[1]), .dm_wr_addr(wr_addr[7 +: 7]), .dm_wr_data(wr_data[8 +: 8]),
       .dm_wr_gnt(wr_gnt[1]), .err_spill(err_spill[1]));
 
-  zs_dpath #(.LANE(2), .NL(NL)) u_dp2 (
+  zs_dpath #(.LANE(2), .NL(NL), .ALT_LOCAL(ALT_LOCAL)) u_dp2 (
       .clk(clk), .rst_n(rst_n), .run_l(run_l[2]), .lane_run(lane_run[2]), .run_nx(run_nx[2]),
       .fire(fire[2]), .ev_act(ev_act[6 +: 3]), .ev_x(ev_x[2]), .ev_sym(ev_sym[2]), .smp_bit(smp_bit[2]),
       .age_prev(age_prev[32 +: 16]), .cand_word(cand_word[32 +: 16]), .iss(iss[2]),
@@ -90,7 +97,7 @@ module tb_dpath #(
       .dm_wr_req(wr_req[2]), .dm_wr_addr(wr_addr[14 +: 7]), .dm_wr_data(wr_data[16 +: 8]),
       .dm_wr_gnt(wr_gnt[2]), .err_spill(err_spill[2]));
 
-  zs_dpath #(.LANE(3), .NL(NL)) u_dp3 (
+  zs_dpath #(.LANE(3), .NL(NL), .ALT_LOCAL(ALT_LOCAL)) u_dp3 (
       .clk(clk), .rst_n(rst_n), .run_l(run_l[3]), .lane_run(lane_run[3]), .run_nx(run_nx[3]),
       .fire(fire[3]), .ev_act(ev_act[9 +: 3]), .ev_x(ev_x[3]), .ev_sym(ev_sym[3]), .smp_bit(smp_bit[3]),
       .age_prev(age_prev[48 +: 16]), .cand_word(cand_word[48 +: 16]), .iss(iss[3]),

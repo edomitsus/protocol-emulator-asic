@@ -6,6 +6,7 @@ cycle (write strobed in cycle n = model host_write after step n; read in cycle n
 host_read before step n; only the first read of a frame pops). It checks:
   * the bus transactions are exactly the frames the host sent (address, data, order);
   * every bus read returns the model's value, and the host receives those bytes on MISO;
+  * every regional register-bus copy (project.v g_rb) equals the master bus in every cycle;
   * after the SYNC write, every registered tap and strobe matches the model every cycle
     (pad uo0 = MISO is excluded: the model does not model the link).
 Run: make COCOTB_TEST_MODULES=test_link
@@ -83,6 +84,7 @@ async def link_vs_transaction_model(dut):
 
     chip = Chip()
     writes, reads_by_frame, miso = [], {}, {}
+    ncopy = 0
     compare, prev_reg = False, None
     frame_of = lambda c: next((f for f, (a, b) in enumerate(wins) if a <= c < b), None)
     for k, (cs, sck, mosi) in enumerate(pins + [(1, 0, 0)] * 40):
@@ -101,6 +103,9 @@ async def link_vs_transaction_model(dut):
         dut.ui_in.value = cs | sck << 1 | mosi << 2
         await Timer(8, unit='ns')
         we, rd, re = int(up.rb_we.value), int(up.hl_rd.value), int(up.rb_re.value)
+        if int(up.rb_copies_ok.value) != 1:                      # regional register-bus copies (55 option A)
+            raise Mismatch(f'link: a register-bus copy differs from the master in cycle {k}')
+        ncopy += 1
         a, d = int(up.rb_addr.value), int(up.rb_wdata.value)
         if rd:                                                   # read in cycle k = model read before step k
             got = val(up.rb_rdata)[0]
@@ -134,5 +139,6 @@ async def link_vs_transaction_model(dut):
         got = [int(''.join(map(str, bits[8 * i:8 * i + 8])), 2) for i in range(len(bits) // 8)][3:]
         want = reads_by_frame[f][:len(got)]                      # the last look-ahead is never clocked out
         assert got == want, f'frame {f}: host received {got}, bus read {want}'
+    dut._log.info(f'link: register-bus copies equal to the master in all {ncopy} cycles')
     dut._log.info(f'link: {len(writes)} writes and {sum(map(len, reads_by_frame.values()))} reads over SPI, '
                   f'all equal to the transaction model; taps equal every cycle from SYNC on')

@@ -46,9 +46,23 @@ module tt_um_edomitsus_zeroslack (
   wire [7:0] rb_wdata, rb_rdata;
   wire       miso;
 
+  // Regional copies of the register bus (routing, research_notes 55 option A): the write path of
+  // zs_hostlink is replicated once per consumer region. Every copy sees the same synchronised
+  // CS_N/SCK/MOSI and the same reset, so all copies hold identical state and drive identical
+  // rb_we/rb_addr/rb_wdata in every cycle (no timing change). Only those three wires cross the die,
+  // instead of the 20-bit bus. The master copy (u_link) keeps MISO and the read path; the copies
+  // tie rb_rdata to 0, so their MISO/look-ahead logic is optimised away.
+  localparam RB_SYNC = 0, RB_TABLE = 1, RB_PMEM = 2, RB_DMEM = 3, RB_PINS = 4, RB_LANE = 5, NRB = 5 + NL;
+  wire [NRB-1:0]    rx_we;
+  wire [NRB*AW-1:0] rx_addr;
+  wire [NRB*8-1:0]  rx_wdata;
+  wire [NRB-1:0]    cp_we;
+  wire [NRB*AW-1:0] cp_addr;
+  wire [NRB*8-1:0]  cp_wdata;
+
 `ifdef ZS_BACKDOOR
   // Test-only register-bus backdoor (lockstep bench): driven by the testbench through
-  // hierarchical references, never synthesised.
+  // hierarchical references, never synthesised. It overrides the master bus and every copy.
   reg       bd_en = 1'b0, bd_we = 1'b0, bd_re = 1'b0;
   reg [AW-1:0] bd_addr = 11'd0;
   reg [7:0] bd_wdata = 8'd0;
@@ -56,11 +70,19 @@ module tt_um_edomitsus_zeroslack (
   assign rb_re    = bd_en ? bd_re    : hl_re;
   assign rb_addr  = bd_en ? bd_addr  : hl_addr;
   assign rb_wdata = bd_en ? bd_wdata : hl_wdata;
+  assign rx_we    = bd_en ? {NRB{bd_we}}    : cp_we;
+  assign rx_addr  = bd_en ? {NRB{bd_addr}}  : cp_addr;
+  assign rx_wdata = bd_en ? {NRB{bd_wdata}} : cp_wdata;
+  // test-only: every bus copy equals the master in this cycle (checked by test/lockstep/test_link.py)
+  wire rb_copies_ok = (cp_we == {NRB{hl_we}}) && (cp_addr == {NRB{hl_addr}}) && (cp_wdata == {NRB{hl_wdata}});
 `else
   assign rb_we    = hl_we;
   assign rb_re    = hl_re;
   assign rb_addr  = hl_addr;
   assign rb_wdata = hl_wdata;
+  assign rx_we    = cp_we;
+  assign rx_addr  = cp_addr;
+  assign rx_wdata = cp_wdata;
 `endif
 
   // host register outputs (declared before first use)
@@ -80,12 +102,25 @@ module tt_um_edomitsus_zeroslack (
 
   zs_sync_det #(.NDET(NDET), .NC(NC)) u_sync (
       .clk(clk), .rst_n(rst_n), .pad_in(pad_in), .s2(s2), .s3(s3), .s4(s4), .occ_in(occ_in),
-      .sync(sync), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata), .flt_q(det_flt));
+      .sync(sync), .rb_we(rx_we[RB_SYNC]), .rb_addr(rx_addr[AW*RB_SYNC +: AW]), .rb_wdata(rx_wdata[8*RB_SYNC +: 8]),
+      .flt_q(det_flt));
 
   zs_hostlink u_link (
       .clk(clk), .rst_n(rst_n), .cs_n(s2[16]), .sck(s2[17]), .mosi(s2[18]), .miso(miso),
       .rb_we(hl_we), .rb_rd(hl_rd), .rb_re(hl_re), .rb_addr(hl_addr), .rb_wdata(hl_wdata),
       .rb_rdata(rb_rdata), .rb_wait(1'b0));
+
+  genvar k;
+  generate
+    for (k = 0; k < NRB; k = k + 1) begin : g_rb
+      wire cp_miso, cp_rd, cp_re;
+      zs_hostlink u_cp (
+          .clk(clk), .rst_n(rst_n), .cs_n(s2[16]), .sck(s2[17]), .mosi(s2[18]), .miso(cp_miso),
+          .rb_we(cp_we[k]), .rb_rd(cp_rd), .rb_re(cp_re), .rb_addr(cp_addr[AW*k +: AW]),
+          .rb_wdata(cp_wdata[8*k +: 8]), .rb_rdata(8'd0), .rb_wait(1'b0));
+      wire _unused_cp = &{cp_miso, cp_rd, cp_re, 1'b0};
+    end
+  endgenerate
 
   // ------------------------------------------------------------------ host registers
   zs_hostregs #(.NL(NL)) u_regs (
@@ -113,7 +148,8 @@ module tt_um_edomitsus_zeroslack (
   wire [NL-1:0]   rl_lane;
 
   zs_table #(.NL(NL), .NR(NR), .NH(NH), .NC(NC), .AGE_W(AGE_W)) u_table (
-      .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
+      .clk(clk), .rst_n(rst_n), .rb_we(rx_we[RB_TABLE]), .rb_addr(rx_addr[AW*RB_TABLE +: AW]),
+      .rb_wdata(rx_wdata[8*RB_TABLE +: 8]),
       .rw_v(rw_v), .rw_row(rw_row_o), .rw_hi(rw_hi_o), .rw_add(rw_add_o), .rw_val(rw_val),
       .row_dst(row_dst), .row_ref(row_ref), .row_ccls(row_ccls), .row_since(row_since), .row_en(row_en),
       .row_mode(row_mode), .row_kind(row_kind), .row_lo(row_lo), .row_hi(row_hi), .row_frac(row_frac),
@@ -159,8 +195,8 @@ module tt_um_edomitsus_zeroslack (
 `else
   zs_pmem #(.NL(NL), .PMW(PMW), .PAW(PAW), .RRW(2)) u_pmem (
 `endif
-      .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
-      .req(pm_req), .addr(pm_addr), .gnt(pm_gnt), .word(pm_word));
+      .clk(clk), .rst_n(rst_n), .rb_we(rx_we[RB_PMEM]), .rb_addr(rx_addr[AW*RB_PMEM +: AW]),
+      .rb_wdata(rx_wdata[8*RB_PMEM +: 8]), .req(pm_req), .addr(pm_addr), .gnt(pm_gnt), .word(pm_word));
 
   // ------------------------------------------------------------------ lanes
   wire [NL*3-1:0]  ev_act;
@@ -185,7 +221,8 @@ module tt_um_edomitsus_zeroslack (
       wire [7:0]  rxsr;
 
       zs_seq #(.LANE(l), .PAW(PAW)) u_seq (
-          .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
+          .clk(clk), .rst_n(rst_n), .rb_we(rx_we[RB_LANE + l]), .rb_addr(rx_addr[AW*(RB_LANE + l) +: AW]),
+          .rb_wdata(rx_wdata[8*(RB_LANE + l) +: 8]),
           .run(run_l[l]), .stop(stop_l[l]), .clr_irq(clr_irq[l]), .mailbox_bit(mbox[l]),
           .pm_req(pm_req[l]), .pm_addr(pm_addr[PAW*l +: PAW]), .pm_gnt(pm_gnt[l]), .pm_word(pm_word),
           .slot_v(slot_v[l]), .slot_cls(slot_cls[4*l +: 4]), .slot_np(slot_np[l]), .slot_new(slot_new[l]),
@@ -201,16 +238,19 @@ module tt_um_edomitsus_zeroslack (
           .rw_req(rw_req[l]), .rw_row(rw_row[5*l +: 5]), .rw_hi(rw_hi[l]), .rw_add(rw_add[l]), .rw_gnt(rw_gnt[l]),
           .status(status[32*l +: 32]), .irq(irq[8*l +: 8]));
 
-      // crci alt: lane l^1's CRC configuration, or its own when lane l^1 does not exist (NL = 3)
-      zs_dpath #(.LANE(l), .NL(NL)) u_dpath (
+      // crci alt: lane l^1's CRC configuration, or its own when lane l^1 does not exist (NL = 3).
+      // ALT_LOCAL: each lane keeps its own copy of the partner's profile, written by the same host
+      // writes (research_notes 55 option B), so no 71-bit bus crosses between the lanes.
+      zs_dpath #(.LANE(l), .NL(NL), .ALT_LOCAL(1)) u_dpath (
           .clk(clk), .rst_n(rst_n), .run_l(lrun_l), .lane_run(lane_run[l]), .run_nx(run_nx),
           .fire(fire[l]), .ev_act(ev_act[3*l +: 3]), .ev_x(ev_x[l]), .ev_sym(ev_sym[l]), .smp_bit(smp_bit),
           .age_prev(sch_age_prev[AGE_W*l +: AGE_W]),
           .cand_word(cand_word), .iss(iss), .need_byte(need_byte), .txbuf_v(txbuf_v), .tx_sym(tx_sym),
           .tx_xbit(tx_xbit), .op_v(op_v), .op_word(op_word), .op_ack(op_ack), .flags(flags),
           .txdone_nx(txdone_nx), .rxdone_nx(rxdone_nx), .arb_nx(arb_nx), .capr(capr[16*l +: 16]), .rxsr(rxsr),
-          .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
-          .crc_cfg_own(crc_cfg[71*l +: 71]), .crc_cfg_alt(crc_cfg[71*(((l ^ 1) < NL) ? (l ^ 1) : l) +: 71]),
+          .rb_we(rx_we[RB_LANE + l]), .rb_addr(rx_addr[AW*(RB_LANE + l) +: AW]),
+          .rb_wdata(rx_wdata[8*(RB_LANE + l) +: 8]),
+          .crc_cfg_own(crc_cfg[71*l +: 71]), .crc_cfg_alt(71'd0),
           .dm_rd_req(dm_rd_req[l]), .dm_rd_addr(dm_rd_addr[7*l +: 7]), .dm_rd_gnt(dm_rd_gnt[l]),
           .dm_rd_data(dm_rd_data), .dm_wr_req(dm_wr_req[l]), .dm_wr_addr(dm_wr_addr[7*l +: 7]),
           .dm_wr_data(dm_wr_data[8*l +: 8]), .dm_wr_gnt(dm_wr_gnt[l]), .err_spill(err_spill[l]));
@@ -227,14 +267,16 @@ module tt_um_edomitsus_zeroslack (
       .clk(clk), .rst_n(rst_n),
       .rd_req(dm_rd_req), .rd_addr(dm_rd_addr), .rd_gnt(dm_rd_gnt), .rd_data(dm_rd_data),
       .wr_req(dm_wr_req), .wr_addr(dm_wr_addr), .wr_data(dm_wr_data), .wr_gnt(dm_wr_gnt),
-      .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata), .rb_rdata(dm_rb_rdata), .host_wpend(dm_host_wpend));
+      .rb_we(rx_we[RB_DMEM]), .rb_addr(rx_addr[AW*RB_DMEM +: AW]), .rb_wdata(rx_wdata[8*RB_DMEM +: 8]),
+      .rb_rdata(dm_rb_rdata), .host_wpend(dm_host_wpend));
 
   // ------------------------------------------------------------------ pins
   wire [7:2] pin_uo;
   wire [7:0] pin_uio_out, pin_uio_oe, pin_uio_oe_pad;
 
   zs_pins #(.NL(NL)) u_pins (
-      .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
+      .clk(clk), .rst_n(rst_n), .rb_we(rx_we[RB_PINS]), .rb_addr(rx_addr[AW*RB_PINS +: AW]),
+      .rb_wdata(rx_wdata[8*RB_PINS +: 8]),
       .fire(fire), .ev_act(ev_act), .ev_pin(ev_pin), .ev_sym(ev_sym), .pair(pair),
       .s2(s2[7:0]), .guard(guard),
       .uo_out(pin_uo), .uio_out(pin_uio_out), .uio_oe(pin_uio_oe), .uio_oe_pad(pin_uio_oe_pad),
@@ -254,6 +296,6 @@ module tt_um_edomitsus_zeroslack (
 
   // taps read only by the lockstep bench and formal (err, occ, sch_*, why_count, pin_uio_oe)
   wire _unused = &{ena, hl_rd, det_flt, err, occ, sch_age, sch_sub, sch_selfflag, sch_prevcol, sch_phase,
-                   why_count, pin_uio_oe, s2[23:19], s2[15:8], s4, s3[23:19], clr_trip, dm_host_wpend, sch_pblk, sch_occ_prev, 1'b0};
+                   why_count, pin_uio_oe, crc_cfg, s2[23:19], s2[15:8], s4, s3[23:19], clr_trip, dm_host_wpend, sch_pblk, sch_occ_prev, 1'b0};
 
 endmodule

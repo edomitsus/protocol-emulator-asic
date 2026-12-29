@@ -53,7 +53,7 @@ MUTANTS = [
      'receive CRC polynomial not masked'),
     ('zs_dpath.v', "    s_rxdone_nx = (r_rxn == 11'd0);", "    s_rxdone_nx = (rxn == 11'd0);",
      'rxdone_nx from the start-of-cycle count'),
-    ('zs_dpath.v', "wire [70:0] alt_cfg = HAS_ALT ? crc_cfg_alt : crc_cfg_own;", "wire [70:0] alt_cfg = crc_cfg_alt;",
+    ('zs_dpath.v', "wire [70:0] alt_cfg = !HAS_ALT ? crc_cfg_own : ALT_LOCAL ? cf_vec[141:71] : crc_cfg_alt;", "wire [70:0] alt_cfg = ALT_LOCAL ? cf_vec[141:71] : crc_cfg_alt;",
      'crci alt without a partner lane uses the wire anyway'),
     ('zs_dpath.v', "wire       cf_hit  = rb_we && (rb_addr[10:4] == CF_ROW);",
      "wire       cf_hit  = rb_we && (rb_addr[9:4] == CF_ROW[5:0]);", 'config decode ignores address bit 10'),
