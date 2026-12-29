@@ -25,7 +25,7 @@ module zs_sync_det #(
     input  wire            sync,
     // register bus
     input  wire            rb_we,
-    input  wire [9:0]      rb_addr,
+    input  wire [10:0]     rb_addr,     // spec v1.2: 11-bit host address
     input  wire [7:0]      rb_wdata,
     // taps
     output wire [NDET-1:0] flt_q
@@ -61,7 +61,7 @@ module zs_sync_det #(
     generate
         for (gd = 0; gd < NDET; gd = gd + 1) begin : g_det
             reg [7:0] c0, c1, c2;     // config bytes 0..2 (byte 3 ignored)
-            wire hw = rb_we && (rb_addr[9:5] == 5'b01110) && (rb_addr[4:2] == gd);   // 0x1C0 + 4*gd
+            wire hw = rb_we && (rb_addr[10:5] == 6'b001110) && (rb_addr[4:2] == gd);   // 0x1C0 + 4*gd
             always @(posedge clk) begin
                 if (hw && rb_addr[1:0] == 2'd0) c0 <= rb_wdata;
                 if (hw && rb_addr[1:0] == 2'd1) c1 <= rb_wdata;

@@ -22,7 +22,14 @@ module tt_um_edomitsus_zeroslack (
     input  wire       rst_n     // reset_n - low to reset
 );
 
-  localparam NL = 4, NR = 20, NH = 8, NC = 15, AGE_W = 16, NDET = 8, PMW = 128, PAW = 7, DMB = 96, SLOW0 = 12;
+  // Spec v1.2 (ISA v1): 3 lanes, 11-bit host address; 128 program words in flops, 256 with the
+  // SRAM macro (ZS_PMEM_SRAM).
+  localparam NL = 3, NR = 20, NH = 8, NC = 15, AGE_W = 16, NDET = 8, DMB = 96, SLOW0 = 12, AW = 11;
+`ifdef ZS_PMEM_SRAM
+  localparam PMW = 256, PAW = 8;
+`else
+  localparam PMW = 128, PAW = 7;
+`endif
 
   // ------------------------------------------------------------------ pads and synchronisers
   wire [23:0] pad_in = {ui_in, 8'd0, uio_in};
@@ -32,10 +39,10 @@ module tt_um_edomitsus_zeroslack (
 
   // ------------------------------------------------------------------ register bus
   wire       hl_we, hl_rd, hl_re;
-  wire [9:0] hl_addr;
+  wire [AW-1:0] hl_addr;
   wire [7:0] hl_wdata;
   wire       rb_we, rb_re;
-  wire [9:0] rb_addr;
+  wire [AW-1:0] rb_addr;
   wire [7:0] rb_wdata, rb_rdata;
   wire       miso;
 
@@ -43,7 +50,7 @@ module tt_um_edomitsus_zeroslack (
   // Test-only register-bus backdoor (lockstep bench): driven by the testbench through
   // hierarchical references, never synthesised.
   reg       bd_en = 1'b0, bd_we = 1'b0, bd_re = 1'b0;
-  reg [9:0] bd_addr = 10'd0;
+  reg [AW-1:0] bd_addr = 11'd0;
   reg [7:0] bd_wdata = 8'd0;
   assign rb_we    = bd_en ? bd_we    : hl_we;
   assign rb_re    = bd_en ? bd_re    : hl_re;
@@ -55,6 +62,11 @@ module tt_um_edomitsus_zeroslack (
   assign rb_addr  = hl_addr;
   assign rb_wdata = hl_wdata;
 `endif
+
+  // Interim (spec v1.2): blocks whose rb_addr port is still 10 bits see only 0x000-0x3FF
+  // (51_interface_requests.md R8); exact for all of them except a 256-word program memory.
+  wire       rb_we_lo   = rb_we & ~rb_addr[10];
+  wire [9:0] rb_addr_lo = rb_addr[9:0];
 
   // host register outputs (declared before first use)
   wire [NL-1:0] run_l, stop_l, clr_irq;
@@ -142,7 +154,7 @@ module tt_um_edomitsus_zeroslack (
   wire [15:0]       pm_word;
 
   zs_pmem #(.NL(NL), .PMW(PMW), .PAW(PAW), .RRW(2)) u_pmem (
-      .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
+      .clk(clk), .rst_n(rst_n), .rb_we(rb_we_lo), .rb_addr(rb_addr_lo), .rb_wdata(rb_wdata),
       .req(pm_req), .addr(pm_addr), .gnt(pm_gnt), .word(pm_word));
 
   // ------------------------------------------------------------------ lanes
@@ -168,7 +180,7 @@ module tt_um_edomitsus_zeroslack (
       wire [7:0]  rxsr;
 
       zs_seq #(.LANE(l), .PAW(PAW)) u_seq (
-          .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
+          .clk(clk), .rst_n(rst_n), .rb_we(rb_we_lo), .rb_addr(rb_addr_lo), .rb_wdata(rb_wdata),
           .run(run_l[l]), .stop(stop_l[l]), .clr_irq(clr_irq[l]), .mailbox_bit(mbox[l]),
           .pm_req(pm_req[l]), .pm_addr(pm_addr[PAW*l +: PAW]), .pm_gnt(pm_gnt[l]), .pm_word(pm_word),
           .slot_v(slot_v[l]), .slot_cls(slot_cls[4*l +: 4]), .slot_np(slot_np[l]), .slot_new(slot_new[l]),
@@ -184,6 +196,7 @@ module tt_um_edomitsus_zeroslack (
           .rw_req(rw_req[l]), .rw_row(rw_row[5*l +: 5]), .rw_hi(rw_hi[l]), .rw_add(rw_add[l]), .rw_gnt(rw_gnt[l]),
           .status(status[32*l +: 32]), .irq(irq[8*l +: 8]));
 
+      // crci alt: lane l^1's CRC configuration, or its own when lane l^1 does not exist (NL = 3)
       zs_dpath #(.LANE(l)) u_dpath (
           .clk(clk), .rst_n(rst_n), .run_l(lrun_l), .lane_run(lane_run[l]), .run_nx(run_nx),
           .fire(fire[l]), .ev_act(ev_act[3*l +: 3]), .ev_x(ev_x[l]), .ev_sym(ev_sym[l]), .smp_bit(smp_bit),
@@ -191,8 +204,8 @@ module tt_um_edomitsus_zeroslack (
           .cand_word(cand_word), .iss(iss), .need_byte(need_byte), .txbuf_v(txbuf_v), .tx_sym(tx_sym),
           .tx_xbit(tx_xbit), .op_v(op_v), .op_word(op_word), .op_ack(op_ack), .flags(flags),
           .txdone_nx(txdone_nx), .rxdone_nx(rxdone_nx), .arb_nx(arb_nx), .capr(capr[16*l +: 16]), .rxsr(rxsr),
-          .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
-          .crc_cfg_own(crc_cfg[71*l +: 71]), .crc_cfg_alt(crc_cfg[71*(l ^ 1) +: 71]),
+          .rb_we(rb_we_lo), .rb_addr(rb_addr_lo), .rb_wdata(rb_wdata),
+          .crc_cfg_own(crc_cfg[71*l +: 71]), .crc_cfg_alt(crc_cfg[71*(((l ^ 1) < NL) ? (l ^ 1) : l) +: 71]),
           .dm_rd_req(dm_rd_req[l]), .dm_rd_addr(dm_rd_addr[7*l +: 7]), .dm_rd_gnt(dm_rd_gnt[l]),
           .dm_rd_data(dm_rd_data), .dm_wr_req(dm_wr_req[l]), .dm_wr_addr(dm_wr_addr[7*l +: 7]),
           .dm_wr_data(dm_wr_data[8*l +: 8]), .dm_wr_gnt(dm_wr_gnt[l]), .err_spill(err_spill[l]));
@@ -209,14 +222,14 @@ module tt_um_edomitsus_zeroslack (
       .clk(clk), .rst_n(rst_n),
       .rd_req(dm_rd_req), .rd_addr(dm_rd_addr), .rd_gnt(dm_rd_gnt), .rd_data(dm_rd_data),
       .wr_req(dm_wr_req), .wr_addr(dm_wr_addr), .wr_data(dm_wr_data), .wr_gnt(dm_wr_gnt),
-      .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata), .rb_rdata(dm_rb_rdata), .host_wpend(dm_host_wpend));
+      .rb_we(rb_we_lo), .rb_addr(rb_addr_lo), .rb_wdata(rb_wdata), .rb_rdata(dm_rb_rdata), .host_wpend(dm_host_wpend));
 
   // ------------------------------------------------------------------ pins
   wire [7:2] pin_uo;
   wire [7:0] pin_uio_out, pin_uio_oe, pin_uio_oe_pad;
 
   zs_pins #(.NL(NL)) u_pins (
-      .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
+      .clk(clk), .rst_n(rst_n), .rb_we(rb_we_lo), .rb_addr(rb_addr_lo), .rb_wdata(rb_wdata),
       .fire(fire), .ev_act(ev_act), .ev_pin(ev_pin), .ev_sym(ev_sym), .pair(pair),
       .s2(s2[7:0]), .guard(guard),
       .uo_out(pin_uo), .uio_out(pin_uio_out), .uio_oe(pin_uio_oe), .uio_oe_pad(pin_uio_oe_pad),
@@ -226,7 +239,7 @@ module tt_um_edomitsus_zeroslack (
   wire [2:0] why_count;
   zs_trace #(.NL(NL)) u_trace (
       .clk(clk), .rst_n(rst_n), .fire(fire), .ev_w(ev_w), .bindrow(bindrow), .ev_cls(slot_cls),
-      .pop(rb_re && rb_addr == 10'h3F0), .raddr(rb_addr[1:0]), .clr(clr_err),
+      .pop(rb_re && rb_addr == 11'h3F0), .raddr(rb_addr[1:0]), .clr(clr_err),
       .rdata(why_rdata), .err_why(why_err), .dropped(why_dropped), .count(why_count));
 
   // ------------------------------------------------------------------ outputs

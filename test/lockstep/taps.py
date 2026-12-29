@@ -9,7 +9,12 @@ Entry: (name, width, rtl_expr, model_value(taps) -> int, valid_name or None).
 A tap with a valid_name is compared only when that tap is 1 (the model reports 0 for an empty
 buffer, the RTL keeps the stale value).
 """
-NL, NR, NC = 4, 20, 15
+import os
+import zsio.isa as I
+if os.environ.get('PMW'):                      # PMW=256 for the SRAM build: set before anything assembles
+    I.PMEM_WORDS = int(os.environ['PMW'])
+NL, NR, NC = I.N_LANES, 20, 15
+PAW = 8 if I.PMEM_WORDS > 128 else 7
 TOP = 'tb.user_project'
 
 
@@ -44,7 +49,7 @@ DP = '{top}.g_lane[{l}].u_dpath.{f}'
 LANE_FIELDS = [
     # name, width, where, rtl field, valid
     ('running', 1, SEQ, 'running', None), ('parked', 1, SEQ, 'parked', None), ('halted', 1, SEQ, 'halted', None),
-    ('pc', 7, SEQ, 'pc', None), ('buf_v', 1, SEQ, 'buf_v', None), ('buf', 16, SEQ, 'buf_w', 'buf_v'),
+    ('pc', PAW, SEQ, 'pc', None), ('buf_v', 1, SEQ, 'buf_v', None), ('buf', 16, SEQ, 'buf_w', 'buf_v'),
     ('slot_v', 1, SEQ, 'slot_v', None), ('slot_cls', 4, SEQ, 'slot_cls', 'slot_v'),
     ('rep_active', 1, SEQ, 'rep_active', None), ('x', 8, SEQ, 'x', None),
     ('cause', 2, SEQ, 'cause', None), ('last_bind', 5, SEQ, 'last_bind', None), ('irq', 8, SEQ, 'irq', None),

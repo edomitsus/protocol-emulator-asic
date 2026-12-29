@@ -8,7 +8,7 @@
 // falling-SCK-to-MISO delay is about 3 clocks, so SCK must stay at or below 40 MHz / 8 = 5 MHz.
 //
 // Frame (CS_N low throughout, MSB first, sample on SCK rise, shift on SCK fall):
-//   byte 0: bit 7 = 1 read / 0 write, bits 1:0 = address[9:8]
+//   byte 0: bit 7 = 1 read / 0 write, bits 2:0 = address[10:8] (spec v1.2)
 //   byte 1: address[7:0]
 //   write: byte 2.. = data, address auto-increments (one rb_we per byte)
 //   read:  byte 2 = turnaround, byte 3.. = data from address, address+1, ...
@@ -31,7 +31,7 @@ module zs_hostlink (
     output wire       rb_we,
     output wire       rb_rd,     // a read access is on the bus this cycle (side-effect free)
     output wire       rb_re,     // read with side effect (first read of a frame)
-    output wire [9:0] rb_addr,
+    output wire [10:0] rb_addr,
     output wire [7:0] rb_wdata,
     input  wire [7:0] rb_rdata,
     input  wire       rb_wait
@@ -42,7 +42,7 @@ module zs_hostlink (
   reg [1:0] nbytes;              // completed bytes in this frame, saturating at 3
   reg [6:0] sr;
   reg       rw;
-  reg [9:0] addr;
+  reg [10:0] addr;
   reg       pend, pend_wr, pend_pop;
   reg [7:0] wdata;
   reg [7:0] txn;                 // next MISO byte (look-ahead read result)
@@ -67,7 +67,7 @@ module zs_hostlink (
       nbytes   <= 2'd0;
       sr       <= 7'd0;
       rw       <= 1'b0;
-      addr     <= 10'd0;
+      addr     <= 11'd0;
       pend     <= 1'b0;
       pend_wr  <= 1'b0;
       pend_pop <= 1'b0;
@@ -79,7 +79,7 @@ module zs_hostlink (
       // a pending access completes in the first cycle without rb_wait
       if (pend && !rb_wait) begin
         pend <= 1'b0;
-        addr <= addr + 10'd1;
+        addr <= addr + 11'd1;
         if (!pend_wr) txn <= rb_rdata;
       end
       if (!active) begin
@@ -95,7 +95,7 @@ module zs_hostlink (
             case (nbytes)
               2'd0: begin
                 rw         <= byte_in[7];
-                addr[9:8]  <= byte_in[1:0];
+                addr[10:8] <= byte_in[2:0];
               end
               2'd1: begin
                 addr[7:0] <= byte_in;

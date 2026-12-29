@@ -6,13 +6,13 @@
 module tb_hostlink ();
   reg clk = 0, rst_n = 0, cs_n = 1, sck = 0, mosi = 0, rb_wait = 0;
   wire miso, rb_we, rb_rd, rb_re;
-  wire [9:0] rb_addr;
+  wire [10:0] rb_addr;
   wire [7:0] rb_wdata;
-  reg  [7:0] mem [0:1023];
+  reg  [7:0] mem [0:2047];
   wire [7:0] rb_rdata = mem[rb_addr];
   reg  [15:0] n_we = 0, n_re = 0, n_rd = 0;
-  reg  [9:0]  last_re_addr = 0;
-  integer i; initial for (i = 0; i < 1024; i = i + 1) mem[i] = i * 37;
+  reg  [10:0] last_re_addr = 0;
+  integer i; initial for (i = 0; i < 2048; i = i + 1) mem[i] = i * 37;
   // synchroniser in front of the link, as in the top (s2 = pad(n-2))
   reg [2:0] s1 = 3'b001, s2 = 3'b001;
   always @(posedge clk) begin

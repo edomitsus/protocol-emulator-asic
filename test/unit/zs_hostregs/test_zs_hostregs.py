@@ -37,13 +37,13 @@ async def test_random(dut):
     mailbox, guard, slow, spill = 0, 0, 0, 0
     widths = dict(dm_rdata=8, status=128, irq=32, tripped=8, err_pin=1, conflict_pin=8, err_why=1,
                   why_dropped=8, trace_rdata=8, err_spill=4)
-    hot = [0x200, 0x25F, 0x260, 0x350, 0x35B] + list(range(0x3C0, 0x3C5)) + list(range(0x3D0, 0x3F4))
+    hot = [0x600, 0x7C0, 0x7C2, 0x7E5, 0x7F0, 0x750, 0x200, 0x25F, 0x260, 0x350, 0x35B] + list(range(0x3C0, 0x3C5)) + list(range(0x3D0, 0x3F4))
     for n in range(4000):
         v = {s: (rng.getrandbits(widths[s]) if rng.random() < 0.5 else 0) for s in SRC}
         v['err_spill'] = v['err_spill'] if rng.random() < 0.05 else 0
         for s in SRC:
             getattr(dut, s).value = v[s]
-        a = rng.choice(hot) if rng.random() < 0.8 else rng.randrange(1024)
+        a = rng.choice(hot) if rng.random() < 0.8 else rng.randrange(2048)
         we = int(rng.random() < 0.3)
         d = rng.randrange(256)
         dut.rb_addr.value, dut.rb_we.value, dut.rb_wdata.value = a, we, d

@@ -67,10 +67,10 @@ class Link:
         return got
 
     async def write(self, addr, data):
-        await self.frame([(addr >> 8) & 3, addr & 0xFF] + list(data))
+        await self.frame([(addr >> 8) & 7, addr & 0xFF] + list(data))
 
     async def read(self, addr, n):
-        return (await self.frame([0x80 | ((addr >> 8) & 3), addr & 0xFF, 0] + [0] * n))[3:]
+        return (await self.frame([0x80 | ((addr >> 8) & 7), addr & 0xFF, 0] + [0] * n))[3:]
 
 
 def model_rise_fall():

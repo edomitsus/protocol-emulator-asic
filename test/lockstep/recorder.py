@@ -162,7 +162,7 @@ class Recorder:
         """Write the model's power-on configuration into the RTL (its configuration memories are
         not reset): program, data memory, lane configuration, CLASSLANE. No-op for the model."""
         img = []
-        img += [(I.A_PMEM + 2 * w + k, (chip.pmem[w] >> (8 * k)) & 0xFF) for w in range(I.PMEM_WORDS) for k in (0, 1)]
+        img += [(I.pmem_byte_addr(w) + k, (chip.pmem[w] >> (8 * k)) & 0xFF) for w in range(I.PMEM_WORDS) for k in (0, 1)]
         img += [(I.A_DMEM + i, chip.dmem[i]) for i in range(I.DMEM_BYTES)]
         for ln in range(I.N_LANES):
             c = chip.lanecfg[ln]

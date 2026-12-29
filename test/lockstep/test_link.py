@@ -54,14 +54,15 @@ async def link_vs_transaction_model(dut):
     frames, expect_w = [], []
     for addr, hx in img['writes']:
         data = bytes.fromhex(hx)
-        frames.append([(addr >> 8) & 3, addr & 0xFF] + list(data))
+        frames.append([(addr >> 8) & 7, addr & 0xFF] + list(data))
         expect_w += [(addr + k, b) for k, b in enumerate(data)]
     frames.append([0x03, 0xC2, 0x01]); expect_w.append((0x3C2, 1))                 # SYNC
     frames.append([0x03, 0xC0, img['run_mask']]); expect_w.append((0x3C0, img['run_mask']))   # RUN
     run_frame = len(frames) - 1
     frames.append([0x00, 0x10])                                  # address only: no transaction
+    frames.append([0x07, 0xC2, 0x01]); expect_w.append((0x7C2, 1))  # 11-bit address: must not alias SYNC
     reads = [(I.A_WHY, 4), (I.A_WHY, 4), (I.A_STATUS, 8), (I.A_IRQ + 4, 4), (I.A_WHY - 2, 3),
-             (I.A_DMEM, 3), (I.A_WHY, 1)]
+             (I.A_DMEM, 3), (I.A_WHY, 1), (0x7E4, 4)]
     read_frames = []
     for a, n in reads:
         read_frames.append(len(frames))

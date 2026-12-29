@@ -41,14 +41,14 @@ def why_pops_while_running():
             got.append(chip.host_read(I.A_WHY, 4))
         if n == 60:
             chip.host_read(I.A_IRQ + 5, 3)            # ERR, why_dropped, conflict_pin while running
-    chip.host_read(I.A_STATUS, 16)
-    chip.host_read(I.A_IRQ, 8)
+    chip.host_read(I.A_STATUS, 4 * I.N_LANES)
+    chip.host_read(I.A_IRQ, I.N_LANES); chip.host_read(I.A_IRQ + 4, 4)
     chip.host_read(I.A_IRQ + 4, 13)                   # runs into 0x3F0 by auto-increment: no pop
     for _ in range(6):                                # drain, then empty pops
         got.append(chip.host_read(I.A_WHY, 4))
     chip.host_write(I.A_CTRL + 3, bytes([0x40 | 0x01]))   # CLEAR ERR + lane 0 irq
     sim.step()
-    chip.host_read(I.A_IRQ, 8)
+    chip.host_read(I.A_IRQ, I.N_LANES); chip.host_read(I.A_IRQ + 4, 4)
     assert chip.why_dropped == 0
     return got
 
@@ -148,9 +148,9 @@ def random_image_run(seed, cycles=4000):
         elif k < 0.016:
             chip.host_read(I.A_WHY, 4)
         elif k < 0.018:
-            chip.host_read(I.A_STATUS + 4 * rng.randrange(4), 4)
+            chip.host_read(I.A_STATUS + 4 * rng.randrange(I.N_LANES), 4)
         elif k < 0.020:
-            chip.host_read(I.A_IRQ, 8)
+            chip.host_read(I.A_IRQ, I.N_LANES); chip.host_read(I.A_IRQ + 4, 4)
         elif k < 0.021:
             chip.host_read(I.A_DMEM + rng.randrange(96), 2)
         elif k < 0.022:

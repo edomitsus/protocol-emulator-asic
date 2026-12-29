@@ -27,7 +27,7 @@ module zs_table #(
     input  wire                 rst_n,          // unused: configuration is not reset
     // register bus
     input  wire                 rb_we,
-    input  wire [9:0]           rb_addr,
+    input  wire [10:0]          rb_addr,        // spec v1.2: 11-bit host address
     input  wire [7:0]           rb_wdata,
     // roww (one per cycle)
     input  wire                 rw_v,
@@ -52,10 +52,10 @@ module zs_table #(
     localparam [AGE_W-1:0] AMAX = {AGE_W{1'b1}};
 
     // host write decode
-    wire       hw_row = rb_we && (rb_addr[9:8] == 2'b01) && (rb_addr[7:3] < NR);
+    wire       hw_row = rb_we && (rb_addr[10:8] == 3'b001) && (rb_addr[7:3] < NR);
     wire [4:0] hw_r   = rb_addr[7:3];
     wire [2:0] hw_o   = rb_addr[2:0];
-    wire       hw_cl  = rb_we && (rb_addr[9:4] == 6'h34) && (rb_addr[3:0] < NC);
+    wire       hw_cl  = rb_we && (rb_addr[10:4] == 7'h34) && (rb_addr[3:0] < NC);
 
     // CLASSLANE: next state and storage
     reg  [7:0] cl     [0:NC-1];

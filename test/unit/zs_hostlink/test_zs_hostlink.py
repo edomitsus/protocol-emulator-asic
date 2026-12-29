@@ -36,10 +36,10 @@ class Host:
         return got
 
     async def write(self, addr, data):
-        await self.frame([(addr >> 8) & 3, addr & 0xFF] + list(data))
+        await self.frame([(addr >> 8) & 7, addr & 0xFF] + list(data))
 
     async def read(self, addr, n):
-        got = await self.frame([0x80 | ((addr >> 8) & 3), addr & 0xFF, 0] + [0] * n)
+        got = await self.frame([0x80 | ((addr >> 8) & 7), addr & 0xFF, 0] + [0] * n)
         return got[3:]
 
 
@@ -70,11 +70,11 @@ async def test_write_read_frames(dut):
     ref = {}
     h = Host(dut, half=4)
     for _ in range(25):
-        a = rng.randrange(1024)
+        a = rng.randrange(2048)
         data = [rng.randrange(256) for _ in range(rng.randrange(1, 6))]
         await h.write(a, data)
         for k, b in enumerate(data):
-            ref[(a + k) & 1023] = b
+            ref[(a + k) & 2047] = b
     for a, b in ref.items():
         assert int(dut.mem[a].value) == b, f'write: mem[{a:#x}]={int(dut.mem[a].value):#x}, want {b:#x}'
     keys = sorted(ref)
@@ -83,7 +83,7 @@ async def test_write_read_frames(dut):
         n = rng.randrange(1, 5)
         re_before = int(dut.n_re.value)
         got = await h.read(a, n)
-        want = [int(dut.mem[(a + k) & 1023].value) for k in range(n)]
+        want = [int(dut.mem[(a + k) & 2047].value) for k in range(n)]
         assert got == want, f'read {a:#x}+{n}: got {got}, want {want}'
         assert int(dut.n_re.value) == re_before + 1, 'exactly one side-effect read per read frame'
         assert int(dut.last_re_addr.value) == a, 'the side-effect read is the frame start address'

@@ -23,7 +23,7 @@ module zs_hostregs #(
     input  wire          rst_n,
     // register bus
     input  wire          rb_we,
-    input  wire [9:0]    rb_addr,
+    input  wire [10:0]   rb_addr,      // spec v1.2: 11-bit host address
     input  wire [7:0]    rb_wdata,
     output reg  [7:0]    rb_rdata,
     // strobes and configuration out
@@ -54,7 +54,7 @@ module zs_hostregs #(
 
   reg err_spill_q;
 
-  wire wr_ctrl = rb_we && (rb_addr[9:3] == 7'b1111000);     // 0x3C0-0x3C7
+  wire wr_ctrl = rb_we && (rb_addr[10:3] == 8'b01111000);     // 0x3C0-0x3C7
   assign run_l    = (wr_ctrl && rb_addr[2:0] == 3'd0) ? rb_wdata[NL-1:0] : {NL{1'b0}};
   assign stop_l   = (wr_ctrl && rb_addr[2:0] == 3'd1) ? rb_wdata[NL-1:0] : {NL{1'b0}};
   assign sync     =  wr_ctrl && rb_addr[2:0] == 3'd2;
@@ -71,8 +71,8 @@ module zs_hostregs #(
       err_spill_q <= 1'b0;
     end else begin
       if (wr_ctrl && rb_addr[2:0] == 3'd4) mbox <= rb_wdata[NL-1:0];
-      if (rb_we && rb_addr == 10'h350) guard <= rb_wdata;
-      if (rb_we && rb_addr == 10'h35B) slow <= rb_wdata[2:0];
+      if (rb_we && rb_addr == 11'h350) guard <= rb_wdata;
+      if (rb_we && rb_addr == 11'h35B) slow <= rb_wdata[2:0];
       if (clr_err) err_spill_q <= 1'b0;
       else if (|err_spill) err_spill_q <= 1'b1;
     end
@@ -85,20 +85,20 @@ module zs_hostregs #(
   integer l;
   always @(*) begin
     rb_rdata = 8'd0;
-    if (rb_addr[9:7] == 3'b100 && rb_addr[6:0] < 7'd96)                 // 0x200-0x25F
+    if (rb_addr[10:7] == 4'b0100 && rb_addr[6:0] < 7'd96)                 // 0x200-0x25F
       rb_rdata = dm_rdata;
     for (l = 0; l < NL; l = l + 1) begin
-      if (rb_addr[9:4] == 6'h3D && {30'd0, rb_addr[3:2]} == l)                   // 0x3D0-0x3DF STATUS
+      if (rb_addr[10:4] == 7'h3D && {30'd0, rb_addr[3:2]} == l)                   // 0x3D0-0x3DF STATUS
         rb_rdata = status[32 * l + 8 * rb_addr[1:0] +: 8];
-      if (rb_addr[9:2] == 8'hF8 && {30'd0, rb_addr[1:0]} == l)                   // 0x3E0-0x3E3 irq
+      if (rb_addr[10:2] == 9'h0F8 && {30'd0, rb_addr[1:0]} == l)                   // 0x3E0-0x3E3 irq
         rb_rdata = irq[8 * l +: 8];
     end
     case (rb_addr)
-      10'h3E4: rb_rdata = tripped;
-      10'h3E5: rb_rdata = {5'd0, err};
-      10'h3E6: rb_rdata = why_dropped;
-      10'h3E7: rb_rdata = conflict_pin;
-      10'h3F0, 10'h3F1, 10'h3F2, 10'h3F3: rb_rdata = trace_rdata;
+      11'h3E4: rb_rdata = tripped;
+      11'h3E5: rb_rdata = {5'd0, err};
+      11'h3E6: rb_rdata = why_dropped;
+      11'h3E7: rb_rdata = conflict_pin;
+      11'h3F0, 11'h3F1, 11'h3F2, 11'h3F3: rb_rdata = trace_rdata;
       default: ;
     endcase
   end
