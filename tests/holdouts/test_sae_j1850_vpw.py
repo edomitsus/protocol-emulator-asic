@@ -80,22 +80,12 @@ def test_why_golden():
     assert golden('sae_j1850_vpw', why_text(chip, img))
 
 
-def wire_ok(r):
-    """Every check except the received-frame list. Simultaneous SOFs: the peer starts only on an idle
-    bus, so it always starts first (one cycle before us, its decision cannot see our edge); the checker
-    credits a frame to the side(s) active in the SOF edge cycle only, so it calls the shared SOF the
-    peer's and expects our own frame in the received list. Here the received frames are checked
-    against the bus directly (`frames` holds both frames with their CRC verdict, in wire order) and
-    the arbitration outcome against the peer's attempt count. Reported to the checker writer."""
-    return all(v.check in ("rx-frame", "rx-count") for v in r.violations)
-
-
 def test_arbitration_lost_and_retry():
     """Both start the SOF together; the peer's 0x48 beats our 0x68 at bit 2 (0 = active long
     dominates). Lane 1 parks (LOST row); the host runs it again and the frame goes after the IFS."""
     win = [0x48, 0x6B, 0x10, 0x41, 0x0C]
     sim, chip, img, peer, frames, r = node([("send", win)], lanes_restart=1, start_us=0)
-    assert wire_ok(r), r.summary()
+    assert r.ok, r.summary()
     stays_off_after_losing(r.tr)
     assert peer.sent and peer.sent[0][1] == 1                      # the peer won at the first attempt
     assert peer.received == [TX]
@@ -107,7 +97,7 @@ def test_arbitration_lost_in_active_symbol():
     active (the peer's long active 0), so row RH (bus passive within 5 us of our release) parks lane 1."""
     win = [0x28, 0x11]
     sim, chip, img, peer, frames, r = node([("send", win)], lanes_restart=1, start_us=0)
-    assert wire_ok(r), r.summary()
+    assert r.ok, r.summary()
     stays_off_after_losing(r.tr)
     assert peer.sent and peer.sent[0][1] == 1
     assert peer.received == [TX]
@@ -118,6 +108,6 @@ def test_arbitration_won():
     """The peer's 0x6A loses to our 0x68 at bit 6; it stops, receives us and retries."""
     lose = [0x6A, 0x6B, 0x10]
     sim, chip, img, peer, frames, r = node([("send", lose)], start_us=0)
-    assert wire_ok(r), r.summary()
+    assert r.ok, r.summary()
     assert peer.received == [TX] and peer.sent and peer.sent[0][1] == 2
     assert frames == [(TX, True), (lose, True)]
