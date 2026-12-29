@@ -453,6 +453,15 @@ class Assembler:
             raise AsmError(f'{where}: unknown label {s}')
         return self.labels[s]
 
+    def _near(self, pc, s, where):
+        """7-bit target of br/watch: must be in the same 128-word half as the next word."""
+        t = self._addr(s, where)
+        nxt = (pc + 1) % I.PMEM_WORDS
+        if t >> 7 != nxt >> 7:
+            raise AsmError(f'{where}: br/watch target {s} (word {t}) is not in the same 128-word half '
+                           f'as word {nxt}; use jmp, or move code')
+        return t & 0x7F
+
     def gen(self):
         words = []
         for pc, (where, m, a) in enumerate(self.code):
@@ -476,10 +485,11 @@ class Assembler:
             seen.add(pc)
             d = I.decode(words[pc])
             o = d['op']
+            t = I.target(d, (pc + 1) % I.PMEM_WORDS, I.PMEM_WORDS) if o in ('jmp', 'br', 'djnz', 'watch') else None
             if o == 'jmp':
-                todo.append(d['addr'])
+                todo.append(t)
             elif o in ('br', 'djnz', 'watch'):
-                todo += [pc + 1, d['addr']]
+                todo += [pc + 1, t]
             elif o == 'sys' and d['sub'] == I.SYS['halt']:
                 pass
             else:
@@ -560,7 +570,7 @@ class Assembler:
             c = a[0].lower()
             neg = c.startswith('!')
             c = c.lstrip('!')
-            return I.enc_op(I.OP_BR, (int(neg) << 11) | (I.COND[c] << 7) | self._addr(a[1], where))
+            return I.enc_op(I.OP_BR, (int(neg) << 11) | (I.COND[c] << 7) | self._near(pc, a[1], where))
         if m == 'djnz':
             return I.enc_op(I.OP_DJNZ, self._addr(a[0], where))
         if m == 'rep':
@@ -622,7 +632,7 @@ class Assembler:
                 raise AsmError('data immediate is 8 bits')
             return I.enc_op(I.OP_DATA, (I.DATA[m] << 8) | v)
         if m == 'watch':
-            return I.enc_op(I.OP_SYS, 0x800 | (self._cls(a[0]) << 7) | self._addr(a[1], where))
+            return I.enc_op(I.OP_SYS, 0x800 | (self._cls(a[0]) << 7) | self._near(pc, a[1], where))
         if m in I.SYS:
             return I.enc_op(I.OP_SYS, I.SYS[m] << 8)
         raise AsmError(f'unknown mnemonic {m}')
@@ -635,7 +645,9 @@ class Assembler:
         writes.append([I.A_PINSET, bytes(self.idle).hex()])
         pm = b''.join(w.to_bytes(2, 'little') for w in words)
         if pm:
-            writes.append([I.A_PMEM, pm.hex()])
+            writes.append([I.A_PMEM, pm[:256].hex()])
+        if len(pm) > 256:
+            writes.append([I.A_PMEM_HI, pm[256:].hex()])
         rb = bytearray(8 * I.N_ROWS)
         for i, r in enumerate(rows):
             rb[8 * i:8 * i + 8] = r
@@ -658,11 +670,15 @@ class Assembler:
             if c['lane'] is not None:
                 if c['num'] == I.PREV:
                     raise AsmError(f'class {name}: class 15 is reserved (PREV)')
+                if not 0 <= c['lane'] < I.N_LANES:
+                    raise AsmError(f'class {name}: lane {c["lane"]} does not exist ({I.N_LANES} lanes)')
                 cl[c['num']] = c['lane']
         self._check_lanes(words, cl)
         writes.append([I.A_CLASSLANE, bytes(cl).hex()])
         run = 0
         for n, L in self.lanes.items():
+            if n >= I.N_LANES:
+                raise AsmError(f'lane {n}: this build has {I.N_LANES} lanes')
             if L['start'] is None or L['start'] not in self.labels:
                 raise AsmError(f'lane {n}: unknown start label {L["start"]}')
             cfg = bytearray(16)

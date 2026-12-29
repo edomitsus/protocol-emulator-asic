@@ -1,6 +1,13 @@
-# ZeroSlack I/O: instruction set, table format and assembler (spec v1.1)
+# ZeroSlack I/O: instruction set, table format and assembler (ISA v1, frozen)
 
-Status: specification v1.1, 2026-12-28 (ISA freeze candidate, tag `spec-v1.1`). Semantics are
+> **ISA freeze.** This instruction set, the row and detector encodings, the lane configuration
+> layout and the host address map are **frozen as ISA v1 at git tag `isa-v1` (2026-12-29)**.
+> From that tag on, hold-out protocols are written against it with no ISA or RTL change. Any
+> later change to the encodings would be a new ISA version and would void the hold-out claim for
+> every protocol written after it; none is planned. Build parameters (NL up to 4, PMW 128 or
+> 256) are not ISA changes: programs that fit run unchanged on every build.
+
+Status: specification v1.2 (ISA v1), 2026-12-29. Semantics are
 defined in [architecture.md](architecture.md), which is the authority; bit layouts are mirrored
 in `zsio/isa.py` and implemented by the golden model `zsio/model.py`. A disagreement between
 this file and architecture.md is a bug here; a disagreement with the model is a bug in the
@@ -15,7 +22,7 @@ Global:
 
 | Name | Width | Notes |
 |---|---|---|
-| program memory | 128 x 16 | shared by the 4 lanes, one fetch per cycle (round robin) |
+| program memory | PMW x 16 (128 or 256) | shared by the lanes (NL = 3 on the chip, up to 4), one fetch per cycle (round robin) |
 | timing table | 20 rows x 8 bytes | section 3; max and fraction on rows 0-7 only |
 | ages | 15 x 16 | per class 0-14, saturating; 65535 = never / long ago |
 | unit prescalers | 3 x 8 | classes 12-14 when SLOW is set: age counts 256-cycle units |
@@ -31,7 +38,7 @@ Per lane:
 
 | Name | Width | Notes |
 |---|---|---|
-| `pc` | 7 | |
+| `pc` | log2(PMW): 7 or 8 | |
 | prefetch buffer | 16 | one instruction word |
 | slot | event | at most one pending event |
 | loop buffer | 4 x 16 | REP body |
@@ -97,14 +104,14 @@ event *fires*.
 
 | op | Mnemonic | Body | Effect |
 |---|---|---|---|
-| 0 | `jmp a` | `[6:0]` address | `pc := a`. May execute while an event is pending |
-| 1 | `br [!]c, a` | `[11]` negate, `[10:7]` condition, `[6:0]` address | branch if condition (inverted with `!`) |
-| 2 | `djnz a` | `[6:0]` | `x := x - 1`; branch if `x != 0`. May execute while an event is pending |
+| 0 | `jmp a` | `[7:0]` address | `pc := a` (mod PMW). May execute while an event is pending |
+| 1 | `br [!]c, a` | `[11]` negate, `[10:7]` condition, `[6:0]` address | branch if condition (inverted with `!`) to `{pc_next[7], a[6:0]}`: the same 128-word half as the next word |
+| 2 | `djnz a` | `[7:0]` | `x := x - 1`; branch if `x != 0` (target mod PMW). May execute while an event is pending |
 | 3 | `rep n, c` | `[11:10]` n-1, `[9:7]` REP condition | run the next n (1-4) event words as a zero-overhead loop until c is true at the loop head (checked after each full pass; the body runs at least once). May execute while an event is pending |
 | 4 | `set r, v` | `[11:9]` register, `[8:0]` value | registers: 0 `x`, 1 `xp`, 2 `yp`, 3 `coder`, 4 `ctrl`, 5 `crcskip` |
 | 5 | `setn txn\|rxn, v` | `[11]` 0 txn / 1 rxn, `[10:0]` value | bit counters |
 | 6 | DATA op | `[11:8]` sub-op, `[7:0]` immediate | section 2.3 |
-| 7 | `watch C, a` | `[11]` = 1, `[10:7]` class, `[6:0]` address | arm WATCH: in the cycle after class C occurs, discard the slot and any loop and jump to a |
+| 7 | `watch C, a` | `[11]` = 1, `[10:7]` class, `[6:0]` address | arm WATCH: in the cycle after class C occurs, discard the slot and any loop and jump to `{pc_next[7], a[6:0]}` (half fixed when the watch executes) |
 | 7 | `halt`, `nop`, `unwatch` | `[11]` = 0, `[10:8]` = 0, 1, 2 | stop the lane / no operation / disarm WATCH |
 
 WATCH stays armed after it triggers. A divert clears the slot, the prefetch buffer and the REP
@@ -144,7 +151,7 @@ REP conditions: 0 `txdone`, 1 `rxdone`, 2 `x` (decrement `x` at each check, stop
 | 2 | `rxnib v` | `rxn := 8 * (rxsr & 15) + v` (CAN: data length from DLC, plus CRC bits) |
 | 3 | `ptrx v` | `xp := v + (rxsr & 15)` (v < 96), `txsr` and `txbuf` emptied (indexed transmit, e.g. a register file) |
 | 4 | `ptry v` | `yp := v + (rxsr & 15)` (v < 96) |
-| 5 | `crci [alt]` | select the CRC configuration (own, or with `alt` the partner lane's, lane `idx xor 1`), CRC := its init; clear append state and the `arb`, `stufferr`, `underrun` flags |
+| 5 | `crci [alt]` | select the CRC configuration (own, or with `alt` the partner lane's, lane `idx xor 1`, or own if that lane does not exist), CRC := its init; clear append state and the `arb`, `stufferr`, `underrun` flags |
 | 6 | `irq v` | lane irq byte \|= v (raises the IRQ pin) |
 | 7 | `cadd v` | `capr := capr + v` (v may be written as a time, e.g. `cadd 100ns`) |
 | 8 | `cmpc v` | `gt := capr > 4 * v` |
@@ -219,7 +226,7 @@ equals the given level. Several detectors may feed the same class. A detector ma
 
 | Byte | Contents |
 |---|---|
-| 0 | start address (7 bits) |
+| 0 | start address (8 bits, mod PMW) |
 | 1 | `[3:0]` cbase, `[4]` pair mode |
 | 2 | `[4:0]` pbase |
 | 4-7 | CRC polynomial (little endian, without the top bit) |
@@ -229,7 +236,12 @@ equals the given level. Several detectors may feed the same class. A detector ma
 
 ## 6. Host registers
 
-See architecture.md section 14.2 for the address map and reset values. Details:
+See architecture.md section 14.2 for the address map and reset values. The link carries an
+11-bit byte address (frame byte 0 bits 2:0 = address[10:8]). Details:
+
+- **Program memory** 0x000-0x0FF holds words 0-127; with PMW = 256, 0x400-0x4FF holds words
+  128-255. Host writes while lanes fetch follow the one-word buffer rule of architecture.md
+  14.4 (a conflicting second write costs the lanes one fetch cycle).
 
 - **PINSET** 0x358 (uo levels, bits 2-7), 0x359 (uio out), 0x35A (uio oe): written into the
   output flops immediately. First write of every image.
@@ -280,7 +292,8 @@ Row times are given at the **pads** (datasheet values). The assembler converts t
 using the pad offsets in architecture.md section 8.2 and the margin, splits off the fraction,
 and checks limits. For a slow reference it rounds to 256-cycle units in the safe direction.
 It places rows that need a maximum or fraction first and rejects more than 8 of them. It
-rejects: an event whose effective class the issuing lane does not own (reachability over the
+rejects: a program longer than PMW words, a `br`/`watch` label in the other 128-word half, a
+lane or class lane number >= NL, an event whose effective class the issuing lane does not own (reachability over the
 program, both classes of an X pair), class 15 anywhere, a pair-mode partner that is not
 drivable, data-memory immediates of 96 or more, `roww ..., hi` on rows 8-19, and empty bands. It warns about rows anchored on an outside edge with `mode=always`
 (the stale-anchor mistake) unless the row is flagged `last`.

@@ -440,3 +440,118 @@ m:  ev A tog o
     assemble_text(src.replace("65534.5", "65533.5"), base_dir=HERE)
     with pytest.raises(AsmError, match='age limit'):
         assemble_text(src, base_dir=HERE)
+
+
+# ---------------------------------------------------------------- spec v1.2: PMW parameter, NL = 3, pmem host write rule
+def test_pmw256_far_jump_and_same_half_branch(monkeypatch):
+    monkeypatch.setattr(I, 'PMEM_WORDS', 256)
+    nops = '\n'.join('    nop' for _ in range(140))
+    src = f"""
+.pin o = uo2
+.class A out lane=0
+.class E note lane=0
+.row A band ref=prev lo=4
+.row E band ref=prev lo=4
+.lane 0 start=m
+m:  set x, 3
+    jmp far
+{nops}
+far: ev A tog o
+    djnz far
+    br xz done
+    nop
+done: ev E note
+    halt
+"""
+    img = assemble_text(src, base_dir=HERE)
+    assert any(a == I.A_PMEM_HI for a, _ in img['writes'])
+    assert img['words'] > 128
+    sim, chip, img, done = run_text(src)
+    assert done and not chip.faults
+    assert len([1 for n, v in edges(sim.trace, 'uo2') if n > 0]) == 3   # three toggles at word >= 128
+
+
+def test_br_must_stay_in_its_128_word_half(monkeypatch):
+    monkeypatch.setattr(I, 'PMEM_WORDS', 256)
+    nops = '\n'.join('    nop' for _ in range(140))
+    src = f"""
+.lane 0 start=m
+m:  br xz far
+{nops}
+far: halt
+"""
+    with pytest.raises(AsmError, match='same 128-word half'):
+        assemble_text(src, base_dir=HERE)
+
+
+def test_pmw128_rejects_programs_over_128_words():
+    nops = '\n'.join('    nop' for _ in range(130))
+    with pytest.raises(AsmError, match='program memory has 128'):
+        assemble_text(f".lane 0 start=m\nm:\n{nops}\n    halt\n", base_dir=HERE)
+
+
+def test_default_build_has_three_lanes():
+    assert I.N_LANES == 3 and len(Chip().lanes) == 3
+    with pytest.raises(AsmError, match='lanes'):
+        assemble_text(".lane 3 start=m\nm:  halt\n", base_dir=HERE)
+
+
+def test_crci_alt_without_partner_uses_own_setup():
+    src = """
+.pin o = uo2
+.class B out lane=2
+.class E note lane=2
+.row B band ref=prev lo=4
+.row E band ref=prev lo=4
+.lane 2 start=m
+.crc 2 poly=0x09 width=7
+.dmem 0: 0x31, 0x32
+m:  set coder, msb
+    set ctrl, crcen
+    crci alt
+    set xp, 0
+    setn txn, 16
+    rep 1, txdone
+    ev B sym o
+    ev E note
+    halt
+"""
+    sim, chip, img, done = run_text(src, lanes=4)
+    assert done
+    bits = [(b >> (7 - k)) & 1 for b in (0x31, 0x32) for k in range(8)]
+    assert chip.lanes[2].crc == crc_ref(bits, 0x09, 7, 0)    # lane 2 has no lane 3: own configuration
+
+
+def _spin_chip():
+    img = assemble_text(".lane 0 start=l\nl:  jmp l\n    halt\n    halt\n    halt\n", base_dir=HERE)
+    chip = Chip()
+    load_image(chip, img)
+    sim = Sim(chip, ())
+    sim.run(5)                                               # lane 0 now fetches word 0 every cycle
+    return chip, sim
+
+
+def test_pmem_host_write_conflict_costs_one_fetch_cycle():
+    chip, sim = _spin_chip()
+    L = chip.lanes[0]
+    chip.host_write(I.pmem_byte_addr(2), bytes([0x01]))       # word 2 waits (port busy fetching word 0)
+    assert chip.pm_wb == 2 and L.buf is not None
+    sim.run(1)
+    assert chip.pm_wb == 2                                   # still waiting: every cycle fetches word 0
+    pc, rr = chip._pm_fetch[1], chip._pm_fetch[2]
+    chip.host_write(I.pmem_byte_addr(3), bytes([0x01]))       # a different word: conflict
+    assert L.buf is None and L.pc == pc and chip.rr == rr    # this cycle's fetch was withheld
+    assert chip.pm_wb == 3
+    assert chip.pmem[2] & 0xFF == 1 and chip.pmem[3] & 0xFF == 1
+
+
+def test_pmem_host_write_same_word_or_free_port_no_conflict():
+    chip, sim = _spin_chip()
+    L = chip.lanes[0]
+    chip.host_write(I.pmem_byte_addr(2), bytes([0x01]))
+    sim.run(1)
+    chip.host_write(I.pmem_byte_addr(2) + 1, bytes([0x80]))   # same word: merges, no conflict
+    assert L.buf is not None and chip.pm_wb == 2
+    chip.host_write(I.A_CTRL + 1, b'\x01')                   # STOP: the port goes free
+    sim.run(2)
+    assert chip.pm_wb is None

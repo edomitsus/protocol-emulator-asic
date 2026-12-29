@@ -1,4 +1,4 @@
-# ZeroSlack I/O: RTL plan (spec v1.1)
+# ZeroSlack I/O: RTL plan (spec v1.2, ISA v1 frozen)
 
 This is the work breakdown for the RTL. Each module below can be written by a separate agent
 against [architecture.md](architecture.md) (the authority) and the golden model `zsio/model.py`
@@ -24,13 +24,13 @@ Rules for every module:
 
 | Name | Chip | Formal | Meaning |
 |---|---|---|---|
-| `NL` | 4 | 2 | lanes |
+| `NL` | 3 | 2 | lanes (spec allows up to 4; host map keeps 4 lane slots) |
 | `NR` | 20 | 8 | timing rows |
 | `NH` | 8 | 4 | rows 0..NH-1 have `hi` and `frac` |
 | `NC` | 15 | 6 | real classes (class 15 = PREV, never occurs) |
 | `AGE_W` | 16 | 6 | age width (saturating) |
 | `NDET` | 8 | 4 | edge detectors |
-| `PMW` | 128 | 16 | program words |
+| `PMW` | 128 or 256 | 16 | program words (`PAW` = 7 or 8); 256 with the SRAM macro |
 | `DMB` | 96 | 16 | data bytes |
 | `SLOW0` | 12 | 3 | first slow-capable class (3 consecutive) |
 
@@ -42,7 +42,7 @@ Register bus, from `zs_hostregs` to every block holding configuration:
 |---|---|---|
 | `rb_we` | 1 | write strobe (one cycle) |
 | `rb_re` | 1 | read strobe (one cycle, for side-effect reads: WHY pop) |
-| `rb_addr` | 10 | byte address (architecture.md section 14.2) |
+| `rb_addr` | 11 | byte address (architecture.md section 14.2; 0x400-0x4FF = program words 128-255) |
 | `rb_wdata` | 8 | write data |
 | `rb_rdata` | 8 | read data, combinational from `rb_addr` (muxed in `zs_hostregs`) |
 
@@ -165,7 +165,7 @@ per-lane inputs from `zs_hostregs`.
 
 | Port | Dir | Width | Timing | Notes |
 |---|---|---|---|---|
-| `rb_*` | in | | | 0x000-0x0FF, little-endian words. The array has **no reset** (host loads it before RUN) |
+| `rb_*` | in | | | 0x000-0x0FF words 0-127, 0x400-0x4FF words 128-255 (PMW = 256), little-endian. The array has **no reset** (host loads it before RUN). Host writes follow architecture 14.4 |
 | `req[NL]`, `addr[NL]` | in | 1, 7 | comb | |
 | `gnt[NL]`, `word` | out | 1, 16 | comb | round robin: first requesting lane at or after `rr`; then `rr := granted + 1` |
 
@@ -242,11 +242,27 @@ Coder internals (stuff run length, NRZI state, Manchester/clock half pending) ar
 through their outputs (`tx_sym` via the pins, `rxsr`), so an implementation may encode them
 differently.
 
+## 4a. RTL changes for spec v1.2 (ISA v1), per module
+
+| Module | Change |
+|---|---|
+| `zs_hostlink` | `rb_addr` 10 -> 11 bits: frame byte 0 bits 2:0 = address[10:8] (bit 2 was ignored) |
+| `zs_hostregs`, `zs_table`, `zs_sync_det`, `zs_dmem`, `zs_dpath`, `zs_pins`, `zs_trace` | widen `rb_addr` to 11 bits and compare all 11 bits in every decode, so 0x4xx no longer aliases onto 0x0xx |
+| `zs_seq` | `PAW` from `PMW` (7 or 8). `jmp`/`djnz` target = `buf_w[PAW-1:0]` (8-bit field `[7:0]`, mod PMW). `br`/`watch` target = `{pc[7], buf_w[6:0]}` when PAW = 8 (`pc` already points at the next word), `buf_w[6:0]` when PAW = 7. `cfg_start` takes `rb_wdata[PAW-1:0]` (byte 0, 8 bits). `watch_addr` stores the full PAW-bit target at arming. Remove the fixed 7-bit `b_addr` |
+| `zs_pmem` (flops) | PMW 128 or 256: byte decode `0x000-0x0FF` -> words 0-127, `0x400-0x4FF` -> words 128-255. Add the host write rule of architecture 14.4 as a **shadow** buffer (`wb_v`, `wb_a` only; the data still goes straight into the flops): a strobe to a different word while `wb_v` and a grant to another word -> grant nobody this cycle, `rr` unchanged, `wb_a := strobe word`; retire on a free port or a fetch of `wb_a`. Same `gnt` as `zs_pmem_sram` in every cycle |
+| `zs_pmem_sram` | already implements 14.4; add the 0x400-0x4FF decode for PMW = 256 (`A_ADDR[7]` from the word index instead of tied 0) and the 11-bit `rb_addr` |
+| `zs_dpath` | `crci alt` selects `crc_cfg_alt` only if lane `LANE xor 1` exists (`(LANE ^ 1) < NL`); otherwise its own configuration. With NL = 3, tie lane 2's `crc_cfg_alt` to its own `crc_cfg_own` in `project.v` (or a parameter) |
+| `project.v` | NL = 3 instances; `crc_cfg_alt` wiring per lane pair (lane 2 gets its own); `PMW`/`PAW` parameter passed to `zs_seq`, `zs_pmem(_sram)`; 11-bit register bus |
+| lockstep bench | taps `lane3.*` disappear for NL = 3; recorder: program-memory writes while running are now legal and exact (model `Chip._pm_host_strobe`); a PMW = 256 run needs `zsio.isa.PMEM_WORDS = 256` before assembling and building the model |
+| formal | PAW parameter in the `zs_seq` contract; the pmem equivalence (`formal/pmem_sram`) now also covers `zs_pmem` vs the same rule |
+
+No change: `zs_sched`, `zs_rule`, `zs_rwarb`, the row/detector encodings, the event word.
+
 ## 5. Build order and gates
 
 Parallel where marked with ||.
 
-1. **Done (spec v1.1):** spec and model agree; assembler checks; taps exposed; 301 model tests.
+1. **Done (spec v1.2, tag `isa-v1`):** spec and model agree; assembler checks; taps exposed.
 2. || `zs_sync_det`, `zs_table`, `zs_sched` + `zs_rule` + formal harness (equivalence, P1-P4 at
    formal size). **Gate:** proofs pass; synthesis of `zs_sched` at chip size <= 0.23 mm².
 3. || `zs_pmem` + arbiter, `zs_seq` with events only (note/drv/rel/tog/smp, no data path),

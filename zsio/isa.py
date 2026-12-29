@@ -1,17 +1,19 @@
-"""ZeroSlack I/O: shared constants and instruction/row encodings (spec v1).
+"""ZeroSlack I/O: shared constants and instruction/row encodings (spec v1.2, ISA v1).
 
 This file is the single source of truth for bit layouts. docs/isa.md documents
 the same tables; if they disagree, this file plus the model win and the doc is a bug.
 """
 
 # ---------------------------------------------------------------- sizes
-N_LANES = 4
+N_LANES = 3             # chip default (spec allows up to NL_MAX)
+NL_MAX = 4
 N_CLASSES = 16          # 0..14 real classes; 15 is the reserved reference PREV
 PREV = 15
 N_ROWS = 20
 N_HIROWS = 8            # rows 0..7 also have a maximum (hi) and a fraction; rows 8..19 do not
 N_DET = 8
-PMEM_WORDS = 128
+PMEM_WORDS = 128        # PMW: 128 (flops) or 256 (SRAM macro); a build parameter
+PMW_MAX = 256
 DMEM_BYTES = 96
 AGE_MAX = 0xFFFF        # saturating 16-bit ages; AGE_MAX also means "never / long ago"
 HI_NONE = 0xFFFF        # row hi field value meaning "no maximum"
@@ -113,11 +115,11 @@ def decode(w):
     op = (w >> 12) & 7
     b = w & 0xFFF
     if op == OP_JMP:
-        return dict(op='jmp', addr=b & 0x7F)
+        return dict(op='jmp', addr=b & 0xFF)                       # 8-bit absolute target
     if op == OP_BR:
-        return dict(op='br', neg=(b >> 11) & 1, cond=(b >> 7) & 15, addr=b & 0x7F)
+        return dict(op='br', neg=(b >> 11) & 1, cond=(b >> 7) & 15, addr=b & 0x7F)   # 7 bits, same half
     if op == OP_DJNZ:
-        return dict(op='djnz', addr=b & 0x7F)
+        return dict(op='djnz', addr=b & 0xFF)
     if op == OP_REP:
         return dict(op='rep', n=((b >> 10) & 3) + 1, cond=(b >> 7) & 7)
     if op == OP_SET:
@@ -127,8 +129,31 @@ def decode(w):
     if op == OP_DATA:
         return dict(op='data', sub=(b >> 8) & 15, imm=b & 0xFF)
     if b & 0x800:
-        return dict(op='watch', cls=(b >> 7) & 15, addr=b & 0x7F)
+        return dict(op='watch', cls=(b >> 7) & 15, addr=b & 0x7F)  # 7 bits, same half
     return dict(op='sys', sub=(b >> 8) & 7)
+
+
+def target(d, pc_next, pmw):
+    """Absolute target of a jmp/djnz/br/watch word. pc_next = address of the word after it
+    (mod pmw). jmp/djnz carry 8 bits; br/watch carry 7 bits and stay in the 128-word half of
+    pc_next (for pmw = 128 that is the whole memory)."""
+    if d['op'] in ('br', 'watch'):
+        return ((pc_next % pmw) & ~0x7F) | d['addr']
+    return d['addr'] % pmw
+
+
+def pmem_byte_addr(word):
+    """Host byte address of the low byte of program word `word` (high byte at +1)."""
+    return A_PMEM + 2 * word if word < 128 else A_PMEM_HI + 2 * (word - 128)
+
+
+def pmem_word_of(addr, pmw):
+    """Program word addressed by host byte address `addr`, or None."""
+    if A_PMEM <= addr < A_PMEM + 2 * min(pmw, 128):
+        return (addr - A_PMEM) // 2
+    if pmw > 128 and A_PMEM_HI <= addr < A_PMEM_HI + 2 * (pmw - 128):
+        return 128 + (addr - A_PMEM_HI) // 2
+    return None
 
 
 def disasm(w):
@@ -162,7 +187,8 @@ def disasm(w):
 
 
 # ---------------------------------------------------------------- host address map (byte addresses)
-A_PMEM = 0x000      # 128 words, little-endian
+A_PMEM = 0x000      # program words 0..127, little-endian
+A_PMEM_HI = 0x400   # program words 128..255 (PMW = 256), little-endian; needs the 11th link address bit
 A_ROWS = 0x100      # 20 rows x 8 bytes (rows 8..19: hi and frac fields ignored)
 A_DET = 0x1C0       # 8 detectors x 4 bytes
 A_DMEM = 0x200      # 96 bytes

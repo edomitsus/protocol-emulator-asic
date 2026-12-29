@@ -1,4 +1,4 @@
-# ZeroSlack I/O: architecture (spec v1.1)
+# ZeroSlack I/O: architecture (spec v1.2, ISA v1 frozen)
 
 ```
 +---------------------------------------------------------------------------------------+
@@ -11,11 +11,12 @@
 +---------------------------------------------------------------------------------------+
 ```
 
-Status: specification v1.1, 2026-12-28, the version RTL is built against. This text is the
+Status: specification v1.2, 2026-12-29, the version RTL is built against; the instruction set
+is frozen at tag `isa-v1` (isa.md). This text is the
 authority. The Python golden model in `zsio/` (`model.py`, `isa.py`) implements it; a
 disagreement between them is a bug in the model, to be fixed in the model. Bit layouts and the
 assembler are in [isa.md](isa.md); the RTL module plan is in [rtl-plan.md](rtl-plan.md).
-Changes from v1 are listed in section 20.
+Changes from v1 and v1.1 are listed in section 20.
 
 Contents
 
@@ -106,12 +107,12 @@ What this is not:
                           |      |      |      |
          +----------------v-+  +-v------v---+  +----------------------+
          | program memory   |  | timing     |  | data memory 96 bytes |
-         | 128 x 16 (flops) |  | table      |  | 1 lane read port,    |
+         | PMW x 16, 128/256|  | table      |  | 1 lane read port,    |
          +--------+---------+  | 20 rows    |  | 1 lane write port    |
                   | 1 port,    | (0-7 with  |  +------+---------------+
                   | round robin| max+frac)  |         |
    +--------------v-----------++-----+------+         |
-   | 4 lanes: sequencer,      |      |                |
+   | NL lanes (3; max 4):     |      |                |
    | 1 pending event slot,    |<-----+---- fire ------+
    | prefetch word, REP loop  |      |                |
    | buffer, txsr/rxsr, CRC,  |  +---v-----------------------------+
@@ -518,8 +519,14 @@ releasing would be a new, unplanned edge.
 
 ### 10.1 Resources
 
-Four lanes share one program memory (128 x 16 bits in flops, one read per cycle, round-robin
-among lanes that need a word, zero-latency read). Each lane has:
+**Build parameters.** `NL` lanes: the chip has **3** (the spec, the encodings and the host map
+allow up to 4). `PMW` program words: **128** (flops) or **256** (the IHP SRAM macro). Everything
+below holds for both values of each; programs written for 128 words run unchanged on 256.
+
+The lanes share one program memory (PMW x 16 bits, one read per cycle, round-robin among lanes
+that need a word). Either a combinational flop read in the grant cycle or a synchronous SRAM
+read whose data appears in the next cycle gives the same behaviour, because a fetched word is
+first used from the prefetch buffer in the cycle after the grant. Each lane has:
 
 - `pc`, a one-word prefetch buffer and one pending event slot;
 - a REP loop buffer of up to 4 event words;
@@ -528,6 +535,13 @@ among lanes that need a word, zero-latency read). Each lane has:
   `crcskip`, flags, `capr` (16-bit capture register);
 - `cbase` (class offset, mod 16), `pbase` (pin offset, mod 24) and the `pair` flag, so the same
   code can serve several lanes.
+
+**Control-flow targets.** `jmp` and `djnz` carry an 8-bit absolute target (modulo PMW). `br`
+and `watch` carry 7 bits: the target is the word with those low 7 bits in the **same 128-word
+half as the word after the branch** (`target = {pc_next[7], a[6:0]}`, where `pc_next` is the
+address following the instruction, modulo PMW). For PMW = 128 that is the whole memory. The
+assembler rejects a `br` or `watch` whose label is in the other half. The lane start address
+(configuration byte 0) is 8 bits (modulo PMW).
 
 ### 10.2 Issue rules
 
@@ -587,7 +601,8 @@ Per lane:
   PID in USB, preamble and SFD in Ethernet); `append` sends the CRC after the data, most
   significant coefficient first; `crcok` compares the register with the residue masked to the
   CRC width. **`crci alt`** re-initialises the CRC with the **partner lane's** configuration
-  (lane `idx xor 1`); `crci` returns to the lane's own. One lane can thus run two different
+  (lane `idx xor 1`); `crci` returns to the lane's own. If the partner lane does not exist in
+  the build (lane 2 when NL = 3), `crci alt` uses the lane's own configuration. One lane can thus run two different
   CRCs in one transaction (for example a header CRC then a payload CRC), with an otherwise idle
   partner lane's configuration as the second profile. Covered: CAN CRC-15, USB CRC5/CRC16,
   Ethernet CRC-32, 1-Wire CRC8, SD CRC7/CRC16.
@@ -625,7 +640,7 @@ Per cycle there is **one lane read port and one lane write port**:
 - `stc` writes `capr` as two bytes over two cycles (low byte, then high byte, at `yp`, `yp+1`).
   `strx` waits until the write buffer is empty. A spill that finds the buffer still full drops
   the byte and sets the sticky `ERR_SPILL` bit (section 15). At most one byte per 8 sampled
-  bits arrives per lane, and four lanes share one port, so this needs a sustained rate of more
+  bits arrives per lane, and all lanes share one port, so this needs a sustained rate of more
   than one received byte per lane every 2 cycles to happen.
 - **Host.** Host writes use the write port in the first cycle with no lane write request (a
   one-entry host write buffer; a second host write while one waits takes the port at once and
@@ -669,7 +684,7 @@ same synchronisers as other inputs, so SCK may be at most 40 MHz / 8 = 5 MHz. Fr
 0, MSB first, CS_N low for the whole frame):
 
 ```
-byte 0: bit 7 = 1 read / 0 write, bits 1:0 = address[9:8]
+byte 0: bit 7 = 1 read / 0 write, bits 2:0 = address[10:8]
 byte 1: address[7:0]
 write: byte 2.. = data, address auto-increments
 read:  byte 2 = turnaround (ignored), byte 3.. = data from address, address+1, ...
@@ -682,11 +697,11 @@ link gets its own test against the transaction model.
 
 | Range | Contents | Reset by `rst_n`? |
 |---|---|---|
-| 0x000-0x0FF | program memory, 128 words, little-endian | no (config) |
+| 0x000-0x0FF | program memory words 0-127, little-endian | no (memory, see 14.3) |
 | 0x100-0x19F | timing table, 20 rows x 8 bytes (rows 8-19: hi and frac ignored) | no |
 | 0x1C0-0x1DF | 8 edge detectors x 4 bytes | no |
 | 0x200-0x25F | data memory, 96 bytes | no |
-| 0x300-0x33F | lane configuration, 4 x 16 bytes (start, cbase, pair, pbase, CRC) | no |
+| 0x300-0x33F | lane configuration, 4 x 16 bytes (start, cbase, pair, pbase, CRC); lanes >= NL ignored | no |
 | 0x340-0x34F | CLASSLANE: owner lane per class, 0xFF = input/unused (entry 15 ignored) | no |
 | 0x350 | contention guard enable mask (uio) | yes, 0 |
 | 0x358-0x35A | PINSET: uo levels, uio out, uio oe (applied immediately, write-only) | outputs reset to 0 |
@@ -703,6 +718,7 @@ link gets its own test against the transaction model.
 | 0x3E6 | why_dropped (saturating count) | yes, 0 |
 | 0x3E7 | conflict_pin (first conflicting pin id, 0xFF = none) | yes, 0xFF |
 | 0x3F0-0x3F3 | why FIFO pop (cycle low, cycle high, lane << 5 or row, class) | yes, empty |
+| 0x400-0x4FF | program memory words 128-255 (PMW = 256 only), little-endian | no |
 
 The IRQ pin is the combinational OR of the lane irq bytes, the tripped mask and ERR (a level
 signal; it is not registered).
@@ -726,6 +742,23 @@ the host **always reloads** before running:
 4. RUN with the lane mask.
 
 The assembler produces exactly this sequence (`writes`, then SYNC and RUN) as a JSON image.
+
+### 14.4 Host writes to program memory while lanes run
+
+Program memory has one port, shared by the fetch and the host. A host write strobed in cycle n
+is visible to fetches from cycle n+1 (both variants guarantee this; the SRAM variant by a
+write-through when a fetch reads a waiting word). Host program-memory writes go through a
+one-word write buffer, the same policy as data memory (section 12):
+
+- in a cycle with no fetch grant, the waiting word (or this cycle's strobe) is written;
+- a fetch of the waiting word retires it (write-through); a strobe to the waiting word merges;
+- **conflict:** a strobe to a *different* word while a word waits and a lane is granted a fetch
+  of another word: the waiting word takes the port and **no lane is granted in that cycle**
+  (the round-robin pointer is unchanged). The lanes lose one fetch cycle.
+
+The documented load sequence (load, then RUN) never writes program memory while lanes fetch, so
+this only matters for live patching. Both program-memory variants implement this rule, so they
+are cycle-exact against each other and the model.
 
 ## 15. Errors that are never silent
 
@@ -757,6 +790,9 @@ row without max/fraction.
 | Why FIFO 4 x 32 + cycle counter | 128 + 16 flops | 0.01 mm² |
 | Synchronisers, 8 detectors, host link, guard, PINSET, STATUS, ERR | ~600 flops + logic | 0.04 mm² |
 | **Total** | | **≈ 0.605 mm² (49 % of 8x4)** |
+
+This table predates hardening and v1.2: the chip build is NL = 3, and program memory may be the
+SRAM macro. Current measured numbers are in the hardening logs; section 16.1 lists the cuts.
 
 This sits on the 0.6 line, inside the review's 0.58-0.63 range for this configuration. These
 are estimates anchored on synthesised blocks, not a synthesis of the final RTL. Gate G2:
@@ -795,7 +831,7 @@ All five together save roughly 0.16 mm², which by itself would not cover a 40 %
 | host address map | **no room**: the 10-bit link space has no free 256-byte block for the upper 128 words. Needs the 11th address bit (byte 0 bit 2 of the frame is free) and the upper half at, say, 0x400-0x4FF |
 | fetch timing | an SRAM read has a cycle of latency; the model assumes a zero-latency flop read. The model, the REP-loading and issue timing and the lockstep taps need a fetch-latency parameter: a cycle-behaviour change |
 
-So **256 words is a spec change and must be decided before the ISA freeze**. Smallest version:
+**Adopted in v1.2** (sections 10.1, 14.2, 14.4). So **256 words was a spec change, decided before the ISA freeze**. Smallest version:
 `br` and `watch` targets stay 7 bits and select a word **in the same 128-word half as the
 branch** (bit 7 taken from `pc`; the assembler checks it); `jmp`, `djnz` and the lane start
 address take 8 bits; the host link gets an 11th address bit. Programs of 128 words or fewer are
@@ -930,6 +966,17 @@ pass a hold-out.
 - Renames: mark -> note, why-trace anchor -> source, trace FIFO / `t` flag -> why FIFO / `w`
   flag, OSR/ISR/autopull/autopush -> txsr/rxsr/refill/spill, `isrclr` -> `rxclr`, `sti` ->
   `strx`.
+
+v1.2 (ISA freeze, tag `isa-v1`):
+- `PMW` is a build parameter, 128 or 256. `jmp`/`djnz` targets and the lane start address are
+  8 bits; `br`/`watch` keep 7-bit targets within the same 128-word half (assembler check). The
+  host link gains an 11th address bit; words 128-255 live at 0x400-0x4FF.
+- No fetch-latency parameter: the SRAM wrapper passed every lockstep gate against the
+  unchanged model, because issue reads only the prefetch buffer.
+- Program-memory host write buffer and conflict rule (section 14.4).
+- Chip default NL = 3 (up to 4 allowed); `crci alt` without a partner lane uses the own
+  configuration.
+- Kept: 20 rows, 96 data bytes, `crci alt`.
 
 ## 21. AI use
 

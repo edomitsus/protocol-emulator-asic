@@ -149,6 +149,8 @@ class Chip:
         self.mailbox = 0
         self.guard = 0
         self._pin_prev = None
+        self.pm_wb = None               # program word waiting in the host write buffer (spec 14.4)
+        self._pm_wb_start, self._pm_fetch = None, None
         self.log = []                   # model-only: every fired event
         self.why = []                   # model-only: why-trace record per fired event (see _why)
         self.faults = []                # model-only: overdue events
@@ -156,13 +158,41 @@ class Chip:
         for i in range(I.N_LANES):
             self.lanes[i] = Lane(i)
 
+    def _pm_host_strobe(self, w):
+        """Program-memory host write collision rule (architecture.md 14.4). A host write after
+        step(n) is the RTL strobe of cycle n, so it is judged against cycle n's start-of-cycle
+        buffer and cycle n's fetch grant. A strobe to a different word while a word waits and a
+        lane was granted another word: the waiting word takes the port and that fetch is undone
+        (the lanes lose one cycle; rr unchanged). The memory itself is written at once: the
+        buffer never lets a fetch see a stale word."""
+        wb, f = self._pm_wb_start, self._pm_fetch
+        same = wb is not None and wb == w
+        if f is not None:
+            li, old_pc, old_rr = f
+            if wb is not None and not same and old_pc != wb:      # conflict: steal the port
+                L = self.lanes[li]
+                L.buf, L.pc, self.rr = None, old_pc, old_rr
+                new = w
+            elif wb is not None and old_pc == wb:                # write-through retired it
+                new = w
+            elif same:
+                new = wb
+            else:
+                new = w
+        else:
+            new = None if (wb is None or same) else w
+        self.pm_wb = new
+        # several bytes in one call: the next one counts as a later cycle without a grant
+        self._pm_wb_start, self._pm_fetch = new, None
+
     def host_write(self, addr, data):
         for k, b in enumerate(bytes(data)):
             self._wbyte(addr + k, b)
 
     def _wbyte(self, a, b):
-        if I.A_PMEM <= a < I.A_PMEM + 2 * I.PMEM_WORDS:
-            w = (a - I.A_PMEM) // 2
+        w = I.pmem_word_of(a, I.PMEM_WORDS)
+        if w is not None:
+            self._pm_host_strobe(w)
             if (a & 1) == 0:
                 self.pmem[w] = (self.pmem[w] & 0xFF00) | b
             else:
@@ -185,7 +215,7 @@ class Chip:
             ln, o = divmod(a - I.A_LANE, 16)
             c = self.lanecfg[ln]
             if o == 0:
-                c['start'] = b & 0x7F
+                c['start'] = b % I.PMEM_WORDS
             elif o == 1:
                 c['cbase'] = b & 15
                 c['pair'] = (b >> 4) & 1
@@ -372,7 +402,8 @@ class Chip:
 
     # ------------------------------------------------------------ transmit datapath
     def _crccfg(self, L):
-        return self.lanecfg[L.idx ^ L.crcalt]
+        p = L.idx ^ L.crcalt
+        return self.lanecfg[p if p < I.N_LANES else L.idx]   # no partner lane: own configuration
 
     def _crc_feed(self, L, bit):
         if not (L.ctrl & I.CTRL_CRCEN):
@@ -711,15 +742,16 @@ class Chip:
     def _exec(self, L, d):
         """Execute a non-event instruction. Returns True if consumed."""
         o = d['op']
+        # L.pc is the address of the word after this one (the fetch already advanced it)
         if o == 'jmp':
-            L.pc = d['addr']
+            L.pc = I.target(d, L.pc, I.PMEM_WORDS)
         elif o == 'br':
             if self._cond(L, d['cond']) ^ bool(d['neg']):
-                L.pc = d['addr']
+                L.pc = I.target(d, L.pc, I.PMEM_WORDS)
         elif o == 'djnz':
             L.x = (L.x - 1) & 0xFF
             if L.x != 0:
-                L.pc = d['addr']
+                L.pc = I.target(d, L.pc, I.PMEM_WORDS)
         elif o == 'rep':
             L.rep_n, L.rep_cond = d['n'], d['cond']
             L.rep_loading, L.rep_active, L.rep_idx, L.rep_iters = d['n'], False, 0, 0
@@ -807,7 +839,8 @@ class Chip:
             elif s == 15:                            # capset: capr := v
                 L.capr = v
         elif o == 'watch':
-            L.watch_en, L.watch_cls, L.watch_addr = True, (d['cls'] + self.lanecfg[L.idx]['cbase']) & 15, d['addr']
+            L.watch_en, L.watch_cls = True, (d['cls'] + self.lanecfg[L.idx]['cbase']) & 15
+            L.watch_addr = I.target(d, L.pc, I.PMEM_WORDS)
         elif o == 'sys':
             if d['sub'] == 0:
                 L.halted = True
@@ -993,14 +1026,19 @@ class Chip:
                 if self._exec(L, d) is not False:
                     L.buf = None
         # fetch: one shared program-memory port, round-robin
+        self._pm_wb_start, self._pm_fetch = self.pm_wb, None
         for k in range(I.N_LANES):
             li = (self.rr + k) % I.N_LANES
             L = self.lanes[li]
             if L.running and not L.parked and L.buf is None and not L.rep_active:
+                self._pm_fetch = (li, L.pc, self.rr)
                 L.buf = self.pmem[L.pc]
                 L.pc = (L.pc + 1) % I.PMEM_WORDS
                 self.rr = (li + 1) % I.N_LANES
                 break
+        # host write buffer (no strobe this cycle): retired by a write-through or a free port
+        if self.pm_wb is not None and (self._pm_fetch is None or self._pm_fetch[1] == self.pm_wb):
+            self.pm_wb = None
 
         # 4b. data-memory ports: one lane write, one lane refill read (data read at cycle start)
         if wr is not None:

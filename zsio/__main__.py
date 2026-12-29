@@ -50,7 +50,9 @@ def cmd_dis(a):
     pm = b''
     for addr, hx in img['writes']:
         if addr == I.A_PMEM:
-            pm = bytes.fromhex(hx)
+            pm = bytes.fromhex(hx) + pm[256:]
+        elif addr == I.A_PMEM_HI:
+            pm = pm[:256] + bytes.fromhex(hx)
     print('; program')
     for pc in range(len(pm) // 2):
         w = pm[2 * pc] | pm[2 * pc + 1] << 8
