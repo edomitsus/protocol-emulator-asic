@@ -318,3 +318,17 @@ Hot spot (SRAM build, Metal3, `cong_attr.py`): the hottest 5 % of gcells cluster
 compared with their global share: `sch_prevcol` 15x, `sch_selfflag` 7x, `row_ccls` 5.4x, `row_since` 4.8x, `row_owner_oh` 4x, `row_dst` 3.6x,
 `sch_age` 3.6x, `row_ref` 3.2x, `classlane` 2.6x, i.e. the scheduler dispatch/age logic and the row table.
 Hold buffers by module (SRAM build): u_dmem 783, g_lane[*].u_dpath 709, g_lane[*].u_seq 535, row_lo 317, u_trace 278, crc_cfg 208.
+
+Routing-knob data points on the SRAM build (documented LibreLane variables, passed with `-c` for these runs only; **not** in `config.json`):
+| Override | Global routing demand (M1 / M2 / M3 / M4 / total) | Detailed routing |
+|---|---|---|
+| none (Result 6) | - / 93.5 / **126** / 63 / 96.6 % | DRT-0218 abort |
+| `GRT_ADJUSTMENT=0.15` (default 0.3 reserves 30 % of each layer) | - / 91.9 / **103** / 60 / 86.7 % | got past DRT-0218, but **94 077 violations at 30 % of iteration 0**. Then the process died after 12.7 min (3 GiB RSS; very likely the OOM killer, because a second detailed route was running in the same 7.7 GiB VM) |
+| `RT_MIN_LAYER=Metal1` (adds Metal1 as a second horizontal layer) | **181** / 93.4 / **110** / 61 / 92.9 % | **no convergence after 2.3 h** of detailed routing (16 threads, 4.4 GiB); stopped on purpose to let the Mac cool |
+Metal1 offers only 22k gcell resources (cell rails and pins block most of it), so it overflows immediately and relieves Metal3 only
+from 126 % to 110 %. **Conclusion: flow knobs alone do not make the SRAM build routable.** The fix has to come from the RTL wiring (being analysed in
+`research_notes/Overnight design log/54_routing_restructure.md`) or from area cuts: less horizontal wiring in the
+scheduler/row-table block, fewer rows or lanes (the Result 4 sweep), or a different floorplan aspect. The 8x4 die is 1724 x 711 um, so
+long east-west buses all land on Metal3.
+Host note: two concurrent detailed routes (about 3-4.5 GiB each, 14 threads) are too much for this Mac (7.7 GiB Docker VM, it runs hot).
+Run one PnR at a time.
