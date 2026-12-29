@@ -35,9 +35,8 @@ combinational strobes (fire, park, divert, binding row, grants) and the same reg
   `make COCOTB_TEST_MODULES=test_link` for the bit-level host link; add `PMEM_SRAM=1` for the
   SRAM program-memory variant.
 - Result: 2026-12-29 with `src/` at 5c6342a (flop program memory), gates 3/4/5/6 pass 8/12/5/40
-  (re-run for this index in `tests/evidence/rtl` with the same bench). The SRAM variant and the
-  link test were reported passing by the RTL integrator (`research_notes/Overnight design
-  log/51_interface_requests.md`, R9); not re-run here.
+  (re-run for this index in `tests/evidence/rtl` with the same bench); the bit-level link test
+  passes. The SRAM variant (`PMEM_SRAM=1`) was not re-run for this index.
 - Limits: Verilator is two-state, so X propagation is not checked in this bench (the Icarus unit
   tests see X). Gate 6 is 40 random assembler-legal images, not an exhaustive sweep. The model is
   the reference: a shared misreading of the spec in model and RTL would not show here (the formal
@@ -99,14 +98,31 @@ checker report that limit: tLOW, tSU;STA, tSU;STO, tHD;STA, CS setup, CS hold, S
 
 - Reproduce: `python tests/evidence/counterfactual.py [--rtl]`;
   `python -m pytest -q tests/evidence/test_counterfactual.py`.
-- Result: `docs/evidence/counterfactual.md` (per row: edges moved, named clause flagged, flagged
-  alone, other clauses). Checked-in copy generated from the RTL capture; it equals the model run.
+- Result: `docs/evidence/counterfactual.md`: for the rows where the spec limit binds, edges moved,
+  named clause flagged, flagged alone, other clauses; rows that are not tight get one line each. Checked-in copy generated from the RTL capture; it equals the model run.
 - Limits: THIGH (tHIGH raised to meet fSCL) and the SDA hold row (300 ns, spec minimum 0) are not
   tight against the spec clause, so moving those edges correctly fails nothing; this is stated in
   the file and pinned by the test. Other clauses often fire together with the named one (an
   earlier SCL rise shortens tLOW and the clock period). At the SPI FAST part every edge is
   released by program order, so there is nothing to move. UART, CAN, USB, 1-Wire are not covered
   (their checkers use tolerance bands).
+
+## 5b. Datasheet clause coverage
+
+**Claim.** Because every edge names its binding row, the regression can be counted per datasheet
+clause: which clauses set the timing (edges bound, minimum slack), which maxima kept how much
+headroom or parked a lane, and which clauses never set the timing (dominated by another row, or
+never exercised).
+
+- Reproduce: `python tests/evidence/clause_coverage.py [--rtl]`;
+  `python -m pytest -q tests/evidence/test_clause_coverage.py`.
+- Result: `docs/evidence/clause_coverage.md`, for the I2C controller (SM/FM/FMP and Sonar runs),
+  two I2C controllers, the I2C target, the SPI controller, and the SD and JTAG hold-outs.
+  Examples: tLOW binds 455 SCL rises with slack 0; tSU;DAT never binds (tLOW is always later);
+  lane 0's tHIGH row never binds in the two-controller run because the other controller pulls SCL
+  low first (clock synchronisation); the SD NCR maximum parks the lane when no card answers.
+- Limits: coverage is over these runs only. Headroom and the hold-out sections come from the
+  model; the I2C/SPI binding counts and slacks are from the RTL capture.
 
 ## 6. The chip measures its wire (Sonar, report_timing)
 
@@ -131,8 +147,7 @@ written independently in `verif/holdouts/`.
 
 - Reproduce: `python -m pytest -q tests/holdouts` (firmware against the independent peer and
   checker) and `python -m pytest -q tests/verif_holdouts` (checker self-tests).
-- Status at this commit (other agents are still writing these; this table is a placeholder to be
-  updated from `docs/holdouts.md` section 3):
+- Status at this commit (`docs/holdouts.md` section 3 has the full list of 29):
 
 | # | Qualifier | Firmware (`programs/holdouts/`) | Checker (`verif/holdouts/`) | Result |
 |---|---|---|---|---|
@@ -157,6 +172,10 @@ written independently in `verif/holdouts/`.
   at the NCR row). Reproduce: `ZS_EVIDENCE_RTL=1 python -m pytest -q
   tests/evidence/test_holdouts_rtl.py` (runs listed in `tests/evidence/whyevidence.py`,
   `HOLDOUT_RUNS`; about 15-20 min, mostly model recording).
+- The qualifying row at work (`docs/evidence/clause_coverage.md`, hold-out sections): the SD NCR
+  maximum (64 clocks) keeps 51 cycles of headroom when the card answers at 64 clocks and parks the
+  lane when no card answers; JTAG's rows anchored on the host's TCK edges bind every sample, and
+  its TDO-valid maximum keeps 3 cycles of headroom at TCK half-period 15.
 - Limits: hold-outs 3-7 have been run in the model only (the RTL is the same ISA and passes the
   lockstep gates, but those programs were not replayed). Each hold-out's README lists its
   deviations.
@@ -164,9 +183,8 @@ written independently in `verif/holdouts/`.
 ## What does not work yet
 
 - **No hardened design.** The full 8x4 flow fails post-CTS hold legalization for the flop
-  program-memory build (6137 hold buffers, 80 % utilisation); the SRAM program-memory build is
-  being tried (`research_notes/Overnight design log/53_hardening_queue.md`). No GDS, no
-  precheck, no post-layout timing.
+  program-memory build (6137 hold buffers, 80 % utilisation); the SRAM program-memory build has not
+  completed a run yet. No GDS, no precheck, no post-layout timing.
 - **No gate-level simulation** and no pad timing: Tiny Tapeout CMOS5L pad delays are not
   characterised; the margin row is the only guard.
 - **Hold-outs** 8-29 are unfinished (table above); only JTAG and SD runs have been replayed on the RTL.
