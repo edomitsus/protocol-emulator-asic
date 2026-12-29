@@ -14,7 +14,8 @@ Defect knobs for mutants: ``even_parity``, ``msb_first``, ``half_us``,
 ``t2_us``, ``ignore_inhibit``, ``ignore_abort``, ``poll_us``, ``no_lc``,
 ``extra_clock``, ``id_swap``, ``id_gap_us``, ``reply_us``, ``no_resend``,
 ``ack_echo`` (answers Echo with ACK), ``bat_ms``, ``release_us`` (abort
-release delay), ``lc_hold_us``.
+release delay), ``lc_hold_us``, ``accept_bad`` (takes a byte with a parity
+or framing error as valid)).
 """
 from verif.holdouts.common import Peer
 from verif.holdouts.ps2 import spec as S
@@ -24,13 +25,15 @@ class RefKeyboard(Peer):
     def __init__(self, clk, data, *, clk_hz=1e6, keys=(), key_start_us=2000, key_gap_us=3000, half_us=40,
                  t2_us=20, sample_us=10, poll_us=1000, reply_us=1000, even_parity=False, msb_first=False,
                  ignore_inhibit=False, ignore_abort=False, no_lc=False, extra_clock=False, id_swap=False,
-                 id_gap_us=100, no_resend=False, ack_echo=False, bat_ms=400, release_us=5, lc_hold_us=20):
+                 id_gap_us=100, no_resend=False, ack_echo=False, bat_ms=400, release_us=5, lc_hold_us=20,
+                 accept_bad=False):
         super().__init__([clk, data])
         self.clk, self.data = clk, data
         self.k = clk_hz / 1e6
         self.kw = dict(half=half_us, t2=t2_us, sample=sample_us, poll=poll_us, reply=reply_us, id_gap=id_gap_us,
                        release=release_us, lc_hold=lc_hold_us)
         self.even, self.msb, self.ign_inh, self.ign_abort = even_parity, msb_first, ignore_inhibit, ignore_abort
+        self.accept_bad = accept_bad
         self.no_lc, self.extra_clock, self.id_swap, self.no_resend = no_lc, extra_clock, id_swap, no_resend
         self.ack_echo, self.bat_ms = ack_echo, bat_ms
         self.keys = list(keys)
@@ -168,7 +171,7 @@ class RefKeyboard(Peer):
         yield self.us(self.kw["lc_hold"])
         yield self._drv(data=1)
         byte = sum(v << i for i, v in enumerate(bits[:8]))
-        ok = bits[8] == S.parity_bit(byte) and len(bits) == 10
+        ok = (bits[8] == S.parity_bit(byte) and len(bits) == 10) or self.accept_bad
         self._command(byte, ok)
 
     def _reply(self, seq, kinds=None):
