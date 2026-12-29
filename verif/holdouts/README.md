@@ -74,6 +74,7 @@ assert r.ok, r.summary()
 | 23 | `tlc5620` | TLC5620 host (11- and 16-clock writes, LOAD- and LDAC-controlled updates) | done | 4 + 12 mutants, sigrok | see below |
 | 24 | `ps2` | PS/2 system (host): receives with inhibit/abort, sends commands with request-to-send, parity and framing errors, Reset/BAT | done | 6 + 22 mutants, hand-built frame, sigrok (see below) | see below |
 | 25 | `rgb_led_ws281x` | WS281x controller + next pixel (multi-pixel frames, jitter, window edges, 51 us reset) | done | 5 + 10 mutants, hand-built, sigrok | see below |
+| 26 | `dsi` | - | **BLOCKED: no reachable free spec** (Tridonic V2.0 only on a forum behind a bot challenge; coordinator decision) | - | `dsi/README.md` |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -520,4 +521,10 @@ between a bit low and 50 us is undefined (flagged on the controller). Note
 for firmware: echoing DIN to DOUT with a fixed delay keeps every window the
 controller met; regenerating highs needs DOUT lows to stay within T0L/T1L.
 sigrok's `rgb_led_ws281x` decoder reads the same words on DIN and on DOUT.
+
+### 26. `dsi`: blocked
+
+No checker: the only defining document (Tridonic DSI specification V2.0, 2001)
+is reachable only behind a bot challenge, and the secondary sources disagree
+on the bit time. See `dsi/README.md`.
 
