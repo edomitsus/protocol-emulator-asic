@@ -69,6 +69,7 @@ assert r.ok, r.summary()
 | 17 | `ieee488` | GPIB controller-in-charge + talker (IFC, commands under ATN, data with EOI, T1) | done | 3 + 9 mutants, sigrok | see below |
 | 18 | `microwire` | Microwire host (93xx46 x16/x8: READ incl. sequential, WRITE, ERASE, ERAL, WRAL, EWEN/EWDS, Ready/Busy polling) | done | 3 + 8 mutants, sigrok | see below |
 | 19 | `flexray` | - | **blocked: licensing question** (only free spec says use needs FlexRay Consortium membership; coordinator decision) | - | `flexray/README.md` |
+| 20 | `avr_pdi` | PDI programmer (enable, BREAKs, KEY, NVMEN polling, LDCS/STCS, LDS/STS, LD/ST with REPEAT and pointer modes, parity-error recovery, collision, clock-stop disable) | done | 3 + 16 mutants, sigrok | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -420,3 +421,21 @@ checker keeps a golden memory (unknown words unchecked until written), so a
 write without EWEN is caught by a later read. A chip may finish programming
 instantly (only maxima are given). sigrok's `microwire` + `eeprom93xx` stack
 decodes the same words.
+
+### 20. `avr_pdi` (chip = PDI target)
+
+Source: Atmel 8331F XMEGA AU manual, chapter 32 (PDI physical layer, PDI
+controller, instruction set figure 32-14, CSRS registers, guard-time table
+32-1) and §33.12.1. The checker samples PDI_DATA at PDI_CLK rising edges,
+splits it into host frames, chip frames and BREAKs, and runs a controller
+reference (`model.py`) that predicts every reply: LDCS of STATUS/RESET/CTRL,
+LDS/LD (pointer modes 00/01/10, REPEAT), KEY and NVMEN (0 until a correct key,
+then 0 or 2 until it reads 2), with the PDIBUS as plain memory. It also checks
+the enable sequence and the ~10 kHz disable, data changes only in the clock's
+low phase, guard time >= GUARDTIME, parity and two stops, silence in ERROR
+until a BREAK, and release after a host-signalled collision. Combinations the
+manual leaves open (e.g. REPEAT before LDS) are noted and skipped until the
+next BREAK. Key byte order is LSB first (§32.6.2 reading); sigrok's `avr_pdi`
+decoder reads the key the same way and decodes the same reply bytes (it
+crashes on BREAK in 0.5.3, so that run has none). XMEGA NVM controller
+commands are out of scope.
