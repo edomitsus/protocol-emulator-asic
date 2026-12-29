@@ -131,3 +131,71 @@ MUTANTS = [
 @pytest.mark.parametrize("m", MUTANTS, ids=lambda m: m.name)
 def test_mutant_caught(m):
     assert_caught(m)
+
+
+# ---- co-started SOF (§4.1.2 "begin to transmit in the same synchronization window")
+LOSER = [0x68, 0x6A, 0xF5, 0x01, 0x0C]          # third byte F5 > F1: loses to REQ at bit 21
+
+
+def _node_toggles(data, t0, sof=200):
+    """One node's own drive toggles (us) for SOF + data + CRC, from §4.1.2 durations."""
+    t, lv, out = t0, "p", [(t0, "a"), (t0 + sof, "p")]
+    t += sof
+    for b in data + [S.crc8(data)]:
+        for j in range(7, -1, -1):
+            bit = (b >> j) & 1
+            t += 64 if (lv == "p") == (bit == 0) else 128
+            lv = "a" if lv == "p" else "p"
+            out.append((t, lv))
+    return out
+
+
+def co_started(winner="peer", lag_us=1, loser_continues=False, chip_sof=200):
+    """Two nodes start their SOF ``lag_us`` apart (the chip later); bitwise arbitration on
+    the wired bus: the loser stops at the first bit where it is recessive."""
+    w_data, l_data = REQ, LOSER
+    sides = {"peer": 0.0, "chip": float(lag_us)}
+    loser = "chip" if winner == "peer" else "peer"
+    k = next(i for i in range(40) if ((w_data[i // 8] >> (7 - i % 8)) & 1) != ((l_data[i // 8] >> (7 - i % 8)) & 1))
+    togg = {winner: _node_toggles(w_data, 500 + sides[winner]), loser: _node_toggles(l_data, 500 + sides[loser])}
+    t0c = togg["chip"][0][0]
+    togg["chip"][1] = (t0c + chip_sof, "p")             # chip's own SOF release (bits keep their timing)
+    if not loser_continues:
+        keep = togg[loser][:k + 2]          # SOF on/off + toggles up to the start of bit k
+        if keep[-1][1] == "a":              # bit k is an active one: the loser's short 1 still ends it
+            keep.append(togg[loser][k + 2])
+        togg[loser] = keep
+    tb = TraceBuilder(CLK, **{P: "z", "ext_" + P: "z"})
+    ev = sorted((t, ("ext_" + P) if s == "peer" else P, 0 if lv == "a" else "z")
+                for s, tl in togg.items() for t, lv in tl)
+    for t, pin, v in ev:
+        tb.set(t * 1e3, pin, v)
+    tb.end_at((ev[-1][0] + 1000) * 1e3)
+    return tb.build()
+
+
+@pytest.mark.parametrize("lag", [1, 3])
+def test_co_started_sof_chip_late_loses(lag):
+    r = check_sae_j1850_vpw(co_started("peer", lag), LS, reported=[REQ])
+    assert r.ok, r.summary()
+    assert r.transactions == [(["peer"], REQ + [S.crc8(REQ)])]
+
+
+@pytest.mark.parametrize("lag", [1, 3])
+def test_co_started_sof_chip_late_wins(lag):
+    # old checker: frame credited to the peer alone -> chip's own frame counted as received (rx-count)
+    r = check_sae_j1850_vpw(co_started("chip", lag), LS, reported=[])
+    assert r.ok, r.summary()
+    assert r.transactions == [(["chip"], REQ + [S.crc8(REQ)])]
+
+
+def test_co_started_sof_mutant_chip_ignores_lost_arbitration():
+    # old checker: starters = {peer} only, arbitration analysis skipped, nothing flagged
+    r = check_sae_j1850_vpw(co_started("peer", 1, loser_continues=True), LS)
+    assert "arb-continue" in r.checks_failed(), r.summary()
+
+
+def test_co_started_sof_own_length_checked():
+    # the chip's own SOF is 188 us, hidden inside the peer's 200 us one: still a tx-timing defect
+    r = check_sae_j1850_vpw(co_started("peer", 1, chip_sof=188), LS)
+    assert "tx-timing" in r.checks_failed(), r.summary()

@@ -16,7 +16,9 @@ Checks:
   than 12 bytes; ``crc``: residue not $C4 (§4.1.1);
 * ``ifs``: an SOF started (by its earliest driver) less than 298 us after
   the last transition (table 4-1 IFS, §4.1.1);
-* ``arb-continue``: a side that took part in the SOF, then was passive while
+* ``arb-continue``: a side that took part in the SOF (drove active at any
+  point of the SOF stretch, so a start a few cycles after the other side's
+  counts: §4.1.2 "same synchronization window"), then was passive while
   the other side held the bus active (lost arbitration), drives active again
   in the same frame;
 * ``drive-high``: a side drives the line to the passive level actively;
@@ -47,6 +49,16 @@ def check_sae_j1850_vpw(trace: Trace, bus, *, reported: Optional[list] = None, a
         d = drv[side]
         return d is not None and d.value_at(c) == active
 
+    def held(side, a, b):
+        """Side drives active throughout [a, b)."""
+        d = drv[side]
+        return d is not None and d.value_at(a) == active and all(v == active for _, v in d.changes(a + 1, b))
+
+    def joined(side, a, b):
+        """Side drives active at some point in [a, b): it takes part in that active stretch."""
+        d = drv[side]
+        return d is not None and (d.value_at(a) == active or any(v == active for _, v in d.changes(a, b)))
+
     for side, d in drv.items():
         if d is not None:
             for c, v in d.changes():
@@ -67,6 +79,12 @@ def check_sae_j1850_vpw(trace: Trace, bus, *, reported: Optional[list] = None, a
         if ended == "a":
             makers = [s for s in drv if act(s, pc)] or [None]
             if S.RX_SOF[0] - tol <= w <= S.RX_SOF[1] + tol:
+                # §4.1.2 Message Arbitration: nodes that "begin to transmit in the same
+                # synchronization window" all start this frame and arbitrate from its first
+                # bit.  On a wired-OR bus a node whose input sees the SOF a few cycles late
+                # (synchronizer, Rx filter) starts its own SOF inside ours: every side that
+                # drives active during the SOF stretch is a starter, not just the first.
+                makers = [s for s in drv if joined(s, pc, c)] or [None]
                 gap = (pc - tr[i - 2][0]) / cpu if i >= 3 else 1e9     # passive time before the SOF
                 f = dict(start=pc, bits=[], syms=[], starters=set(m for m in makers if m), lost={}, bad=False)
                 frames.append(f)
@@ -76,6 +94,15 @@ def check_sae_j1850_vpw(trace: Trace, bus, *, reported: Optional[list] = None, a
                             gap, S.TX_IFS_MIN)
                 if len(makers) == 1 and makers[0] and not (S.TX_SOF[0] - tol <= w <= S.TX_SOF[1] + tol):
                     res.add(pc, "tx-timing", CL_TX, f"{makers[0]} SOF", w, S.TX_SOF[0])
+                elif len(makers) > 1:
+                    for m in makers:        # co-started SOF: each side's own active stretch
+                        d = drv[m]
+                        a0 = pc if d.value_at(pc) == active else next(t for t, v in d.changes(pc, c) if v == active)
+                        a1 = next((t for t, v in d.changes(a0 + 1) if v != active), c)
+                        wo = (a1 - a0) / cpu
+                        if not S.TX_SOF[0] - tol <= wo <= S.TX_SOF[1] + tol:
+                            res.add(a0, "tx-timing", CL_TX, f"{m} SOF (co-started)", wo,
+                                    S.TX_SOF[0] if wo < S.TX_SOF[0] else S.TX_SOF[1])
                 last_edge = c
                 continue
             if w >= S.RX_BREAK - tol:
@@ -133,7 +160,12 @@ def check_sae_j1850_vpw(trace: Trace, bus, *, reported: Optional[list] = None, a
             # scan cycle-accurate change points of both drivers
             pts = sorted(set([c for c, _ in d.changes(fr["start"], end)] + [c for c, _ in do.changes(fr["start"], end)]))
             for c in pts:
-                if lost_at is None and not act(s, c) and act(o, c) and c > fr["start"] + int(S.RX_SOF[1] * cpu):
+                # a lost bit, not a symbol edge a few cycles off: with co-started SOFs the two
+                # sides' edges differ by the start lag, so the mismatch must last at least the
+                # shortest receivable symbol (table 4-3 short min 32 us); a real loss lasts
+                # >= 64 us (short vs long) or to the end of the frame
+                if (lost_at is None and not act(s, c) and act(o, c) and c > fr["start"] + int(S.RX_SOF[1] * cpu)
+                        and not joined(s, c, c + int(S.RX_SHORT[0] * cpu)) and held(o, c, c + int(S.RX_SHORT[0] * cpu))):
                     lost_at = c
                 elif lost_at is not None and act(s, c) and not act(s, c - 1):
                     res.add(c, "arb-continue", "BDLC BG §4.1.2 active level dominates (arbitration)",

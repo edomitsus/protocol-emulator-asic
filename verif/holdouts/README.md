@@ -64,7 +64,7 @@ assert r.ok, r.summary()
 | 12 | `lfast` | - | **blocked: LFAST header/ICLC layout is in device reference manuals not obtained** (AN5134 read) | - | `lfast/README.md` |
 | 13 | `cec` | CEC device (TV, address 0): initiator with SFT, arbitration, retransmission; follower with ACK | done | 8 + 18 mutants, sigrok | see below |
 | 14 | `i2s` | I2S controller receiver (SCK + WS, any period/word length, WS on either edge, jitter) | done | 10 + 10 mutants, sigrok | see below |
-| 15 | `sae_j1850_vpw` | J1850 VPW node (sends with IFS and arbitration, retries; receives with CRC) | done | 6 + 12 mutants (no sigrok decoder in 0.5.3) | see below |
+| 15 | `sae_j1850_vpw` | J1850 VPW node (sends with IFS and arbitration, retries; receives with CRC) | done | 6 + 12 mutants + 6 co-started-SOF tests (no sigrok decoder in 0.5.3) | see below |
 | 16 | `st7735` | ST7735 host (MCU): 4-line and 3-line writes, 8/24/32-bit reads, CSX break | done (**tACC 50 ns: see R6 flag**) | 4 + 9 mutants, sigrok (writes) | see below |
 | 17 | `ieee488` | GPIB controller-in-charge + talker (IFC, commands under ATN, data with EOI, T1) | done | 3 + 9 mutants, sigrok | see below |
 | 18 | `microwire` | Microwire host (93xx46 x16/x8: READ incl. sequential, WRITE, ERASE, ERAL, WRAL, EWEN/EWDS, Ready/Busy polling) | done | 3 + 8 mutants, sigrok | see below |
@@ -350,7 +350,13 @@ checker takes `active=1` for a non-inverted line. Transmitter limits are the
 BDLC's own table 4-1 (+/-2 us around 64/128/200 us, IFS >= 298 us), which may
 be stricter than SAE. Arbitration: the active level dominates; a node that
 took part in the SOF and is passive while the other holds the bus active has
-lost and must not drive again in that frame. IFR / normalization bit are not
+lost and must not drive again in that frame. Every side that drives active
+anywhere in the SOF stretch is a starter (§4.1.2: nodes that "begin to
+transmit in the same synchronization window" arbitrate from the first bit), so
+a chip whose synchronizer makes it start a few cycles after the peer is still
+in the arbitration; a co-started side's own SOF length is checked, and a loss
+needs a mismatch of at least 32 us (table 4-3 shortest symbol), not the few
+cycles of start lag (fix of 2026-12-29, reported by the firmware writer). IFR / normalization bit are not
 covered. Caveat as for `pjdl`/`cec`: the chip side in the self-tests is a
 second `J1850Node`; a hand-built waveform pins the checker independently.
 sigrok 0.5.3 (installed) has no `sae_j1850_vpw` decoder. Self-tests at 1 MHz.
