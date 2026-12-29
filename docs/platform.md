@@ -298,3 +298,23 @@ not over-represented (0.8x); it congests by sheer size rather than locally.
 There is no LibreLane variable for choosing the hold-buffer cell. Excluding `dlygate4sd3` would force `dlygate4sd1/2`
 (14.5 vs 16.3 um²), at most 11 % less hold-buffer area, so it was not tried.
 **Conclusion: the flop-pmem build does not fit 8x4 with the stock TT timing constraints.** Plan of record: SRAM program memory (Result 6).
+
+### Result 6: full PnR of the SRAM build (commit `a0f782c`, includes `cc848d6`; ZS_PMEM_SRAM, PMW=256, NL=3, default 0.25 ns uncertainty), 2026-12-29
+Worktree `scratchpad/platform/sram_wt` with `src/sram/config_sram.json` merged into `src/config.json` **in the worktree only**,
+and `info.yaml` switched to `zs_pmem_sram.v`. Same docker exec command and local-only overrides as Result 5.
+| Stage | Result |
+|---|---|
+| Synthesis | 0.626 mm² std cells (4255 flops) + `RM_IHPSG13_1P_256x16` 0.028 mm² |
+| Detailed placement / CTS | 55.4 % / 57.2 % |
+| Post-CTS hold repair | **4298 hold buffers**, 64.0 %, legalised (the flop build failed here at 80 %) |
+| Global routing | demand 96.6 %: Metal2 93.5 %, **Metal3 126 %**, Metal4 63 % (9 min) |
+| Detailed routing | **aborted, DRT-0218** ("Guide is not connected to design"), as with every overflowing run here |
+| Run time to the abort | 14 min |
+Not reached: signoff STA, Magic DRC, LVS, antenna, IR drop, `check_macro_power.py` on the final DEF, precheck.
+
+**The routing constraint:** `RT_MIN_LAYER` is Metal2 (PDK default) and TopMetal1 is reserved for the chip grid, so the router has
+Metal2 (vertical), **Metal3 (the only horizontal layer)** and Metal4 (vertical, shared with the PDN straps).
+Hot spot (SRAM build, Metal3, `cong_attr.py`): the hottest 5 % of gcells cluster at x = 200-500 um. Flops there, over-represented
+compared with their global share: `sch_prevcol` 15x, `sch_selfflag` 7x, `row_ccls` 5.4x, `row_since` 4.8x, `row_owner_oh` 4x, `row_dst` 3.6x,
+`sch_age` 3.6x, `row_ref` 3.2x, `classlane` 2.6x, i.e. the scheduler dispatch/age logic and the row table.
+Hold buffers by module (SRAM build): u_dmem 783, g_lane[*].u_dpath 709, g_lane[*].u_seq 535, row_lo 317, u_trace 278, crc_cfg 208.
