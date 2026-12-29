@@ -138,3 +138,21 @@ def test_good_with_slow_talker():
     tr, lis, ctl = simulate(ctl_kw=dict(dav_hold_ns=500))
     r = check(tr, lis)
     assert r.ok, r.summary()
+
+
+def test_ndac_release_as_last_change_is_idle():
+    """ATN goes false after UNL: the listener drops to AIDS (TMS9914A fig. 3-2,
+    table 3-3: RFD and DAC true = lines released).  A trace that ends exactly on
+    that release (no padding sample, as a firmware bench writes it) must not read
+    it as ndac-early; the checker before 2026-12-29 did."""
+    from verif.checkers.trace import Trace
+    sc = [("ifc",), ("cmd", [S.UNL, S.mla(ADDR)]), ("data", [0x41]), ("cmd", [S.UNL]), ("pause_us", 5)]
+    ctl = GPIBController(DIO, DAV, ATN, EOI, IFC, NRFD, NDAC, sc)
+    lis = RefListener(DIO, DAV, ATN, EOI, IFC, NRFD, NDAC, addr=ADDR)
+    b = Bench(lis, ctl, DIO + [DAV, ATN, EOI, IFC, NRFD, NDAC])
+    b.run(until=lambda b: ctl.done, max_cycles=100_000)
+    rel = [c for c, x in b.trace().pin(NDAC).changes() if x == 1][-1]
+    tr = Trace([s for s in b.samples if s[0] <= rel], b.clk_hz)      # ends on the NDAC release
+    assert tr.end == rel
+    r = check(tr, lis)
+    assert r.ok, r.summary()

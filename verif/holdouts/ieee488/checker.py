@@ -127,7 +127,9 @@ def check_ieee488(trace: Trace, dio: Sequence[str], dav, atn, eoi, ifc, nrfd, nd
             else:
                 idle.append((a_, b_))
     for c, x in L["ndac"].changes():
-        if x == 1 and v("dav", c) == 1 and not any(a_ <= c < b_ for a_, b_ in idle):
+        # the last idle interval includes the trace end: a release that is the trace's last
+        # change (AIDS entered, fig. 3-2 / table 3-3: DAC true) is idle, not ndac-early
+        if x == 1 and v("dav", c) == 1 and not any(a_ <= c < b_ or c == b_ == trace.end for a_, b_ in idle):
             res.add(c, "ndac-early", "AH: DAC true only in ACDS/AWNS (or AIDS)", "NDAC released while DAV is false")
     grace = cyc(1000)
     for a_, b_ in idle:
