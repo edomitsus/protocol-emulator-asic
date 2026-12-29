@@ -101,3 +101,4 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | HID Global MaxiProx (5375-901) and ProxPro (5355-900) installation guides (Wiegand data pulses); SIA AC-01 range as quoted by Suprema and HID; H10301 parity via Wikipedia's citation of HID "Understanding Card Data Formats" | `wiegand` |
 | `dali` (control gear firmware, PROG-B) | Same documents as the `dali` checker row above (Microchip DALI library docs, AN1465 command tables, Silicon Labs AN1220 / TI for the IEC 62386-101 timing); IEC 62386 itself not read |
 | `spdif` (receiver firmware, PROG-B) | Cirrus Logic CS8416 and TI DIR9001 datasheets (biphase-mark coding, preambles, subframe layout); IEC 60958 not read |
+| `swd` (target firmware, PROG-B) | ARM IHI 0031A (ADIv5) chapters 5-6; ARM DSTREAM DUI 100956 fig. 2-3 / table 2-2 for the edge convention (as cited by the `swd` checker). IDCODE and AP IDR values are this design's own (designer field 0) |
