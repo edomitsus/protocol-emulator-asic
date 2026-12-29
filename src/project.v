@@ -153,8 +153,13 @@ module tt_um_edomitsus_zeroslack (
   wire [NL*PAW-1:0] pm_addr;
   wire [15:0]       pm_word;
 
+`ifdef ZS_PMEM_SRAM
+  // IHP SRAM macro variant (docs/sram_pmem.md); zs_seq is compiled with the same define.
+  zs_pmem_sram #(.NL(NL), .PMW(PMW), .PAW(PAW), .RRW(2)) u_pmem (
+`else
   zs_pmem #(.NL(NL), .PMW(PMW), .PAW(PAW), .RRW(2)) u_pmem (
-      .clk(clk), .rst_n(rst_n), .rb_we(rb_we_lo), .rb_addr(rb_addr_lo), .rb_wdata(rb_wdata),
+`endif
+      .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
       .req(pm_req), .addr(pm_addr), .gnt(pm_gnt), .word(pm_word));
 
   // ------------------------------------------------------------------ lanes
@@ -180,7 +185,7 @@ module tt_um_edomitsus_zeroslack (
       wire [7:0]  rxsr;
 
       zs_seq #(.LANE(l), .PAW(PAW)) u_seq (
-          .clk(clk), .rst_n(rst_n), .rb_we(rb_we_lo), .rb_addr(rb_addr_lo), .rb_wdata(rb_wdata),
+          .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
           .run(run_l[l]), .stop(stop_l[l]), .clr_irq(clr_irq[l]), .mailbox_bit(mbox[l]),
           .pm_req(pm_req[l]), .pm_addr(pm_addr[PAW*l +: PAW]), .pm_gnt(pm_gnt[l]), .pm_word(pm_word),
           .slot_v(slot_v[l]), .slot_cls(slot_cls[4*l +: 4]), .slot_np(slot_np[l]), .slot_new(slot_new[l]),
@@ -229,7 +234,7 @@ module tt_um_edomitsus_zeroslack (
   wire [7:0] pin_uio_out, pin_uio_oe, pin_uio_oe_pad;
 
   zs_pins #(.NL(NL)) u_pins (
-      .clk(clk), .rst_n(rst_n), .rb_we(rb_we_lo), .rb_addr(rb_addr_lo), .rb_wdata(rb_wdata),
+      .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
       .fire(fire), .ev_act(ev_act), .ev_pin(ev_pin), .ev_sym(ev_sym), .pair(pair),
       .s2(s2[7:0]), .guard(guard),
       .uo_out(pin_uo), .uio_out(pin_uio_out), .uio_oe(pin_uio_oe), .uio_oe_pad(pin_uio_oe_pad),

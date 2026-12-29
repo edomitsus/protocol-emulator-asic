@@ -1,0 +1,40 @@
+[tasks]
+bmc
+cover
+prove
+full_bmc
+pdr
+
+[options]
+bmc: mode bmc
+bmc: depth 20
+cover: mode cover
+cover: depth 10
+prove: mode prove
+prove: depth 12
+full_bmc: mode bmc
+full_bmc: depth 8
+pdr: mode prove
+
+[engines]
+~pdr: smtbmc yices
+pdr: abc pdr
+
+[script]
+~full_bmc: read -formal -DSYNTHESIS -DFUNCTIONAL zs_pmem.v zs_pmem_sram.v sram_small.v RM_IHPSG13_1P_core_behavioral_bm_bist.v
+full_bmc: read -formal -DSYNTHESIS -DFUNCTIONAL zs_pmem.v zs_pmem_sram.v RM_IHPSG13_1P_256x16_c2_bm_bist.v RM_IHPSG13_1P_core_behavioral_bm_bist.v
+read -formal fv_pmem_sram.sv
+prep -top fv_pmem_sram
+# fold the tied-off BIST mux in the model (its clock mux would be a derived clock)
+flatten
+opt
+pdr: memory_map
+pdr: opt
+
+[files]
+../../src/zs_pmem.v
+../../src/zs_pmem_sram.v
+../../test/sram_model/RM_IHPSG13_1P_256x16_c2_bm_bist.v
+../../test/sram_model/RM_IHPSG13_1P_core_behavioral_bm_bist.v
+fv_pmem_sram.sv
+sram_small.v

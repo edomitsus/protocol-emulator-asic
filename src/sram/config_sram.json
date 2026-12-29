@@ -1,0 +1,32 @@
+{
+  "//": "Overlay for the SRAM program-memory variant (docs/sram_pmem.md): merge these keys into src/config.json (dir:: paths are relative to src/).",
+  "//": "Macro at (771.36, 340.20), orientation N: x = core x 2.88 + 0.48 * 1601 (on the site grid), y = row 90.",
+  "//": "Stripe pairs (VPWR centre 2.88 + PDN_VOFFSET + n * PDN_VPITCH, VGND 5.62 um to its right) then sit over",
+  "//": "the macro's VDD!/VDDARRAY! and VSS! columns 0 and 4 of the left array (n = 17, 18); 44.96 = 4 x 11.24.",
+  "VERILOG_DEFINES": ["ZS_PMEM_SRAM"],
+  "MACROS": {
+    "RM_IHPSG13_1P_256x16_c2_bm_bist": {
+      "gds": ["pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_256x16_c2_bm_bist.gds"],
+      "lef": ["pdk_dir::libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_256x16_c2_bm_bist.lef"],
+      "vh": ["dir::sram/RM_IHPSG13_1P_256x16_c2_bm_bist_bb.v"],
+      "lib": {
+        "*_typ_*": ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_typ_1p20V_25C.lib"],
+        "*_slow_*": ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_slow_1p08V_125C.lib"],
+        "*_fast_*": ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_fast_1p32V_m55C.lib"]
+      },
+      "instances": {
+        "u_pmem.u_sram": {"location": [771.36, 340.20], "orientation": "N"}
+      }
+    }
+  },
+  "PDN_MACRO_CONNECTIONS": [
+    "u_pmem.u_sram VPWR VGND VDD! VSS!",
+    "u_pmem.u_sram VPWR VGND VDDARRAY! VSS!"
+  ],
+  "PDN_CFG": "dir::sram/pdn_sram.tcl",
+  "PDN_VPITCH": 44.96,
+  "PDN_VOFFSET": 9.825,
+  "PDN_VSPACING": 3.52,
+  "PDN_HORIZONTAL_HALO": 1.0,
+  "PDN_VERTICAL_HALO": 1.0
+}

@@ -99,7 +99,16 @@ module zs_seq #(
   reg           running, parked, halted;
   reg [PAW-1:0] pc;
   reg           buf_v;
+`ifdef ZS_PMEM_SRAM
+  // Program memory in an SRAM macro (src/zs_pmem_sram.v): the word granted in cycle n arrives on
+  // pm_word during n + 1, exactly when the buffer is first used, so the buffer reads the macro
+  // output in that cycle and keeps its own copy (buf_q) afterwards. Same value in every cycle.
+  reg [15:0]    buf_q;
+  reg           buf_fresh;
+  wire [15:0]   buf_w = buf_fresh ? pm_word : buf_q;
+`else
   reg [15:0]    buf_w;
+`endif
   reg [7:0]     x;
   reg [1:0]     cause;
   reg [4:0]     cause_row;
@@ -381,7 +390,9 @@ module zs_seq #(
     pm_req  = running_n & ~parked_n & ~buf_v_n & ~rep_active_n;
     pm_addr = pc_n;
     if (pm_gnt) begin
-      buf_n   = pm_word;
+`ifndef ZS_PMEM_SRAM
+      buf_n   = pm_word;            // (SRAM: the word arrives next cycle, see buf_fresh)
+`endif
       buf_v_n = 1'b1;
       pc_n    = pc_n + 1'b1;
     end
@@ -410,7 +421,11 @@ module zs_seq #(
       running <= rst_n ? 1'b1 : 1'b0;
       pc <= rst_n ? cfg_start : {PAW{1'b0}};
       parked <= 1'b0;  halted <= 1'b0;
+`ifdef ZS_PMEM_SRAM
+      buf_v <= 1'b0;  buf_q <= 16'd0;  buf_fresh <= 1'b0;  x <= 8'd0;
+`else
       buf_v <= 1'b0;  buf_w <= 16'd0;  x <= 8'd0;
+`endif
       cause <= 2'd0;  cause_row <= 5'd0;  cause_cls <= 4'd0;  last_bind <= 5'd31;
       watch_en <= 1'b0;  watch_cls <= 4'd0;  watch_addr <= {PAW{1'b0}};
       rep_active <= 1'b0;  rep_n1 <= 2'd0;  rep_cond <= 3'd0;  rep_loading <= 3'd0;
@@ -421,7 +436,11 @@ module zs_seq #(
     end else begin
       running <= running_n & ~stop;
       parked <= parked_n;  halted <= halted_n;
+`ifdef ZS_PMEM_SRAM
+      pc <= pc_n;  buf_v <= buf_v_n;  buf_q <= buf_n;  buf_fresh <= pm_gnt;  x <= x_n;
+`else
       pc <= pc_n;  buf_v <= buf_v_n;  buf_w <= buf_n;  x <= x_n;
+`endif
       cause <= cause_n;  cause_row <= cause_row_n;  cause_cls <= cause_cls_n;
       last_bind <= last_bind_n;
       watch_en <= watch_en_n;  watch_cls <= watch_cls_n;  watch_addr <= watch_addr_n;
