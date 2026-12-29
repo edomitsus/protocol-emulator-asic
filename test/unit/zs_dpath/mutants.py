@@ -41,8 +41,8 @@ MUTANTS = [
     ('zs_dpath.v', "((op_word[11:8] == 4'd10) && (wbuf_v || !stc_half))", "((op_word[11:8] == 4'd10) && wbuf_v)",
      'stc acknowledged after its first half'),
     ('zs_dmem.v', "wire [NL-1:0] rd_first = rd_req & ~(rd_req - {{(NL-1){1'b0}}, 1'b1});",
-     "wire [NL-1:0] rd_first = rd_req & ~(rd_req - {{(NL-1){1'b0}}, 1'b1}) & {1'b0, {(NL-1){1'b1}}};",
-     'lane 3 never gets the read port'),
+     "wire [NL-1:0] rd_first = rd_req & ~(rd_req - {{(NL-1){1'b0}}, 1'b1}) & ~({{(NL-1){1'b0}}, 1'b1} << 2);",
+     'lane 2 never gets the read port'),
     ('zs_dmem.v', "for (i = NL - 1; i >= 0; i = i - 1) begin\n      if (rd_first[i]) ra",
      "for (i = 0; i < NL; i = i + 1) begin\n      if (rd_req[i]) ra", 'read data from the highest requesting lane'),
     ('zs_dpath.v', "      if (ev_act == ACT_NOTE && ev_x) r_capr = age_prev;", "",
@@ -53,6 +53,12 @@ MUTANTS = [
      'receive CRC polynomial not masked'),
     ('zs_dpath.v', "    s_rxdone_nx = (r_rxn == 11'd0);", "    s_rxdone_nx = (rxn == 11'd0);",
      'rxdone_nx from the start-of-cycle count'),
+    ('zs_dpath.v', "wire [70:0] alt_cfg = HAS_ALT ? crc_cfg_alt : crc_cfg_own;", "wire [70:0] alt_cfg = crc_cfg_alt;",
+     'crci alt without a partner lane uses the wire anyway'),
+    ('zs_dpath.v', "wire       cf_hit  = rb_we && (rb_addr[10:4] == CF_ROW);",
+     "wire       cf_hit  = rb_we && (rb_addr[9:4] == CF_ROW[5:0]);", 'config decode ignores address bit 10'),
+    ('zs_dmem.v', "(rb_addr >= 11'h200) && (rb_addr < 11'h200 + DMB)",
+     "(rb_addr[9:0] >= 10'h200) && (rb_addr[9:0] < 10'h200 + DMB)", 'dmem decode ignores address bit 10'),
 ]
 
 

@@ -190,7 +190,7 @@ def _scenarios():
 SCENARIOS = ['uart_tx_115200', 'uart_tx_3M', 'uart_rx_115200_p3', 'uart_rx_921600', 'can_b_wins_2',
              'can_b_wins_12', 'can_a_wins_late', 'usb_tx_0', 'usb_tx_ff', 'usb_tx_final_stuff', 'usb_rx_0',
              'usb_rx_ff', 'usb_rx_bad_crc', 'usb_rx_missing_stuff', 'eth10_tx', 'onewire_readrom',
-             'onewire_nodev', 'sonar_i2c', 'sonar_slow', 'spill0', 'spill1']
+             'onewire_nodev', 'sonar_i2c', 'sonar_slow', 'spill0', 'spill1', 'halt_refill']
 
 
 # ------------------------------------------------------------------ random data-path programs
@@ -304,8 +304,9 @@ def random_scenario(seed):
 
 
 def spill_scenario(variant):
-    """Callable: lanes 0-2 keep the shared write port busy (strx, or stc in variant 1) while lane 3
-    receives 64 bits: lane 3's spills find its write buffer still full (dropped byte, ERR_SPILL)."""
+    """Callable: all lanes but the last keep the shared write port busy (strx, or stc in variant 1)
+    while the last lane receives 64 bits: its spills find its write buffer still full (dropped byte,
+    ERR_SPILL)."""
     import random
     from zsio.sim import Sim
 
@@ -319,12 +320,12 @@ def spill_scenario(variant):
             cfg[0] = 32 * ln
             chip.host_write(I.A_LANE + 16 * ln, bytes(cfg))
             st = lambda reg, v: I.enc_op(I.OP_SET, (I.SETREG[reg] << 9) | v)       # noqa: E731
-            if ln < 3:
+            if ln < I.N_LANES - 1:
                 op = I.enc_op(I.OP_DATA, (I.DATA['stc' if variant and ln == 1 else 'strx'] << 8))
                 words = [st('yp', 30 * ln)] + [op] * 30 + [I.enc_op(I.OP_SYS, 0)]
-            else:
+            else:                                   # the last lane receives
                 words = [st('coder', I.CODER_LSB), st('yp', 90), I.enc_op(I.OP_SETN, (1 << 11) | 64),
-                         I.enc_op(I.OP_REP, (0 << 10) | (1 << 7)), I.enc_ev(6, I.ACT['smp'], 19),
+                         I.enc_op(I.OP_REP, (0 << 10) | (1 << 7)), I.enc_ev(2 * ln, I.ACT['smp'], 19),
                          I.enc_op(I.OP_SYS, 0)]
             for k, w in enumerate(words):
                 chip.host_write(I.A_PMEM + 2 * (32 * ln + k), w.to_bytes(2, 'little'))
@@ -338,6 +339,33 @@ def spill_scenario(variant):
     return run
 
 
+def halt_scenario():
+    """Callable: each lane executes HALT in the cycle its refill read is granted (`setn txn` then
+    `halt`): the read must be discarded (txbuf stays empty, xp unchanged). Lanes start staggered."""
+    from zsio.sim import Sim
+
+    def run():
+        chip = M.Chip()
+        for c in range(I.N_CLASSES):
+            chip.host_write(I.A_CLASSLANE + c, bytes([c // 2 if c < 2 * I.N_LANES else 0xFF]))
+        st = lambda reg, v: I.enc_op(I.OP_SET, (I.SETREG[reg] << 9) | v)       # noqa: E731
+        nop = I.enc_op(I.OP_SYS, 1 << 8)
+        for ln in range(I.N_LANES):
+            cfg = bytearray(16)
+            cfg[0] = 32 * ln
+            chip.host_write(I.A_LANE + 16 * ln, bytes(cfg))
+            words = [nop] * (3 * ln) + [st('xp', 10 + ln), I.enc_op(I.OP_SETN, 16), I.enc_op(I.OP_SYS, 0)]
+            for k, w in enumerate(words):
+                chip.host_write(I.A_PMEM + 2 * (32 * ln + k), w.to_bytes(2, 'little'))
+        chip.host_write(I.A_DMEM, bytes(range(I.DMEM_BYTES)))
+        chip.host_write(I.A_CTRL + 2, b'\x01')
+        chip.host_write(I.A_CTRL + 0, bytes([(1 << I.N_LANES) - 1]))
+        sim = Sim(chip, [])
+        sim.run(until=lambda s: s.lanes_idle(0xF), max_cycles=300)
+        sim.run(8)
+    return run
+
+
 def record(name):
     """Quiet cycles (no fire, issue, candidate, execute, halt, spill or grant in any lane, same
     run_ok) are merged into one record with a count `n` holding the state at the end of the stretch.
@@ -346,6 +374,8 @@ def record(name):
     _ACTIVE.clear()
     if name.startswith('random'):
         fn = random_scenario(int(name[6:]))
+    elif name == 'halt_refill':
+        fn = halt_scenario()
     elif name.startswith('spill'):
         fn = spill_scenario(int(name[5:]))
     else:
