@@ -145,6 +145,9 @@
         end
     end
 
+    // previous cycle's row en / dst (constant in harnesses with a constant table)
+    reg [NR-1:0] row_en_q; reg [NR*4-1:0] row_dst_q;
+    always @(posedge clk) begin row_en_q <= row_en; row_dst_q <= row_dst; end
     integer b, v2;
     always @* if (!init) begin
         assert (occ == s_occ);                                            // AUX occ
@@ -175,10 +178,13 @@
             // P4b: an event that had to wait always names a row ("order" only in its first cycle)
             if (fire[b] && !slot_new[b]) assert (bind_row[b*5 +: 5] != 5'd31);
             // P4c: a named binding row constrains this event's class
+            //      (unless the host rewrote that row's en / dst in the cycle before: then the row
+            //      stopped blocking because it was rewritten, and the report names it for that reason)
             if (fire[b] && bind_row[b*5 +: 5] != 5'd31) begin
                 assert (bind_row[b*5 +: 5] < NR);
                 for (v2 = 0; v2 < NR; v2 = v2 + 1)
-                    if (bind_row[b*5 +: 5] == v2) assert (row_en[v2] && row_dst[v2*4 +: 4] == slot_cls[b*4 +: 4]);
+                    if (bind_row[b*5 +: 5] == v2 && row_en[v2] == row_en_q[v2] && row_dst[v2*4 +: 4] == row_dst_q[v2*4 +: 4])
+                        assert (row_en[v2] && row_dst[v2*4 +: 4] == slot_cls[b*4 +: 4]);
             end
             // phase and age_prev taps follow the shadow (3.4, 3.1)
             assert (phase[b*4 +: 4] == s_ph[b]);

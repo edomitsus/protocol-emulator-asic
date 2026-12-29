@@ -32,6 +32,10 @@ chip_equiv   equivfree prove chip
 chip_rtl     rtl prove chip
 rtl_cover    rtl cover
 frac_rtl     frac frtl fpdr
+reload_prove reload prove
+reload_bmc   reload bmc
+reload_cover reload cover
+chip_reload  reload prove chip
 
 [options]
 bmc: mode bmc
@@ -47,6 +51,7 @@ top_256: depth 8
 top_sram: depth 8
 branch: depth 8
 top_bmc: depth 14
+reload_bmc: depth 12
 
 [engines]
 bmc: smtbmc bitwuzla
@@ -96,6 +101,10 @@ chip_top256: chparam -set NL 3 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 -se
 top_256: chparam -set PAW 8 fv_top
 top_sram: chparam -set PAW 8 fv_top
 top: prep -top fv_top
+reload: read_verilog -formal zs_table.v zs_sched.v
+reload: read_verilog -formal -sv fv_reload.sv
+chip_reload: chparam -set NL 3 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 -set SLOW0 12 fv_reload
+reload: prep -top fv_reload
 # Out-of-range part-selects (guarded, unreachable) become 'x' after techmap; abc refuses 'x'.
 # Replace each by a free value per cycle: sound (a proof then holds for every choice).
 flatten
@@ -134,3 +143,6 @@ top: ../src/zs_pins.v
 top: fv_top.sv
 branch: ../src/zs_seq.v
 branch: fv_branch.sv
+reload: ../src/zs_table.v
+reload: ../src/zs_sched.v
+reload: fv_reload.sv
