@@ -114,3 +114,4 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | Microchip DS20001749K 93AA46A/B/C, 93LC46A/B/C, 93C46A/B/C data sheet (instructions, Ready/Busy, AC table 1-2) | `microwire` |
 | `st7735` (display interface firmware, PROG-B) | Sitronix ST7735R datasheet V0.2, sections 9.4-9.5, tables 8.3.1/8.4.1 (as cited by the `st7735` checker). ID bytes are this design's own |
 | FlexRay Protocol Specification v2.1 Rev A, disclaimer page only (quoted for the licensing block; no protocol content used) | `flexray` |
+| `microwire` (93xx46 EEPROM firmware, PROG-B) | Microchip DS20001749K (93AA46/93LC46/93C46), sections 2.1-2.7 and table 1-2 (as cited by the `microwire` checker). Initial memory pattern in the test is this design's own |
