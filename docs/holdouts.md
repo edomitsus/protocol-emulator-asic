@@ -2,10 +2,16 @@
 
 Date: 2026-12-28. Author: written with AI assistance (see "AI use" at the end).
 
-The ISA is designed around a fixed set of protocols. To show that it generalises, we
-implement protocols it was **not** designed for, in firmware and timing tables only, after
-the ISA freeze tag. We do not pick them. We fix a rule, apply it to a public list we do not
-control, and commit to **every** entry that qualifies.
+**We chose hold-outs to break our own design: every decoder whose spec has a maximum deadline
+or a timing rule anchored on the other device's edge.** Those are the two places where a chip
+whose firmware cannot express a duration can go wrong: a missed maximum parks a lane, and a row
+anchored on a peer's edge must wait for that edge to be seen. This is rule R7 below, applied
+together with feasibility clauses R1-R6 and R8. A random draw leaves the difficulty of the
+hold-outs to chance; this rule selects every entry that stresses the mechanism, and we commit
+to all of them.
+
+The hold-outs are implemented in firmware and timing tables only, after the ISA freeze tag
+`isa-v1`, with no RTL change. The source list (section 1) is a public list we do not control.
 
 ## 1. Source list
 
@@ -46,7 +52,7 @@ that role is the one we commit to implement.
 | R4 | **Electrically reachable from 3.3 V CMOS pins.** | Directly; or through passive parts, an open-drain level shifter, a logic buffer, a comparator or an optocoupler; or through a commercially available transceiver for that physical layer whose chip-side pins are per-bit logic (TX, RX, enable). |
 | R5 | **Fits the pins.** | For the role: lines the role both drives and reads <= 8 (`uio0-7`); input-only lines <= 5 plus unused `uio`; output-only lines <= 6 (`uo2-7`) plus unused `uio`; distinct input lines used as timing anchors <= 8 (edge detectors). The signal set is the minimum the spec requires for that role. Behind a transceiver, chip-side pins are counted. Host link pins (`ui0-2`, `uo0-1`) are not available. |
 | R6 | **Rate.** | At some speed grade or operating point the spec permits for the role: (a) every interval the role must generate or distinguish is >= 100 ns (4 cycles at 40 MHz), and (b) every maximum response time the role must meet, measured from an edge made by another device, is >= 125 ns (4 cycles of pad-to-pad reaction latency: 2 synchroniser cycles, 1 to fire, 1 to the output flop; plus 1 cycle margin). Long intervals do not fail R6 (see concern C1). |
-| R7 | **Exercises the timing model.** | The spec gives the role at least one **maximum** timing constraint (in time or bit times) that it must meet or check, or at least one constraint it must honour that is **measured from an edge made by another device**. Pure transmitters with minimum-only timing fail. |
+| R7 | **Exercises the timing model (the headline rule).** | The spec gives the role at least one **maximum** timing constraint (in time or bit times) that it must meet or check, or at least one constraint it must honour that is **measured from an edge made by another device**. Pure transmitters with minimum-only timing fail. |
 | R8 | **Not a design-set protocol.** | Not UART, SPI, I2C, CAN, 1-Wire, USB low-speed, 10BASE-T. Also fails if (a) its own spec states that its wire layer is one of these, or (b) its bit-level timing parameters equal the nominal values of one of these. |
 
 **Tie-break: an ambiguous clause counts as a pass.** If we cannot settle a clause for an
@@ -62,10 +68,9 @@ logged in section 6 with the evidence. A change to the *rule* may only add quali
 README reports every qualifier as done / partial / not started, so the subset that got done
 is not one we chose.
 
-Honesty note on timing of this document: the rule and its application were written in the
+Timing of this document: the rule and its application were written in the
 same session, by the same author, on the same day. The qualify column was filled before the
-difficulty column, and the rule was not revised after the qualifier count was known (the
-count, 29, is higher than the 5-15 we expected, which we take as a sign it was not tuned).
+difficulty column, and the rule was not revised after the qualifier count (29) was known.
 
 ## 3. Results summary
 
@@ -106,6 +111,13 @@ count, 29, is higher than the 5-15 we expected, which we take as a sign it was n
 
 "Weak" marks qualifiers whose wire layer is close to SPI; they are cheap and we do them, but
 they are weak evidence of generality and the README must say so.
+
+**Status (2026-12-29).** Passing against the independent peer and checker in `verif/holdouts/`
+(model, `tests/holdouts`): #1 sdcard_sd, #2 jtag, #3 sda2506, #4 dali, #5 pjdl, #6 spdif; #7 aud
+has firmware and passing tests, write-up pending. #1 and #2 are also replayed on the full-chip
+RTL with every pad and tap equal to the model. In progress: #8 swd and #9 sle44xx (checkers),
+#10 wiegand (firmware). Not started: #11-29. Current table: `docs/evidence/README.md`, claim 7;
+each qualifying row at work: `docs/evidence/clause_coverage.md`.
 
 ## 4. Full table
 
@@ -257,7 +269,7 @@ These read the output of another decoder (`inputs` in `pd.py`). Listed for compl
 | `x2444m` | Xicor X2444M/P | n | R1: stacked on `spi` |
 | `xfp` | 10 Gigabit Small Form Factor Pluggable Module (XFP) | n | R1: stacked on `i2c` |
 
-### 4.3 Notable exclusions, stated plainly
+### 4.3 Notable exclusions
 
 - **LIN, DMX512, MIDI, Modbus RTU, SBUS** fail R1: sigrok decodes them on top of its UART
   decoder. Each does add wire timing of its own (LIN and DMX512 breaks, Modbus RTU's 1.5- and
@@ -273,7 +285,7 @@ These read the output of another decoder (`inputs` in `pd.py`). Listed for compl
 
 ## 5. Qualifiers that may need features the ISA lacks
 
-Recorded now so that a gap leads to an honest "partial" in the README, not a quiet drop.
+Recorded now so that a gap leads to a "partial" in the README, not a quiet drop.
 
 | # | Concern | Affects | Note |
 |---|---|---|---|
