@@ -11,7 +11,11 @@ hold-outs to chance; this rule selects every entry that stresses the mechanism, 
 to all of them.
 
 The hold-outs are implemented in firmware and timing tables only, after the ISA freeze tag
-`isa-v1`, with no RTL change. The source list (section 1) is a public list we do not control.
+`isa-v1`. The encodings (`docs/isa.md`, `zsio/isa.py`) are unchanged since the tag, and no
+hold-out asked for or caused a change to the ISA, the model or the RTL. The RTL did change after
+the tag, for two reasons unrelated to the hold-outs: implementing the frozen spec v1.2, and a
+behaviour-preserving restructure for routing (section 3, "RTL and model after the freeze").
+The source list (section 1) is a public list we do not control.
 
 ## 1. Source list
 
@@ -112,12 +116,45 @@ difficulty column, and the rule was not revised after the qualifier count (29) w
 "Weak" marks qualifiers whose wire layer is close to SPI; they are cheap and we do them, but
 they are weak evidence of generality and the README must say so.
 
-**Status (2026-12-29).** Passing against the independent peer and checker in `verif/holdouts/`
-(model, `tests/holdouts`): #1 sdcard_sd, #2 jtag, #3 sda2506, #4 dali, #5 pjdl, #6 spdif; #7 aud
-has firmware and passing tests, write-up pending. #1 and #2 are also replayed on the full-chip
-RTL with every pad and tap equal to the model. Dropped: #8 swd (ARM's ADI licence restricts a target emulation). In progress: #9 sle44xx (checkers),
-#10 wiegand (firmware). Not started: #11-29. Current table: `docs/evidence/README.md`, claim 7;
-each qualifying row at work: `docs/evidence/clause_coverage.md`.
+**Status (2026-12-29, at `efe9680`).** Tally of the 29, from `verif/holdouts/README.md`
+(checkers) and each `programs/holdouts/<id>/README.md` (firmware):
+
+- Passing against the independent peer and checker in `verif/holdouts/` (model,
+  `tests/holdouts`), 17: #1 sdcard_sd, #2 jtag, #3 sda2506, #4 dali, #5 pjdl, #6 spdif, #7 aud,
+  #10 wiegand, #14 i2s, #15 sae_j1850_vpw, #16 st7735, #17 ieee488, #22 xy2-100, #24 ps2,
+  #25 rgb_led_ws281x, #28 mdio, #29 am230x.
+- Partial (firmware passes the checker on what it implements; the rest is listed in its README),
+  6: #9 sle44xx, #13 cec, #18 microwire, #20 avr_pdi, #23 tlc5620, #27 swim.
+- Blocked by the specification, 3: #11 cjtag, #12 lfast, #26 dsi.
+- Dropped for licence reasons, 3: #8 swd (ARM ADI licence restricts a target emulation),
+  #19 flexray (consortium agreement), #21 usb_power_delivery (licence covers only evaluating a
+  compliant product).
+
+#1 and #2 are also replayed on the full-chip RTL with every pad and tap equal to the model.
+Test counts and commits: `docs/evidence/README.md`, claim 7; each qualifying row at work:
+`docs/evidence/clause_coverage.md`.
+
+**RTL and model after the freeze.** `isa-v1` is commit `ca2e6be` (2026-12-29 16:11 +0900). It
+froze the spec v1.2 text, the encodings and the model; the RTL for v1.2 landed after it. From
+`git log isa-v1..HEAD -- src zsio docs/isa.md docs/architecture.md`:
+
+| commit | time (+0900) | what | why |
+|---|---|---|---|
+| `77f0a55` | 16:16 | 11-bit register bus, NL=3, PMW/PAW parameters (hostlink, hostregs, table, sync_det, trace decode) | implements frozen spec v1.2 |
+| `e76d3e3` | 16:20 | zs_seq, zs_pmem, zs_pins: 8-bit jmp/djnz/start, same-half br/watch, words 128-255 at 0x400, host write buffer | implements frozen spec v1.2 |
+| `e706361` | 16:26 | merge of the SRAM program-memory variant (`ZS_PMEM_SRAM`, `src/sram/`); default stays flop memory | build option allowed by v1.2 (PMW 256) |
+| `405a0d3`, `f107f13` | 16:28, 16:37 | zs_dpath/zs_dmem: `crci alt` without a partner lane uses its own profile; full 11-bit bus in project.v | implements frozen spec v1.2 |
+| `647d59e` | 16:36 | model only: host reads of STATUS/IRQ for lanes >= NL return 0 (the frozen text did not say; NL=3 leaves lane 3 absent) | RTL integration review, regression test in `tests/model/test_spec_v11.py` |
+| `e4ba85e` | 17:26 | SRAM power grid script and checker (`src/sram/pdn_sram.tcl`, `check_macro_power.py`); no logic | hardening |
+| `ff3160e` | 18:06 | architecture.md status facts (RTL exists, formal status, SRAM option, evidence index) | documentation; no semantic change |
+| `18b9543` | 22:45 | zs_sched, zs_table, project.v: row-local scheduler copies with a shared reload path, one shared `roww` adder | routing congestion (`docs/platform.md`); behaviour unchanged: lockstep gates 3-6 and the new reload-stress gate 6r pass against the unchanged model at `cc54791` |
+| `ff87a52` | 23:36 | architecture.md section 6: binding row when the host rewrites a row's `dst`/`en` while an event is pending | documents existing behaviour found by formal (model, RTL and formal spec already agreed) |
+
+None of these commits names a hold-out, and none was requested by one. The first hold-out
+firmware commit is `6230571` (16:27); the integration commits interleave with it only in time.
+Gaps the hold-outs did find (a data-memory read into the pin path, an adder on received data,
+more program memory) are stated as limits in the hold-out READMEs (`am230x`, `tlc5620`, `swim`,
+`sle44xx`) and were not implemented: isa-v1 stays as tagged.
 
 ## 4. Full table
 
@@ -310,6 +347,7 @@ done / partial / not started, worked in the SHA-256 order of section 3.
 | date | change | evidence |
 |---|---|---|
 | 2026-12-28 | Rule frozen; list pinned at `71f4514`; 29 qualifiers. | this file |
+| 2026-12-29 | Status updated to 17 pass / 6 partial / 3 blocked / 3 dropped; "no RTL change" replaced by the exact post-freeze history (section 3). No verdict flipped. | section 3 |
 
 ## 7. AI use
 
