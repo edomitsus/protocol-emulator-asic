@@ -29,7 +29,7 @@ module fv_sched #(
     input wire clk
 );
     localparam SW = AGE_W + PSW + 1;
-    localparam CONTRACT_ON = 1;
+    localparam SEQRULES_ON = 1;
     localparam [AGE_W-1:0] AMAX = {AGE_W{1'b1}};
     localparam [SW-1:0]    STOP = {SW{1'b1}};
 
@@ -65,7 +65,7 @@ module fv_sched #(
     wire [NC-1:0] occ; wire [NL*AGE_W-1:0] age_prev; wire [NL*4-1:0] phase;
     wire [NC*AGE_W-1:0] t_age; wire [3*PSW-1:0] t_sub; wire [NR-1:0] t_sf;
     wire [NL*NC-1:0] t_pc; wire [NL*NR-1:0] t_blk; wire [NC-1:0] t_occp;
-    `include "contract.vh"
+    `include "seq_rules.vh"
 
     dut_sched #(.NL(NL), .NR(NR), .NH(NH), .NC(NC), .AGE_W(AGE_W), .SLOW0(SLOW0), .PSW(PSW)) dut (
         .clk(clk), .rst_n(rst_n), .occ_in(occ_in), .slot_v(slot_v), .slot_cls(slot_cls),

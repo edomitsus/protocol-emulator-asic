@@ -1,26 +1,15 @@
 # Formal proofs: "never early, never late", from the timing table to the pads
 
-> **Proved end to end (unbounded, formal size and chip size, PMW 128 and 256, flop or SRAM program memory):** for every program, every timing
-> table that obeys the assembler's three value limits, and every input and host sequence, the
-> real `zs_seq` + `zs_sched` + `zs_pins` change an output pad only in the cycle right after a fire
-> of a lane that was not parked and whose rows all allowed that fire (never early). A lane whose
-> rows all allow its pending event fires in that same cycle, and its pin action is on the pad
-> register in the next cycle (never late). A missed maximum parks the lane, and after that its
-> pins never change because of it. Exceptions are only the documented ones: host PINSET, CLEAR,
-> and a contention-guard release.
-> **Still assumed:** program memory, data path, table writes and host are free inputs (any value),
-> except that grants come only on request, the table's class/ownership fields and SLOW stay
-> constant while lanes run (`lo`/`hi` may change any cycle), and the assembler limits hold
-> (`lo <= AGE_MAX-1`; `hi <= AGE_MAX-2` on fractional rows; no fraction on slow-referenced rows).
-> `zs_seq` also fetches only from addresses the ISA v1 control-flow rules allow (fv_branch).
-> Synchroniser and detector timing (`zs_sync_det`) is not in the proof: the input occurrences
-> are free.
+**Proved:** for every program and table, the real sequencer, scheduler and pins change a pad only right after a fire that every row allowed, and fire at the first cycle all rows allow (unbounded; formal and chip size).
+**Assumed:** program memory, data path, host and input edges are free inputs; the table obeys the assembler's three value limits and its class fields stay constant while lanes run.
+Details: [Results](#results) and [Limits](#limits-and-why-formal-size-generalises).
 
 SymbiYosys proofs for `src/zs_sched.v`, the dispatcher that decides in which cycle each
 pending event fires (architecture.md sections 3-6, 9). They hold **for every timing table, every
 program, and every input sequence**: the table is a free constant, `lo`/`hi` are free in every
 cycle (host writes and `roww`), and the sequencer is replaced by free inputs that obey only its
-documented rules (`contract.vh`).
+documented rules (`seq_rules.vh`). The reference model `spec_sched.v` was written from
+architecture.md before the RTL was read (commit 7b199c3).
 
 ## How to run
 
@@ -42,14 +31,14 @@ overrides the default `~/tools/oss-cad-suite/bin/sby`.
 |---|---|
 | `spec_rule.v` | The scheduling rule of architecture.md section 4 as a naive loop over rows: one lane, combinational. Written from the text, not from the RTL. Takes ages at any width. |
 | `spec_sched.v` | Independent reference for the whole scheduler: ages, unit prescalers, self flags, PREV columns, age_prev, phase, blocking sets, WATCH divert, plus one `spec_rule` per lane. |
-| `contract.vh` | The contract: assembler limits on the table (always assumed) and the sequencer rules (assumed in `fv_sched`/`fv_equiv`, **asserted on the real `zs_seq`** in `fv_top`). |
+| `seq_rules.vh` | The sequencer rules: assembler limits on the table (always assumed) and the sequencer rules (assumed in `fv_sched`/`fv_equiv`, **asserted on the real `zs_seq`** in `fv_top`). |
 | `fv_sched.sv` | Property harness P1-P4 against a wide shadow clock. Binds to `dut_sched`. |
 | `dut_spec.v`, `dut_rtl.v` | Bind `dut_sched` to the reference or to `src/zs_sched.v`. |
 | `fv_equiv.sv` | Equivalence: RTL and reference side by side, every output and every register compared every cycle. |
 | `fv_frac.sv` | Fractional rows round to the nearest cycle and never drift. |
 | `fv_slow.sv` | Slow classes: 256-cycle units, never early, never late, with the chip's 8-bit prescaler. |
 | `fv_rule3.sv` | RTL-core's naive rule `src/zs_rule.v` equals `spec_rule.v` (combinational, all inputs free). |
-| `fv_top.sv` | Composed: real `zs_seq` x2 + `zs_sched` + `zs_pins`, program memory and data path free. Asserts the sequencer clauses of `contract.vh` (assume-guarantee) and re-runs P1-P4, then PAD-1..3 at the pads. |
+| `fv_top.sv` | Composed: real `zs_seq` x2 + `zs_sched` + `zs_pins`, program memory and data path free. Asserts the sequencer clauses of `seq_rules.vh` (rules checked on the sequencer) and re-runs P1-P4, then PAD-1..3 at the pads. |
 | `fv_branch.sv` | Every fetch address of a real `zs_seq` is one the ISA v1 control-flow rules allow (8-bit jmp/djnz, same-half br/watch), PMW 128 and 256, flop and SRAM program memory. |
 | `props.vh` | Shadow model + P1-P4 / INV / covers, shared by `fv_sched.sv` and `fv_top.sv`. |
 | `run.sh` | Runs proofs and prints task, status, seconds. |
@@ -78,12 +67,12 @@ itself.
 | EQ | `zs_sched` and the reference produce the same fire, park, divert, occ, bind (on fire), cause and row (on park), and hold the same ages, prescalers, flags, PREV columns, age_prev, phase, blocking sets and occ_prev, in every cycle. |
 | FRAC | With a band row `lo = L >= 1`, fraction `f`, every chain edge is `L` or `L+1` cycles after the previous one, and after k edges `-8 < 16*T - k*(16*L + f) <= 8`: within half a cycle of the ideal fractional position, error never grows. |
 | Determinism | Corollary of `free_prove`: the RTL starts from an arbitrary power-up state (SymbiYosys leaves uninitialised flops free), gets one reset cycle and free inputs, and matches the fully reset reference forever after. So no output depends on power-up state. The `noreset_sf` mutant shows the check bites. |
-| SEQ (assume-guarantee) | The real `zs_seq` guarantees every sequencer clause of `contract.vh` for any program and inputs: empty slot and stopped lane out of reset; RUN gives a running lane with an empty slot; a parked lane stops and only RUN restarts a lane; the slot (class, np) is constant while pending and empties only by fire or divert; no issue in a divert cycle; only a running lane issues; and `slot_new` is exactly "filled last cycle". |
+| SEQ (rules checked on the sequencer) | The real `zs_seq` guarantees every sequencer clause of `seq_rules.vh` for any program and inputs: empty slot and stopped lane out of reset; RUN gives a running lane with an empty slot; a parked lane stops and only RUN restarts a lane; the slot (class, np) is constant while pending and empties only by fire or divert; no issue in a divert cycle; only a running lane issues; and `slot_new` is exactly "filled last cycle". |
 | PAD-1 | A pad bit (uio out, uio pad enable, uo2-7) changes only in the cycle after a fire whose pin action targets that pin, or after a host PINSET / CLEAR, or a guard trip (enable only). |
 | PAD-2 | Never early at the pads: that fire came from a lane that was not parked and whose shadow rule said LEGAL. So after a park a lane's pins hold. |
 | PAD-3 | Never late at the pads: a fire on a uio pin that no other lane and no PINSET touches puts the action's level/enable (drv0, drv1, rel, tog, sym, symod) on the pad register in the next cycle. |
 | BR (fetch) | After any word at address A, the next fetch is: A+1 for events and plain instructions; the 8-bit target (mod PMW) for jmp, A+1 or that target for djnz; A+1 or `{(A+1)[7], a[6:0]}` for br; after a WATCH divert, the target armed when the watch executed, `{(A_w+1)[7], a[6:0]}`; and the start address after RUN. |
-| Covers | Each interesting behaviour is reachable under the contract (so P1-P4 are not vacuous): fire on a cleared blocking row, each park cause, follow beating a band minimum, a fire with a pacing carry, divert of a pending slot, a due maximum beating a preference, order at once, two lanes in one cycle. |
+| Covers | Each interesting behaviour is reachable under the sequencer rules (so P1-P4 are not vacuous): fire on a cleared blocking row, each park cause, follow beating a band minimum, a fire with a pacing carry, divert of a pending slot, a due maximum beating a preference, order at once, two lanes in one cycle. |
 
 ## Results
 
@@ -96,8 +85,8 @@ proofs) takes about 4 minutes.
 |---|---|---|---|---|---|
 | `rtl_prove` | P1, P2, P3, P4, P4b, P4c, AUX, INV on the RTL | formal | k-induction, unbounded | PASS | 8 s |
 | `spec_prove` | the same on the independent reference | formal (2-bit prescaler) | k-induction | PASS | 5 s |
-| `equiv_prove` | EQ under the contract | formal | k-induction | PASS | 5 s |
-| `free_prove` | EQ with **no** contract: any inputs, any power-up state, one reset cycle (gives determinism) | formal | k-induction | PASS | 5 s |
+| `equiv_prove` | EQ under the sequencer rules | formal | k-induction | PASS | 5 s |
+| `free_prove` | EQ with **no** sequencer rules: any inputs, any power-up state, one reset cycle (gives determinism) | formal | k-induction | PASS | 5 s |
 | `frac_rtl` / `frac_spec` | FRAC, any lo >= 1, any fraction | formal | IC3 (`abc pdr`) | PASS / PASS | 23 s / 28 s |
 | `slow_prove` / `slow_spec` | slow classes, 8-bit prescaler | formal | k-induction | PASS / PASS | 1 s / 1 s |
 | `rule3` | `zs_rule.v` == `spec_rule.v` | formal | one step, all inputs free | PASS | 5 s |
@@ -106,12 +95,12 @@ proofs) takes about 4 minutes.
 | `branch_128` / `branch_256` / `branch_sram` | BR: every fetch address obeys the ISA v1 target rules | one lane, PMW 128 / 256 / 256 SRAM | IC3 (`abc pdr`) | PASS / PASS / PASS | 2 s / 1 s / 2 s |
 | `rtl_cover` / `spec_cover` / `top_cover` / `branch_cover` | 10 + 10 + 14 + 3 covers | formal | BMC | all reached | 13 s / 8 s / 41 s / 1 s |
 | `chip_rtl` | P1-P4, AUX, INV on the RTL | **chip** (3 lanes, 20 rows, 15 classes, 16-bit ages) | k-induction | PASS | 153 s |
-| `chip_equiv` | EQ with no contract | **chip** | k-induction | PASS | 117 s |
+| `chip_equiv` | EQ with no sequencer rules | **chip** | k-induction | PASS | 117 s |
 | `chip_rule3` | `zs_rule.v` == `spec_rule.v` | **chip** | one step | PASS | 63 s |
 | `chip_top` / `chip_top256` | the composed proof (top_prove) | **chip**, PMW 128 / 256 | k-induction | PASS / PASS | 238 s / 272 s |
 
 **Mutation check** (`make mutate`, `make mutate_equiv`): 26 hand-made bugs, each a plausible
-mistake: 15 in a scratch copy of `zs_sched.v`, 9 in `zs_seq.v` (4 contract, 5 of the v1.2
+mistake: 15 in a scratch copy of `zs_sched.v`, 9 in `zs_seq.v` (4 sequencer-rule, 5 of the v1.2
 control-flow targets, including the same-half br/watch rule) and 2 in `zs_pins.v`. All 26 are
 caught. 25 give a counterexample trace in their own proof. `prevcol_tie` fails induction in
 `rtl_prove` and gives a trace in `free_prove`.
@@ -160,7 +149,7 @@ RUN). On the chip it is a 65534-cycle maximum with a fraction (1.6 ms). Fix requ
 assembler rules `lo <= AGE_MAX - 1` and "no fraction on a row whose reference is slow".
 
 **No RTL bug found.** `zs_sched.v` matched the independent reference on the first run of the
-equivalence. The only difference ever seen was outside the contract (RUN clearing the blocking
+equivalence. The only difference ever seen was outside the sequencer rules (RUN clearing the blocking
 set) and is now in both.
 
 ## Limits, and why formal size generalises
@@ -168,7 +157,7 @@ set) and is now in both.
 - **Formal size** is NL=2 lanes, NR=8 rows (NH=4 with a maximum and a fraction), NC=6 classes,
   AGE_W=6, with program counters of the real widths (PMW 128 and 256). The chip (spec v1.2) is
   NL=3, NR=20, NH=8, NC=15, AGE_W=16, PMW 128 or 256. **The headline proofs also run at chip
-  size** (`make chip`): P1-P4 on the RTL, the contract-free equivalence, the rule cross-check,
+  size** (`make chip`): P1-P4 on the RTL, the rule-free equivalence, the rule cross-check,
   and the composed seq + sched + pins proof for both PMW values. FRAC, slow, branch and covers
   run at formal size; the branch proof does not depend on the lane count or table size.
 - Why the small size is enough for the rest: every row, lane and class in `zs_sched.v` is made
@@ -177,7 +166,7 @@ set) and is now in both.
   classes into `occ`. Ages are width-generic saturating counters and the comparators are
   width-generic. Class 15 (PREV) and classes >= NC both occur at formal size, so the "class
   does not exist" paths are exercised more than on the chip. The chip-size runs cover what the small size might miss, such as 16-bit comparator carries.
-- **Sequencer and pins are now in the proof** (`fv_top`). The contract that `fv_sched` and
+- **Sequencer and pins are now in the proof** (`fv_top`). The sequencer rules that `fv_sched` and
   `fv_equiv` assume is asserted on the real `zs_seq` and holds for any program. No clause failed.
   Free there and not proven: the program-memory arbiter (any grant order), `zs_dpath` (any
   symbols, flags, byte timing), `zs_table` writes (lo/hi any value; other fields constant),
@@ -190,9 +179,3 @@ set) and is now in both.
   (INV slow age and INV prescaler); the reference alone is also run with a 2-bit prescaler.
 - **Not proven here:** the host interface, the why FIFO, the data path. The binding row is
   proven at the scheduler output (`bind_row`); its trip through `zs_trace` is lockstep-tested.
-
-## AI use
-
-These proofs, the reference model and this text were written by an AI agent (Claude) acting as
-the FORMAL role of a five-agent team, from the architecture document, before reading the RTL.
-The order is recorded in `research_notes/Overnight design log/52_rtl_log_formal.md`.

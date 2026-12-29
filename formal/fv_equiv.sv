@@ -1,15 +1,15 @@
 // Formal equivalence: src/zs_sched.v (optimised RTL) == spec_sched (independent naive reference), every cycle.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Both copies get the same inputs. With CONTRACT=1 the inputs obey the sequencer/host contract
-// (contract.vh, the same one P1-P4 use); with CONTRACT=0 they are completely free except that
+// Both copies get the same inputs. With SEQRULES=1 the inputs obey the sequencer rules
+// (seq_rules.vh, the same one P1-P4 use); with SEQRULES=0 they are completely free except that
 // rst_n is low in the first cycle (any class values, any table, any power-up state).
 // Compared: every decision output (bind_row only on a fire, cause/cause_row only on a park) and
 // every piece of architectural state (class ages, self flags, PREV columns, age_prev, phase).
 module fv_equiv #(
     parameter NL = 2, parameter NR = 8, parameter NH = 4, parameter NC = 6,
     parameter AGE_W = 6, parameter SLOW0 = 3,
-    parameter CONTRACT = 1,
+    parameter SEQRULES = 1,
     parameter ASM_LEGAL = 0
 ) (
     input wire clk
@@ -42,15 +42,15 @@ module fv_equiv #(
             if (row_dst[i*4 +: 4] == i2 && classlane[i2*8 +: 8] == j) row_owner_oh[i*NL + j] = 1'b1;
     end
 
-    // reference copy (its decision outputs drive the contract's history)
+    // reference copy (its decision outputs drive the sequencer rules's history)
     wire [NL-1:0] fire, park, divert; wire [NL*2-1:0] cause; wire [NL*5-1:0] cause_row, bind_row;
     wire [NC-1:0] occ; wire [NL*AGE_W-1:0] age_prev; wire [NL*4-1:0] phase;
     wire [NC*AGE_W-1:0] s_age; wire [NR-1:0] s_sf; wire [NL*NC-1:0] s_pc;
     wire [3*PSW-1:0] s_sub; wire [NL*NR-1:0] s_blk; wire [NC-1:0] s_occp;
 
-    localparam CONTRACT_ON = CONTRACT;
-    `include "contract.vh"
-    wire [NL-1:0] snew = CONTRACT ? slot_new : slot_new_free;
+    localparam SEQRULES_ON = SEQRULES;
+    `include "seq_rules.vh"
+    wire [NL-1:0] snew = SEQRULES ? slot_new : slot_new_free;
 
     spec_sched #(.NL(NL), .NR(NR), .NH(NH), .NC(NC), .AGE_W(AGE_W), .SLOW0(SLOW0), .PSW(PSW)) ref_ (
         .clk(clk), .rst_n(rst_n), .occ_in(occ_in), .slot_v(slot_v), .slot_cls(slot_cls),

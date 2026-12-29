@@ -49,7 +49,7 @@ MUTANTS = {
     'noreset_sf':  ("selff    <= {NR{1'b0}};\n            occ_prev <= {NC{1'b0}};\n        end else begin",
                     "occ_prev <= {NC{1'b0}};\n        end else begin",
                     'free_prove', 'self flags not reset (determinism: state depends on power-up)'),
-    # --- sequencer (fv_top: contract clauses asserted on the real zs_seq)
+    # --- sequencer (fv_top: sequencer rules asserted on the real zs_seq)
     'seq_issue_pending': ("if (slot_free && (!need_byte || txbuf_v)) begin", "if ((!need_byte || txbuf_v)) begin",
                     'top_prove', 'zs_seq issues over a pending slot', 'zs_seq.v'),
     'seq_park_runs': ("parked_n = 1'b1;", "parked_n = 1'b0;",

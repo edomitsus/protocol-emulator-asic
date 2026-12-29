@@ -4,7 +4,7 @@
 // Expects in scope: the scheduler's inputs (occ_in, slot_*, lane_run, watch_*, sync, run_l, the
 // table, classlane, slow), its outputs (fire, park, cause, cause_row, bind_row, divert, occ,
 // age_prev, phase) and state taps (t_age, t_sub, t_sf, t_pc, t_blk, t_occp), and from
-// contract.vh: slot_new, slowmask. `init` marks cycles before the first checked cycle;
+// seq_rules.vh: slot_new, slowmask. `init` marks cycles before the first checked cycle;
 // the shadow resets when rst_n is low.
     // ------------------------------------------------------------------ shadow model
     reg [SW-1:0] E   [0:NC-1];      // cycles since class c last occurred (STOP = never)
@@ -185,7 +185,7 @@
             assert (age_prev[b*AGE_W +: AGE_W] == ((EP[b] >= AMAX) ? AMAX : EP[b][AGE_W-1:0]));
         end
     end
-    // ---- covers: the proofs are not vacuous (each behaviour is reachable under the contract)
+    // ---- covers: the proofs are not vacuous (each behaviour is reachable under the sequencer rules)
     always @* if (!init) begin
         cover (fire[0] && bind_row[4:0] < NR && !slot_new[0] && !sh[0].f_ && sh[0].p_);   // C1 fired when a blocking row cleared
         cover (park[0] && cause[1:0] == 2'd1);                                           // C2 band maximum passed

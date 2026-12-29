@@ -10,7 +10,7 @@
 //     CLEAR irq, MAILBOX, GUARD mask, at any time;
 //   * the table (free constants, lo/hi free every cycle), CLASSLANE, SLOW, input occurrences,
 //     synchroniser levels.
-// The sequencer clauses of contract.vh are ASSERTED here (CSEQ = assert): the real zs_seq
+// The sequencer clauses of seq_rules.vh are ASSERTED here (CSEQ = assert): the real zs_seq
 // guarantees them, which discharges the assumptions of fv_sched / fv_equiv. props.vh then
 // re-checks P1-P4 on the composed system. On top, pad-level properties:
 //   PAD-1  a pad bit changes only in the cycle after a fire whose pin action targets that pin,
@@ -29,7 +29,7 @@ module fv_top #(
     input wire clk
 );
     localparam SW = AGE_W + PSW + 1;
-    localparam CONTRACT_ON = 1;
+    localparam SEQRULES_ON = 1;
     localparam [AGE_W-1:0] AMAX = {AGE_W{1'b1}};
     localparam [SW-1:0]    STOP = {SW{1'b1}};
 
@@ -80,7 +80,7 @@ module fv_top #(
     wire [NL*5-1:0] ev_pin;
     wire [NL-1:0] run_l = run;
 
-    `include "contract.vh"
+    `include "seq_rules.vh"
 
     genvar gl;
     generate for (gl = 0; gl < NL; gl = gl + 1) begin : lane

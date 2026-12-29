@@ -65,7 +65,7 @@ rtl: read_verilog -formal -sv fv_sched.sv
 equiv: read_verilog -formal -sv fv_equiv.sv
 equivfree: read_verilog -formal -sv fv_equiv.sv
 rtl: chparam -set PSW 8 fv_sched
-equivfree: chparam -set CONTRACT 0 fv_equiv
+equivfree: chparam -set SEQRULES 0 fv_equiv
 chip_equiv: chparam -set NL 3 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 -set SLOW0 12 fv_equiv
 chip_rtl: chparam -set NL 3 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 -set SLOW0 12 fv_sched
 spec: prep -top fv_sched
@@ -106,7 +106,7 @@ setundef -anyseq
 [files]
 spec_rule.v
 spec_sched.v
-contract.vh
+seq_rules.vh
 props.vh
 spec: dut_spec.v
 spec: fv_sched.sv

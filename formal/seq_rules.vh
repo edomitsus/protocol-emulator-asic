@@ -1,7 +1,7 @@
-// Formal contract: the table rules (assembler) and the sequencer rules the scheduler relies on.
+// Sequencer rules for the formal proofs: the table rules (assembler) and the sequencer rules the scheduler relies on.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Expects in scope: NL NR NH NC AGE_W SLOW0 AMAX ASM_LEGAL CONTRACT_ON init, the table and slot
+// Expects in scope: NL NR NH NC AGE_W SLOW0 AMAX ASM_LEGAL SEQRULES_ON init, the table and slot
 // signals, fire / park / divert of the scheduler, and a macro CSEQ that is `assume` where the
 // sequencer is abstract (fv_sched, fv_equiv) and `assert` where the real zs_seq drives the slot
 // (fv_top: the sequencer clauses become guarantees). C_LIVE gates the sequencer clauses
@@ -17,11 +17,11 @@
     reg [NL*4-1:0] slot_cls_q; reg [NL-1:0] slot_np_q, lane_run_q;
     wire [NL-1:0] slot_new = slot_v & (~slot_v_q | fire_q) & ~{NL{init}};
 
-    // ------------------------------------------------------------------ input contract
+    // ------------------------------------------------------------------ table and sequencer rules
     integer l, r;
     reg [3:0] t4;
     wire [15:0] slowmask = {13'd0, slow} << SLOW0;    // bit c: class c counts units
-    always @* if (CONTRACT_ON) begin
+    always @* if (SEQRULES_ON) begin
         // table: any class value (classes >= NC simply never occur and are never owned)
         for (r = 0; r < NR; r = r + 1) begin
             if (ASM_LEGAL) begin
@@ -39,7 +39,7 @@
         end
     end
     // ---- sequencer clauses (any slot / WATCH class value is allowed)
-    always @* if (CONTRACT_ON && `C_LIVE) begin
+    always @* if (SEQRULES_ON && `C_LIVE) begin
         if (init) begin
             `CSEQ (slot_v == 0); `CSEQ (lane_run == 0);
         end else begin
