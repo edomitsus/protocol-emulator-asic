@@ -1,0 +1,79 @@
+# verif/holdouts/: peers and checkers for the hold-out protocols
+
+Written by the HOLDOUT-CHECKER role **from each protocol's documents only**.
+Its author did not read the chip's ISA, architecture, model (`zsio/`) or the
+hold-out firmware (`programs/holdouts/`), and nothing here imports chip code.
+The qualifier list, roles and work order are in `docs/holdouts.md`.
+
+Per protocol `verif/holdouts/<id>/`:
+
+- `spec.py` (where useful): constants with the clause each comes from;
+- `peer.py`: the device at the other end of the wire, in the role the chip
+  does *not* play (e.g. an SD card for the chip's SD host). Cycle-stepped, it
+  sees only pins, and logs what it found wrong in `peer.problems`;
+- `checker.py`: `check_<id>(trace, ...) -> Result` decoding the traffic and
+  checking timing per cited clause; it checks the peer's side too, so a
+  broken peer is caught as well.
+
+Self-tests: `tests/verif_holdouts/test_<id>.py` run a reference "chip side"
+(written from the same documents, in `tests/verif_holdouts/ref_<id>.py`)
+against the peer, require zero violations on good traffic, and require each
+mutant (one injected defect) to fire its named check. Where sigrok has a
+decoder it is used as an independent second decoder.
+
+Run: `.venv/bin/python -m pytest tests/verif_holdouts -q`
+
+## Using a peer with the chip model
+
+Peers follow the device contract of `tests/model/devices.py`:
+`drive(n, view) -> {pin: 0 | 1 | None}` per 40 MHz cycle, reading
+`view.prev[pin]` (the net one cycle earlier). Each peer logs its drives;
+`peer.samples()` returns them as trace samples named `ext_<pin>`. Merge them
+with the chip's pin samples into one `Trace` and give the checker each
+bidirectional line as `{"chip": "uio0", "peer": "ext_uio0"}` (this enables
+contention and attribution checks); a plain pin name is taken as the
+resolved net with a pull-up.
+
+```python
+from verif.checkers.trace import Trace
+from verif.holdouts.sdcard_sd.peer import SDCard
+from verif.holdouts.sdcard_sd.checker import check_sdcard_sd
+card = SDCard(clk="uo2", cmd="uio0", dat0="uio1")
+# ... run the chip with `card` as a device, collect chip_samples ...
+tr = Trace(chip_samples + card.samples())
+r = check_sdcard_sd(tr, "uo2", {"chip": "uio0", "peer": "ext_uio0"},
+                    {"chip": "uio1", "peer": "ext_uio1"})
+assert r.ok, r.summary()
+```
+
+## Status
+
+| # | id | peer (role it plays) | checker | self-tests | sources |
+|---|---|---|---|---|---|
+| 1 | `sdcard_sd` | SD card, SDSC v1/v2 or SDHC, 1-bit DAT0 | done | 7 + 19 mutants, sigrok | see below |
+
+### 1. `sdcard_sd` (chip = host)
+
+Sources: SD Association *Physical Layer Simplified Specification* 6.00
+(free): CRC7/CRC16 with worked examples, command and response formats
+(R1/R1b/R2/R3/R6/R7), card status, initialisation (CMD8, ACMD41, HCS/CCS),
+"8 clocks after the last transaction", 74 power-up clocks. SD Group *Physical
+Layer Specification* 1.0 (2000), §4.12 and Table 26 (NCR 2..64, NID 5,
+NAC >= 2, NRC >= 8, NCC >= 8, NWR >= 2, CRC status two clocks after the
+data end bit) and Table 53 (fOD <= 400 kHz, fPP <= 25 MHz, tWL/tWH,
+tISU = tIH = 5 ns).
+
+Flags: the Simplified Spec leaves §4.12 "Timings" blank, so the N-values are
+taken from the 1.0 document (the same table appears in SanDisk SD product
+manuals); not verified against the current full spec. The peer drives its
+outputs one cycle (25 ns) after the CLK falling edge; tODLY max is 14 ns at
+default speed, irrelevant at the rates a host here will use.
+
+Checker covers: clock limits per mode, setup/hold quantised to the 25 ns
+grid, init clocks, command/response format and CRC7, NCC, NRC, NCR (card),
+NID (card), the host abandoning a response inside NCR max, NWR, block
+length, CRC16, NAC (card), CRC status position and value, busy, commands
+during busy, CMD/DAT0 contention, 8 trailing clocks, the HCS recommendation.
+Not covered: host timeouts (1 s ACMD41, 100 ms read, 250 ms write), 4-bit bus,
+multiple-block transfers, CMD6, UHS. The peer supports SDSC partial blocks
+(CMD16 1..512) so a bounded data memory can still do real transfers.

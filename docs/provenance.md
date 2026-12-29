@@ -46,3 +46,30 @@ checkers (and through them `crc` and `pyvcd`), and `verif/synth` generators as s
 the USB receiver test. Device models in `tests/model/devices.py` (I2C target and controller,
 SPI, UART, CAN reference node, DS18B20-like 1-Wire target, RC wire) were written from the
 same specifications and do not import the chip model.
+
+## IHP SRAM macro views (SRAM program-memory variant, `ZS_PMEM_SRAM`)
+
+| What | From | License |
+|---|---|---|
+| `test/sram_model/RM_IHPSG13_1P_256x16_c2_bm_bist.v`, `test/sram_model/RM_IHPSG13_1P_core_behavioral_bm_bist.v` (simulation only, FUNCTIONAL view) | IHP-Open-PDK commit `e73adb4045731ddec21634146d536380057f6a26`, `ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/verilog/`, copied unmodified (sha256 `645c4757...` and `d0a6258f...`) | Apache-2.0, "Copyright 2023/2025 IHP PDK Authors" (headers kept) |
+| Macro GDS, LEF, liberty (hardening) | same PDK commit, referenced in place via `pdk_dir::` in `src/sram/config_sram.json`, not copied | Apache-2.0 |
+| `src/sram/RM_IHPSG13_1P_256x16_c2_bm_bist_bb.v` | port list written by us from the PDK datasheet | Apache-2.0 (ours) |
+| `src/zs_pmem_sram.v`, `src/sram/pdn_sram.tcl`, `src/sram/check_macro_power.py`, `test/unit/zs_pmem_sram/`, `formal/pmem_sram/` | written for this project by Claude Code (Claude Opus 5.5, memory-engineer role) | Apache-2.0 (ours) |
+
+Ideas used with credit: aligning the design's Metal4 stripes with a macro's stripes comes from
+Tiny Tapeout's official `tt06-dffram-example` README (`FP_PDN_VPITCH` kept, `FP_PDN_VOFFSET` from
+the macro x). The facts that the CMOS5L precheck whitelists `SRAM.drawing`/`DigiBnd.drawing`
+(tt-support-tools PR #187) and that the CMOS5L DRC deck is clean inside these macros (issue #190)
+come from reports by other entrants of this competition; we used those facts only (checked
+ourselves against the precheck's layer list), no code or configuration of theirs.
+
+## Hold-out peers and checkers (`verif/holdouts/`, `tests/verif_holdouts/`)
+
+Written for this project from the documents below; no decoder or driver
+source code was copied. sigrok-cli is used only as an external second
+decoder, as for `verif/checkers/`.
+
+| Document | Used by |
+|---|---|
+| SD Association, "Physical Layer Simplified Specification" Version 6.00 (2017), free download | `sdcard_sd` formats, CRCs, initialisation |
+| SD Group (MEI, SanDisk, Toshiba), "SD Memory Card Specifications Part 1 Physical Layer Specification" Version 1.0 (March 2000), §4.12, Table 26, Table 53 | `sdcard_sd` timing values (absent from the Simplified Spec) |
