@@ -21,6 +21,9 @@ project:
     - "zs_sync_det.v"
     - "zs_table.v"
     - "zs_sched.v"
+    # Flop program memory (default, PMW=128). The SRAM variant (docs/sram_pmem.md) swaps this
+    # line for "zs_pmem_sram.v" and defines ZS_PMEM_SRAM; not enabled until a hardening run
+    # proves the macro power hookup.
     - "zs_pmem.v"
     - "zs_seq.v"
     - "zs_dpath.v"
