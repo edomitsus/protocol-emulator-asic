@@ -3,16 +3,27 @@
 **Firmware on this chip cannot express a duration.** A program lists pin events in order. A
 loaded table of min/max separations decides when each one fires: at the earliest cycle every
 row allows. Each edge records the row that set its cycle, so the chip can tell you why every
-edge happened when it did.
+edge happened when it did. It is not a deadline or timestamp engine: no event carries a time,
+and no compiler computes cycle counts ahead of time. Rows relate events to edges that really
+happened, including edges made by the other device, and hardware checks them every cycle.
 
 Tiny Tapeout entry for the Jane Street protocol emulator ASIC competition (IHP SG13 CMOS5L,
 8x4 tiles, 40 MHz). Top module `tt_um_edomitsus_zeroslack`.
+
+**Status (2026-12-29):** RTL, formal proofs and simulation against the Python model pass; the
+8x4 layout does not route yet (Metal3, the only horizontal routing layer, at 126 % in the SRAM
+build), so there is no GDS and no precheck ([`docs/platform.md`](docs/platform.md), Result 6;
+details under [What does not work yet](#what-does-not-work-yet)).
 
 ## Every edge says why
 
 An I2C controller (Fast-mode table) writing to a target that holds SCL low for 3 us before the
 ACK bit. Copied from [`docs/evidence/why/i2c_ctrl_target_stretch.txt`](docs/evidence/why/i2c_ctrl_target_stretch.txt),
-which is generated from the RTL (Verilator) and from the Python model, and must equal both:
+which is generated from the RTL (Verilator) and from the Python model, and must equal both.
+A *row* is one min/max separation from the timing table; `src wire` means it counts from an
+edge seen on the pin; slack 0 means the edge fired in the first cycle the row allowed; `rel`
+releases an open-drain pin, `drv0` drives it low, `smp` samples it. Four of
+the ten marks are listed here (the file lists all):
 
 ```
 --- the target holds SCL low for 3 us before the ACK bit; our SCL release (TLOW) happens on time, the rise comes when the target lets go, and tHIGH counts from the rise seen on the wire
@@ -21,16 +32,10 @@ SCL |###__________________################______________________________________
 SDA |________________________________________________________________________________________________________________________
 why |  a    b            c               d    e            f                               g      h   i             j        
      cycle ln event     act   pin   binding row      src   slack  clause
-  a    762 L0 SCL_L     drv0  uio0  THIGH            wire      0  tHIGH and fSCL(max), from the observed rise
-  b    775 L0 SDA_D     symod uio1  SDA_D.band.6     wire      0  data hold after the observed fall
   c    815 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
-  d    864 L0 SCL_L     drv0  uio0  THIGH            wire      0  tHIGH and fSCL(max), from the observed rise
-  e    877 L0 SDA_D     rel   uio1  SDA_D.band.6     wire      0  data hold after the observed fall
   f    917 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
   g   1014 L0 SMP       smp   uio1  TSMP             wire      0  sample mid-high
   h   1034 L0 SCL_L     drv0  uio0  THIGH            wire      0  tHIGH and fSCL(max), from the observed rise
-  i   1047 L0 SDA_D     symod uio1  SDA_D.band.6     wire      0  data hold after the observed fall
-  j   1087 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
 ```
 
 At `f` we release SCL exactly when tLOW allows (slack 0). The line stays low because the target
@@ -52,15 +57,15 @@ weak pull-up (10k, 100 pF)           0.675 us  94.2%   5.8%   0.0%     87 kHz  o
 target stretches 75 us per byte      0.075 us  31.8%   0.9%  67.3%    117 kHz  the peer (67% of SCL time)
 ```
 
-On the weak bus the chip measured a 0.675 us rise before the transfer ("Wire Sonar"), found it
-above the Fast-mode limit, and rewrote its own rows to Standard-mode with no host involved. The
+On the weak bus the chip rewrote its own timing rows to Standard-mode after measuring a
+0.675 us rise before the transfer (above the Fast-mode limit; "Wire Sonar"), with no host. The
 "table" share is exact; the wire/peer split is an estimate (Sonar measures one rise, before the
 transfer).
 
-## Never early, never late
+## No edge before its rows allow it, none after
 
-**Theorem** (SymbiYosys, unbounded, at chip size): for every program, every legal timing table
-and every input sequence, an output pad changes only in the cycle after a fire whose rows all
+**Theorem** (SymbiYosys, unbounded, at chip size): for every program, every table the assembler
+accepts and every input sequence, an output pad changes only in the cycle after a fire whose rows all
 allowed it, and a lane whose rows all allow its pending event fires in that cycle
 ([`formal/README.md`](formal/README.md), "Results"; limits in
 [`docs/evidence/README.md`](docs/evidence/README.md) section 1).
@@ -73,7 +78,7 @@ the independent checker (written from UM10204 and SPI datasheets, not from our I
 |---|---|---|---|
 | I2C SM, FM, FMP (each) | TLOW (tLOW) | 65 | 65/65 |
 | I2C SM, FM, FMP (each) | THDSTA, TSUSTA, TSUSTO | 2, 1, 1 | all |
-| SPI part SLOW, mode 3 | TRAIL.band.5 (SCK active-phase width) | 32 | 32/32, flagged alone |
+| SPI part SLOW, mode 3 | SCK active-phase width | 32 | 32/32, flagged alone |
 | SPI parts MID/SLOW | CS setup, CS hold | 1 each | all |
 
 Rows that are not tight against the spec (tHIGH is raised to meet fSCL; our 300 ns SDA hold vs
@@ -93,6 +98,10 @@ count. The I2C bit loop (`programs/tables/i2c_ctrl_body.inc`) and two of its row
 .row TLOW$S: SCL_R$S band ref=SCLf$B lo=$M_TLOW    cond=SCLf$B since=self mode=need   ; tLOW from the observed fall
 .row THIGH$S: SCL_L$S band ref=SCLr$B lo=$M_THIGHC  cond=SCLr$B since=self mode=need   ; tHIGH and fSCL(max), from the observed rise
 ```
+
+`symod` puts the next transmit bit on an open-drain pin (0 drives low, 1 releases); `rel`
+releases a pin; `drv0` drives it low. A `band` row is a hard minimum (`lo`) and optional maximum;
+`ref=SCLf` means "from the SCL fall seen on the pin"; `$S`, `$B`, `$M_...` are assembler parameters.
 
 A row is a minimum and/or maximum separation between two event classes. The reference can be
 one of our own events, another lane's event, or an edge observed on a pin. Every cycle the
@@ -133,7 +142,7 @@ relative scheduling; credits in `docs/architecture.md` section 18.
 Specification: [`docs/architecture.md`](docs/architecture.md) (the authority),
 [`docs/isa.md`](docs/isa.md) (16-bit instructions, assembler syntax), RTL plan
 [`docs/rtl-plan.md`](docs/rtl-plan.md). Toolchain: `python -m zsio {asm,dis,run}` (assembler,
-disassembler, cycle-exact model with why-trace output).
+disassembler, model with why-trace output).
 
 ## Protocols demonstrated
 
@@ -159,71 +168,82 @@ that replay these tests (`docs/evidence/README.md` sections 2-3).
 
 ## Hold-outs: protocols chosen to break the design
 
-The ISA was frozen at tag `isa-v1` (2026-12-29 16:11 +0900). The first hold-out firmware commit
-came after it (16:27, `git log isa-v1..HEAD -- programs/holdouts`), and `docs/isa.md` and
-`zsio/isa.py` are unchanged since the tag (`git diff isa-v1 HEAD`).
+A chip whose firmware has no durations can go wrong in two places: a **maximum** it must meet
+(miss it and the lane parks), and a rule timed **from the other device's edge** (it must see that
+edge first). So the hold-outs are every protocol that qualifies by having one of the two (rule
+R7, with feasibility clauses, in [`docs/holdouts.md`](docs/holdouts.md), which also gives the
+source list, the work order and who wrote what). That gives 29. They were written as firmware
+and tables only, after the ISA freeze tag `isa-v1`: `docs/isa.md` and `zsio/isa.py` are unchanged
+since (`git diff isa-v1 HEAD`).
 
-Selection rule ([`docs/holdouts.md`](docs/holdouts.md)): every protocol whose specification has a
-**maximum** deadline or a timing rule **measured from the other device's edge**. Those are the
-two places a chip with no durations in firmware can go wrong. Applied to a third-party list of
-131 logic-analyser decoders (libsigrokdecode at a fixed commit) with feasibility clauses, it gives
-29 protocols, worked in SHA-256 order, not in order of ease. Peers and checkers in
-`verif/holdouts/` were written from each protocol's documents by an author who did not read the
-ISA, the model or the firmware ([`verif/holdouts/README.md`](verif/holdouts/README.md)).
+The row that made each one qualify (R7 column of `docs/holdouts.md` section 4) and its result
+against an independent peer and checker (`verif/holdouts/`, status in
+[`verif/holdouts/README.md`](verif/holdouts/README.md) and `programs/holdouts/<id>/README.md`):
 
-Tally of 29 (status tables in `verif/holdouts/README.md` and each `programs/holdouts/<id>/README.md`):
-
-| result | count | protocols |
+| protocol (our role) | qualifying rule | result |
 |---|---|---|
-| passes the independent peer and checker | 17 | sdcard_sd, jtag, sda2506, dali, pjdl, spdif, aud, wiegand, i2s, sae_j1850_vpw, st7735, ieee488, xy2-100, ps2, rgb_led_ws281x, mdio, am230x |
-| partial | 6 | see below |
-| blocked by the spec | 3 | cjtag (no free spec we trust), lfast (frame layout only in device manuals we could not get), dsi (spec unreachable) |
-| dropped for licence reasons | 3 | swd (ARM ADI licence), flexray (consortium agreement), usb_power_delivery (licence covers only evaluating a compliant product) |
+| SD card (host) | card response within NCR, max 64 clocks | passes; replayed on RTL |
+| JTAG (target TAP) | TDO on the host's TCK fall, TDI/TMS on its rise | passes; replayed on RTL |
+| SDA 2506 EEPROM | data out timed from the host's clock edges | passes |
+| DALI (control gear) | backward frame inside a min/max window after the forward frame | passes |
+| PJDL (node) | acknowledge within a maximum after the sender's frame | passes |
+| S/PDIF (receiver) | biphase cells read from the transmitter's edges | passes |
+| Renesas AUD (debugger) | AUDATA sampled on the target's AUDCK | passes |
+| Wiegand (panel) | pulse width and interval maxima | passes |
+| I2S (transmitter, receiver's clock) | maximum transmitter delay from the peer's SCK edge | passes |
+| SAE J1850 VPW (node) | symbol windows with maxima, bitwise arbitration | passes |
+| ST7735 (display, *weak*) | samples on the host's SCL edges | passes |
+| IEEE 488 (listener) | interlocked handshake on the talker's DAV | passes |
+| XY2-100 (galvo receiver) | data on the controller's clock edges | passes |
+| PS/2 (device) | start clocking within a maximum after request-to-send | passes |
+| WS281x (LED) | T0H/T1H windows +/- 150 ns, read from the controller's edges | passes |
+| MDIO (PHY) | drive MDIO 0-300 ns after the station's MDC rise | passes |
+| AM230x (host) | start pulse min and max; bit value from the sensor's edges | passes |
+| SLE 4442 (card) | I/O driven on the reader's CLK edges | partial: 128-word program memory full; memory updates other than the counter and bytes 16-255 missing |
+| HDMI-CEC (follower) | ACK timed from the initiator's fall | partial: follower only, initiator not written (scope) |
+| TLC5620 (DAC, *weak*) | data sampled on the host's CLK fall | partial: LDAC mode needs a data-memory read into the pin path |
+| STM8 SWIM (host) | bit times in the target's HSI clock, from its sync pulse | partial: read only, low speed; clock is a parameter (no adder on received data) |
+| Microwire (93xx EEPROM, *weak*) | DO valid within a maximum after the host's SK edge | partial: x16 only |
+| Atmel PDI (target) | DATA after the guard time, on the host's clock edges | partial: 16-byte window, subset of sizes, no collision detection |
+| cJTAG, LFAST, Tridonic DSI | | blocked: no usable free spec |
+| SWD, FlexRay, USB PD | | dropped: spec licences (ARM ADI; consortium agreement; evaluation only) |
 
-Partial, and why (from each hold-out's README):
+Tally: 17 pass, 6 partial, 6 blocked or dropped. *Weak* marks qualifiers whose wire layer is
+close to SPI (`docs/holdouts.md`). Results are from the model; SD and JTAG were also replayed on
+the full-chip RTL with all pads and taps equal every cycle (`tests/evidence/test_holdouts_rtl.py`).
+The qualifying rows bind in the clause counts
+([`docs/evidence/clause_coverage.md`](docs/evidence/clause_coverage.md)): the SD NCR maximum
+parks the lane when no card answers.
 
-- **sle44xx**: the 128-word program memory is full; memory updates other than the counter, and
-  bytes 16-255, are not implemented.
-- **cec**: follower only; the initiator role (signal-free time, arbitration, retries) was not
-  written (a scope decision, not an ISA gap).
-- **tlc5620**: LDAC-controlled updates need a data-memory read into the pin path, which isa-v1 lacks.
-- **swim**: read-on-the-fly only, low speed; the SWIM clock is a parameter because measuring the
-  sync frame needs an adder on received data.
-- **microwire**: x16 organisation only; x8 parts not implemented.
-- **avr_pdi**: 16-byte address window, a subset of instruction sizes, no collision detection.
-
-What the frozen ISA was missing, found by the hold-outs: a data-memory read into the pin path,
-an adder on received data (the am230x check byte is verified by the host), and program memory
-(128 words) for sle44xx. These are isa-v2 notes; isa-v1 did not change.
-
-Hold-out results are from the model. JTAG and SD runs were also replayed on the full-chip RTL
-with all pads and taps equal every cycle (`tests/evidence/test_holdouts_rtl.py`). The qualifying
-rows show up in [`docs/evidence/clause_coverage.md`](docs/evidence/clause_coverage.md): the SD
-NCR maximum (64 clocks) parks the lane when no card answers.
+What isa-v1 turned out to lack: a data-memory read into the pin path, an adder on received data
+(the AM230x check byte is verified by the host), and program memory beyond 128 words for SLE
+4442. These are notes for a later ISA; isa-v1 did not change.
 
 ## Verification
 
-- **RTL equals the model, cycle for cycle.** The full-chip bench (`test/lockstep/`, Verilator)
-  compares pads, enables, fire/park strobes, binding rows and registered state against the
-  Python model every cycle. Gates 3/4/5/6 pass 8/12/5/40 cases; gate 6 is 40 random
-  assembler-legal images (`docs/evidence/README.md` section 2).
+- **Clause coverage and why-traces.** Because every edge names its row, coverage is counted per
+  datasheet clause: tLOW binds 455 SCL rises with slack 0; tSU;DAT never binds because tLOW is
+  always later (`docs/evidence/clause_coverage.md`). RTL and model agree on all 918 events of the
+  four golden why-trace runs (`docs/evidence/README.md` section 4).
+- **The hold-outs tested the checkers too.** Firmware writers found checker bugs, fixed against
+  the specs with a regression test each: ieee488 IFC timing (`70f5413`), J1850 co-started SOF
+  (`8f7074a`), ieee488 NDAC re-assert and end-of-trace (`53fbaf4`, `92f2b8e`), and an MDIO peer
+  attribute that crashed merged traces (`0a5f63e`).
+- **Formal.** SymbiYosys proofs of the scheduling theorem on the RTL, an independent reference
+  (`formal/spec_*.v`) and their equivalence, including the composed sequencer + dispatcher + pins
+  at chip size. A run from an arbitrary power-up state with one reset cycle matches the reset
+  reference forever after. 29 hand-made RTL bugs, all caught (`formal/README.md`).
 - **Independent checkers.** `verif/checkers/` was written from the specifications by an author
   who did not read the ISA, architecture or model, and never imports chip code. The checkers
   catch 72/72 injected trace defects (`verif/README.md`); CRCs are cross-checked against the
   `crc` package and published examples; sigrok decodes the same traces as a second opinion when
   `sigrok-cli` is installed.
-- **Formal.** SymbiYosys proofs of the scheduling theorem on the RTL, an independent reference
-  (`formal/spec_*.v`) and their equivalence, including the composed sequencer + dispatcher + pins
-  at chip size. A run from an arbitrary power-up state with one reset cycle matches the reset
-  reference forever after. 29 hand-made RTL bugs, all caught (`formal/README.md`).
-- **Why-traces and clause coverage.** RTL and model agree on all 918 events of the four golden
-  runs (`docs/evidence/README.md` section 4). Because every edge names its row, coverage can be
-  counted per datasheet clause: tLOW binds 455 SCL rises with slack 0, tSU;DAT never binds
-  because tLOW is always later (`docs/evidence/clause_coverage.md`).
-- **The hold-outs tested the checkers too.** Firmware writers found checker bugs, fixed against
-  the specs with a regression test each: ieee488 IFC timing (`70f5413`), J1850 co-started SOF
-  (`8f7074a`), ieee488 NDAC re-assert and end-of-trace (`53fbaf4`, `92f2b8e`), and an MDIO peer
-  attribute that crashed merged traces (`0a5f63e`).
+- **RTL against the model.** The full-chip bench (`test/lockstep/`, Verilator) compares pads,
+  enables, fire/park strobes, binding rows and registered state with the Python model every
+  cycle. Case groups (`test/lockstep/cases.py`): I2C, SPI, clock sync and guard (8 cases);
+  UART, CAN, USB, 10BASE-T, 1-Wire and Sonar (12); why FIFO, mailbox and host reads (5); 40
+  random assembler-legal images; all pass (`docs/evidence/README.md` section 2). A fifth group
+  adds random host rewrites of table rows while lanes run (`GATE=6r`).
 
 Every claim with its command, result file and limits: [`docs/evidence/README.md`](docs/evidence/README.md).
 
