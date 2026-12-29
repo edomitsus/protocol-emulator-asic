@@ -123,3 +123,7 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | `avr_pdi` (target firmware, PROG-B) | Atmel 8331F "XMEGA AU Manual" chapter 32 (as cited by the `avr_pdi` checker); the KEY CRC-32 signature residue was computed by this project |
 | Microchip/SMSC LAN8720A/LAN8720Ai data sheet Rev 1.4 (2012) §3.5 and table 5.12, and TI DP83848C/I data sheet SNLS266E §6.4.3.2-6.4.3.3 (Clause 22 frame, turnaround, preamble, timing); IEEE 802.3 itself not read; sigrok `mdio` decoder used only as an oracle | `mdio` |
 | `xy2-100` (receiver firmware, PROG-B) | ScannerMAX Mach-DSP User's Manual MACH-DSP-9021 §3.2b and table 3.2c (as cited by the `xy2_100` checker) |
+| `cec` (follower firmware, PROG-A) | ST RM0041 Rev 6 ch. 24 and ST AN4066 (as cited by the `cec` checker); HDMI-CEC 1.3a not read |
+| `sae_j1850_vpw` (node firmware, PROG-A) | Freescale S12BDLC Block Guide V01.03 §4.1.1-4.1.2, tables 4-1/4-3 (as cited by the checker); SAE J1850 not read |
+| `ieee488` (listener firmware, PROG-A) | TI TMS9914A GPIB Controller Data Manual (1982) §3.2, table 3-3, §3.4, §4.4.5; MLA/UNL codes from common GPIB documentation; IEEE 488.1 not read |
+| `tlc5620` (DAC firmware, PROG-A) | TI SLAS081E (data interface, table 2, figures 1-4, recommended operating conditions, note 9), as cited by the checker |
