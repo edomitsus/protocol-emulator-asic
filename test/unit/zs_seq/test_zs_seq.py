@@ -18,7 +18,7 @@ from cocotb.triggers import FallingEdge, RisingEdge, Timer
 
 import record as R
 
-NL = 4
+NL = R.I.N_LANES
 DEFAULT = R.GATE + ['pin_conflict', 'uart_tx', 'uart_rx']
 
 
@@ -71,8 +71,9 @@ async def run_scenario(dut, name):
     await FallingEdge(dut.clk)
     dut.rst_n.value = 1
     # the model's program memory starts at 0; silicon holds garbage, so zero it like a host would
-    for a in range(0x100):
-        await write(dut, a, 0)
+    for w in range(R.I.PMEM_WORDS):
+        for b in range(2):
+            await write(dut, R.I.pmem_byte_addr(w) + b, 0)
     pre = chip.writes.get(0, [])
     for a, b in pre:
         await write(dut, a, b)
@@ -113,7 +114,8 @@ def check(chk, n, cyc, taps, ptap, iss):
     for l in range(NL):
         t = int(taps[l].value)
         for f, lo, w in LANE_FIELDS:
-            chk.eq(n, f'lane{l}.{f}', bits(t, lo, w), T[f'lane{l}.{f}'])
+            v = bits(t, lo, w) | (bits(t, 99, 1) << 7 if f == 'pc' else 0)
+            chk.eq(n, f'lane{l}.{f}', v, T[f'lane{l}.{f}'])
         st = cyc['status'][l]
         chk.eq(n, f'lane{l}.status', bits(t, 56, 32), st[0] | st[1] << 8 | st[2] << 16 | st[3] << 24)
         np_, wen, wcls = cyc['extra'][l]

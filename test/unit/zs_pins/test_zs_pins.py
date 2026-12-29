@@ -4,9 +4,9 @@ driver, against
   * the model's own pin code (zsio.model.Chip._act / _drive and the step section 3 conflict loop)
     for levels, enables, ERR_PIN and conflict_pin;
   * the contention guard as architecture.md section 7 states it (compare s2 with the drive the
-    chip presents this cycle, after 3 stable cycles), written here from the spec. The model's
-    guard compares with the next-state drive and trips on the chip's own release->drive-low
-    edges (51_interface_requests.md R3.2); test_guard_no_self_trip pins that case down."""
+    chip presents this cycle, after 3 stable cycles), written here from the spec (model v1.1
+    compared with the next-state drive and tripped on the chip's own release->drive-low edges,
+    51_interface_requests.md R3.2, fixed in model v1.2); guard_no_self_trip pins that case down."""
 import random
 
 import cocotb
@@ -16,7 +16,7 @@ from cocotb.triggers import FallingEdge, RisingEdge, Timer
 from zsio import isa as I
 from zsio.model import Chip, Event
 
-NL = 4
+NL = I.N_LANES
 
 
 class Ref:
@@ -116,7 +116,7 @@ async def pins_random(dut):
     pinpool = list(range(24))
     for n in range(30000):
         if rng.random() < 0.01:
-            pair = rng.randrange(16)
+            pair = rng.randrange(1 << NL)
         if rng.random() < 0.01:
             guard = rng.randrange(256)
         fires = {}
@@ -130,7 +130,7 @@ async def pins_random(dut):
         elif k < 0.015:
             wr = (I.A_CTRL + 3, rng.randrange(256))
         elif k < 0.02:
-            wr = (rng.randrange(0x400), rng.randrange(256))
+            wr = (rng.choice([rng.randrange(0x800), 0x758, 0x759, 0x75A, 0x7C3]), rng.randrange(256))   # 0x4xx aliases must be ignored
             if wr[0] in (I.A_PINSET, I.A_PINSET + 1, I.A_PINSET + 2, I.A_CTRL + 3):
                 wr = None
         # resolved pads this cycle: chip drive unless an external driver fights; pull-up otherwise
@@ -159,7 +159,7 @@ async def pins_random(dut):
 @cocotb.test()
 async def guard_no_self_trip(dut):
     """Guarded open-drain pin, released (pulled up) for a long time, then the chip drives it low and
-    releases it again with nobody fighting: it must never trip (architecture.md 7). The model trips here."""
+    releases it again with nobody fighting: it must never trip (architecture.md 7)."""
     await start(dut)
     pads = [1, 1, 1]
     seq = [None] * 10 + [(I.ACT['drv0'], 3, 0)] + [None] * 10 + [(I.ACT['rel'], 3, 0)] + [None] * 10

@@ -4,7 +4,15 @@
 `timescale 1ns / 1ps
 
 module tb_seq ();
-  localparam NL = 4, PAW = 7;
+`ifdef PMW256
+  localparam PMW = 256, PAW = 8;
+`else
+  localparam PMW = 128, PAW = 7;
+`endif
+`ifndef NLANES
+`define NLANES 3
+`endif
+  localparam NL = `NLANES;
 
   initial begin
     if ($test$plusargs("dump")) begin
@@ -16,13 +24,13 @@ module tb_seq ();
   reg         clk;
   reg         rst_n;
   reg         rb_we;
-  reg  [9:0]  rb_addr;
+  reg  [10:0] rb_addr;
   reg  [7:0]  rb_wdata;
   reg  [23:0] s3;
   reg  [7:0]  s2;
   // per-lane stimulus, see test_zs_seq.py STIM fields
   reg  [63:0] stim0, stim1, stim2, stim3;
-  wire [63:0] stim [0:NL-1];
+  wire [63:0] stim [0:3];
   assign stim[0] = stim0;  assign stim[1] = stim1;  assign stim[2] = stim2;  assign stim[3] = stim3;
 
   // host register stand-ins (zs_hostregs owns these on the chip)
@@ -30,13 +38,13 @@ module tb_seq ();
   always @(posedge clk) begin
     if (!rst_n) begin mailbox <= 8'd0; guard <= 8'd0; end
     else if (rb_we) begin
-      if (rb_addr == 10'h3C4) mailbox <= rb_wdata;
-      if (rb_addr == 10'h350) guard <= rb_wdata;
+      if (rb_addr == 11'h3C4) mailbox <= rb_wdata;
+      if (rb_addr == 11'h350) guard <= rb_wdata;
     end
   end
-  wire [NL-1:0] run_s  = (rb_we && rb_addr == 10'h3C0) ? rb_wdata[NL-1:0] : {NL{1'b0}};
-  wire [NL-1:0] stop_s = (rb_we && rb_addr == 10'h3C1) ? rb_wdata[NL-1:0] : {NL{1'b0}};
-  wire [NL-1:0] clr_s  = (rb_we && rb_addr == 10'h3C3) ? rb_wdata[NL-1:0] : {NL{1'b0}};
+  wire [NL-1:0] run_s  = (rb_we && rb_addr == 11'h3C0) ? rb_wdata[NL-1:0] : {NL{1'b0}};
+  wire [NL-1:0] stop_s = (rb_we && rb_addr == 11'h3C1) ? rb_wdata[NL-1:0] : {NL{1'b0}};
+  wire [NL-1:0] clr_s  = (rb_we && rb_addr == 11'h3C3) ? rb_wdata[NL-1:0] : {NL{1'b0}};
 
   wire [NL-1:0]     pm_req, pm_gnt, rw_req, rw_gnt, rw_hi, rw_add, pair, ev_sym, smp_bit;
   wire [NL*PAW-1:0] pm_addr;
@@ -45,7 +53,7 @@ module tb_seq ();
   wire [NL*5-1:0]   ev_pin, rw_row;
   wire [NL*16-1:0]  capr;
   wire [NL-1:0]     fire;
-  wire [127:0]      tap [0:NL-1];
+  wire [127:0]      tap [0:3];
 
   genvar l;
   generate
@@ -73,14 +81,20 @@ module tb_seq ();
           .rxsr(s[39:32]),
           .rw_req(rw_req[l]), .rw_row(rw_row[l*5 +: 5]), .rw_hi(rw_hi[l]), .rw_add(rw_add[l]), .rw_gnt(rw_gnt[l]),
           .status(status), .irq(irq));
-      assign tap[l] = {12'd0, iss, op_v, rw_req[l], smp_bit[l],
+      wire [7:0] pc8 = u.pc;
+      assign tap[l] = {11'd0, pc8[7], iss, op_v, rw_req[l], smp_bit[l],
                        watch_cls, watch_en, slot_new, slot_np, status, irq, u.last_bind, u.cause, u.x,
-                       u.rep_active, u.t_slot_cls, slot_v, u.t_buf, u.buf_v, u.pc, u.halted, u.parked, u.running};
+                       u.rep_active, u.t_slot_cls, slot_v, u.t_buf, u.buf_v, pc8[6:0], u.halted, u.parked, u.running};
+    end
+  endgenerate
+  generate
+    for (l = NL; l < 4; l = l + 1) begin : nolane
+      assign tap[l] = 128'd0;
     end
   endgenerate
   wire [127:0] tap0 = tap[0], tap1 = tap[1], tap2 = tap[2], tap3 = tap[3];
 
-  zs_pmem #(.NL(NL), .PMW(128), .PAW(PAW), .RRW(2)) u_pmem (
+  zs_pmem #(.NL(NL), .PMW(PMW), .PAW(PAW), .RRW(2)) u_pmem (
       .clk(clk), .rst_n(rst_n), .rb_we(rb_we), .rb_addr(rb_addr), .rb_wdata(rb_wdata),
       .req(pm_req), .addr(pm_addr), .gnt(pm_gnt), .word(pm_word));
 

@@ -18,13 +18,13 @@
 
 module zs_seq #(
     parameter LANE = 0,
-    parameter PAW  = 7          // log2(program words)
+    parameter PAW  = 7          // log2(program words): 7 (PMW 128) or 8 (PMW 256)
 ) (
     input  wire           clk,
     input  wire           rst_n,
     // register bus (lane configuration bytes 0x300 + 16*LANE + 0..2)
     input  wire           rb_we,
-    input  wire [9:0]     rb_addr,
+    input  wire [10:0]    rb_addr,
     input  wire [7:0]     rb_wdata,
     // host strobes for this lane (from zs_hostregs), effective at the end of the cycle
     input  wire           run,          // RUN mask bit LANE written
@@ -93,7 +93,7 @@ module zs_seq #(
   localparam OP_JMP = 3'd0, OP_BR = 3'd1, OP_DJNZ = 3'd2, OP_REP = 3'd3,
              OP_SET = 3'd4, OP_SETN = 3'd5, OP_DATA = 3'd6, OP_SYS = 3'd7;
   localparam D_IRQ = 4'd6, D_ROWW = 4'd9, D_MOVX = 4'd13;
-  localparam [9:0] A_LANE = 10'h300 + 16 * LANE;
+  localparam [10:0] A_LANE = 11'h300 + 16 * LANE;
 
   // ---------------------------------------------------------------- state
   reg           running, parked, halted;
@@ -171,7 +171,17 @@ module zs_seq #(
   wire [2:0] b_op   = buf_w[14:12];
   wire [3:0] b_sub  = buf_w[11:8];          // DATA sub-op
   wire [2:0] b_reg  = buf_w[11:9];          // SET register
-  wire [6:0] b_addr = buf_w[6:0];
+  // branch targets (spec v1.2): jmp/djnz carry 8 bits (mod PMW); br/watch carry 7 bits and stay
+  // in the 128-word half of pc, which already points at the word after the instruction
+  wire [PAW-1:0] t_abs = buf_w[PAW-1:0];
+  wire [PAW-1:0] t_half;
+  generate
+    if (PAW > 7) begin : g_half
+      assign t_half = {pc[PAW-1:7], buf_w[6:0]};
+    end else begin : g_flat
+      assign t_half = buf_w[6:0];
+    end
+  endgenerate
 
   // candidate event word for issue
   wire [14:0] lb_cur = loopbuf[rep_idx];
@@ -289,11 +299,11 @@ module zs_seq #(
             end
           end
         end else if (b_op == OP_JMP) begin
-          pc_n = b_addr[PAW-1:0];
+          pc_n = t_abs;
           buf_v_n = 1'b0;
         end else if (b_op == OP_DJNZ) begin
           x_n = xd;
-          if (xd != 8'd0) pc_n = b_addr[PAW-1:0];
+          if (xd != 8'd0) pc_n = t_abs;
           buf_v_n = 1'b0;
         end else if (b_op == OP_REP) begin
           rep_n1_n = buf_w[11:10];  rep_cond_n = buf_w[9:7];
@@ -304,7 +314,7 @@ module zs_seq #(
           // all other instructions: only with the slot empty at the start of the cycle
           case (b_op)
             OP_BR: begin
-              if (cond_v ^ buf_w[11]) pc_n = b_addr[PAW-1:0];
+              if (cond_v ^ buf_w[11]) pc_n = t_half;
               buf_v_n = 1'b0;
             end
             OP_SET: begin
@@ -341,7 +351,7 @@ module zs_seq #(
               if (buf_w[11]) begin
                 watch_en_n = 1'b1;
                 watch_cls_n = buf_w[10:7] + cfg_cbase;
-                watch_addr_n = b_addr[PAW-1:0];
+                watch_addr_n = t_half;
               end else if (buf_w[10:8] == 3'd0) begin
                 halted_n = 1'b1;
                 running_n = 1'b0;
@@ -388,9 +398,9 @@ module zs_seq #(
     if (!rst_n) begin
       cfg_start <= {PAW{1'b0}};  cfg_cbase <= 4'd0;  pair <= 1'b0;  cfg_pbase <= 5'd0;
     end else if (rb_we) begin
-      if (rb_addr == A_LANE + 10'd0) cfg_start <= rb_wdata[PAW-1:0];
-      if (rb_addr == A_LANE + 10'd1) begin cfg_cbase <= rb_wdata[3:0]; pair <= rb_wdata[4]; end
-      if (rb_addr == A_LANE + 10'd2) cfg_pbase <= rb_wdata[4:0];
+      if (rb_addr == A_LANE + 11'd0) cfg_start <= rb_wdata[PAW-1:0];
+      if (rb_addr == A_LANE + 11'd1) begin cfg_cbase <= rb_wdata[3:0]; pair <= rb_wdata[4]; end
+      if (rb_addr == A_LANE + 11'd2) cfg_pbase <= rb_wdata[4:0];
     end
   end
 
@@ -430,7 +440,7 @@ endmodule
 // roww arbitration: one table write port, the lowest requesting lane wins; the others' roww
 // instructions stay in their prefetch buffers and retry next cycle (model: Chip._roww_busy).
 module zs_rwarb #(
-    parameter NL = 4
+    parameter NL = 3
 ) (
     input  wire [NL-1:0]    rw_req,
     input  wire [NL*5-1:0]  rw_row,

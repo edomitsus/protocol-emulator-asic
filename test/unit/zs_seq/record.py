@@ -16,6 +16,8 @@ for p in (ROOT, os.path.join(ROOT, 'tests', 'model')):
         sys.path.insert(0, p)
 
 from zsio import isa as I                      # noqa: E402
+if os.environ.get('PMW') == '256':             # 256-word program memory variant (spec v1.2)
+    I.PMEM_WORDS = 256
 from zsio.model import Chip                    # noqa: E402
 from zsio.asm import assemble, assemble_text   # noqa: E402
 from zsio.sim import Sim, load_image           # noqa: E402
@@ -42,13 +44,6 @@ class RecChip(Chip):
         return dict(taps=self.taps(), status=[self.host_read(I.A_STATUS + 4 * l, 4) for l in range(I.N_LANES)],
                     extra=[(int(bool(L.slot is not None and L.slot.np)), int(L.watch_en), L.watch_cls)
                            for L in self.lanes])
-
-    def _cur(self, pid):
-        # Spec-wins deviation (51_interface_requests.md R3.3): the model's _cur(9) returns the IRQ
-        # pin level (uo_out[1] is refreshed by outputs()), so `tog uo1` in pair mode copies IRQ
-        # onto uo2. uo0/uo1 are not drivable and read as 0 in the RTL. Only reachable by
-        # programs the assembler rejects (random images).
-        return 0 if pid in (8, 9) else super()._cur(pid)
 
     # ---------------------------------------------------------------- dpath view
     def _flags(self, L):
@@ -309,7 +304,7 @@ def random_image(rng):
         if op == I.OP_JMP:
             words.append(I.enc_op(op, a))
         elif op == I.OP_BR:
-            words.append(I.enc_op(op, rng.randrange(2) << 11 | rng.randrange(12) << 7 | a))
+            words.append(I.enc_op(op, rng.randrange(2) << 11 | rng.randrange(12) << 7 | (a & 0x7F)))
         elif op == I.OP_DJNZ:
             words.append(I.enc_op(op, a))
         elif op == I.OP_REP:
@@ -329,7 +324,7 @@ def random_image(rng):
         else:
             k = rng.random()
             if k < 0.3:
-                words.append(I.enc_op(op, 0x800 | rng.randrange(15) << 7 | a))      # watch
+                words.append(I.enc_op(op, 0x800 | rng.randrange(15) << 7 | (a & 0x7F)))   # watch
             elif k < 0.4:
                 words.append(I.enc_op(op, 0 << 8))                                  # halt
             elif k < 0.6:
@@ -338,7 +333,8 @@ def random_image(rng):
                 words.append(I.enc_op(op, rng.randrange(8) << 8))
     words = words[:I.PMEM_WORDS]
     writes = [[I.A_PINSET + k, '%02x' % rng.randrange(256)] for k in range(3)]
-    writes.append([I.A_PMEM, b''.join(w.to_bytes(2, 'little') for w in words).hex()])
+    for base in range(0, I.PMEM_WORDS, 128):
+        writes.append([I.pmem_byte_addr(base), b''.join(w.to_bytes(2, 'little') for w in words[base:base + 128]).hex()])
     rows = b''
     for r in range(I.N_ROWS):
         rows += I.enc_row(rng.randrange(15), rng.choice(list(range(15)) + [15, 15]), rng.randrange(16),
@@ -357,7 +353,9 @@ def random_image(rng):
               bytes([rng.randrange(1, 33), rng.randrange(4), 0, 0]) + rng.randrange(1 << 32).to_bytes(4, 'little')
         writes.append([I.A_LANE + 16 * ln, cfg.hex()])
     # lane l owns classes = l mod 4 (words use classes 0/4/8 and cbase = lane), the rest random
-    writes.append([I.A_CLASSLANE, bytes(c % 4 if c < 12 else rng.choice([0, 1, 2, 3, 0xFF]) for c in range(16)).hex()])
+    owners = list(range(I.N_LANES)) + [0xFF]
+    writes.append([I.A_CLASSLANE, bytes(c % 4 if c < 12 and c % 4 < I.N_LANES else rng.choice(owners)
+                                        for c in range(16)).hex()])
     writes.append([I.A_SLOW, '%02x' % rng.randrange(8)])
     return dict(writes=writes, run_mask=0xF)
 
@@ -369,19 +367,49 @@ def scen_random(seed, cycles=3000):
     chip = RecChip()
     load_image(chip, img)
     sim = Sim(chip, [RandomPads(rng)], pull={f'uio{i}': 'up' for i in range(8)})
+    burst = 0
     for _ in range(cycles):
         sim.step()
         k = rng.random()
-        if k < 0.004:
+        if burst or k < 0.01:
+            # live program patch (architecture.md 14.4): a byte of a word some lane is about to
+            # fetch, or a random word; in bursts so the write buffer waits and collides
+            if not burst:
+                burst = rng.choice([1, 1, 2, 3, 6])
+            burst -= 1
+            L = rng.choice(chip.lanes)
+            w = L.pc if rng.random() < 0.5 else rng.randrange(I.PMEM_WORDS)
+            chip.host_write(I.pmem_byte_addr(w) + rng.randrange(2), bytes([rng.randrange(256)]))
+        elif k < 0.014:
             chip.host_write(I.A_CTRL + 0, bytes([rng.randrange(16)]))      # RUN some lanes
-        elif k < 0.006:
+        elif k < 0.016:
             chip.host_write(I.A_CTRL + 1, bytes([rng.randrange(16)]))      # STOP some lanes
-        elif k < 0.008:
-            # CLEAR: always all four irq bits (the model clears every lane's irq on any CLEAR,
-            # 51_interface_requests.md R3.1), random ERR / tripped bits
-            chip.host_write(I.A_CTRL + 3, bytes([0x0F | rng.randrange(4) << 6]))
-        elif k < 0.012:
+        elif k < 0.018:
+            chip.host_write(I.A_CTRL + 3, bytes([rng.randrange(256)]))     # CLEAR
+        elif k < 0.022:
             chip.host_write(I.A_CTRL + 4, bytes([rng.randrange(16)]))      # MAILBOX
+    return chip
+
+
+def scen_watch_upper_half():
+    """PMW = 256 only: a lane running in words 128-255 arms `watch c2, 16`; the target is word
+    128 + 16 = 144 (same 128-word half as the watch), not 16. Class 2 = rise on ui3 at cycle 50."""
+    assert I.PMEM_WORDS == 256
+    class Rise:
+        def drive(self, n, view):
+            return {'ui3': int(n >= 50)}
+    words = {200: I.enc_op(I.OP_SYS, 0x800 | 2 << 7 | 16),        # watch c2, 16 -> 144
+             201: I.enc_ev(0, I.ACT['drv0'], 0),                  # c0 waits ~forever
+             202: I.enc_op(I.OP_SYS, 0),
+             16: I.enc_ev(4, I.ACT['drv1'], 11), 17: I.enc_op(I.OP_SYS, 0),     # wrong target
+             144: I.enc_ev(4, I.ACT['tog'], 10), 145: I.enc_op(I.OP_SYS, 0)}    # right target
+    writes = [[I.pmem_byte_addr(w), v.to_bytes(2, 'little').hex()] for w, v in words.items()]
+    writes.append([I.A_ROWS, I.enc_row(0, 4, 3, 1, 3, 0, 0, 1, 0xFFFF, 1).hex()])   # need c3 (never occurs): c0 never fires
+    writes.append([I.A_DET, I.enc_det(19, 3, 0, 2, 1).hex()])
+    writes.append([I.A_LANE, bytes([200, 0, 0]).hex()])
+    writes.append([I.A_CLASSLANE, bytes([0, 0xFF, 0xFF, 0xFF, 0] + [0xFF] * 11).hex()])
+    chip = _run(dict(writes=writes, run_mask=1), [Rise()], lanes=1, max_cycles=2000, tail=20)
+    assert chip.uo_out[2] == 1 and chip.uo_out[3] == 0, ('diverted to the wrong half', chip.log)
     return chip
 
 
@@ -411,6 +439,8 @@ SCENARIOS = {
     'i2c_busclear': scen_busclear,
     'not_owner_park': scen_not_owner,
 }
+if I.PMEM_WORDS == 256:
+    SCENARIOS['watch_upper_half'] = scen_watch_upper_half
 for _s in range(200):
     SCENARIOS[f'random{_s}'] = (lambda s=_s: scen_random(s))
 

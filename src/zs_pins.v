@@ -18,12 +18,12 @@
 `default_nettype none
 
 module zs_pins #(
-    parameter NL = 4
+    parameter NL = 3
 ) (
     input  wire           clk,
     input  wire           rst_n,
     input  wire           rb_we,
-    input  wire [9:0]     rb_addr,
+    input  wire [10:0]    rb_addr,
     input  wire [7:0]     rb_wdata,
     // fire records
     input  wire [NL-1:0]   fire,
@@ -44,7 +44,7 @@ module zs_pins #(
     output reg  [7:0]     conflict_pin
 );
 
-  localparam A_PINSET = 10'h358, A_CLEAR = 10'h3C3;
+  localparam [10:0] A_PINSET = 11'h358, A_CLEAR = 11'h3C3;
   localparam DRV0 = 3'd0, DRV1 = 3'd1, REL = 3'd2, TOG = 3'd3, SYM = 3'd4, SYMOD = 3'd5;
 
   assign uio_oe_pad = uio_oe & ~tripped;
@@ -122,8 +122,8 @@ module zs_pins #(
     uio_oe_n  = en[7:0];
     // host PINSET wins over same-cycle fires
     if (rb_we && rb_addr == A_PINSET)         uo_n      = rb_wdata;
-    if (rb_we && rb_addr == A_PINSET + 10'd1) uio_out_n = rb_wdata;
-    if (rb_we && rb_addr == A_PINSET + 10'd2) uio_oe_n  = rb_wdata;
+    if (rb_we && rb_addr == A_PINSET + 11'd1) uio_out_n = rb_wdata;
+    if (rb_we && rb_addr == A_PINSET + 11'd2) uio_oe_n  = rb_wdata;
   end
 
   // ---------------------------------------------------------------- contention guard
