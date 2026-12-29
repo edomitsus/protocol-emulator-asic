@@ -111,3 +111,4 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | Freescale S12BDLC Block Guide V01.03 (J1850 VPW symbol timing tables 4-1/4-3, frame format, CRC), copy at cse.chalmers.se; SAE J1850 not read | `sae_j1850_vpw` |
 | Sitronix ST7735R datasheet V0.2 (2009-08-05), copy at cdn-shop.adafruit.com: serial interface §9.4-9.5, tables 8.3.1/8.4.1 | `st7735` |
 | TI TMS9914A GPIB Controller Data Manual (1982), copy at xdevs.com: acceptor handshake states (fig. 3-2, table 3-3), listener function, T1, td14; IEEE 488.1 not read | `ieee488` |
+| Microchip DS20001749K 93AA46A/B/C, 93LC46A/B/C, 93C46A/B/C data sheet (instructions, Ready/Busy, AC table 1-2) | `microwire` |

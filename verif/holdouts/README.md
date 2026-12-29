@@ -67,6 +67,7 @@ assert r.ok, r.summary()
 | 15 | `sae_j1850_vpw` | J1850 VPW node (sends with IFS and arbitration, retries; receives with CRC) | done | 6 + 12 mutants (no sigrok decoder in 0.5.3) | see below |
 | 16 | `st7735` | ST7735 host (MCU): 4-line and 3-line writes, 8/24/32-bit reads, CSX break | done (**tACC 50 ns: see R6 flag**) | 4 + 9 mutants, sigrok (writes) | see below |
 | 17 | `ieee488` | GPIB controller-in-charge + talker (IFC, commands under ATN, data with EOI, T1) | done | 3 + 9 mutants, sigrok | see below |
+| 18 | `microwire` | Microwire host (93xx46 x16/x8: READ incl. sequential, WRITE, ERASE, ERAL, WRAL, EWEN/EWDS, Ready/Busy polling) | done | 3 + 8 mutants, sigrok | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -406,3 +407,15 @@ false and not addressed, within 1 us), stalled acceptance, and the bytes the
 chip `reported` (with EOI) against the bus; talker T1 settling is checked on
 the peer. Note: a talker with no listener at all sees NRFD and NDAC both
 high; the peer then "completes" the byte, as GPIB hardware would not detect.
+
+### 18. `microwire` (chip = 93xx46 EEPROM; weak qualifier)
+
+Source: Microchip DS20001749K (93AA46/93LC46/93C46, 2013): start condition,
+instruction tables 1-3/1-4, DO high-Z rules, EWEN/EWDS, self-timed programming
+from CS falling with Ready/Busy on DO, READ with the dummy zero and sequential
+read, AC table 1-2 (2.5-4.5 V column: tPD <= 250 ns from CLK rising, tCZ <=
+200 ns, tSV <= 300 ns, tWC 6 ms, tWL 15 ms; host FCLK <= 2 MHz etc.). The
+checker keeps a golden memory (unknown words unchecked until written), so a
+write without EWEN is caught by a later read. A chip may finish programming
+instantly (only maxima are given). sigrok's `microwire` + `eeprom93xx` stack
+decodes the same words.
