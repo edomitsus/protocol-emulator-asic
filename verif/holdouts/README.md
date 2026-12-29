@@ -57,7 +57,7 @@ assert r.ok, r.summary()
 | 5 | `pjdl` | PJDL node (sends, receives, ACKs) | done | 7 + 10 mutants (no sigrok decoder in 0.7.2) | see below |
 | 6 | `spdif` | S/PDIF transmitter (32/44.1/48 kHz, ppm, jitter, faults) | done | 3 + 9 mutants (sigrok xfail, see below) | see below |
 | 7 | `aud` | SH7058-style target in branch-trace mode (all 4 size codes, interrupted branches, start sequence) | done | 4 + 14 mutants, sigrok | see below |
-| 8 | `swd` | SWD host (probe): line reset, JTAG-to-SWD, DP/AP reads and writes, WAIT retry, protocol-error recovery | done | 4 + 12 mutants, sigrok | see below |
+| 8 | `swd` | SWD host (probe): line reset, JTAG-to-SWD, DP/AP reads and writes, WAIT retry, protocol-error recovery | done (**ARM licence restricts this use: coordinator decision pending**) | 4 + 12 mutants, sigrok | see below |
 | 9 | `sle44xx` | SLE 4442 reader: ATR, reads, updates, protection, PSC verification, break | done | 3 + 11 mutants (no sigrok decoder) | see below |
 | 10 | `wiegand` | Wiegand reader (26-bit H10301, other lengths, SIA timing extremes, faults) | done | 4 + 8 mutants, sigrok | see below |
 | 11 | `cjtag` | - | **blocked: no trustworthy free spec** | - | `cjtag/README.md` |
@@ -68,7 +68,7 @@ assert r.ok, r.summary()
 | 16 | `st7735` | ST7735 host (MCU): 4-line and 3-line writes, 8/24/32-bit reads, CSX break | done (**tACC 50 ns: see R6 flag**) | 4 + 9 mutants, sigrok (writes) | see below |
 | 17 | `ieee488` | GPIB controller-in-charge + talker (IFC, commands under ATN, data with EOI, T1) | done | 3 + 9 mutants, sigrok | see below |
 | 18 | `microwire` | Microwire host (93xx46 x16/x8: READ incl. sequential, WRITE, ERASE, ERAL, WRAL, EWEN/EWDS, Ready/Busy polling) | done | 3 + 8 mutants, sigrok | see below |
-| 19 | `flexray` | - | **blocked: licensing question** (only free spec says use needs FlexRay Consortium membership; coordinator decision) | - | `flexray/README.md` |
+| 19 | `flexray` | - | **BLOCKED: spec licence requires FlexRay Consortium agreement** (coordinator decision; quote in README) | - | `flexray/README.md` |
 | 20 | `avr_pdi` | PDI programmer (enable, BREAKs, KEY, NVMEN polling, LDCS/STCS, LDS/STS, LD/ST with REPEAT and pointer modes, parity-error recovery, collision, clock-stop disable) | done | 3 + 16 mutants, sigrok | see below |
 
 ### 1. `sdcard_sd` (chip = host)
@@ -246,8 +246,9 @@ the target staying off the line.
 **Licence flag:** see `swd/README.md`. IHI 0031A licenses use only for
 software, tools and ICs around ARM-licensed cores and excludes models of its
 programmer's models; IHI 0031E grants no licence at all. A wire-level SW-DP
-emulation on a non-ARM chip is not among the licensed purposes; whether it is
-excluded is uncertain. Coordinator's decision.
+emulation on a non-ARM chip is outside the grant and arguably excluded, so
+the licence wording **restricts** it (plain statement in `swd/README.md`).
+Whether the SWD firmware stays is the coordinator's decision.
 
 ### 9. `sle44xx` (chip = SLE 4442 card)
 

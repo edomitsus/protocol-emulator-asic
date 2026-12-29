@@ -1,4 +1,4 @@
-# Hold-out 19: `flexray`: blocked (licensing question, coordinator decision)
+# Hold-out 19: `flexray`: BLOCKED (spec licence requires FlexRay Consortium agreement)
 
 No checker. This is not because the protocol is unknown: the only complete
 free description says its material may not be used without a FlexRay
@@ -35,8 +35,11 @@ public entry. Vendor reference manuals (e.g. NXP/Freescale FlexRay
 controller chapters) describe the same coding, but they derive from the
 consortium specification, and none were read here.
 
-Not legal advice. The Consortium has been dissolved since about 2009 and
-the specification has been passed to ISO, so the notice may no longer be
-enforced in practice. That is uncertain. The coordinator decides whether
-to (a) drop `flexray`, (b) build from a vendor reference manual with this
-note attached, or (c) buy ISO 17458-2/-4.
+Not legal advice. The Consortium was dissolved around 2009 and the
+specification passed to ISO, so whether the notice is still enforced is
+uncertain.
+
+**Coordinator decision (2026-12-29):** `flexray` stays BLOCKED, status "spec
+licence requires FlexRay Consortium agreement". No checker is built from
+this document or from secondary sources derived from it (vendor FlexRay
+controller manuals included). It is reported as blocked, not dropped.
