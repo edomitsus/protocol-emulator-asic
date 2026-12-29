@@ -103,6 +103,7 @@ proofs) takes about 4 minutes.
 | `chip_equiv` | EQ with no sequencer rules | **chip** | k-induction | PASS | 117 s |
 | `chip_rule3` | `zs_rule.v` == `spec_rule.v` | **chip** | one step | PASS | 63 s |
 | `chip_top` / `chip_top256` | the composed proof (top_prove) | **chip**, PMW 128 / 256 | k-induction | PASS / PASS | 238 s / 272 s |
+| `chip_reload` | reload_prove: RL, P1-P4, EQ with rows and CLASSLANE rewritten freely (real `zs_table` + `zs_sched`) | **chip** | k-induction, unbounded | PASS (src at cc54791, harness 601e9ac) | 3868 s |
 
 **Mutation check** (`make mutate`, `make mutate_equiv`): 29 hand-made bugs, each a plausible
 mistake: 17 in a scratch copy of `zs_sched.v` (2 in the row-local reload), 1 in `zs_table.v`, 9 in `zs_seq.v` (4 sequencer-rule, 5 of the v1.2
@@ -176,7 +177,8 @@ set) and is now in both.
   AGE_W=6, with program counters of the real widths (PMW 128 and 256). The chip (spec v1.2) is
   NL=3, NR=20, NH=8, NC=15, AGE_W=16, PMW 128 or 256. **The headline proofs also run at chip
   size** (`make chip`): P1-P4 on the RTL, the rule-free equivalence, the rule cross-check,
-  and the composed seq + sched + pins proof for both PMW values. FRAC, slow, branch and covers
+  and the composed seq + sched + pins proof for both PMW values. the reload proof (`chip_reload`, rows and CLASSLANE
+  rewritten freely) also passes at chip size. FRAC, slow, branch and covers
   run at formal size; the branch proof does not depend on the lane count or table size.
 - Why the small size is enough for the rest: every row, lane and class in `zs_sched.v` is made
   by the same `generate` loop with no size-specific code; rows interact only through

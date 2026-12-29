@@ -42,7 +42,9 @@ that cycle, with the pin action on the pad register the next cycle (never late).
     (class fields constant).
   - at `601e9ac`: `reload_prove` (real `zs_table` + `zs_sched`, rows and CLASSLANE rewritten
     freely) PASS at formal size, and `reload_cover` reached; `make all` now lists 21 targets.
-  - `chip_reload` (the reload proof at chip size, in `make chip`) has **not been run yet**.
+  - `chip_reload` (the reload proof at chip size: real `zs_table` + `zs_sched`, rows and CLASSLANE
+    rewritten freely; row-local invariant, P1-P4, equivalence) PASS, k-induction, unbounded, 64 min,
+    `src/` at `cc54791`, harness at `601e9ac` (run 2026-12-30). `make chip` is now 6/6 PASS.
   - Mutation check: 29 mutants defined in `formal/mutate.py` since `601e9ac` (17 in `zs_sched`,
     1 in `zs_table`, 9 in `zs_seq`, 2 in `zs_pins`); `formal/README.md` records all 29 caught.
     (`formal/README.md` "How to run" and `docs/architecture.md` still say 26, the count before
@@ -245,8 +247,6 @@ model or the RTL.
   finished when this index was updated. No GDS, no precheck, no post-layout timing.
 - **No gate-level simulation** and no pad timing: Tiny Tapeout CMOS5L pad delays are not
   characterised; the margin row is the only guard.
-- **Formal at chip size for the reload path** (`chip_reload`) has not been run; the reload proof
-  has passed at formal size only (`601e9ac`).
 - **RTL captures predate `18b9543`.** The golden why-traces, counterfactual, clause coverage,
   report_timing and the JTAG/SD hold-out replays were captured with `src/` at `5c6342a`. The
   current RTL equals the model in lockstep (`cc54791`), and the model side of each still passes
