@@ -70,6 +70,7 @@ assert r.ok, r.summary()
 | 18 | `microwire` | Microwire host (93xx46 x16/x8: READ incl. sequential, WRITE, ERASE, ERAL, WRAL, EWEN/EWDS, Ready/Busy polling) | done | 3 + 8 mutants, sigrok | see below |
 | 19 | `flexray` | - | **BLOCKED: spec licence requires FlexRay Consortium agreement** (coordinator decision; quote in README) | - | `flexray/README.md` |
 | 20 | `avr_pdi` | PDI programmer (enable, BREAKs, KEY, NVMEN polling, LDCS/STCS, LDS/STS, LD/ST with REPEAT and pointer modes, parity-error recovery, collision, clock-stop disable) | done | 3 + 16 mutants, sigrok | see below |
+| 23 | `tlc5620` | TLC5620 host (11- and 16-clock writes, LOAD- and LDAC-controlled updates) | done | 4 + 12 mutants, sigrok | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -440,3 +441,16 @@ next BREAK. Key byte order is LSB first (§32.6.2 reading); sigrok's `avr_pdi`
 decoder reads the key the same way and decodes the same reply bytes (it
 crashes on BREAK in 0.5.3, so that run has none). XMEGA NVM controller
 commands are out of scope.
+
+### 23. `tlc5620` (chip = DAC; weak qualifier)
+
+Source: TI SLAS081E (TLC5620C/I, rev. 2001): terminal functions, data
+interface (A1 A0 RNG D7..D0, MSB first, shifted on CLK falling with LOAD high),
+table 2, figures 1-4 (LOAD- and LDAC-controlled updates; the 16-clock transfer
+shows the word is the last 11 bits, **flag**: from the figures), recommended
+operating conditions (tsu/tv 50 ns, tw(LOAD)/tw(LDAC) 250 ns, CLK <= 1 MHz)
+and the 10 us settling time (note 9, from LOAD falling; also applied after
+LDAC falling, **flag**). The chip has no analog output, so the test reports
+each output update (cycle, DAC, code, range) and the checker compares it with
+the updates the edges require. sigrok's `tlc5620` decoder reads the same
+DAC/gain/value for every load, including the 16-clock one.
