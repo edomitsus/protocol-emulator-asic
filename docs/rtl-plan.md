@@ -237,6 +237,23 @@ STATUS mux, IRQ (`uo1`, combinational OR), ERR registers, SLOW, GUARD, read mux.
 
 Glue and pin mapping only (ui, uo, uio, clk, rst_n, ena). No logic beyond wiring.
 
+**Regional register-bus copies (2026-12-30, routing round 2).** The register bus (`rb_we`, 11-bit
+`rb_addr`, 8-bit `rb_wdata`) was the longest wiring on the die: 13.5% of Metal3, the only
+horizontal layer (platform.md Result 9). The write path of `zs_hostlink` is therefore instantiated
+once more per consumer region (`g_rb[k]`: `u_sync`, `u_table`, `u_pmem`, `u_dmem`, `u_pins`, and
+one per lane for `u_seq` + `u_dpath`). Every copy takes the same synchronised CS_N/SCK/MOSI
+(`s2[16..18]`) and the same reset, so all copies hold identical state and drive identical buses
+in every cycle: **no timing change**, and no module port changes. The master `u_link` keeps MISO
+and the read path and feeds `zs_hostregs` and the why-FIFO pop. In each copy `rb_rdata` is tied
+to 0, so its look-ahead/MISO logic is optimised away (about 27 flops per copy after flattening).
+Under `ZS_BACKDOOR` the lockstep backdoor overrides the master bus and every copy.
+`rb_copies_ok`, which is simulation only, is checked every cycle by the link test.
+**Partner CRC profile copy.** `zs_dpath` has `ALT_LOCAL=1` in the top: lanes 0 and 1 each store a
+copy of the partner lane's CRC profile, written by the same host writes (decode of row
+0x30 + (LANE ^ 1)). So no 71-bit `crc_cfg_alt` bus crosses between the lanes. The profile is
+configuration (not reset, not host-readable). The copy differs from the original only in its
+power-up contents before the host writes the profile, which no loaded image uses.
+
 ## 4. Lockstep taps
 
 `Chip.taps()` returns the model state after each `step` under these names; `Chip.strobes` holds
