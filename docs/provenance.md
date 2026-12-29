@@ -95,3 +95,4 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | Microchip DALI library online docs ("1.4 Bus Communication"), Microchip AN1465 (DALI command tables), Silicon Labs AN1220 / TI as quoted for the IEC 62386-101 Ed. 1 settling window | `dali` |
 | G. B. Martino et al., "PJDL specification v5.0" and "PJON protocol specification v4.0" (public domain, github.com/gioblu/PJON); specification text only, no PJON source code read | `pjdl` |
 | Cirrus Logic CS8416 and Texas Instruments DIR9001 datasheets (S/PDIF / AES3 format description), IEC 60958 itself not read | `spdif` |
+| Renesas SH-2E SH7058 F-ZTAT hardware manual Rev. 3.00 (REJ09B0046-0300H), section 20 AUD and table 27.17 | `aud` |

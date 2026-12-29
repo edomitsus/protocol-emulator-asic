@@ -56,6 +56,7 @@ assert r.ok, r.summary()
 | 4 | `dali` | control device (master) + bus model | done | 4 + 10 mutants, sigrok | see below |
 | 5 | `pjdl` | PJDL node (sends, receives, ACKs) | done | 7 + 10 mutants (no sigrok decoder in 0.7.2) | see below |
 | 6 | `spdif` | S/PDIF transmitter (32/44.1/48 kHz, ppm, jitter, faults) | done | 3 + 9 mutants (sigrok xfail, see below) | see below |
+| 7 | `aud` | SH7058-style target in branch-trace mode (all 4 size codes, interrupted branches, start sequence) | done | 4 + 14 mutants, sigrok | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -180,3 +181,21 @@ preamble (a real deadline on the chip). The reference receiver in the tests
 samples UIs from the preamble anchor, not with the checker's edge decoder.
 sigrok 0.7.2's `spdif` decoder reports an implausible bit rate on these
 traces and decodes nothing; the test is a strict xfail that records this.
+
+### 7. `aud` (chip = debugger, receiver)
+
+Source (free, authoritative): Renesas SH-2E SH7058 hardware manual
+REJ09B0046-0300H, section 20 (AUD) and table 27.17 / figure 27.26 (AC
+timing). The target launches AUDATA and AUDSYNC at most 40 ns after the
+AUDCK *falling* edge, so the debugger samples on the rising edge; idle is
+0011 with AUDSYNC high; 10cc (AUDSYNC still high) announces 1/2/4/8
+nibbles, LSB nibble first, chosen by comparing with the previous *fully*
+output address; a new branch interrupts an address being output (figure
+20.3). The checker verifies all of this on the target's side and the chip's
+start sequence (AUDRST >= 10 tcyc, AUDMD set up >= 10 tcyc, AUDMD changed
+only in reset), and compares the chip's `reported` addresses with the
+decoded stream. **Flags:** the SH7058's AUDCK is Pphi (up to 20 MHz); the
+peer runs it at 5 MHz by default (R6), 10 MHz in one test. The manual does
+not say what the target outputs during AUDRST; the peer outputs idle. A
+1.5-vs-2-cycle header latency (§20.3.2) is not visible to the debugger and
+is not checked. sigrok's `aud` decoder agrees on every completed address.
