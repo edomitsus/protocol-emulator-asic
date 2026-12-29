@@ -66,6 +66,7 @@ assert r.ok, r.summary()
 | 14 | `i2s` | I2S controller receiver (SCK + WS, any period/word length, WS on either edge, jitter) | done | 10 + 10 mutants, sigrok | see below |
 | 15 | `sae_j1850_vpw` | J1850 VPW node (sends with IFS and arbitration, retries; receives with CRC) | done | 6 + 12 mutants (no sigrok decoder in 0.5.3) | see below |
 | 16 | `st7735` | ST7735 host (MCU): 4-line and 3-line writes, 8/24/32-bit reads, CSX break | done (**tACC 50 ns: see R6 flag**) | 4 + 9 mutants, sigrok (writes) | see below |
+| 17 | `ieee488` | GPIB controller-in-charge + talker (IFC, commands under ATN, data with EOI, T1) | done | 3 + 9 mutants, sigrok | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -384,3 +385,24 @@ against `reported`; host timing is checked with `host-` names.
 
 sigrok's `st7735` decoder agrees on the write commands; it has no read
 support and stops at a read command.
+
+### 17. `ieee488` (chip = listener behind SN75160/SN75161)
+
+IEEE 488.1 is paywalled. Source: TI "TMS9914A GPIB Controller Data Manual"
+(1982), which implements IEEE-488 and reproduces its acceptor handshake (AH)
+state diagram and the messages each state sends (table 3-3), the listener
+function (MLA addresses, UNL and IFC unaddress), the source settling T1
+(normal 12 clocks = 2.4 us at 5 MHz, very short 600 ns) and td14 "NDAC true
+from ATN true" <= 195 ns. **Flags:** the ATN response limit used is the
+widely quoted IEEE-488 200 ns; address codes (MLA 0x20|a, UNL 0x3F) are from
+common GPIB documentation, and sigrok's `ieee488` decoder names them the same
+(Listen 9, Unlisten). All lines are true when low (the transceivers do not
+invert); DIO1 is the LSB.
+
+Checker: ATN response, NDAC true at each DAV true edge, NRFD not released
+while DAV is true, NDAC released only after NRFD was asserted, NDAC not
+released while DAV is false (unless idle), lines released when idle (ATN
+false and not addressed, within 1 us), stalled acceptance, and the bytes the
+chip `reported` (with EOI) against the bus; talker T1 settling is checked on
+the peer. Note: a talker with no listener at all sees NRFD and NDAC both
+high; the peer then "completes" the byte, as GPIB hardware would not detect.
