@@ -1,0 +1,58 @@
+  cycle        time ln event      act   pin   binding row      source slack   room  clause
+------------------------------------------------------------------------------------------
+      2     0.050us  0 TXI        rel   uio0  order                                 program order (nothing held it back)
+  40004  1000.100us  0 N0         note  -     START            wire       1         a falling edge on an idle bus starts a frame
+  65006  1625.150us  0 S          smp   uio0  SMP              wire       0         second half of the bit: 0.5 TE after the mid-bit
+  80003  2000.075us  0 W          note  -     WIN              own        0         past the bit boundary (receiver half-bit toleran
+  98340  2458.500us  0 S          smp   uio0  SMP              wire       0         second half of the bit: 0.5 TE after the mid-bit
+ 113337  2833.425us  0 W          note  -     WIN              own        0         past the bit boundary (receiver half-bit toleran
+ 131674  3291.850us  0 S          smp   uio0  SMP              wire       0         second half of the bit: 0.5 TE after the mid-bit
+ 146671  3666.775us  0 W          note  -     WIN              own        0         past the bit boundary (receiver half-bit toleran
+ 165008  4125.200us  0 S          smp   uio0  SMP              wire       0         second half of the bit: 0.5 TE after the mid-bit
+ 180005  4500.125us  0 W          note  -     WIN              own        0         past the bit boundary (receiver half-bit toleran
+ 198342  4958.550us  0 S          smp   uio0  SMP              wire       0         second half of the bit: 0.5 TE after the mid-bit
+ 213339  5333.475us  0 W          note  -     WIN              own        0         past the bit boundary (receiver half-bit toleran
+ 231676  5791.900us  0 S          smp   uio0  SMP              wire       0         second half of the bit: 0.5 TE after the mid-bit
+ 246673  6166.825us  0 W          note  -     WIN              own        0         past the bit boundary (receiver half-bit toleran
+ 265010  6625.250us  0 S          smp   uio0  SMP              wire       0         second half of the bit: 0.5 TE after the mid-bit
+ 280007  7000.175us  0 W          note  -     WIN              own        0         past the bit boundary (receiver half-bit toleran
+ 298344  7458.600us  0 S          smp   uio0  SMP              wire       0         second half of the bit: 0.5 TE after the mid-bit
+ 313341  7833.525us  0 W          note  -     WIN              own        0         past the bit boundary (receiver half-bit toleran
+ 331678  8291.950us  0 S          smp   uio0  SMP              wire       0         second half of the bit: 0.5 TE after the mid-bit
+ 346675  8666.875us  0 W          note  -     WIN              own        0         past the bit boundary (receiver half-bit toleran
+ 365012  9125.300us  0 S          smp   uio0  SMP              wire       0         second half of the bit: 0.5 TE after the mid-bit
+ 380009  9500.225us  0 W          note  -     WIN              own        0         past the bit boundary (receiver half-bit toleran
+ 398346  9958.650us  0 S          smp   uio0  SMP              wire       0         second half of the bit: 0.5 TE after the mid-bit
+ 413343 10333.575us  0 W          note  -     WIN              own        0         past the bit boundary (receiver half-bit toleran
+ 431680 10792.000us  0 S          smp   uio0  SMP              wire       0         second half of the bit: 0.5 TE after the mid-bit
+ 446677 11166.925us  0 W          note  -     WIN              own        0         past the bit boundary (receiver half-bit toleran
+ 465014 11625.350us  0 S          smp   uio0  SMP              wire       0         second half of the bit: 0.5 TE after the mid-bit
+ 480011 12000.275us  0 W          note  -     WIN              own        0         past the bit boundary (receiver half-bit toleran
+ 498348 12458.700us  0 S          smp   uio0  SMP              wire       0         second half of the bit: 0.5 TE after the mid-bit
+ 513345 12833.625us  0 W          note  -     WIN              own        0         past the bit boundary (receiver half-bit toleran
+ 531682 13292.050us  0 S          smp   uio0  SMP              wire       0         second half of the bit: 0.5 TE after the mid-bit
+ 546679 13666.975us  0 W          note  -     WIN              own        0         past the bit boundary (receiver half-bit toleran
+ 565016 14125.400us  0 S          smp   uio0  SMP              wire       0         second half of the bit: 0.5 TE after the mid-bit
+ 580013 14500.325us  0 W          note  -     WIN              own        0         past the bit boundary (receiver half-bit toleran
+ 598350 14958.750us  0 S          smp   uio0  SMP              wire       0         second half of the bit: 0.5 TE after the mid-bit
+ 613347 15333.675us  0 W          note  -     WIN              own        0         past the bit boundary (receiver half-bit toleran
+ 640014 16000.350us  0 TO         note  -     TOUT             own        0         no mid-bit edge in time: stop condition
+ 826894 20672.350us  0 B0         drv0  uio0  BSET             own        0    779  IEC 62386-101 (DALI-2): settling time forward ->
+ 843561 21089.025us  0 B          rel   uio0  BHALF            own        1     -1  IEC 62386-101: backward frame half bit TE
+ 860227 21505.675us  0 B          symod uio0  BHALF            own       -1      1  IEC 62386-101: backward frame half bit TE
+ 876894 21922.350us  0 B          symod uio0  BHALF            own        0      0  IEC 62386-101: backward frame half bit TE
+ 893561 22339.025us  0 B          symod uio0  BHALF            own        1     -1  IEC 62386-101: backward frame half bit TE
+ 910227 22755.675us  0 B          symod uio0  BHALF            own       -1      1  IEC 62386-101: backward frame half bit TE
+ 926894 23172.350us  0 B          symod uio0  BHALF            own        0      0  IEC 62386-101: backward frame half bit TE
+ 943561 23589.025us  0 B          symod uio0  BHALF            own        0      0  IEC 62386-101: backward frame half bit TE
+ 960228 24005.700us  0 B          symod uio0  BHALF            own        1     -1  IEC 62386-101: backward frame half bit TE
+ 976894 24422.350us  0 B          symod uio0  BHALF            own       -1      1  IEC 62386-101: backward frame half bit TE
+ 993561 24839.025us  0 B          symod uio0  BHALF            own        0      0  IEC 62386-101: backward frame half bit TE
+1010228 25255.700us  0 B          symod uio0  BHALF            own        1     -1  IEC 62386-101: backward frame half bit TE
+1026894 25672.350us  0 B          symod uio0  BHALF            own       -1      1  IEC 62386-101: backward frame half bit TE
+1043561 26089.025us  0 B          symod uio0  BHALF            own        0      0  IEC 62386-101: backward frame half bit TE
+1060228 26505.700us  0 B          symod uio0  BHALF            own        1     -1  IEC 62386-101: backward frame half bit TE
+1076894 26922.350us  0 B          symod uio0  BHALF            own       -1      1  IEC 62386-101: backward frame half bit TE
+1093561 27339.025us  0 B          symod uio0  BHALF            own        0      0  IEC 62386-101: backward frame half bit TE
+1110228 27755.700us  0 B          symod uio0  BHALF            own        1     -1  IEC 62386-101: backward frame half bit TE
+1126894 28172.350us  0 B          rel   uio0  BHALF            own       -1      1  IEC 62386-101: backward frame half bit TE

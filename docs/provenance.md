@@ -97,3 +97,5 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | Cirrus Logic CS8416 and Texas Instruments DIR9001 datasheets (S/PDIF / AES3 format description), IEC 60958 itself not read | `spdif` |
 | Renesas SH-2E SH7058 F-ZTAT hardware manual Rev. 3.00 (REJ09B0046-0300H), section 20 AUD and table 27.17 | `aud` |
 | ARM IHI 0031A "ARM Debug Interface v5 Architecture Specification" chapters 3, 5, 6 (licence terms flagged in verif/holdouts/README.md); ARM DSTREAM target-interface timing (figure 2-3, table 2-2) for the edge convention | `swd` |
+| `dali` (control gear firmware, PROG-B) | Same documents as the `dali` checker row above (Microchip DALI library docs, AN1465 command tables, Silicon Labs AN1220 / TI for the IEC 62386-101 timing); IEC 62386 itself not read |
+| `spdif` (receiver firmware, PROG-B) | Cirrus Logic CS8416 and TI DIR9001 datasheets (biphase-mark coding, preambles, subframe layout); IEC 60958 not read |
