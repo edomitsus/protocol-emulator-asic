@@ -62,6 +62,7 @@ assert r.ok, r.summary()
 | 10 | `wiegand` | Wiegand reader (26-bit H10301, other lengths, SIA timing extremes, faults) | done | 4 + 8 mutants, sigrok | see below |
 | 11 | `cjtag` | - | **blocked: no trustworthy free spec** | - | `cjtag/README.md` |
 | 12 | `lfast` | - | **blocked: LFAST header/ICLC layout is in device reference manuals not obtained** (AN5134 read) | - | `lfast/README.md` |
+| 13 | `cec` | CEC device (TV, address 0): initiator with SFT, arbitration, retransmission; follower with ACK | done | 7 + 18 mutants, sigrok | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -284,3 +285,36 @@ A receiver shows nothing on the wire, so the checks compare what the test
 reports from the chip: decoded messages and the indices it rejected for
 parity. The self-tests run at 1 MHz; sigrok's `wiegand` decoder agrees on
 the decoded messages.
+
+### 11. `cjtag` and 12. `lfast`: blocked
+
+No checker: see `cjtag/README.md` and `lfast/README.md` for the sources
+tried, what they give and what is missing.
+
+### 13. `cec` (chip = follower and initiator)
+
+The HDMI 1.3a CEC supplement is no longer a free download. Source: ST RM0041
+Rev 6 (STM32F100 reference manual) chapter 24, which states HDMI-CEC 1.3a
+conformance and reproduces its bit timing (fig. 271), follower ACK (fig. 272,
+0.35 ms max), signal free time (table 136), header arbitration, error bit
+(fig. 275) and message-error / retransmission rules (§24.5.2); ST AN4066 and
+AN3127 have the same figures. One open-drain `uio` line with pull-up.
+
+Checker: start bit, data bit low and period windows, error bits, ACK
+timing and who must or must not ACK (needs `chip_addrs`, optionally
+`peer_addrs`), the initiator's ACK slot, line errors by the non-initiator,
+continuing after lost arbitration, SFT 7/5/3 from the start of the previous
+final bit, retransmission at least once and at most 5 times, open drain, and
+the chip's `reported` received frames. **Flags:** "bit periods" in table 136
+are taken as the nominal 2.4 ms (STM32's own counters are one period
+stricter); the safe sample point is not given numerically, the peer samples
+at 1.05 ms; how a transmitter resynchronises to another initiator's edges
+during arbitration is not in the sources, so arbitration is exercised only
+between devices with equal bit timing. The checker requires every complete
+frame addressed to the chip (retransmissions included) in `reported`.
+
+Caveat (as for `pjdl`): the self-tests' chip side is a second `CECDevice`.
+Hand-built waveforms from the figure numbers pin the checker without the
+device model, and sigrok's `cec` decoder agrees on every frame up to its
+first not-acknowledged block (where it stops printing). Self-tests run at
+100 kHz (10 us resolution).
