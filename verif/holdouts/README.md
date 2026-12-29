@@ -62,7 +62,7 @@ assert r.ok, r.summary()
 | 10 | `wiegand` | Wiegand reader (26-bit H10301, other lengths, SIA timing extremes, faults) | done | 4 + 8 mutants, sigrok | see below |
 | 11 | `cjtag` | - | **blocked: no trustworthy free spec** | - | `cjtag/README.md` |
 | 12 | `lfast` | - | **blocked: LFAST header/ICLC layout is in device reference manuals not obtained** (AN5134 read) | - | `lfast/README.md` |
-| 13 | `cec` | CEC device (TV, address 0): initiator with SFT, arbitration, retransmission; follower with ACK | done | 7 + 18 mutants, sigrok | see below |
+| 13 | `cec` | CEC device (TV, address 0): initiator with SFT, arbitration, retransmission; follower with ACK | done | 8 + 18 mutants, sigrok | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -236,10 +236,11 @@ after a line reset is answered, so both outcomes are accepted. After a
 protocol error, everything up to the next line reset is checked only for
 the target staying off the line.
 
-**Licence flag:** the IHI 0031A licence excludes using it to build models
-of ARM programmer's models other than for tools for ARM-core software. This
-is a verification tool; the coordinator should weigh this for the chip-side
-firmware.
+**Licence flag:** see `swd/README.md`. IHI 0031A licenses use only for
+software, tools and ICs around ARM-licensed cores and excludes models of its
+programmer's models; IHI 0031E grants no licence at all. A wire-level SW-DP
+emulation on a non-ARM chip is not among the licensed purposes; whether it is
+excluded is uncertain. Coordinator's decision.
 
 ### 9. `sle44xx` (chip = SLE 4442 card)
 
