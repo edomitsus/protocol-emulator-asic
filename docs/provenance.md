@@ -127,3 +127,4 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | `sae_j1850_vpw` (node firmware, PROG-A) | Freescale S12BDLC Block Guide V01.03 §4.1.1-4.1.2, tables 4-1/4-3 (as cited by the checker); SAE J1850 not read |
 | `ieee488` (listener firmware, PROG-A) | TI TMS9914A GPIB Controller Data Manual (1982) §3.2, table 3-3, §3.4, §4.4.5; MLA/UNL codes from common GPIB documentation; IEEE 488.1 not read |
 | `tlc5620` (DAC firmware, PROG-A) | TI SLAS081E (data interface, table 2, figures 1-4, recommended operating conditions, note 9), as cited by the checker |
+| `rgb_led_ws281x` (pixel firmware, PROG-A) | Worldsemi WS2812B data sheet (as cited by the checker) |
