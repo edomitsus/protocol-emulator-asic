@@ -26,7 +26,10 @@ shifting to the 3.3 V pads). Scratch pins, leave them unconnected: `uio2` (aw), 
   a data fall with the clock high. The device then makes 11 clocks and samples each bit 15 us
   after the rising edge (T9). It drives the line-control bit and releases data 18 us after
   the 11th rising edge. On a framing error (stop bit low) it keeps clocking until data is
-  high, then sends the line-control bit ([HITR88]).
+  high, then sends the line-control bit ([HITR88]). A parity error, a framing error or both
+  get FE and the byte is not taken. The stop bit is folded into the parity CRC; on a framing
+  error the CRC is reset to 1 and the final high data sample makes it 0, so the two errors
+  cannot cancel.
 - **Command layer** (figure 1):
   - EE: Echo.
   - F2: FA AB 83, back to back (the 500 us gap rule holds).
@@ -43,8 +46,6 @@ shifting to the 3.3 V pads). Scratch pins, leave them unconnected: `uio2` (aw), 
 
 - **No scan codes**: no keys are wired, so there is no typematic or make/break behaviour.
   The FB/FC/FD key lists are only acknowledged.
-- **Parity and framing error together**: a byte with both errors is accepted as valid. The
-  stop bit is folded into the parity CRC, and the two errors cancel.
 - **Abort timing**: an abort during the device's clock-high phase can let one more falling
   edge through, because the check runs right after each rising edge. The peer aborts in the
   low phase, as the figure shows.

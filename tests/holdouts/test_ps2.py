@@ -23,17 +23,37 @@ WHY = os.path.join(ROOT, 'programs', 'holdouts', 'ps2', 'why.txt')
 CLK, DAT = 'uio0', 'uio1'
 
 
+class Accepted:
+    """The chip's report of correctly received host bytes, for check_ps2(reported=): a byte is
+    accepted when lane 0 gets past `chk` (the parity/framing test) into the command decode;
+    the byte is then in dmem[RXB]."""
+    RXB = 80
+
+    def __init__(self, chip, img):
+        self.chip, self.at = chip, img['symbols']['labels']['chk'] + 2
+        self.bytes, self.prev = [], None
+
+    def drive(self, n, view):
+        pc = self.chip.lanes[0].pc
+        if pc == self.at and self.prev != self.at:
+            self.bytes.append(self.chip.dmem[self.RXB])
+        self.prev = pc
+        return {}
+
+
 def run(script, max_ms=100, **kw):
     img = assemble(PROG, {})
     chip = Chip()
     load_image(chip, img)
     host = PS2Host(CLK, DAT, script, **kw)
     pr = ChipProbe([CLK, DAT])
-    sim = Sim(chip, [pr, host], pull={CLK: 'up', DAT: 'up'})
+    acc = Accepted(chip, img)
+    sim = Sim(chip, [pr, host, acc], pull={CLK: 'up', DAT: 'up'})
     sim.run(until=lambda s: host.done, max_cycles=int(max_ms * 40_000))
     sim.run(cycles=40_000)                  # 1 ms more: the last frame's final clock
     tr = merged_trace(sim, pr, host)
-    r = check_ps2(tr, {'chip': 'chip_' + CLK, 'peer': 'ext_' + CLK}, {'chip': 'chip_' + DAT, 'peer': 'ext_' + DAT})
+    r = check_ps2(tr, {'chip': 'chip_' + CLK, 'peer': 'ext_' + CLK}, {'chip': 'chip_' + DAT, 'peer': 'ext_' + DAT},
+                  reported=acc.bytes)
     return chip, img, host, r
 
 
@@ -66,6 +86,23 @@ def test_errors_resend():
          ("send", 0xF2, {"stop_low": 2}), ("expect", [0xFE]),
          ("send", 0xEE), ("expect", [0xEE])]
     chip, img, host, r = run(s)
+    assert not host.problems, host.problems
+    assert r.ok, r.summary()
+
+
+@pytest.mark.parametrize('opts', [{"parity_err": True}, {"stop_low": 1}, {"stop_low": 3},
+                                  {"parity_err": True, "stop_low": 1},
+                                  {"parity_err": True, "stop_low": 3}],
+                         ids=['parity', 'framing1', 'framing3', 'both1', 'both3'])
+def test_bad_byte_not_accepted(opts):
+    """[HITR88] Resend / [HITR90] step 6: a host byte with a parity error, a framing error or
+    both is answered FE and not accepted (check_ps2 compares the chip's accepted bytes with the
+    wire); valid bytes before and after are taken."""
+    s = [("send", 0xEE), ("expect", [0xEE]),
+         ("send", 0xF2, opts), ("expect", [0xFE]),
+         ("send", 0xEE, opts), ("expect", [0xFE]),
+         ("send", 0xF2), ("expect", [0xFA, 0xAB, 0x83])]
+    chip, img, host, r = run(s, max_ms=40)
     assert not host.problems, host.problems
     assert r.ok, r.summary()
 

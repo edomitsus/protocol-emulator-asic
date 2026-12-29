@@ -70,7 +70,8 @@ hrx:    unwatch
         ev KR rel clk
         ev SM smp dat                    ; D0..D7, parity, stop: CRC = 1 when parity odd and stop 1
         br bit, lc
-        set ctrl, crcen append           ; framing error ([HITR88] Data Input): CRC frozen (not 1)
+        crci                             ; framing error ([HITR88] Data Input): CRC := 1, and the loop's
+                                         ; final 1 makes it 0, never the residue, whatever the parity
 fl:     ev KF drv0 clk                   ; clock on until data is high
         ev KR rel clk
         ev SM smp dat
@@ -80,7 +81,7 @@ lc:     ev LC drv0 dat                   ; line-control bit
         ev KR rel clk
         ev TD rel dat                    ; released 18 us after the 11th rising edge
 ; ---- command layer (figure 1)
-        br !crcok, fe                    ; parity or framing error -> Resend (both at once: not seen)
+chk:    br !crcok, fe                    ; parity error, framing error or both -> Resend
         cmp 0xEE
         br eq, echo
         cmp 0xF2
