@@ -109,3 +109,4 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | NXP UM11732 Rev. 3.0 "I2S bus specification" (reissued Philips spec): framing, WS, table 3 timing | `i2s` |
 | `i2s` (transmitter firmware, PROG-B) | NXP UM11732 "I2S bus specification" Rev. 3.0 (reissue of the Philips 1986/1996 specification), sections 3.1-3.2 and table 3 |
 | Freescale S12BDLC Block Guide V01.03 (J1850 VPW symbol timing tables 4-1/4-3, frame format, CRC), copy at cse.chalmers.se; SAE J1850 not read | `sae_j1850_vpw` |
+| Sitronix ST7735R datasheet V0.2 (2009-08-05), copy at cdn-shop.adafruit.com: serial interface §9.4-9.5, tables 8.3.1/8.4.1 | `st7735` |

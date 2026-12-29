@@ -65,6 +65,7 @@ assert r.ok, r.summary()
 | 13 | `cec` | CEC device (TV, address 0): initiator with SFT, arbitration, retransmission; follower with ACK | done | 8 + 18 mutants, sigrok | see below |
 | 14 | `i2s` | I2S controller receiver (SCK + WS, any period/word length, WS on either edge, jitter) | done | 10 + 10 mutants, sigrok | see below |
 | 15 | `sae_j1850_vpw` | J1850 VPW node (sends with IFS and arbitration, retries; receives with CRC) | done | 6 + 12 mutants (no sigrok decoder in 0.5.3) | see below |
+| 16 | `st7735` | ST7735 host (MCU): 4-line and 3-line writes, 8/24/32-bit reads, CSX break | done (**tACC 50 ns: see R6 flag**) | 4 + 9 mutants, sigrok (writes) | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -358,3 +359,28 @@ lost and must not drive again in that frame. IFR / normalization bit are not
 covered. Caveat as for `pjdl`/`cec`: the chip side in the self-tests is a
 second `J1850Node`; a hand-built waveform pins the checker independently.
 sigrok 0.5.3 (installed) has no `sae_j1850_vpw` decoder. Self-tests at 1 MHz.
+
+### 16. `st7735` (chip = display target; weak qualifier)
+
+Source: Sitronix ST7735R datasheet V0.2 (2009): §9.4 serial interface (3-line
+9-bit packets with D/CX first, 4-line 8-bit packets with the D/CX pin read at
+the 8th rising edge, MSB first, SDA sampled on SCL rising, driver shifts reply
+bits on SCL falling), figures 9.4.5/9.4.6 (8-bit reads without, RDDID/RDDST
+with one dummy clock), §9.5 CSX break rejects the partial byte, tables
+8.3.1/8.4.1 timing.
+
+**R6 flag for the coordinator:** tables 8.x.1 give tACC (read access from the
+SCL falling edge) as 10-50 ns, an absolute maximum measured from the host's
+edge. A 40 MHz chip reacting through synchronisers cannot meet it (needs
+>= 125 ns), so the read path fails the datasheet whatever the host clock.
+The checker enforces `tacc_max_ns=50` by default; a firmware test that passes
+a larger value must say so. This looks like a fact correction for
+docs/holdouts.md §6 (R6(b) fails for reads; the write path alone is a pure
+receiver). The checker also checks: reply bits at the rising edges against
+`regs`, shifting only after falling edges, release after CSX rises (tOH,
+measured from CSX rising: **flag**, the datasheet does not name the edge),
+no SDA drive outside replies, contention, and the command/parameter stream
+against `reported`; host timing is checked with `host-` names.
+
+sigrok's `st7735` decoder agrees on the write commands; it has no read
+support and stops at a read command.
