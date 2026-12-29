@@ -96,6 +96,12 @@ NOTES = {
 }
 
 
+# Rows whose minimum is ours, not the spec limit, so a moved edge correctly fails nothing.
+NOT_TIGHT = {'tHIGH': 'bound by fSCL (1/fSCL - tLOW), not by tHIGH; moving the fall leaves the rise-to-rise '
+                      'period unchanged. Details below.',
+             'tHD;DAT': '300 ns hold, the spec minimum is 0 ns. Details below.'}
+
+
 def _i2c_named(row):
     base = row.split('.')[0] if row.startswith('SDA_D') else row
     return I2C_CLAUSE.get(base, '?')
@@ -185,10 +191,17 @@ def table_md(name, g):
         return lines[:2] + ['Every pin edge in this run was released by program order (binding row "order"): '
                             'at this part\'s numbers the lane\'s instruction issue, not the table, sets the '
                             'pace, so no edge waited on a row and there is nothing to move.']
-    for (row, named, clause), s in g.items():
-        extra = ', '.join(sorted(s['extra'])) or '-'
-        lines.append(f"| {row} | {clause} | {named or 'none'} | {s['n']} | {s['hit']}/{s['n']} | "
-                     f"{s['exact']}/{s['n']} | {extra} |")
+    tight = [(k, v) for k, v in g.items() if k[1] not in NOT_TIGHT]
+    loose = [(k, v) for k, v in g.items() if k[1] in NOT_TIGHT]
+    for (row, named, clause), v in tight:
+        extra = ', '.join(sorted(v['extra'])) or '-'
+        lines.append(f"| {row} | {clause} | {named or 'none'} | {v['n']} | {v['hit']}/{v['n']} | "
+                     f"{v['exact']}/{v['n']} | {extra} |")
+    for (row, named, clause), v in loose:
+        lines.append(f"- {row}: {v['n']} edges moved, {v['hit']} flagged, as expected: "
+                     f"{NOT_TIGHT[named]}")
+    if loose:
+        lines.insert(len(lines) - len(loose), '')
     return lines
 
 

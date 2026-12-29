@@ -13,22 +13,24 @@ Reproduce: `python tests/evidence/counterfactual.py` (model) or `python tests/ev
 | binding row | clause it cites | checker clause | edges moved | named clause flagged | flagged alone | other clauses also flagged |
 |---|---|---|---|---|---|---|
 | THDSTA | tHD;STA | tHD;STA | 2 | 2/2 | 2/2 | - |
-| SDA_D | data hold after the observed fall | tHD;DAT | 22 | 0/22 | 0/22 | - |
 | TLOW | tLOW from the observed fall | tLOW | 65 | 65/65 | 2/65 | fSCL |
-| THIGH | tHIGH and fSCL(max), from the observed rise | tHIGH | 63 | 0/63 | 0/63 | - |
 | TSUSTA | tSU;STA, after an observed SCL rise | tSU;STA | 1 | 1/1 | 1/1 | - |
 | TSUSTO | tSU;STO | tSU;STO | 1 | 1/1 | 1/1 | - |
+
+- SDA_D: 22 edges moved, 0 flagged, as expected: 300 ns hold, the spec minimum is 0 ns. Details below.
+- THIGH: 63 edges moved, 0 flagged, as expected: bound by fSCL (1/fSCL - tLOW), not by tHIGH; moving the fall leaves the rise-to-rise period unchanged. Details below.
 
 ### cf_i2c_ctrl_FM: I2C controller, FM table, margin 0
 
 | binding row | clause it cites | checker clause | edges moved | named clause flagged | flagged alone | other clauses also flagged |
 |---|---|---|---|---|---|---|
 | THDSTA | tHD;STA | tHD;STA | 2 | 2/2 | 2/2 | - |
-| SDA_D | data hold after the observed fall | tHD;DAT | 22 | 0/22 | 0/22 | - |
 | TLOW | tLOW from the observed fall | tLOW | 65 | 65/65 | 2/65 | fSCL |
-| THIGH | tHIGH and fSCL(max), from the observed rise | tHIGH | 63 | 0/63 | 0/63 | - |
 | TSUSTA | tSU;STA, after an observed SCL rise | tSU;STA | 1 | 1/1 | 1/1 | - |
 | TSUSTO | tSU;STO | tSU;STO | 1 | 1/1 | 1/1 | - |
+
+- SDA_D: 22 edges moved, 0 flagged, as expected: 300 ns hold, the spec minimum is 0 ns. Details below.
+- THIGH: 63 edges moved, 0 flagged, as expected: bound by fSCL (1/fSCL - tLOW), not by tHIGH; moving the fall leaves the rise-to-rise period unchanged. Details below.
 
 ### cf_i2c_ctrl_FMP: I2C controller, FMP table, margin 0
 
@@ -36,10 +38,11 @@ Reproduce: `python tests/evidence/counterfactual.py` (model) or `python tests/ev
 |---|---|---|---|---|---|---|
 | THDSTA | tHD;STA | tHD;STA | 2 | 2/2 | 2/2 | - |
 | TLOW | tLOW from the observed fall | tLOW | 65 | 65/65 | 2/65 | fSCL |
-| THIGH | tHIGH and fSCL(max), from the observed rise | tHIGH | 63 | 0/63 | 0/63 | - |
-| SDA_D | data hold after the observed fall | tHD;DAT | 20 | 0/20 | 0/20 | - |
 | TSUSTA | tSU;STA, after an observed SCL rise | tSU;STA | 1 | 1/1 | 1/1 | - |
 | TSUSTO | tSU;STO | tSU;STO | 1 | 1/1 | 1/1 | - |
+
+- THIGH: 63 edges moved, 0 flagged, as expected: bound by fSCL (1/fSCL - tLOW), not by tHIGH; moving the fall leaves the rise-to-rise period unchanged. Details below.
+- SDA_D: 20 edges moved, 0 flagged, as expected: 300 ns hold, the spec minimum is 0 ns. Details below.
 
 ### cf_spi_MID_m0: SPI controller, part MID, mode 0
 

@@ -10,7 +10,7 @@ import counterfactual as C
 
 SOUND = {'tLOW', 'tSU;STA', 'tSU;STO', 'tHD;STA', 'cs-setup', 'cs-hold', 'cs-idle', 'sck-period',
          'mosi-hold', 'mosi-setup'}
-NOT_TIGHT = {'tHIGH', 'tHD;DAT'}
+NOT_TIGHT = set(C.NOT_TIGHT)
 
 
 @pytest.mark.parametrize('name', list(C.CASES))
