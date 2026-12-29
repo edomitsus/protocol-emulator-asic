@@ -70,6 +70,7 @@ assert r.ok, r.summary()
 | 18 | `microwire` | Microwire host (93xx46 x16/x8: READ incl. sequential, WRITE, ERASE, ERAL, WRAL, EWEN/EWDS, Ready/Busy polling) | done | 3 + 8 mutants, sigrok | see below |
 | 19 | `flexray` | - | **BLOCKED: spec licence requires FlexRay Consortium agreement** (coordinator decision; quote in README) | - | `flexray/README.md` |
 | 20 | `avr_pdi` | PDI programmer (enable, BREAKs, KEY, NVMEN polling, LDCS/STCS, LDS/STS, LD/ST with REPEAT and pointer modes, parity-error recovery, collision, clock-stop disable) | done | 3 + 16 mutants, sigrok | see below |
+| 22 | `xy2-100` | XY2-100 controller (16/18-bit frames, coherent and isolated, reserved control, clock 20 varied) | done (source: receiver vendor manual, **flag**) | 4 + 7 mutants (no sigrok decoder in 0.5.3) | see below |
 | 23 | `tlc5620` | TLC5620 host (11- and 16-clock writes, LOAD- and LDAC-controlled updates) | done | 4 + 12 mutants, sigrok | see below |
 
 ### 1. `sdcard_sd` (chip = host)
@@ -454,3 +455,19 @@ LDAC falling, **flag**). The chip has no analog output, so the test reports
 each output update (cycle, DAC, code, range) and the checker compares it with
 the updates the edges require. sigrok's `tlc5620` decoder reads the same
 DAC/gain/value for every load, including the 16-clock one.
+
+### 22. `xy2-100` (chip = galvo receiver; package `xy2_100`)
+
+Source: no free owner document exists. The checker follows the ScannerMAX
+Mach-DSP User's Manual (MACH-DSP-9021, Feb 2022) §3.2b "XY2-100-compatible
+protocol", the manual of a commercial receiver (**flag**, R3 tie-break):
+data and SYNC change on CLK rising and are sampled on CLK falling; a frame
+starts at a falling edge with SYNC high, takes 20 clocks, and SYNC must be low
+by clock 20; per axis C2, C1/D17, C0/D16, D15..D0, clock 20 unused; control 001
+= 16-bit, 1xx = 18-bit (table 3.2c). The manual says "parity is not used";
+secondary descriptions put even parity in clock 20, so the peer varies clock 20
+and the chip must ignore it (**flag**). The manual bounds neither latency nor
+clock rate (up to 25 MHz for that receiver; the usual 2 MHz is from secondary
+sources), so the checker compares reported frames in order. The receiver's
+sampling edge is not observable from the wire (a self-test shows a
+rising-edge sampler passes). No sigrok decoder in 0.5.3.

@@ -117,3 +117,4 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | `microwire` (93xx46 EEPROM firmware, PROG-B) | Microchip DS20001749K (93AA46/93LC46/93C46), sections 2.1-2.7 and table 1-2 (as cited by the `microwire` checker). Initial memory pattern in the test is this design's own |
 | Atmel 8331F-AVR-04/2013 XMEGA AU Manual, chapter 32 (PDI) and §33.12.1, from ww1.microchip.com; sigrok `avr_pdi` decoder used only as an oracle (run, not copied) | `avr_pdi` |
 | TI SLAS081E TLC5620C/I data sheet (data interface, table 2, figures 1-4, recommended operating conditions, note 9) | `tlc5620` |
+| ScannerMAX Mach-DSP User's Manual MACH-DSP-9021 (Feb 2022) §3.2b, XY2-100-compatible protocol (copy at edmundoptics.eu); secondary: sigrok wiki XY2-100 page (clock rate only, not used for checks) | `xy2-100` |
