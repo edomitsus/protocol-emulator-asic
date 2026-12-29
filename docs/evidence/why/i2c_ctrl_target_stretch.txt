@@ -1,0 +1,75 @@
+why-trace: i2c_ctrl_target_stretch
+
+I2C controller (programs/i2c_ctrl.zs, Fast-mode table, margin 1 cycle) writing to a target model that stretches SCL for 3 us (120 cycles) before each ACK bit.
+
+Each mark under the waveform is one fired event (column = the cycle its pad changes).
+binding row: the table row that decided the cycle; "order" = nothing held it back.
+src: who made the row's reference edge: own (this lane), peer (another lane),
+     wire (an edge observed on an input pin, whoever made it).
+slack: age minus the row minimum when it fired (0 = fired the first cycle allowed).
+"*" = two marks fell in one column; see the list.
+Generated twice and compared: from the RTL (tests/evidence/rtl, Verilator, binding-row
+and fire taps plus pads) and from the Python model. Both must equal this file.
+Regenerate: python tests/evidence/whyevidence.py [--rtl]
+
+--- START and the address byte 0xA0 (the controller runs at its own minimums)
+cycles 0..959, 8 cycle(s) per column, 1 cycle = 25 ns (# high, _ low, - floating)
+SCL |#######______######_______######_______######______#######______######_______######_______######______#######___________
+SDA |####____#############_____________############__________________________________________________________________________
+why |   a  bc    d     e f    g     h i    j     k l    m     no    p     q r    s     t u    v     w x    y     zA    B     
+     cycle ln event     act   pin   binding row      src   slack  clause
+  a     24 L0 START     drv0  uio1  TSUSTA           wire      0  tSU;STA, after an observed SCL rise
+  b     48 L0 SCL_L     drv0  uio0  THDSTA           own       0  tHD;STA
+  c     61 L0 SDA_D     symod uio1  SDA_D.band.6     wire      0  data hold after the observed fall
+  d    101 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
+  e    150 L0 SCL_L     drv0  uio0  THIGH            wire      0  tHIGH and fSCL(max), from the observed rise
+  f    163 L0 SDA_D     symod uio1  SDA_D.band.6     wire      0  data hold after the observed fall
+  g    203 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
+  h    252 L0 SCL_L     drv0  uio0  THIGH            wire      0  tHIGH and fSCL(max), from the observed rise
+  i    265 L0 SDA_D     symod uio1  SDA_D.band.6     wire      0  data hold after the observed fall
+  j    305 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
+  k    354 L0 SCL_L     drv0  uio0  THIGH            wire      0  tHIGH and fSCL(max), from the observed rise
+  l    367 L0 SDA_D     symod uio1  SDA_D.band.6     wire      0  data hold after the observed fall
+  m    407 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
+  n    456 L0 SCL_L     drv0  uio0  THIGH            wire      0  tHIGH and fSCL(max), from the observed rise
+  o    469 L0 SDA_D     symod uio1  SDA_D.band.6     wire      0  data hold after the observed fall
+  p    509 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
+  q    558 L0 SCL_L     drv0  uio0  THIGH            wire      0  tHIGH and fSCL(max), from the observed rise
+  r    571 L0 SDA_D     symod uio1  SDA_D.band.6     wire      0  data hold after the observed fall
+  s    611 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
+  t    660 L0 SCL_L     drv0  uio0  THIGH            wire      0  tHIGH and fSCL(max), from the observed rise
+  u    673 L0 SDA_D     symod uio1  SDA_D.band.6     wire      0  data hold after the observed fall
+  v    713 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
+  w    762 L0 SCL_L     drv0  uio0  THIGH            wire      0  tHIGH and fSCL(max), from the observed rise
+  x    775 L0 SDA_D     symod uio1  SDA_D.band.6     wire      0  data hold after the observed fall
+  y    815 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
+  z    864 L0 SCL_L     drv0  uio0  THIGH            wire      0  tHIGH and fSCL(max), from the observed rise
+  A    877 L0 SDA_D     rel   uio1  SDA_D.band.6     wire      0  data hold after the observed fall
+  B    917 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
+
+--- the target holds SCL low for 3 us before the ACK bit; our SCL release (TLOW) happens on time, the rise comes when the target lets go, and tHIGH counts from the rise seen on the wire
+cycles 755..1114, 3 cycle(s) per column, 1 cycle = 25 ns (# high, _ low, - floating)
+SCL |###__________________################________________________________________#################_________________#########
+SDA |________________________________________________________________________________________________________________________
+why |  a    b            c               d    e            f                               g      h   i             j        
+     cycle ln event     act   pin   binding row      src   slack  clause
+  a    762 L0 SCL_L     drv0  uio0  THIGH            wire      0  tHIGH and fSCL(max), from the observed rise
+  b    775 L0 SDA_D     symod uio1  SDA_D.band.6     wire      0  data hold after the observed fall
+  c    815 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
+  d    864 L0 SCL_L     drv0  uio0  THIGH            wire      0  tHIGH and fSCL(max), from the observed rise
+  e    877 L0 SDA_D     rel   uio1  SDA_D.band.6     wire      0  data hold after the observed fall
+  f    917 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
+  g   1014 L0 SMP       smp   uio1  TSMP             wire      0  sample mid-high
+  h   1034 L0 SCL_L     drv0  uio0  THIGH            wire      0  tHIGH and fSCL(max), from the observed rise
+  i   1047 L0 SDA_D     symod uio1  SDA_D.band.6     wire      0  data hold after the observed fall
+  j   1087 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
+
+whole run: 205 events, 201 held back by a row, 201 of them with slack 0
+binding rows over the whole run (row, src, count):
+  TLOW               wire    65
+  THIGH              wire    63
+  SDA_D.band.6       wire    47
+  TSMP               wire    21
+  THDSTA             own      2
+  TSUSTA             wire     2
+  TSUSTO             wire     1
