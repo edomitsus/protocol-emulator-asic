@@ -72,6 +72,7 @@ assert r.ok, r.summary()
 | 20 | `avr_pdi` | PDI programmer (enable, BREAKs, KEY, NVMEN polling, LDCS/STCS, LDS/STS, LD/ST with REPEAT and pointer modes, parity-error recovery, collision, clock-stop disable) | done | 3 + 16 mutants, sigrok | see below |
 | 22 | `xy2-100` | XY2-100 controller (16/18-bit frames, coherent and isolated, reserved control, clock 20 varied) | done (source: receiver vendor manual, **flag**) | 4 + 7 mutants (no sigrok decoder in 0.5.3) | see below |
 | 23 | `tlc5620` | TLC5620 host (11- and 16-clock writes, LOAD- and LDAC-controlled updates) | done | 4 + 12 mutants, sigrok | see below |
+| 24 | `ps2` | PS/2 system (host): receives with inhibit/abort, sends commands with request-to-send, parity and framing errors, Reset/BAT | done | 6 + 22 mutants, hand-built frame, sigrok (see below) | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -471,3 +472,47 @@ clock rate (up to 25 MHz for that receiver; the usual 2 MHz is from secondary
 sources), so the checker compares reported frames in order. The receiver's
 sampling edge is not observable from the wire (a self-test shows a
 rising-edge sampler passes). No sigrok decoder in 0.5.3.
+
+### 24. `ps2` (chip = device, keyboard)
+
+Sources: IBM "PS/2 Hardware Interface Technical Reference - Common
+Interfaces" 84F9735 (1990/91): keyboard/auxiliary controller chapter
+(figure 7 frame, figure 8 T1-T5 and figure 9 T7-T9 with the numbered
+sequences, figure 10 open collector, figure 11: same signals on both
+connectors) and Keyboards chapter (commands from/to the system, 20 ms
+response, Read ID 500 us gap and low byte first, Resend rules, BAT 300-500
+ms after a Reset is acknowledged); IBM PS/2 HITR (May 1988) "Keyboards (101-
+and 102-Key)", Clock and Data Signals (inhibit, request-to-send with clock
+low > 60 us, keyboard polls 'clock' at <= 10 ms, contention before the 10th
+clock, line-control bit, framing error -> keep clocking then Resend). Both
+scans from bitsavers (the trailing-edge mirror). Lines: two open-collector
+`uio` pins with pull-ups, given as `{"chip": pin, "peer": "ext_" + pin}`
+(the checker needs the attribution).
+
+Checker: device frames (T1, T2 against the measured T4, T3/T4, start,
+odd parity, stop, data stable while the clock is low), no start while
+inhibited or with a request pending, stop within 100 us when the host
+aborts during the first 10 clocks, first clock <= 10 ms after a request,
+exactly 11 clocks (more after a framing error), the line-control bit, and a
+golden keyboard for the replies (ACK/Echo/Resend/ID/scan-set query/BAT
+window, interrupted ACK discarded). Optional `keys` (unsolicited bytes, in
+order) and `reported` (host bytes the chip received correctly).
+
+**Flags:** the device timing figures are given for the auxiliary device and
+applied to the keyboard (figure 11 says the signals are the same); figure 9
+read as 11 device clocks with the line-control bit on the 11th; abort
+reaction 100 us (aux text; the keyboard text's "60 milliseconds" cannot stop
+a ~1 ms frame); line-control release <= 50 us (figure only); the value of the
+F0 00 reply byte (taken as the set number); FB-FD key lists and reserved
+option bits are not checked; an aborted non-ACK byte may be dropped or sent
+again (sources silent). sigrok 0.5.3's `ps2` decoder emits a word at the
+12th falling edge, so back-to-back frames decode shifted; the test feeds it
+each frame with one idle clock pulse after it, and it then agrees on every
+frame except the 13-clock framing-error frame (not decodable by it).
+
+Note for firmware: host-to-device bits are stable from 1 us after the
+rising edge to the next falling edge (sample 5-25 us after the rise, T9);
+drive the line-control low between the 10th rising edge's sample and the
+11th falling edge, release <= 50 us after the 11th rise; reply within 20 ms.
+Self-tests run at 1 MHz; the peer takes `clk_hz`.
+
