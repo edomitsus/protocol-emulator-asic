@@ -131,3 +131,4 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | `tlc5620` (DAC firmware, PROG-A) | TI SLAS081E (data interface, table 2, figures 1-4, recommended operating conditions, note 9), as cited by the checker |
 | `rgb_led_ws281x` (pixel firmware, PROG-A) | Worldsemi WS2812B data sheet (as cited by the checker) |
 | `swim` (host firmware, PROG-A) | ST UM0470 DocID14024 Rev 4 §3.2-3.5, §3.9 (as cited by the checker) |
+| `am230x` (host firmware, PROG-A) | Aosong AM2302 product manual v1.1 (as cited by the checker) |
