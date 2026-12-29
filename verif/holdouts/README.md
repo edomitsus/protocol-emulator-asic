@@ -55,6 +55,7 @@ assert r.ok, r.summary()
 | 3 | `sda2506` | controller: read, erase, write, erase+write | done | 4 + 12 mutants, sigrok (1 recorded disagreement) | see below |
 | 4 | `dali` | control device (master) + bus model | done | 4 + 10 mutants, sigrok | see below |
 | 5 | `pjdl` | PJDL node (sends, receives, ACKs) | done | 7 + 10 mutants (no sigrok decoder in 0.7.2) | see below |
+| 6 | `spdif` | S/PDIF transmitter (32/44.1/48 kHz, ppm, jitter, faults) | done | 3 + 9 mutants (sigrok xfail, see below) | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -160,3 +161,22 @@ has no PJDL decoder to cross-check. A defect outside the tolerance windows
 usually makes a frame undecodable; the checker then reports `format`
 ("activity that is neither a frame, a response nor a keep-busy bit") rather
 than staying silent.
+
+### 6. `spdif` (chip = receiver)
+
+IEC 60958 is paywalled. Sources: Cirrus Logic CS8416 and TI DIR9001
+datasheets (biphase-mark, preambles B/M/W and their bit patterns, subframe
+layout, even parity, 192-frame channel-status block, consumer fs code,
++/-1000 ppm). **Flags:** fs code and channel-status numbering from datasheet
+summaries; at 40 MHz a 32 kHz stream has 9.77 cycles per UI, so the peer's
+edges are quantised to 0.1 UI and the transmitter jitter limit cannot be
+checked (edges are held to +/-0.25 UI instead).
+
+A receiver shows little on the wire, so the receiver checks use what the test
+reports from the chip: `reported` samples (in order), `reported_cs`,
+`reported_errors` (frames the chip flagged for parity), and optionally a
+`marker` pin that must rise within `marker_max_ns` of the end of every B
+preamble (a real deadline on the chip). The reference receiver in the tests
+samples UIs from the preamble anchor, not with the checker's edge decoder.
+sigrok 0.7.2's `spdif` decoder reports an implausible bit rate on these
+traces and decodes nothing; the test is a strict xfail that records this.
