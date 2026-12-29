@@ -1,0 +1,329 @@
+319 events; table below omits classes (none)
+binding rows (events held back by each row):
+  RB                 wire    120  ###############
+  FF                 wire    120  ###############
+  SB                 wire     72  #########
+  W1B                wire      3  #
+  RSB                wire      3  #
+by source: wire 100%
+  cycle        time ln event      act   pin   binding row      source slack   room  clause
+------------------------------------------------------------------------------------------
+      5     0.125us  1 RST        note  -     order                                 program order (nothing held it back)
+   2403    60.075us  1 W1         note  -     W1B              wire       1         
+   2428    60.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   2478    61.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   2528    63.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   2578    64.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   2628    65.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   2678    66.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   2728    68.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   2778    69.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   2828    70.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   2878    71.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   2928    73.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   2978    74.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   3028    75.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   3078    76.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   3128    78.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   3178    79.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   3228    80.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   3278    81.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   3328    83.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   3378    84.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   3428    85.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   3478    86.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   3528    88.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   3578    89.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   3603    90.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   3635    90.875us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   3653    91.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   3685    92.125us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   3703    92.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   3735    93.375us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   3753    93.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   3785    94.625us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   3803    95.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   3835    95.875us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   3853    96.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   3885    97.125us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   3903    97.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   3935    98.375us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   3953    98.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   3985    99.625us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   4003   100.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4019   100.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4053   101.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4069   101.725us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4103   102.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4119   102.975us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4153   103.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4169   104.225us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4203   105.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4219   105.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4253   106.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4269   106.725us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4303   107.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4319   107.975us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4353   108.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4369   109.225us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4403   110.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4419   110.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4453   111.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4469   111.725us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4503   112.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4519   112.975us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4553   113.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4569   114.225us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4603   115.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4619   115.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4653   116.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4669   116.725us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4703   117.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4719   117.975us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4753   118.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4769   119.225us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4803   120.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4819   120.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4853   121.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4869   121.725us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4903   122.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4919   122.975us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   4953   123.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   4969   124.225us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   5003   125.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5019   125.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   5053   126.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5069   126.725us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   5103   127.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5119   127.975us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   5153   128.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5169   129.225us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   5203   130.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5235   130.875us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   5253   131.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5285   132.125us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   5303   132.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5335   133.375us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   5353   133.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5385   134.625us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   5403   135.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5435   135.875us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   5453   136.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5485   137.125us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   5503   137.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5535   138.375us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   5553   138.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5585   139.625us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   5603   140.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5619   140.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   5653   141.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5669   141.725us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   5703   142.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5719   142.975us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   5753   143.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5769   144.225us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   5803   145.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5819   145.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   5853   146.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5869   146.725us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   5903   147.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5919   147.975us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   5953   148.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   5969   149.225us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   6003   150.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6019   150.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   6053   151.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6069   151.725us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   6103   152.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6119   152.975us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   6153   153.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6169   154.225us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   6203   155.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6219   155.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   6253   156.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6269   156.725us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   6303   157.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6319   157.975us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   6353   158.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6369   159.225us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   6403   160.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6419   160.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   6453   161.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6469   161.725us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   6503   162.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6519   162.975us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   6553   163.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6569   164.225us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   6603   165.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6619   165.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   6653   166.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6669   166.725us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   6703   167.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6719   167.975us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   6753   168.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6769   169.225us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+   6803   170.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6835   170.875us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   6853   171.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6885   172.125us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   6903   172.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6935   173.375us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   6953   173.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   6985   174.625us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   7003   175.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   7035   175.875us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   7053   176.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   7085   177.125us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   7103   177.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   7135   178.375us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   7153   178.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+   7185   179.625us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+   9182   229.550us  1 RST        note  -     RSB              wire       0         RES: low above 50 us
+   9603   240.075us  1 W1         note  -     W1B              wire       1         
+   9628   240.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   9678   241.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   9728   243.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   9778   244.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   9828   245.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   9878   246.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   9928   248.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+   9978   249.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  10028   250.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  10078   251.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  10128   253.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  10178   254.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  10228   255.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  10278   256.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  10328   258.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  10378   259.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  10428   260.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  10478   261.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  10528   263.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  10578   264.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  10628   265.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  10678   266.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  10728   268.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  10778   269.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  12782   319.550us  1 RST        note  -     RSB              wire       0         RES: low above 50 us
+  13203   330.075us  1 W1         note  -     W1B              wire       1         
+  13228   330.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  13278   331.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  13328   333.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  13378   334.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  13428   335.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  13478   336.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  13528   338.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  13578   339.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  13628   340.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  13678   341.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  13728   343.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  13778   344.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  13828   345.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  13878   346.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  13928   348.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  13978   349.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  14028   350.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  14078   351.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  14128   353.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  14178   354.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  14228   355.700us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  14278   356.950us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  14328   358.200us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  14378   359.450us  0 S          smp   ui3   SB               wire       0         data transfer time: 0 high <= 0.55 us, 1 high >=
+  14403   360.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  14435   360.875us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  14453   361.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  14485   362.125us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  14503   362.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  14535   363.375us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  14553   363.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  14585   364.625us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  14603   365.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  14635   365.875us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  14653   366.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  14685   367.125us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  14703   367.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  14735   368.375us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  14753   368.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  14785   369.625us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  14803   370.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  14835   370.875us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  14853   371.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  14885   372.125us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  14903   372.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  14935   373.375us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  14953   373.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  14985   374.625us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  15003   375.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15035   375.875us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  15053   376.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15085   377.125us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  15103   377.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15135   378.375us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  15153   378.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15185   379.625us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  15203   380.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15235   380.875us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  15253   381.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15285   382.125us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  15303   382.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15335   383.375us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  15353   383.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15385   384.625us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  15403   385.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15435   385.875us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  15453   386.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15485   387.125us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  15503   387.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15535   388.375us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  15553   388.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15585   389.625us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  15603   390.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15619   390.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+  15653   391.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15669   391.725us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+  15703   392.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15719   392.975us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+  15753   393.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15785   394.625us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  15803   395.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15819   395.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+  15853   396.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15869   396.725us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+  15903   397.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15935   398.375us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  15953   398.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  15969   399.225us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+  16003   400.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  16019   400.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+  16053   401.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  16069   401.725us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+  16103   402.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  16135   403.375us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  16153   403.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  16185   404.625us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  16203   405.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  16219   405.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+  16253   406.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  16285   407.125us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  16303   407.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  16319   407.975us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+  16353   408.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  16369   409.225us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+  16403   410.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  16419   410.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+  16453   411.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  16485   412.125us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  16503   412.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  16519   412.975us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+  16553   413.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  16585   414.625us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  16603   415.075us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  16619   415.475us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+  16653   416.325us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  16685   417.125us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  16703   417.575us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  16735   418.375us  0 F          drv0  uo2   FF               wire       1      0  a 0 (or a short 1) ends with DIN
+  16753   418.825us  0 R          drv1  uo2   RB               wire       1         tPLZ <= 300 ns: DOUT follows DIN
+  16769   419.225us  0 F          drv0  uo2   FF               wire       1     16  a 0 (or a short 1) ends with DIN
+  18766   469.150us  1 RST        note  -     RSB              wire       0         RES: low above 50 us

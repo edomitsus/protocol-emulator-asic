@@ -1,0 +1,395 @@
+384 events; table below omits classes (none)
+binding rows (events held back by each row):
+  SMP                wire     41  #################
+  SSMP               wire     41  #################
+  TOA                wire      5  ##
+  TOF0               peer      5  ##
+  TOF1               peer      5  ##
+  MDS                own       1  #
+by source: wire 89%, peer 10%, own 1%
+  cycle        time ln event      act   pin   binding row      source slack   room  clause
+------------------------------------------------------------------------------------------
+      5     0.125us  0 RSTL       drv0  uo2   order                                 program order (nothing held it back)
+      8     0.200us  0 MDL        drv0  uo3   order                                 program order (nothing held it back)
+     11     0.275us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+     14     0.350us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+     15     0.375us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+     16     0.400us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    408    10.200us  0 RSTH       drv1  uo2   MDS              own        0         T27.17 tAUDMDS >= 10 tcyc: AUDMD set up before A
+    412    10.300us  0 SO         smp   ui5   order                                 program order (nothing held it back)
+    414    10.350us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+    415    10.375us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+    416    10.400us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+    516    12.900us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+    516    12.900us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+    517    12.925us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+    517    12.925us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    518    12.950us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+    518    12.950us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    519    12.975us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+    519    12.975us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    524    13.100us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+    524    13.100us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+    525    13.125us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+    525    13.125us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    526    13.150us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+    526    13.150us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    527    13.175us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+    527    13.175us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    532    13.300us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+    532    13.300us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+    533    13.325us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+    533    13.325us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    534    13.350us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+    534    13.350us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    535    13.375us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+    535    13.375us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    540    13.500us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+    540    13.500us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+    541    13.525us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+    541    13.525us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    542    13.550us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+    542    13.550us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    543    13.575us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+    543    13.575us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    548    13.700us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+    548    13.700us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+    549    13.725us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+    549    13.725us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    550    13.750us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+    550    13.750us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    551    13.775us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+    551    13.775us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    673    16.825us  2 TO         note  -     TOA              wire       0         no header or nibble for GAP AUDCK cycles (20.2.1
+    677    16.925us  0 S0         smp   ui5   TOF0             peer       0         idle record (flush)
+    677    16.925us  1 SS         smp   ui4   TOF1             peer       0         idle record (flush)
+    678    16.950us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+    678    16.950us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    679    16.975us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+    679    16.975us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    680    17.000us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+    680    17.000us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    756    18.900us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+    756    18.900us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+    757    18.925us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+    757    18.925us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    758    18.950us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+    758    18.950us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    759    18.975us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+    759    18.975us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    764    19.100us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+    764    19.100us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+    765    19.125us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+    765    19.125us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    766    19.150us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+    766    19.150us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    767    19.175us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+    767    19.175us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    889    22.225us  2 TO         note  -     TOA              wire       0         no header or nibble for GAP AUDCK cycles (20.2.1
+    893    22.325us  0 S0         smp   ui5   TOF0             peer       0         idle record (flush)
+    893    22.325us  1 SS         smp   ui4   TOF1             peer       0         idle record (flush)
+    894    22.350us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+    894    22.350us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    895    22.375us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+    895    22.375us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    896    22.400us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+    896    22.400us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    916    22.900us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+    916    22.900us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+    917    22.925us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+    917    22.925us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    918    22.950us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+    918    22.950us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    919    22.975us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+    919    22.975us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    924    23.100us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+    924    23.100us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+    925    23.125us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+    925    23.125us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    926    23.150us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+    926    23.150us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    927    23.175us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+    927    23.175us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    932    23.300us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+    932    23.300us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+    933    23.325us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+    933    23.325us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    934    23.350us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+    934    23.350us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+    935    23.375us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+    935    23.375us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1057    26.425us  2 TO         note  -     TOA              wire       0         no header or nibble for GAP AUDCK cycles (20.2.1
+   1061    26.525us  0 S0         smp   ui5   TOF0             peer       0         idle record (flush)
+   1061    26.525us  1 SS         smp   ui4   TOF1             peer       0         idle record (flush)
+   1062    26.550us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1062    26.550us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1063    26.575us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1063    26.575us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1064    26.600us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1064    26.600us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1156    28.900us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1156    28.900us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1157    28.925us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1157    28.925us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1158    28.950us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1158    28.950us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1159    28.975us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1159    28.975us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1164    29.100us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1164    29.100us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1165    29.125us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1165    29.125us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1166    29.150us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1166    29.150us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1167    29.175us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1167    29.175us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1172    29.300us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1172    29.300us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1173    29.325us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1173    29.325us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1174    29.350us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1174    29.350us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1175    29.375us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1175    29.375us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1180    29.500us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1180    29.500us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1181    29.525us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1181    29.525us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1182    29.550us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1182    29.550us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1183    29.575us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1183    29.575us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1188    29.700us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1188    29.700us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1189    29.725us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1189    29.725us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1190    29.750us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1190    29.750us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1191    29.775us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1191    29.775us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1196    29.900us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1196    29.900us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1197    29.925us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1197    29.925us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1198    29.950us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1198    29.950us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1199    29.975us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1199    29.975us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1204    30.100us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1204    30.100us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1205    30.125us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1205    30.125us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1206    30.150us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1206    30.150us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1207    30.175us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1207    30.175us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1212    30.300us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1212    30.300us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1213    30.325us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1213    30.325us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1214    30.350us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1214    30.350us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1215    30.375us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1215    30.375us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1220    30.500us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1220    30.500us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1221    30.525us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1221    30.525us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1222    30.550us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1222    30.550us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1223    30.575us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1223    30.575us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1345    33.625us  2 TO         note  -     TOA              wire       0         no header or nibble for GAP AUDCK cycles (20.2.1
+   1349    33.725us  0 S0         smp   ui5   TOF0             peer       0         idle record (flush)
+   1349    33.725us  1 SS         smp   ui4   TOF1             peer       0         idle record (flush)
+   1350    33.750us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1350    33.750us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1351    33.775us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1351    33.775us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1352    33.800us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1352    33.800us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1476    36.900us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1476    36.900us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1477    36.925us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1477    36.925us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1478    36.950us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1478    36.950us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1479    36.975us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1479    36.975us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1484    37.100us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1484    37.100us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1485    37.125us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1485    37.125us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1486    37.150us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1486    37.150us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1487    37.175us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1487    37.175us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1492    37.300us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1492    37.300us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1493    37.325us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1493    37.325us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1494    37.350us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1494    37.350us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1495    37.375us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1495    37.375us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1500    37.500us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1500    37.500us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1501    37.525us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1501    37.525us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1502    37.550us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1502    37.550us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1503    37.575us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1503    37.575us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1508    37.700us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1508    37.700us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1509    37.725us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1509    37.725us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1510    37.750us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1510    37.750us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1511    37.775us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1511    37.775us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1516    37.900us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1516    37.900us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1517    37.925us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1517    37.925us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1518    37.950us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1518    37.950us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1519    37.975us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1519    37.975us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1524    38.100us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1524    38.100us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1525    38.125us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1525    38.125us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1526    38.150us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1526    38.150us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1527    38.175us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1527    38.175us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1532    38.300us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1532    38.300us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1533    38.325us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1533    38.325us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1534    38.350us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1534    38.350us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1535    38.375us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1535    38.375us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1540    38.500us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1540    38.500us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1541    38.525us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1541    38.525us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1542    38.550us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1542    38.550us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1543    38.575us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1543    38.575us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1636    40.900us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1636    40.900us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1637    40.925us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1637    40.925us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1638    40.950us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1638    40.950us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1639    40.975us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1639    40.975us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1644    41.100us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1644    41.100us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1645    41.125us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1645    41.125us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1646    41.150us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1646    41.150us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1647    41.175us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1647    41.175us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1652    41.300us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1652    41.300us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1653    41.325us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1653    41.325us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1654    41.350us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1654    41.350us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1655    41.375us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1655    41.375us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1660    41.500us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1660    41.500us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1661    41.525us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1661    41.525us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1662    41.550us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1662    41.550us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1663    41.575us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1663    41.575us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1668    41.700us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1668    41.700us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1669    41.725us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1669    41.725us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1670    41.750us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1670    41.750us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1671    41.775us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1671    41.775us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1676    41.900us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1676    41.900us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1677    41.925us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1677    41.925us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1678    41.950us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1678    41.950us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1679    41.975us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1679    41.975us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1684    42.100us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1684    42.100us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1685    42.125us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1685    42.125us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1686    42.150us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1686    42.150us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1687    42.175us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1687    42.175us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1692    42.300us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1692    42.300us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1693    42.325us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1693    42.325us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1694    42.350us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1694    42.350us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1695    42.375us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1695    42.375us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1700    42.500us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1700    42.500us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1701    42.525us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1701    42.525us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1702    42.550us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1702    42.550us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1703    42.575us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1703    42.575us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1708    42.700us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1708    42.700us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1709    42.725us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1709    42.725us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1710    42.750us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1710    42.750us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1711    42.775us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1711    42.775us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1716    42.900us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1716    42.900us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1717    42.925us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1717    42.925us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1718    42.950us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1718    42.950us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1719    42.975us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1719    42.975us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1796    44.900us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1796    44.900us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1797    44.925us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1797    44.925us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1798    44.950us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1798    44.950us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1799    44.975us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1799    44.975us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1804    45.100us  0 S0         smp   ui5   SMP              wire       0         T27.17: data launched <= 40 ns after the AUDCK f
+   1804    45.100us  1 SS         smp   ui4   SSMP             wire       0         same edge, AUDSYNC
+   1805    45.125us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1805    45.125us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1806    45.150us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1806    45.150us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1807    45.175us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1807    45.175us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1929    48.225us  2 TO         note  -     TOA              wire       0         no header or nibble for GAP AUDCK cycles (20.2.1
+   1933    48.325us  0 S0         smp   ui5   TOF0             peer       0         idle record (flush)
+   1933    48.325us  1 SS         smp   ui4   TOF1             peer       0         idle record (flush)
+   1934    48.350us  0 SO         smp   ui6   order                                 program order (nothing held it back)
+   1934    48.350us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1935    48.375us  0 SO         smp   ui7   order                                 program order (nothing held it back)
+   1935    48.375us  1 SSO        smp   ui4   order                                 program order (nothing held it back)
+   1936    48.400us  0 SO         smp   uio0  order                                 program order (nothing held it back)
+   1936    48.400us  1 SSO        smp   ui4   order                                 program order (nothing held it back)

@@ -1,0 +1,136 @@
+# Scheduler proofs at formal size (NL=2 NR=8 NH=4 NC=6 AGE_W=6). One task per proof:
+#   sby -f sched.sby <task>        (see formal/README.md and formal/Makefile)
+[tasks]
+spec_bmc     spec bmc
+spec_prove   spec prove
+rtl_bmc      rtl bmc
+rtl_prove    rtl prove
+equiv_bmc    equiv bmc
+equiv_prove  equiv prove
+free_bmc     equivfree bmc
+free_prove   equivfree prove
+frac_spec    frac fspec fpdr
+spec_cover   spec cover
+slow_prove   slow srtl prove
+rule3        rule3 prove
+top_prove    top prove
+top_bmc      top bmc
+top_cover    top cover
+chip_top     top prove
+top_256      top prove
+top_sram     top prove sram
+chip_top256  top prove
+branch_128   branch fpdr
+branch_256   branch fpdr
+branch_sram  branch fpdr sram
+branch_bmc   branch bmc
+branch_cover branch cover
+chip_rule3   rule3 prove
+slow_bmc     slow srtl bmc deep
+slow_spec    slow sspec prove
+chip_equiv   equivfree prove chip
+chip_rtl     rtl prove chip
+rtl_cover    rtl cover
+frac_rtl     frac frtl fpdr
+
+[options]
+bmc: mode bmc
+cover: mode cover
+cover: depth 16
+fpdr: mode prove
+bmc: depth 24
+deep: depth 300
+prove: mode prove
+prove: depth 3
+top_prove: depth 8
+top_256: depth 8
+top_sram: depth 8
+branch: depth 8
+top_bmc: depth 14
+
+[engines]
+bmc: smtbmc bitwuzla
+cover: smtbmc bitwuzla
+prove: smtbmc bitwuzla
+fpdr: abc pdr
+
+[script]
+read_verilog -formal spec_rule.v spec_sched.v
+spec: read_verilog -formal dut_spec.v
+rtl: read_verilog -formal zs_sched.v dut_rtl.v
+equiv: read_verilog -formal zs_sched.v
+equivfree: read_verilog -formal zs_sched.v
+spec: read_verilog -formal -sv fv_sched.sv
+rtl: read_verilog -formal -sv fv_sched.sv
+equiv: read_verilog -formal -sv fv_equiv.sv
+equivfree: read_verilog -formal -sv fv_equiv.sv
+rtl: chparam -set PSW 8 fv_sched
+equivfree: chparam -set SEQRULES 0 fv_equiv
+chip_equiv: chparam -set NL 3 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 -set SLOW0 12 fv_equiv
+chip_rtl: chparam -set NL 3 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 -set SLOW0 12 fv_sched
+spec: prep -top fv_sched
+rtl: prep -top fv_sched
+equiv: prep -top fv_equiv
+equivfree: prep -top fv_equiv
+fspec: read_verilog -formal dut_spec.v
+frtl: read_verilog -formal zs_sched.v dut_rtl.v
+frac: read_verilog -formal -sv fv_frac.sv
+frac: prep -top fv_frac
+sspec: read_verilog -formal dut_spec.v
+srtl: read_verilog -formal zs_sched.v dut_rtl.v
+slow: read_verilog -formal -sv fv_slow.sv
+slow: prep -top fv_slow
+rule3: read_verilog -formal zs_rule.v
+rule3: read_verilog -formal -sv fv_rule3.sv
+chip_rule3: chparam -set NL 3 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 fv_rule3
+rule3: prep -top fv_rule3
+sram: verilog_defines -DZS_PMEM_SRAM
+top: read_verilog -formal zs_sched.v dut_rtl.v zs_seq.v zs_pins.v
+branch: read_verilog -formal zs_seq.v
+branch: read_verilog -formal -sv fv_branch.sv
+branch_128: chparam -set PAW 7 fv_branch
+branch: prep -top fv_branch
+top: read_verilog -formal -sv fv_top.sv
+chip_top: chparam -set NL 3 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 -set SLOW0 12 -set PAW 7 fv_top
+chip_top256: chparam -set NL 3 -set NR 20 -set NH 8 -set NC 15 -set AGE_W 16 -set SLOW0 12 -set PAW 8 fv_top
+top_256: chparam -set PAW 8 fv_top
+top_sram: chparam -set PAW 8 fv_top
+top: prep -top fv_top
+# Out-of-range part-selects (guarded, unreachable) become 'x' after techmap; abc refuses 'x'.
+# Replace each by a free value per cycle: sound (a proof then holds for every choice).
+flatten
+techmap
+opt -fast
+setundef -anyseq
+
+[files]
+spec_rule.v
+spec_sched.v
+seq_rules.vh
+props.vh
+spec: dut_spec.v
+spec: fv_sched.sv
+rtl: ../src/zs_sched.v
+rtl: dut_rtl.v
+rtl: fv_sched.sv
+equiv: ../src/zs_sched.v
+equiv: fv_equiv.sv
+equivfree: ../src/zs_sched.v
+equivfree: fv_equiv.sv
+fspec: dut_spec.v
+frtl: ../src/zs_sched.v
+frtl: dut_rtl.v
+frac: fv_frac.sv
+sspec: dut_spec.v
+srtl: ../src/zs_sched.v
+srtl: dut_rtl.v
+slow: fv_slow.sv
+rule3: ../src/zs_rule.v
+rule3: fv_rule3.sv
+top: ../src/zs_sched.v
+top: dut_rtl.v
+top: ../src/zs_seq.v
+top: ../src/zs_pins.v
+top: fv_top.sv
+branch: ../src/zs_seq.v
+branch: fv_branch.sv

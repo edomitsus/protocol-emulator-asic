@@ -1,25 +1,39 @@
 <!---
-
-This file is used to generate your project datasheet. Please fill in the information below and delete any unused
-sections.
-
-You can also include images in this folder and reference them in the markdown. Each image must be less than
-512 kb in size, and the combined size of all images must be less than 1 MB.
+This file is used to generate the project datasheet.
 -->
 
 ## How it works
 
-Current revision is a flow-check design: a fixed 8N1 UART transmitter at 115200 baud from a 50 MHz clock.
-It will be replaced by the reprogrammable protocol emulator.
+ZeroSlack is a small reprogrammable I/O protocol engine. Three lanes each run a 16-bit-instruction
+sequencer with fixed per-instruction timing. Programs and configuration are loaded by a host
+(the demo board microcontroller) over a bit-level SPI link into on-chip program memory
+(128 words in flops by default). Because a deselected design loses its state, the host reloads
+the program after every reset or reselection.
 
-All inputs pass through a two-flop synchronizer. A rising edge on START (uio[0]) latches DATA (ui[7:0]) and
-sends one frame on TX (uo[0]): start bit, 8 data bits LSB first, stop bit. BUSY (uo[1]) is high for the frame.
-START is ignored while BUSY.
+The full architecture and instruction set are in `docs/architecture.md` and `docs/isa.md`.
+
+## Pinout
+
+| Pin | Function |
+|---|---|
+| ui[0] | HOST_CS_N: host link chip select (active low) |
+| ui[1] | HOST_SCK: host link clock (SPI mode 0) |
+| ui[2] | HOST_MOSI: host link data in |
+| ui[7:3] | IN19..IN23: general-purpose inputs for protocol programs |
+| uo[0] | HOST_MISO: host link data out |
+| uo[1] | HOST_IRQ: interrupt to host (lane irq, guard trip or error) |
+| uo[7:2] | OUT10..OUT15: general-purpose outputs for protocol programs |
+| uio[7:0] | IO0..IO7: bidirectional, direction set by the running programs |
 
 ## How to test
 
-Set DATA, then raise START for at least 3 clock cycles. Read TX with a 115200 8N1 serial receiver.
+1. Hold rst_n low for a few cycles, then release.
+2. Over the host link, write a program into program memory and configure a lane. Then write
+   SYNC to start it. A host frame is: byte 0 = bit 7 read (1) or write (0), bits 2:0 address bits 10:8, byte 1 = address
+   bits 7:0, then data bytes.
+3. Watch the programmed pins. `test/test.py` does exactly this: it loads a tiny program that
+   toggles a pin and checks the edge lands on the expected clock cycle.
 
 ## External hardware
 
-A USB-serial adapter or the demo board microcontroller's UART RX on uo[0].
+None needed beyond the demo board. The microcontroller acts as host on ui[2:0]/uo[1:0].

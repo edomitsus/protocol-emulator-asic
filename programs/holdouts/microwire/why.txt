@@ -1,0 +1,34 @@
+  cycle        time ln event      act   pin   binding row      source slack   room  clause
+------------------------------------------------------------------------------------------
+      5     0.125us  0 Q2         rel   uio0  order                                 program order (nothing held it back)
+     44     1.100us  0 N          note  -     CSHI             wire       1         CS rose
+     63     1.575us  0 S          smp   ui5   SMP              wire       0         2.1: DI clocked in on the CLK rising edge
+     87     2.175us  0 S          smp   ui5   SMP              wire       0         2.1: DI clocked in on the CLK rising edge
+    111     2.775us  0 S          smp   ui5   SMP              wire       0         2.1: DI clocked in on the CLK rising edge
+    135     3.375us  0 S          smp   ui5   SMP              wire       0         2.1: DI clocked in on the CLK rising edge
+    159     3.975us  0 S          smp   ui5   SMP              wire       0         2.1: DI clocked in on the CLK rising edge
+    183     4.575us  0 S          smp   ui5   SMP              wire       0         2.1: DI clocked in on the CLK rising edge
+    207     5.175us  0 S          smp   ui5   SMP              wire       0         2.1: DI clocked in on the CLK rising edge
+    231     5.775us  0 S          smp   ui5   SMP              wire       0         2.1: DI clocked in on the CLK rising edge
+    255     6.375us  0 S          smp   ui5   SMP              wire       0         2.1: DI clocked in on the CLK rising edge
+    256     6.400us  0 Q2         symod uio0  order                                 program order (nothing held it back)
+    257     6.425us  0 D          smp   uio5  order                                 program order (nothing held it back)
+    262     6.550us  0 Z          note  -     order                                 program order (nothing held it back)
+    278     6.950us  0 Q          sym   uio0  OUT              wire       1      5  2.7: output bits change on the CLK rising edge
+    302     7.550us  0 Q          sym   uio0  OUT              wire       1      5  2.7: output bits change on the CLK rising edge
+    326     8.150us  0 Q          sym   uio0  OUT              wire       1      5  2.7: output bits change on the CLK rising edge
+    350     8.750us  0 Q          sym   uio0  OUT              wire       1      5  2.7: output bits change on the CLK rising edge
+    374     9.350us  0 Q          sym   uio0  OUT              wire       1      5  2.7: output bits change on the CLK rising edge
+    398     9.950us  0 Q          sym   uio0  OUT              wire       1      5  2.7: output bits change on the CLK rising edge
+    422    10.550us  0 Q          sym   uio0  OUT              wire       1      5  2.7: output bits change on the CLK rising edge
+    446    11.150us  0 Q          sym   uio0  OUT              wire       1      5  2.7: output bits change on the CLK rising edge
+    470    11.750us  0 Q          sym   uio0  OUT              wire       1      5  2.7: output bits change on the CLK rising edge
+    494    12.350us  0 Q          sym   uio0  OUT              wire       1      5  2.7: output bits change on the CLK rising edge
+    518    12.950us  0 Q          sym   uio0  OUT              wire       1      5  2.7: output bits change on the CLK rising edge
+    542    13.550us  0 Q          sym   uio0  OUT              wire       1      5  2.7: output bits change on the CLK rising edge
+    566    14.150us  0 Q          sym   uio0  OUT              wire       1      5  2.7: output bits change on the CLK rising edge
+    590    14.750us  0 Q          sym   uio0  OUT              wire       1      5  2.7: output bits change on the CLK rising edge
+    614    15.350us  0 Q          sym   uio0  OUT              wire       1      5  2.7: output bits change on the CLK rising edge
+    638    15.950us  0 Q          sym   uio0  OUT              wire       1      5  2.7: output bits change on the CLK rising edge
+    662    16.550us  0 Q          sym   uio0  OUT              wire       1      5  2.7: output bits change on the CLK rising edge
+    690    17.250us  0 Q2         rel   uio0  order                                 program order (nothing held it back)

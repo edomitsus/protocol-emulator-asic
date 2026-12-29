@@ -1,0 +1,334 @@
+# Platform and toolchain record
+
+What the build platform is pinned to, where each setting came from, and how to run the local tools.
+Every config change below is copied from an upstream source; nothing was guessed.
+
+## Template migration (2026-12-27)
+
+Source: `TinyTapeout/ttihp-verilog-template`, branch `main`, commit `3b87b05b73`
+("chore: update CI and tooling for ttihp27a", 2026-12-03). The template's default branch is now
+`main` and targets CMOS5L; the old `cmos5l` branch (`231f26a58b`) is stale.
+
+Upstream commits included: `0ecb45e` (cocotb_tools.check_results), `eb97ef2` (PDK chosen by the gds.yaml `pdk` input),
+`f3fb33b` (target ihp-sg13cmos5l / ttihp27a), `4b1204a` (IHP tile sizes in info.yaml),
+`18742c8` and `1b6c4c7` (renamed deprecated LibreLane config variables), `3b87b05` (CI and tooling for ttihp27a).
+
+| File | Change | Taken from upstream as-is? |
+|---|---|---|
+| `.github/workflows/{gds,docs,fpga,test}.yaml` | `tt-gds-action@ihp-cmos5l` -> `@ttihp27a`; `runs-on: ubuntu-26.04`; `actions/checkout@v7`, `setup-python@v7`, `test-summary/action@v2.6`; docs action gets `pdk: ihp-sg13cmos5l`; test job checks results with `python -m cocotb_tools.check_results results.xml` instead of `! grep failure` | yes, files identical to upstream |
+| `src/config.json` | `FP_IO_HLENGTH/VLENGTH` -> `IO_PIN_H_LENGTH/IO_PIN_V_LENGTH`; `FP_PDN_VPITCH/VWIDTH` -> `PDN_VPITCH/PDN_VWIDTH`; `FP_PDN_MULTILAYER` -> `PDN_MULTILAYER` | yes, except our `CLOCK_PERIOD` 25 (40 MHz; upstream default 20) |
+| `test/Makefile` | GL sources chosen from `$(PDK)` (default `ihp-sg13cmos5l`), plus the optional `*_udp.v` cell models of newer PDKs | yes, except our `PROJECT_SOURCES` |
+| `test/requirements.txt` | `cocotb==2.0.1` -> `cocotb==2.1.0` (pytest 8.4.2 unchanged) | yes |
+| `.devcontainer/Dockerfile`, `devcontainer.json` | `PDK=ihp-sg13cmos5l`; LibreLane `3.1.0.dev8`; docker-in-docker feature `:4` | yes |
+| `info.yaml` | tile comment (1 tile is about 202x155 um, valid sizes list); `tiles: "8x4"` | comment from upstream; size is our choice |
+| `test/test.py` | `Edge(dut.tx)` -> `dut.tx.value_change` (cocotb 2.1 deprecation warning) | project code |
+
+Kept on purpose: our `.gitignore` line `.venv/`, our `tb.v` (top module name and named pin views), title, pinout, 40 MHz.
+
+### Pinned refs, checked 2026-12-27
+- `tt-gds-action` tag `ttihp27a` -> commit `cb8b42247b` (tag re-cut 2026-12-23, "bump LibreLane to 3.1.0 for all PDKs").
+  Its `action.yml` installs LibreLane `3.1.0` by default (input `librelane-version`) and checks out
+  `tt-support-tools` at `main` by default (input `tools-ref`).
+- `tt-support-tools` `main` (`18d837117b`) `tech/ihp-sg13cmos5l/tile_sizes.yaml` lists `8x4: "0 0 1724.16 710.64"`
+  (also 6x4, and a `micro` size added 2026-11-25). So `tiles: "8x4"` is valid at the ref the action uses.
+- Note: the devcontainer still pins LibreLane `3.1.0.dev8`, older than the `3.1.0` the action uses. For local
+  hardening, match the action (`pip install librelane==3.1.0`) so local and CI results agree.
+
+## Known issue: tt-gds-action #54 (yosys-abc abort on large CMOS5L designs)
+
+Status 2026-12-27: **open**, no maintainer reply. Reported 2026-12-11 against LibreLane 3.1.0rc1 (yosys 0.71):
+the final ABC mapping in `Yosys.Synthesis` asserts (`Abc_NtkUpdateReverseLevel: LevFanin >= Lev`) on an 8x4 design.
+Since then `ttihp27a` moved to LibreLane 3.1.0; whether that fixes it is not stated anywhere. PyPI also has 3.1.1.
+
+Reported workaround: `"SYNTH_ABC_NEW": true` in `src/config.json` (avoids the abort, but about 6 % more area because
+it ignores `SYNTH_STRATEGY`), optionally with a custom area-oriented script via `SYNTH_ABC_STRATEGY_SCRIPT`.
+
+**Not applied**: our design is still tiny and has not hit it. If it appears when we harden at real size,
+first try the `librelane-version` input of the action (a newer LibreLane), then `SYNTH_ABC_NEW` from the
+LibreLane documentation. Caution: the issue reporter is another entrant in this competition, so do not copy
+their ABC script; write any script ourselves from ABC/LibreLane documentation and credit the idea in `docs/provenance.md`.
+
+## Local test commands (verified 2026-12-27, macOS arm64)
+
+```sh
+export PATH=/opt/homebrew/bin:$PATH; source .venv/bin/activate
+.venv/bin/pip install -r test/requirements.txt     # cocotb 2.1.0
+cd test && make clean && make && python -m cocotb_tools.check_results results.xml   # exit code = number of failed tests
+verilator --lint-only -Wall -Wno-DECLFILENAME -Isrc src/*.v --top-module tt_um_edomitsus_protocol_emu
+yosys -p "read_verilog src/*.v; synth -top tt_um_edomitsus_protocol_emu; select -assert-none t:\$dlatch t:\$_DLATCH_*; stat"
+```
+
+Result after migration: 4/4 cocotb tests pass, check_results exit 0, Verilator lint clean, no latches.
+Checked that check_results can fail: a throwaway test with `assert False` gave exit code 1.
+
+## Formal tooling (SymbiYosys)
+
+Installed: YosysHQ OSS CAD Suite release `2026-12-27`, `oss-cad-suite-darwin-arm64-20261227.tgz`
+(sha256 `2b4d4ba2babdcd6a6b9956c6b237c737a80ddc6b2d224de38cfe5e43686092fa`, matches the GitHub release digest),
+extracted to `~/tools/oss-cad-suite`. Includes yosys 0.72+141, sby, yosys-smtbmc, yices, z3, boolector, bitwuzla.
+
+```sh
+curl -L -o ocs.tgz https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-27/oss-cad-suite-darwin-arm64-20261227.tgz
+mkdir -p ~/tools && tar xzf ocs.tgz -C ~/tools
+~/tools/oss-cad-suite/bin/sby -f design.sby          # runs all tasks; add a task name to run one
+```
+
+Call `~/tools/oss-cad-suite/bin/sby` by full path (sby finds its own yosys and solvers next to it).
+Do not `source ~/tools/oss-cad-suite/environment` in the shell used for cocotb: it puts the suite's
+python, yosys and iverilog ahead of Homebrew and the venv.
+
+Smoke test (4-bit mod-10 counter, `assert (q <= 9)`, with tasks `bmc` depth 20 and `prove`, engine `smtbmc yices`):
+bmc PASS, prove PASS (k-induction), the same with `smtbmc z3` PASS, and a deliberately wrong bound (`q <= 8`)
+FAILs in bmc with a counterexample, so the setup can fail.
+
+## Local hardening (rehearsal 2026-12-28, macOS arm64)
+
+Goal: run the exact CI flow on this Mac so flow and capacity problems show up now. Done in a separate
+git worktree (scratchpad), not in the main checkout. Nothing here was pushed.
+
+### What the CI action does (tt-gds-action `ttihp27a`, read 2026-12-28)
+`pip install -r tt/requirements.txt` (tt-support-tools `main`, `18d837117b`), Python 3.11;
+`./tt/tt_tool.py --create-user-config --pdk ihp-sg13cmos5l`; `pip install librelane==3.1.0`;
+`./tt/tt_tool.py --harden --pdk ihp-sg13cmos5l`. `--harden` runs
+`python -m librelane --docker-no-tty --dockerized --pdk ihp-sg13cmos5l --run-tag wokwi --force-run-dir runs/wokwi src/config_merged.json`,
+i.e. LibreLane runs inside `ghcr.io/librelane/librelane:3.1.0` and fetches the PDK itself with ciel.
+The precheck action (`tt-gds-action/precheck@ttihp27a`) pins the PDK to `e73adb4045731ddec21634146d536380057f6a26`
+and runs `precheck.py` under Nix (magic + KLayout).
+
+**PDK match confirmed:** LibreLane 3.1.0 fetched exactly `ihp-sg13` version `e73adb4045…`, the same commit the
+precheck pins. Yosys in the 3.1.0 image is 0.72 (issue #54 was reported on 0.71 / 3.1.0rc1).
+
+### Host
+Docker Desktop 29.8.2 (already installed; VM: 14 CPUs, 7.7 GiB RAM, arm64). The LibreLane 3.1.0 image is
+native arm64, so no emulation. No Nix, Colima or Podman. Python 3.11 from Homebrew. tt-support-tools'
+requirements (incl. klayout, cairosvg) installed from wheels without extra brew packages.
+
+### Reproducible commands
+```sh
+S=<scratch dir>                       # anything outside the repo
+git worktree add --detach $S/harden overnight-build
+git clone https://github.com/TinyTapeout/tt-support-tools $S/harden/tt       # main = 18d837117b
+/opt/homebrew/bin/python3.11 -m venv $S/ttvenv
+$S/ttvenv/bin/pip install -r $S/harden/tt/requirements.txt
+$S/ttvenv/bin/pip install librelane==3.1.0
+cd $S/harden
+export PATH=$S/ttvenv/bin:$PATH PDK_ROOT=$S/pdk PDK=ihp-sg13cmos5l
+./tt/tt_tool.py --pdk $PDK --create-user-config
+caffeinate -s -i ./tt/tt_tool.py --pdk $PDK --harden          # caffeinate: see "Mac sleep" below
+./tt/tt_tool.py --pdk $PDK --print-stats ; ./tt/tt_tool.py --pdk $PDK --print-cell-category
+./tt/tt_tool.py --pdk $PDK --create-tt-submission
+```
+First run pulls the 7.5 GB (1.6 GB compressed) image and the PDK (a few minutes).
+
+### Result 1: flow check (small UART design, commit `ffbd42a`, stock config, 8x4): PASS
+| Item | Value |
+|---|---|
+| Std cells (excluding fill and tap) | 338 instances, 5380 um² (0.45 % of the 1.208 mm² core) |
+| Setup WS at 25 ns (worst corner nom_slow_1p08V_125C) | +18.19 ns (I/O paths; generic fallback SDC) |
+| Hold WS (worst corner nom_fast_1p32V_m40C) | +0.13 ns, 0 violations; 56 `dlygate4sd3` hold buffers for 42 flops |
+| Magic DRC / LVS / antenna / max slew / max cap | 0 / clean / 0 / 0 / 0 |
+| Runtime | all steps except Magic DRC: about 5 min. **Magic.DRC: 41 min CPU** (73 min wall, partly Mac sleep) |
+Warnings (all expected for TT): no PNR/SIGNOFF SDC (generic fallback), PDN-1051 no macro grid, DRT-0349
+LEF58_ENCLOSURE not supported, IR drop without VSRC_LOC_FILES, KLayout DRC skipped (TT config).
+**Magic DRC time scales with die area, not logic** (the 8x4 GDS is 5.8 MB of fill/decap cells), so every 8x4
+run costs at least 45 min. Budget for that, and for CI's 6 h limit.
+
+### Result 2: yosys-abc crash (tt-gds-action #54): NOT reproduced
+LibreLane 3.1.0 ships Yosys 0.72. Synthesis completed on a synthetic 6221-flop design (35 s),
+4173 flops (22 s) and on the real design (3 min stock, 13 min with `AREA 0`). No `Abc_NtkUpdateReverseLevel` assertion.
+
+### Result 3: capacity probe (synthetic, scratch only, never committed)
+N x 16-bit flop array with a serial write port, per-entry 16-bit comparators, a rotate mode, an N:1 read mux and a
+priority encoder.
+| N | flops | synth area | outcome |
+|---|---|---|---|
+| 384 | 6221 | 0.975 mm² | post-CTS resizer inserted **6721 hold buffers**; detailed placement failed (DPL-0033, 439 overlaps) at 83 % utilisation |
+| 256 | 4173 | 0.560 mm² | placed at 56 %; global routing **Metal3 demand 128 %**; detailed routing aborted (DRT-0218 "Guide is not connected") |
+| 128 | about 2100 | 0.292 mm² | global routing Metal3 72 % with local overflow; detailed routing still running after 60 min (stopped) |
+Lessons: (a) users route on **Metal2-Metal4 only** (Metal1 has 0 routing resource; Metal4 also carries the PDN straps),
+so wide muxes and broadcast buses run out of wires long before cells run out of area; (b) with the template hold margins
+every short flop-to-flop path gets about one `dlygate4sd3` (about 19 um²); (c) flops without reset map to `dfrbpq_1` plus a
+`tiehi` each (+7.3 um² per flop).
+
+### Result 4: real design `tt_um_edomitsus_zeroslack` (commit `193cf55`), 8x4
+**Run 1, stock template config: FAIL at global placement**, `GPL-0301 Utilization 134.825 % exceeds 100%`.
+Synthesis passed in 3 min, but the post-synthesis area was **1.842 mm²**, larger than the 1.208 mm² core. Two causes:
+1. **IO pad cells used as buffers.** LibreLane reads `sg13cmos5l_io_typ_*.lib` together with the stdcell lib for synthesis, and
+   the PDK's `synth_exclude.cells` does not list `sg13cmos5l_IOPad*`, so ABC mapped 20 `IOPadOut4mA` + 4 `IOPadOut16mA`
+   (0.346 mm²) as buffers inside the core. Small designs never hit this (they never needed a strong buffer).
+   Fix: `"EXTRA_EXCLUDED_CELLS": ["sg13cmos5l_IOPad*"]` (LibreLane variable, "Wildcards matching additional cells to
+   exclude from both synthesis and PnR"). Worth reporting upstream (tt-support-tools / IHP PDK).
+2. **ABC `DELAY 4` buffering.** The default `SYNTH_STRATEGY` here is `DELAY 4`. Even without pads it gave 1.633 mm², of which
+   about 0.66 mm² is `buf_1/2/4/8` (66k buffers; ABC's wire-load model "100k" with 69k gates).
+
+Synthesis-only knob sweep (native LibreLane 3.1.0 + `pyosys==0.72` wheel, same PDK, `--only Yosys.Synthesis`):
+| Variant | post-synth area | % of core | synth time |
+|---|---|---|---|
+| stock (`DELAY 4`, pads allowed) | 1.842 mm² | 152 % | 3 min |
+| `EXTRA_EXCLUDED_CELLS` pads | 1.633 mm² | 135 % | 3 min |
+| + `SYNTH_STRATEGY: "AREA 0"` | **0.860 mm²** (6799 flops = 0.333; tiehi 0.049; 2 buffers) | 71 % | 13 min |
+| pads excluded + `SYNTH_STRATEGY: "DEFAULT"` | **0.892 mm²** (35k um² buffers) | 74 % | 3.4 min |
+| pads excluded + `SYNTH_ABC_NEW: true` | not finished (ABC9 still running after 19 min CPU) | | |
+
+ABC's own delay estimate after mapping (typ 1.20 V liberty, no wire load, so optimistic):
+`DELAY 4` 8.2 ns, `DEFAULT` 7.6 ns, **`AREA 0` 25.6 ns**. AREA 0 is already over the 25 ns period before wires and
+the slow corner, so it is a real setup risk. `DEFAULT` gives nearly the same area without that risk.
+There is no native OpenSTA/OpenROAD on this Mac, so real setup and hold slack (including the scheduler dispatch path)
+stays unknown until a PnR run.
+
+Flops and tie cells: the sg13cmos5l stdcell liberty has **no flop without reset**. The only flops are `dfrbp`/`dfrbpq`
+(async active-low reset) and scan variants. With our synchronous-reset style, every one of the 6799 flops maps to
+`dfrbpq_1` with `RESET_B` on its own `tiehi` (6799 tiehi, 0.049 mm²). OpenROAD gives each load its own tie cell, so they cannot
+be shared. The only ways to recover that area are to connect `RESET_B` to a real (synchronised, async-asserted) reset
+net, which changes the reset style of every register, or to use latches (`dlhq`) for arrays. Neither is recommended
+this close to the RTL freeze. Non-reset arrays already cost the minimum: they cannot map to a smaller flop.
+
+**Committed to `src/config.json`:** `"EXTRA_EXCLUDED_CELLS": ["sg13cmos5l_IOPad*"]` and `"SYNTH_STRATEGY": "DEFAULT"`.
+Both are documented LibreLane variables: `EXTRA_EXCLUDED_CELLS` in "Common flow variables"
+(https://librelane.readthedocs.io/en/latest/reference/common_flow_vars.html), `SYNTH_STRATEGY` in "Step configuration
+variables", Yosys.Synthesis (https://librelane.readthedocs.io/en/latest/reference/step_config_vars.html); both are also present
+in the LibreLane 3.1.0 source (`config/flow.py`, `steps/pyosys.py`). DEFAULT was chosen over AREA 0 because of the
+timing estimate above. Neither has been confirmed by a PnR run yet.
+
+Not yet run with the knobs: placement, CTS, routing, STA (setup/hold, scheduler dispatch path), Magic DRC, LVS,
+precheck. Blocked by Docker (see below). Expectation from the synthetic probe: the post-CTS resizer will add about one
+hold buffer per short flop-to-flop path (about 0.1 mm² for 6.8k flops), so PnR utilisation would be over 80 %, which
+is where the 384-entry probe failed detailed placement. The 3-layer routing limit is the second risk.
+Neither knob idea comes from another entrant.
+
+Synthesis-only command (no Docker needed; uses the Ciel PDK already fetched):
+```sh
+$S/ttvenv/bin/pip install pyosys==0.72          # matches the Yosys 0.72 in the LibreLane 3.1.0 image
+cd $S/harden && python -m librelane --manual-pdk --pdk-root $S/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26 \
+  --pdk ihp-sg13cmos5l --run-tag syn_test --overwrite --only Yosys.Synthesis src/<variant config>.json
+grep "Chip area" src/runs/syn_test/01-yosys-synthesis/reports/stat.rpt
+```
+(`<variant config>` = `src/config_merged.json` with the knobs merged in, kept next to it so `dir::` paths resolve.)
+
+### Blockers and host problems found
+1. **Docker Desktop wedges after a run.** After a container from a long run exits (or is stopped), the next
+   `docker run` hangs with the container in state `Created`. The backend log stops at
+   `volumesharer: registering container ... with volumes`. LibreLane bind-mounts the whole home directory, which may be
+   related. Only a Docker Desktop restart (`docker desktop restart`) cleared it. That happened 4 times. Restarting
+   Docker affects every agent and auto mode now blocks it, so it needs the user's approval. Mitigation once it is up:
+   start ONE long-lived container first (`docker run -d --name platform-ll ... ghcr.io/librelane/librelane:3.1.0 sleep infinity`
+   with the same mounts LibreLane uses) and run `python3 -m librelane --pdk-root ... --pdk ihp-sg13cmos5l --run-tag wokwi --force-run-dir runs/wokwi src/config_merged.json`
+   through `docker exec`. That is exactly the command tt_tool runs inside the container.
+2. **Mac idle sleep pauses the Docker VM.** Wall time ran about 2x CPU time until runs were wrapped in `caffeinate -s -i`
+   (works on AC power).
+3. Docker Desktop's VM has 7.7 GiB RAM. That was enough for every run here (peak 2.9 GiB in detailed routing).
+4. Starting Docker Desktop also auto-starts an unrelated `geosight_worker` container (restart policy). It was left alone.
+5. **The Mac sleeps on battery.** From about 09:30 the logs show "Using Batt" and repeated `Maintenance Sleep`. `caffeinate -s` only
+   works on AC power, so long runs crawl (6 ABC jobs got about 1 CPU-min per 7 wall-min). Keep the Mac on AC power with the lid open
+   for overnight hardening.
+
+### Precheck (not run yet)
+The precheck needs the `magic` and `klayout` binaries (CI gets them from Nix; Nix is not installed here). Both are in the
+LibreLane image, so the plan is to run it in the long-lived container, against `tt_submission/` from
+`./tt/tt_tool.py --create-tt-submission`:
+```sh
+docker exec -w $S/harden/tt/precheck platform-ll sh -c \
+ "python3 -m venv $S/pcvenv && $S/pcvenv/bin/pip install -r requirements.txt && \
+  PDK_ROOT=$S/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26 \
+  $S/pcvenv/bin/python precheck.py --gds $S/harden/tt_submission/tt_um_edomitsus_zeroslack.gds --tech ihp-sg13cmos5l"
+```
+Caveat: the image has magic 8.3.706, while the precheck pins magic 8.3.568 via Nix. The KLayout version in the image is unverified
+(the precheck requires 0.30.8 or newer). The precheck runs another full Magic DRC, so expect about 45 min.
+
+### Parameter sweep (synthesis only, base = committed config, top-level `localparam` overrides on a scratch copy; no RTL edits)
+Core = 1.208 mm². ABC delay = ABC's own post-mapping estimate (typ corner, no wires). Every flop is a `dfrbpq_1` with its own `tiehi`.
+| Variant | post-synth area | % of core | flops (= tiehi) | buffer area | ABC delay |
+|---|---|---|---|---|---|
+| base (committed config: pads excluded, `DEFAULT`) | 0.892 mm² | 73.8 % | 6799 | 35.2k um² | 7.6 ns |
+| (a) pads excluded + `SYNTH_ABC_NEW` | not finished: ABC9 still running after 39 CPU-min (stopped); too slow to be practical | | | | |
+| (b) `NL=3` | 0.809 mm² | 67.0 % | 6249 | 32.9k | 7.3 ns |
+| (c) `PMW=96` | 0.849 mm² | 70.3 % | 6287 | 33.4k | 7.6 ns |
+| (d) `NR=16` | 0.851 mm² | 70.4 % | 6627 | 30.8k | 7.4 ns |
+| (e) `DMB=64` | 0.866 mm² | 71.7 % | 6543 | 34.3k | 7.3 ns |
+| (f) b+c+d+e | 0.697 mm² | 57.7 % | 5317 | 26.2k | 6.8 ns |
+| (g) `zs_pmem` blackboxed + one `RM_IHPSG13_1P_256x16` | 0.707 + 0.028 = 0.735 mm² | 60.8 % | 4749 | 28.8k | 7.4 ns |
+Notes: (g) leaves out the macro's halo/keep-out, its power hookup and the arbiter that the stub drops, so the real figure is somewhat
+higher. Removing the 2048-bit flop pmem saves about 0.185 mm² of cells (and its wide 128:1 read mux, which is the kind of
+structure that congested Metal3 in the synthetic probe). Hold buffers in PnR (about 19 um² per short flop-to-flop path) come on
+top of every row.
+
+Plan B reference: `RM_IHPSG13_1P_256x16_c2_bm_bist` LEF is 236.8 x 118.78 um = **0.0281 mm²** (the 512x16 one is 236.8 x 191.34 = 0.0453 mm²).
+Row (g) replaces `zs_pmem` with a blackbox of the same ports (this also drops its round-robin arbiter, a few hundred um²) and adds the macro area.
+Commands: `$S/platform/sweep/mk.py` makes the copies (it asserts the top `localparam` line is unchanged),
+`run.sh <variant>` runs `python -m librelane --manual-pdk ... --only Yosys.Synthesis config.json`, and `report.sh <dirs>` prints
+area, flop count, tiehi count, buffer area and the ABC delay estimate.
+
+### Result 5: full PnR of the flop build (commit `e76d3e3`, NL=3, committed config), 2026-12-29
+Run through `docker exec` in one long-lived LibreLane 3.1.0 container (this avoids the Docker "Created" hang):
+```sh
+docker run -d --name platform-ll -v $HOME:$HOME -v $S/pdk:$S/pdk -v $S/harden:$S/harden -e PDK_ROOT=$S/pdk \
+  ghcr.io/librelane/librelane:3.1.0 sleep infinity                 # once
+./tt/tt_tool.py --pdk ihp-sg13cmos5l --create-user-config            # on the host, writes src/config_merged.json
+docker exec -w $S/harden platform-ll python3 -m librelane --pdk-root $S/pdk --pdk ihp-sg13cmos5l \
+  --run-tag wokwi --force-run-dir runs/wokwi --hide-progress-bar \
+  -c STA_THREADS=1 -c STA_MAX_VIOLATOR_COUNT=100 \
+  -S OpenROAD.STAMidPNR -S OpenROAD.STAMidPNR-1 -S OpenROAD.STAMidPNR-2 -S OpenROAD.STAMidPNR-3 \
+  src/config_merged.json
+```
+**Local-only overrides, not in `config.json`.** The four mid-PnR STA report steps run `report_checks ... -group_path_count 1000`
+on this design. That peaked at 6 GiB RSS, whatever `OPENROAD_THREADS`/`STA_THREADS` was set to, and the OOM killer ended OpenROAD
+inside the 7.7 GiB Docker VM. These are report-only steps. Skipping them leaves the design unchanged, and CI runners have 16 GB.
+
+| Stage | Result |
+|---|---|
+| Synthesis | 0.814 mm², 6258 flops (each `dfrbpq_1` + `tiehi`), 1 min |
+| Global placement / repair / CTS | 67.4 % / 70.1 % / 72.4 % std-cell utilisation; CTS 932 clock buffers, real hold skew about 0.08 ns |
+| Post-CTS hold repair (stock: uncertainty 0.25 ns, hold margin 0.1) | **6137 hold buffers** (`dlygate4sd3`, 16.3 um² each, about 0.10 mm²) -> 80.1 %; legaliser left 1 overlap: **DPL-0033, stop** |
+| same + `PL_TARGET_DENSITY_PCT=75` | 6137 hold buffers, same DPL-0033 |
+| same + `PL_RESIZER_HOLD_SLACK_MARGIN=0.05` | 5705 hold buffers, same DPL-0033 |
+| **Experiment only**: `CLOCK_UNCERTAINTY_CONSTRAINT=0.1` | 3566 hold buffers, 77.2 %, legalised; **global routing overflow 112 %** (Metal2 104 %, Metal3 140 %, Metal4 87 %); detailed routing aborted, DRT-0218. Run time 16 min |
+
+Why so many hold buffers: the generic fallback SDC sets `set_clock_uncertainty 0.25` (LibreLane's `CLOCK_UNCERTAINTY_CONSTRAINT`
+default for this PDK), and it applies to hold too. In the fast corner a flop -> 1-2 gates -> flop path arrives in about 0.15 ns,
+so almost every short register-to-register path misses hold by 0.1-0.2 ns (worst pre-repair -0.12 ns). 0.1 ns was tried only as a
+data point. It is **not** adopted, because neither Tiny Tapeout's docs nor the template justify a lower value.
+
+Where the hold buffers go (0.1 ns run; Q-net names keep the RTL path, `scratchpad/platform/hold_attr.py`):
+u_pmem.mem 1934 (54 %), u_dmem.mem 633, crc_cfg 193, g_lane[*].u_seq.loopbuf 129, u_trace.mem 93, g_lane[*].u_dpath.crc_out 86,
+everything else about 500. About 75 % sit on the host write-data paths into the flop arrays.
+Congestion (`scratchpad/platform/cong_attr.py`, nets per 7.2 um gcell from the GRT guides): broad, not a single hot spot
+(median 25, p95 33, max 46 nets per gcell on Metal3). Flops near the hottest 5 % of Metal3 gcells are over-represented for
+g_lane[*].u_seq.loopbuf (2.8x its global share), crc_cfg (1.8x), u_dpath.crc (1.8x) and row_lo (1.5x). The pmem array is
+not over-represented (0.8x); it congests by sheer size rather than locally.
+There is no LibreLane variable for choosing the hold-buffer cell. Excluding `dlygate4sd3` would force `dlygate4sd1/2`
+(14.5 vs 16.3 um²), at most 11 % less hold-buffer area, so it was not tried.
+**Conclusion: the flop-pmem build does not fit 8x4 with the stock TT timing constraints.** Plan of record: SRAM program memory (Result 6).
+
+### Result 6: full PnR of the SRAM build (commit `a0f782c`, includes `cc848d6`; ZS_PMEM_SRAM, PMW=256, NL=3, default 0.25 ns uncertainty), 2026-12-29
+Worktree `scratchpad/platform/sram_wt` with `src/sram/config_sram.json` merged into `src/config.json` **in the worktree only**,
+and `info.yaml` switched to `zs_pmem_sram.v`. Same docker exec command and local-only overrides as Result 5.
+| Stage | Result |
+|---|---|
+| Synthesis | 0.626 mm² std cells (4255 flops) + `RM_IHPSG13_1P_256x16` 0.028 mm² |
+| Detailed placement / CTS | 55.4 % / 57.2 % |
+| Post-CTS hold repair | **4298 hold buffers**, 64.0 %, legalised (the flop build failed here at 80 %) |
+| Global routing | demand 96.6 %: Metal2 93.5 %, **Metal3 126 %**, Metal4 63 % (9 min) |
+| Detailed routing | **aborted, DRT-0218** ("Guide is not connected to design"), as with every overflowing run here |
+| Run time to the abort | 14 min |
+Not reached: signoff STA, Magic DRC, LVS, antenna, IR drop, `check_macro_power.py` on the final DEF, precheck.
+
+**The routing constraint:** `RT_MIN_LAYER` is Metal2 (PDK default) and TopMetal1 is reserved for the chip grid, so the router has
+Metal2 (vertical), **Metal3 (the only horizontal layer)** and Metal4 (vertical, shared with the PDN straps).
+Hot spot (SRAM build, Metal3, `cong_attr.py`): the hottest 5 % of gcells cluster at x = 200-500 um. Flops there, over-represented
+compared with their global share: `sch_prevcol` 15x, `sch_selfflag` 7x, `row_ccls` 5.4x, `row_since` 4.8x, `row_owner_oh` 4x, `row_dst` 3.6x,
+`sch_age` 3.6x, `row_ref` 3.2x, `classlane` 2.6x, i.e. the scheduler dispatch/age logic and the row table.
+Hold buffers by module (SRAM build): u_dmem 783, g_lane[*].u_dpath 709, g_lane[*].u_seq 535, row_lo 317, u_trace 278, crc_cfg 208.
+
+Routing-knob data points on the SRAM build (documented LibreLane variables, passed with `-c` for these runs only; **not** in `config.json`):
+| Override | Global routing demand (M1 / M2 / M3 / M4 / total) | Detailed routing |
+|---|---|---|
+| none (Result 6) | - / 93.5 / **126** / 63 / 96.6 % | DRT-0218 abort |
+| `GRT_ADJUSTMENT=0.15` (default 0.3 reserves 30 % of each layer) | - / 91.9 / **103** / 60 / 86.7 % | got past DRT-0218, but **94 077 violations at 30 % of iteration 0**. Then the process died after 12.7 min (3 GiB RSS; very likely the OOM killer, because a second detailed route was running in the same 7.7 GiB VM) |
+| `RT_MIN_LAYER=Metal1` (adds Metal1 as a second horizontal layer) | **181** / 93.4 / **110** / 61 / 92.9 % | **no convergence after 2.3 h** of detailed routing (16 threads, 4.4 GiB); stopped on purpose to let the Mac cool |
+Metal1 offers only 22k gcell resources (cell rails and pins block most of it), so it overflows immediately and relieves Metal3 only
+from 126 % to 110 %. **Conclusion: flow knobs alone do not make the SRAM build routable.** The fix has to come from the RTL wiring (being analysed in
+`research_notes/Overnight design log/54_routing_restructure.md`) or from area cuts: less horizontal wiring in the
+scheduler/row-table block, fewer rows or lanes (the Result 4 sweep), or a different floorplan aspect. The 8x4 die is 1724 x 711 um, so
+long east-west buses all land on Metal3.
+Host note: two concurrent detailed routes (about 3-4.5 GiB each, 14 threads) are too much for this Mac (7.7 GiB Docker VM, it runs hot).
+Run one PnR at a time.

@@ -23,7 +23,7 @@ module tb ();
   wire [7:0] uio_out;
   wire [7:0] uio_oe;
 
-  tt_um_edomitsus_protocol_emu user_project (
+  tt_um_edomitsus_zeroslack user_project (
       .ui_in  (ui_in),    // Dedicated inputs
       .uo_out (uo_out),   // Dedicated outputs
       .uio_in (uio_in),   // IOs: Input path
@@ -34,8 +34,8 @@ module tb ();
       .rst_n  (rst_n)     // not reset
   );
 
-  // Named views of the output pins for the tests:
-  wire tx = uo_out[0];
-  wire busy = uo_out[1];
+  // Named views of the host-link pins for the tests (architecture.md section 14.1):
+  wire host_miso = uo_out[0];
+  wire host_irq  = uo_out[1];
 
 endmodule

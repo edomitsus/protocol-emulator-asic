@@ -1,0 +1,54 @@
+why-trace: i2c_clocksync
+
+Two I2C controllers (programs/i2c_clocksync.zs) on one bus: lane 0 with the Standard-mode table, lane 1 with the Fast-mode table, same code, no sync code. uio0+uio2 and uio1+uio3 are wired together, so SCL/SDA show the bus.
+
+Each mark under the waveform is one fired event (column = the cycle its pad changes).
+binding row: the table row that decided the cycle; "order" = nothing held it back.
+src: who made the row's reference edge: own (this lane), peer (another lane),
+     wire (an edge observed on an input pin, whoever made it).
+slack: age minus the row minimum when it fired (0 = fired the first cycle allowed).
+"*" = two marks fell in one column; see the list.
+Generated twice and compared: from the RTL (tests/evidence/rtl, Verilator, binding-row
+and fire taps plus pads) and from the Python model. Both must equal this file.
+Regenerate: python tests/evidence/whyevidence.py [--rtl]
+
+--- START, then two controllers on one SCL: low = the longer tLOW (SM, lane 0), high = the shorter tHIGH (FM, lane 1)
+cycles 0..559, 5 cycle(s) per column, 1 cycle = 25 ns (# high, _ low, - floating)
+SCL |##########______________________________________##########______________________________________#########_______
+SDA |#####________###############################################________________________________________________####
+why |     *   cd *       g                          h         ij *       m                          n         * *    
+     cycle ln event     act   pin   binding row      src   slack  clause
+  a     24 L1 START_B   drv0  uio3  START_B.band.10  wire      0  tSU;STA, after an observed SCL rise
+  b     28 L0 START     drv0  uio1  START.follow.1   wire      1  another controller started: join it
+  c     48 L1 SCL_L_B   drv0  uio2  SCL_L_B.band.12  own       0  tHD;STA
+  d     52 L0 SCL_L     drv0  uio0  SCL_L.follow.4   wire      1  someone else pulled SCL low already
+  e     61 L0 SDA_D     symod uio1  SDA_D.band.5     wire      0  data hold after the observed fall
+  f     61 L1 SDA_D_B   symod uio3  SDA_D_B.band.15  wire      0  data hold after the observed fall
+  g    101 L1 SCL_R_B   rel   uio2  SCL_R_B.band.16  wire      0  tLOW from the observed fall
+  h    237 L0 SCL_R     rel   uio0  SCL_R.band.6     wire      0  tLOW from the observed fall
+  i    286 L1 SCL_L_B   drv0  uio2  SCL_L_B.band.13  wire      0  tHIGH and fSCL(max), from the observed rise
+  j    290 L0 SCL_L     drv0  uio0  SCL_L.follow.4   wire      1  someone else pulled SCL low already
+  k    299 L0 SDA_D     symod uio1  SDA_D.band.5     wire      0  data hold after the observed fall
+  l    299 L1 SDA_D_B   symod uio3  SDA_D_B.band.15  wire      0  data hold after the observed fall
+  m    339 L1 SCL_R_B   rel   uio2  SCL_R_B.band.16  wire      0  tLOW from the observed fall
+  n    475 L0 SCL_R     rel   uio0  SCL_R.band.6     wire      0  tLOW from the observed fall
+  o    524 L1 SCL_L_B   drv0  uio2  SCL_L_B.band.13  wire      0  tHIGH and fSCL(max), from the observed rise
+  p    528 L0 SCL_L     drv0  uio0  SCL_L.follow.4   wire      1  someone else pulled SCL low already
+  q    537 L0 SDA_D     symod uio1  SDA_D.band.5     wire      0  data hold after the observed fall
+  r    537 L1 SDA_D_B   symod uio3  SDA_D_B.band.15  wire      0  data hold after the observed fall
+
+whole run: 178 events, 178 held back by a row, 149 of them with slack 0
+binding rows over the whole run (row, src, count):
+  SCL_L.follow.4     wire    28
+  SCL_R.band.6       wire    28
+  SCL_R_B.band.16    wire    28
+  SDA_D.band.5       wire    28
+  SDA_D_B.band.15    wire    28
+  SCL_L_B.band.13    wire    27
+  SMP.follow.8       wire     3
+  SMP_B.band.17      wire     3
+  SCL_L_B.band.12    own      1
+  START.follow.1     wire     1
+  START_B.band.10    wire     1
+  STOP.band.9        wire     1
+  STOP_B.band.19     wire     1

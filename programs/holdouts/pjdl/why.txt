@@ -1,0 +1,517 @@
+905 events; table below omits classes Z, Z1
+binding rows (events held back by each row):
+  BITN               own     350  ############################
+  PADF               wire     71  ######
+  BIT0               own      50  ####
+  TDR                own      20  ##
+  QUIETF             wire      7  #
+  TPADR              own       4  #
+  ARGO               wire      2  #
+by source: own 84%, wire 16%
+  cycle        time ln event      act   pin   binding row      source slack   room  clause
+------------------------------------------------------------------------------------------
+      3     0.075us  0 IDLE       note  -     order                                 program order (nothing held it back)
+  16404   410.100us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+  22564   564.100us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+  28724   718.100us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+  34884   872.100us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+  37528   938.200us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+  39288   982.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  41048  1026.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  42808  1070.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  44568  1114.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  46328  1158.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  48088  1202.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  49848  1246.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  55124  1378.100us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+  57768  1444.200us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+  59528  1488.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  61288  1532.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  63048  1576.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  64808  1620.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  66568  1664.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  68328  1708.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  70088  1752.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  75364  1884.100us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+  78008  1950.200us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+  79768  1994.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  81528  2038.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  83288  2082.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  85048  2126.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  86808  2170.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  88568  2214.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  90328  2258.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+  95604  2390.100us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+  98248  2456.200us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 100008  2500.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 101768  2544.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 103528  2588.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 105288  2632.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 107048  2676.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 108808  2720.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 110568  2764.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 115844  2896.100us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 118488  2962.200us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 120248  3006.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 122008  3050.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 123768  3094.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 125528  3138.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 127288  3182.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 129048  3226.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 130808  3270.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 136084  3402.100us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 138728  3468.200us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 140488  3512.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 142248  3556.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 144008  3600.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 145768  3644.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 147528  3688.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 149288  3732.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 151048  3776.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 156324  3908.100us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 158968  3974.200us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 160728  4018.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 162488  4062.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 164248  4106.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 166008  4150.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 167768  4194.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 169528  4238.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 171288  4282.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 176564  4414.100us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 179208  4480.200us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 180968  4524.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 182728  4568.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 184488  4612.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 186248  4656.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 188008  4700.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 189768  4744.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 191528  4788.200us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 193101  4827.525us  0 AR         drv1  uio0  ARGO             wire       0    258  PJDL sync response: sync on that falling edge; h
+ 197501  4937.525us  0 TPAD       drv0  uio0  TPADR            own        0         PJDL modes table: sync pad high time
+ 199261  4981.525us  0 TD         drv1  uio0  TDR              own        0         PJDL modes table: data bit time
+ 203661  5091.525us  0 TPAD       drv0  uio0  TPADR            own        0         PJDL modes table: sync pad high time
+ 205421  5135.525us  0 TD         sym   uio0  TDR              own        0         PJDL modes table: data bit time
+ 207181  5179.525us  0 TD         sym   uio0  TDR              own        0         PJDL modes table: data bit time
+ 208941  5223.525us  0 TD         sym   uio0  TDR              own        0         PJDL modes table: data bit time
+ 210701  5267.525us  0 TD         sym   uio0  TDR              own        0         PJDL modes table: data bit time
+ 212461  5311.525us  0 TD         sym   uio0  TDR              own        0         PJDL modes table: data bit time
+ 214221  5355.525us  0 TD         sym   uio0  TDR              own        0         PJDL modes table: data bit time
+ 215981  5399.525us  0 TD         sym   uio0  TDR              own        0         PJDL modes table: data bit time
+ 217741  5443.525us  0 TD         sym   uio0  TDR              own        0         PJDL modes table: data bit time
+ 219501  5487.525us  0 TD         rel   uio0  TDR              own        0         PJDL modes table: data bit time
+ 229182  5729.550us  0 IDLE       note  -     QUIETF           wire       0         PJDL: medium idle (one byte + latency) is longer
+ 236066  5901.650us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 242226  6055.650us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 248386  6209.650us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 254546  6363.650us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 257190  6429.750us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 258950  6473.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 260710  6517.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 262470  6561.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 264230  6605.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 265990  6649.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 267750  6693.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 269510  6737.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 274786  6869.650us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 277430  6935.750us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 279190  6979.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 280950  7023.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 282710  7067.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 284470  7111.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 286230  7155.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 287990  7199.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 289750  7243.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 295026  7375.650us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 297670  7441.750us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 299430  7485.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 301190  7529.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 302950  7573.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 304710  7617.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 306470  7661.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 308230  7705.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 309990  7749.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 315266  7881.650us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 317910  7947.750us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 319670  7991.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 321430  8035.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 323190  8079.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 324950  8123.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 326710  8167.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 328470  8211.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 330230  8255.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 335506  8387.650us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 338150  8453.750us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 339910  8497.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 341670  8541.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 343430  8585.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 345190  8629.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 346950  8673.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 348710  8717.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 350470  8761.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 355746  8893.650us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 358390  8959.750us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 360150  9003.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 361910  9047.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 363670  9091.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 365430  9135.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 367190  9179.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 368950  9223.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 370710  9267.750us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 394946  9873.650us  0 IDLE       note  -     QUIETF           wire       0         PJDL: medium idle (one byte + latency) is longer
+ 403830 10095.750us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 409990 10249.750us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 416150 10403.750us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 422310 10557.750us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 424954 10623.850us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 426714 10667.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 428474 10711.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 430234 10755.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 431994 10799.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 433754 10843.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 435514 10887.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 437274 10931.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 442550 11063.750us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 445194 11129.850us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 446954 11173.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 448714 11217.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 450474 11261.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 452234 11305.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 453994 11349.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 455754 11393.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 457514 11437.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 462790 11569.750us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 465434 11635.850us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 467194 11679.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 468954 11723.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 470714 11767.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 472474 11811.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 474234 11855.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 475994 11899.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 477754 11943.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 483030 12075.750us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 485674 12141.850us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 487434 12185.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 489194 12229.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 490954 12273.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 492714 12317.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 494474 12361.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 496234 12405.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 497994 12449.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 503270 12581.750us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 505914 12647.850us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 507674 12691.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 509434 12735.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 511194 12779.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 512954 12823.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 514714 12867.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 516474 12911.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 518234 12955.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 523510 13087.750us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 526154 13153.850us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 527914 13197.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 529674 13241.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 531434 13285.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 533194 13329.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 534954 13373.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 536714 13417.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 538474 13461.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 543750 13593.750us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 546394 13659.850us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 548154 13703.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 549914 13747.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 551674 13791.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 553434 13835.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 555194 13879.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 556954 13923.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 558714 13967.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 563990 14099.750us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 566634 14165.850us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 568394 14209.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 570154 14253.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 571914 14297.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 573674 14341.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 575434 14385.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 577194 14429.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 578954 14473.850us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 604671 15116.775us  0 IDLE       note  -     QUIETF           wire       0         PJDL: medium idle (one byte + latency) is longer
+ 613140 15328.500us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 619300 15482.500us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 625460 15636.500us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 631620 15790.500us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 634264 15856.600us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 636024 15900.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 637784 15944.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 639544 15988.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 641304 16032.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 643064 16076.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 644824 16120.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 646584 16164.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 651860 16296.500us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 654504 16362.600us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 656264 16406.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 658024 16450.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 659784 16494.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 661544 16538.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 663304 16582.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 665064 16626.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 666824 16670.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 672100 16802.500us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 674744 16868.600us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 676504 16912.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 678264 16956.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 680024 17000.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 681784 17044.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 683544 17088.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 685304 17132.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 687064 17176.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 692340 17308.500us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 694984 17374.600us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 696744 17418.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 698504 17462.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 700264 17506.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 702024 17550.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 703784 17594.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 705544 17638.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 707304 17682.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 712580 17814.500us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 715224 17880.600us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 716984 17924.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 718744 17968.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 720504 18012.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 722264 18056.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 724024 18100.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 725784 18144.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 727544 18188.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 732820 18320.500us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 735464 18386.600us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 737224 18430.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 738984 18474.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 740744 18518.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 742504 18562.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 744264 18606.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 746024 18650.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 747784 18694.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 753060 18826.500us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 755704 18892.600us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 757464 18936.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 759224 18980.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 760984 19024.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 762744 19068.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 764504 19112.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 766264 19156.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 768024 19200.600us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 793741 19843.525us  0 IDLE       note  -     QUIETF           wire       0         PJDL: medium idle (one byte + latency) is longer
+ 806316 20157.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 812476 20311.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 818636 20465.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 824796 20619.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 827440 20686.000us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 829200 20730.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 830960 20774.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 832720 20818.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 834480 20862.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 836240 20906.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 838000 20950.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 839760 20994.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 845036 21125.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 847680 21192.000us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 849440 21236.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 851200 21280.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 852960 21324.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 854720 21368.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 856480 21412.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 858240 21456.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 860000 21500.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 865276 21631.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 867920 21698.000us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 869680 21742.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 871440 21786.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 873200 21830.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 874960 21874.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 876720 21918.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 878480 21962.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 880240 22006.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 885516 22137.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 888160 22204.000us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 889920 22248.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 891680 22292.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 893440 22336.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 895200 22380.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 896960 22424.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 898720 22468.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 900480 22512.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 905756 22643.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 908400 22710.000us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 910160 22754.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 911920 22798.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 913680 22842.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 915440 22886.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 917200 22930.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 918960 22974.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 920720 23018.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 925996 23149.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 928640 23216.000us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 930400 23260.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 932160 23304.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 933920 23348.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 935680 23392.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 937440 23436.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 939200 23480.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 940960 23524.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 946236 23655.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+ 948880 23722.000us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+ 950640 23766.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 952400 23810.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 954160 23854.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 955920 23898.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 957680 23942.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 959440 23986.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 961200 24030.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+ 986917 24672.925us  0 IDLE       note  -     QUIETF           wire       0         PJDL: medium idle (one byte + latency) is longer
+ 999014 24975.350us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1005174 25129.350us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1011334 25283.350us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1017494 25437.350us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1020138 25503.450us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+1021898 25547.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1023658 25591.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1025418 25635.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1027178 25679.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1028938 25723.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1030698 25767.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1032458 25811.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1037734 25943.350us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1040378 26009.450us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+1042138 26053.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1043898 26097.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1045658 26141.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1047418 26185.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1049178 26229.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1050938 26273.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1052698 26317.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1057974 26449.350us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1060618 26515.450us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+1062378 26559.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1064138 26603.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1065898 26647.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1067658 26691.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1069418 26735.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1071178 26779.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1072938 26823.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1078214 26955.350us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1080858 27021.450us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+1082618 27065.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1084378 27109.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1086138 27153.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1087898 27197.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1089658 27241.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1091418 27285.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1093178 27329.450us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1179615 29490.375us  0 IDLE       note  -     QUIETF           wire       0         PJDL: medium idle (one byte + latency) is longer
+1193436 29835.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1199596 29989.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1205756 30143.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1211916 30297.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1214560 30364.000us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+1216320 30408.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1218080 30452.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1219840 30496.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1221600 30540.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1223360 30584.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1225120 30628.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1226880 30672.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1232156 30803.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1234800 30870.000us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+1236560 30914.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1238320 30958.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1240080 31002.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1241840 31046.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1243600 31090.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1245360 31134.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1247120 31178.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1252396 31309.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1255040 31376.000us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+1256800 31420.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1258560 31464.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1260320 31508.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1262080 31552.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1263840 31596.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1265600 31640.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1267360 31684.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1272636 31815.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1275280 31882.000us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+1277040 31926.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1278800 31970.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1280560 32014.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1282320 32058.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1284080 32102.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1285840 32146.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1287600 32190.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1292876 32321.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1295520 32388.000us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+1297280 32432.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1299040 32476.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1300800 32520.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1302560 32564.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1304320 32608.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1306080 32652.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1307840 32696.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1313116 32827.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1315760 32894.000us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+1317520 32938.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1319280 32982.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1321040 33026.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1322800 33070.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1324560 33114.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1326320 33158.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1328080 33202.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1333356 33333.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1336000 33400.000us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+1337760 33444.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1339520 33488.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1341280 33532.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1343040 33576.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1344800 33620.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1346560 33664.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1348320 33708.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1353596 33839.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1356240 33906.000us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+1358000 33950.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1359760 33994.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1361520 34038.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1363280 34082.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1365040 34126.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1366800 34170.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1368560 34214.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1373836 34345.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1376480 34412.000us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+1378240 34456.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1380000 34500.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1381760 34544.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1383520 34588.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1385280 34632.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1387040 34676.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1388800 34720.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1394076 34851.900us  0 PW         note  -     PADF             wire       1         PJDL: a byte is timed from the end of its sync p
+1396720 34918.000us  0 S1         smp   uio0  BIT0             own        0         PJDL: pad low data bit, then bit 0: sample its c
+1398480 34962.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1400240 35006.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1402000 35050.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1403760 35094.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1405520 35138.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1407280 35182.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1409040 35226.000us  0 S          smp   uio0  BITN             own        0         PJDL: next data bit (no resync inside a byte)
+1410613 35265.325us  0 AR         drv1  uio0  ARGO             wire       0    258  PJDL sync response: sync on that falling edge; h
+1415013 35375.325us  0 TPAD       drv0  uio0  TPADR            own        0         PJDL modes table: sync pad high time
+1416773 35419.325us  0 TD         drv1  uio0  TDR              own        0         PJDL modes table: data bit time
+1421173 35529.325us  0 TPAD       drv0  uio0  TPADR            own        0         PJDL modes table: sync pad high time
+1422933 35573.325us  0 TD         sym   uio0  TDR              own        0         PJDL modes table: data bit time
+1424693 35617.325us  0 TD         sym   uio0  TDR              own        0         PJDL modes table: data bit time
+1426453 35661.325us  0 TD         sym   uio0  TDR              own        0         PJDL modes table: data bit time
+1428213 35705.325us  0 TD         sym   uio0  TDR              own        0         PJDL modes table: data bit time
+1429973 35749.325us  0 TD         sym   uio0  TDR              own        0         PJDL modes table: data bit time
+1431733 35793.325us  0 TD         sym   uio0  TDR              own        0         PJDL modes table: data bit time
+1433493 35837.325us  0 TD         sym   uio0  TDR              own        0         PJDL modes table: data bit time
+1435253 35881.325us  0 TD         sym   uio0  TDR              own        0         PJDL modes table: data bit time
+1437013 35925.325us  0 TD         rel   uio0  TDR              own        0         PJDL modes table: data bit time
+1446694 36167.350us  0 IDLE       note  -     QUIETF           wire       0         PJDL: medium idle (one byte + latency) is longer

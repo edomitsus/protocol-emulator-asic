@@ -1,0 +1,4 @@
+# Python tooling for the ZeroSlack I/O golden model, assembler and model tests.
+pytest>=8
+crc>=7          # independent CRC reference used by verif/ (BSD-2-Clause)
+pyvcd>=0.4      # VCD reading in verif/checkers (Trace.from_vcd), used by the why-trace tests (MIT)

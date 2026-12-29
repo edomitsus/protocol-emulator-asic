@@ -1,0 +1,27 @@
+; Timing of the SPI target part we talk to, as a datasheet would list it (pad level).
+; Parameter P selects a part. Values are illustrative "datasheet-style" numbers for three
+; classes of SPI device; they are not copied from any specific datasheet.
+.equ FAST_TCSS = 50ns     ; CS low to first SCK edge
+.equ FAST_TCSH = 50ns     ; last SCK edge to CS high
+.equ FAST_TCSD = 100ns    ; CS high time between frames
+.equ FAST_TSU = 5ns       ; MOSI setup to sampling edge
+.equ FAST_TH = 5ns        ; MOSI hold after sampling edge
+.equ FAST_TCH = 45ns      ; SCK high min
+.equ FAST_TCL = 45ns      ; SCK low min
+.equ FAST_TV = 15ns       ; MISO valid after drive edge
+.equ SLOW_TCSS = 500ns
+.equ SLOW_TCSH = 500ns
+.equ SLOW_TCSD = 1us
+.equ SLOW_TSU = 50ns
+.equ SLOW_TH = 50ns
+.equ SLOW_TCH = 400ns
+.equ SLOW_TCL = 400ns
+.equ SLOW_TV = 300ns
+.equ MID_TCSS = 100ns
+.equ MID_TCSH = 100ns
+.equ MID_TCSD = 200ns
+.equ MID_TSU = 10ns
+.equ MID_TH = 10ns
+.equ MID_TCH = 100ns
+.equ MID_TCL = 100ns
+.equ MID_TV = 60ns

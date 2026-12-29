@@ -1,57 +1,70 @@
 # Tiny Tapeout project information
 project:
-  title:        "Protocol Emulator (flow check: UART TX)"      # Project title
+  title:        "ZeroSlack I/O protocol engine"      # Project title
   author:       "edomitsus"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Reprogrammable serial protocol emulator (currently a fixed UART TX to validate the flow)"      # One line description of what your project does
+  description:  "Programmable protocol engine: pin events fire at the earliest cycle a table of timing rows allows"      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     50000000       # Clock frequency in Hz (or 0 if not applicable)
+  clock_hz:     40000000       # Clock frequency in Hz (or 0 if not applicable)
 
-  # How many tiles your design occupies? A single tile is about 167x108 uM.
-  tiles: "6x4"          # Competition target. CMOS5L sizes are in tt-support-tools tech/ihp-sg13cmos5l/tile_sizes.yaml (6x4, 8x4 listed)
+  # How many tiles your design occupies? A single tile is about 202x155 uM.
+  tiles: "8x4"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 6x2, 8x2, 3x4, 4x4, 5x4, 6x4 or 8x4 (competition max 8x4)
 
   # Your top module name must start with "tt_um_". Make it unique by including your github username:
-  top_module:  "tt_um_edomitsus_protocol_emu"
+  top_module:  "tt_um_edomitsus_zeroslack"
 
   # List your project's source files here.
   # Source files must be in ./src and you must list each source file separately, one per line.
   # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
   source_files:
     - "project.v"
-    - "uart_tx.v"
+    - "zs_sync_det.v"
+    - "zs_table.v"
+    - "zs_sched.v"
+    # Flop program memory (default, PMW=128). The SRAM variant (docs/sram_pmem.md) swaps this
+    # line for "zs_pmem_sram.v" and defines ZS_PMEM_SRAM; not enabled until a hardening run
+    # proves the macro power hookup.
+    - "zs_pmem.v"
+    - "zs_seq.v"
+    - "zs_dpath.v"
+    - "zs_dmem.v"
+    - "zs_pins.v"
+    - "zs_hostlink.v"
+    - "zs_hostregs.v"
+    - "zs_trace.v"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: "DATA0"
-  ui[1]: "DATA1"
-  ui[2]: "DATA2"
-  ui[3]: "DATA3"
-  ui[4]: "DATA4"
-  ui[5]: "DATA5"
-  ui[6]: "DATA6"
-  ui[7]: "DATA7"
+  ui[0]: "HOST_CS_N"
+  ui[1]: "HOST_SCK"
+  ui[2]: "HOST_MOSI"
+  ui[3]: "IN19"
+  ui[4]: "IN20"
+  ui[5]: "IN21"
+  ui[6]: "IN22"
+  ui[7]: "IN23"
 
   # Outputs
-  uo[0]: "TX"
-  uo[1]: "BUSY"
-  uo[2]: ""
-  uo[3]: ""
-  uo[4]: ""
-  uo[5]: ""
-  uo[6]: ""
-  uo[7]: ""
+  uo[0]: "HOST_MISO"
+  uo[1]: "HOST_IRQ"
+  uo[2]: "OUT10"
+  uo[3]: "OUT11"
+  uo[4]: "OUT12"
+  uo[5]: "OUT13"
+  uo[6]: "OUT14"
+  uo[7]: "OUT15"
 
   # Bidirectional pins
-  uio[0]: "START"
-  uio[1]: ""
-  uio[2]: ""
-  uio[3]: ""
-  uio[4]: ""
-  uio[5]: ""
-  uio[6]: ""
-  uio[7]: ""
+  uio[0]: "IO0"
+  uio[1]: "IO1"
+  uio[2]: "IO2"
+  uio[3]: "IO3"
+  uio[4]: "IO4"
+  uio[5]: "IO5"
+  uio[6]: "IO6"
+  uio[7]: "IO7"
 
 # Do not change!
 yaml_version: 6

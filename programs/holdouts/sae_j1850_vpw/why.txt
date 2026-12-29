@@ -1,0 +1,410 @@
+393 events; table below omits classes (none)
+binding rows (events held back by each row):
+  SF                 wire     77  ##########
+  NB                 wire     70  #########
+  SL                 wire     70  #########
+  RB                 wire     25  ###
+  P0L                wire     16  ##
+  A0L                own      15  ##
+  A1L                own       9  #
+  P1L                wire      8  #
+  FRB                wire      7  #
+  W2B                wire      6  #
+  IFS                wire      1  #
+  SOFL               own       1  #
+by source: wire 92%, own 8%
+  cycle        time ln event      act   pin   binding row      source slack   room  clause
+------------------------------------------------------------------------------------------
+      7     0.175us  2 W2         note  -     order                                 program order (nothing held it back)
+   6560   164.000us  2 FRM        note  -     FRB              wire       0         table 4-3: SOF / EOD 164-239 us
+   6563   164.075us  0 ZS         smp   uio0  order                                 program order (nothing held it back)
+  12000   300.000us  1 SOFA       drv0  uio0  IFS              wire       0         table 4-1 / 4.1.1: IFS 298-302 us of passive bus
+  12004   300.100us  2 W2         note  -     W2B              wire       1         (lane 2) next transition
+  18561   464.025us  2 FRM        note  -     FRB              wire       0         table 4-3: SOF / EOD 164-239 us
+  18564   464.100us  0 ZS         smp   uio0  order                                 program order (nothing held it back)
+  18571   464.275us  0 N          note  -     order                                 program order (nothing held it back)
+  20000   500.000us  1 SOFR       rel   uio0  SOFL             own        0         table 4-1: SOF active 198-202 us
+  20004   500.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+  20004   500.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+  20004   500.100us  2 W2         note  -     W2B              wire       1         (lane 2) next transition
+  22560   564.000us  1 P0         drv0  uio0  P0L              wire       0         table 4-1: passive 0 = short 62-66 us
+  22564   564.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+  22565   564.125us  0 N          note  -     order                                 program order (nothing held it back)
+  25120   628.000us  1 A1         rel   uio0  A1L              own        0         table 4-1: active 1 = short
+  25124   628.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+  25124   628.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+  25125   628.125us  0 N          note  -     order                                 program order (nothing held it back)
+  28965   724.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+  30240   756.000us  1 P1         drv0  uio0  P1L              wire       0         table 4-1: passive 1 = long 126-130 us
+  30244   756.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+  34085   852.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+  35360   884.000us  1 A0         rel   uio0  A0L              own        0         table 4-1: active 0 = long
+  35364   884.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+  35364   884.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+  39205   980.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+  40480  1012.000us  1 P1         drv0  uio0  P1L              wire       0         table 4-1: passive 1 = long 126-130 us
+  40484  1012.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+  44325  1108.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+  45600  1140.000us  1 A0         rel   uio0  A0L              own        0         table 4-1: active 0 = long
+  45604  1140.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+  45604  1140.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+  48160  1204.000us  1 P0         drv0  uio0  P0L              wire       0         table 4-1: passive 0 = short 62-66 us
+  48164  1204.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+  48165  1204.125us  0 N          note  -     order                                 program order (nothing held it back)
+  52005  1300.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+  53280  1332.000us  1 A0         rel   uio0  A0L              own        0         table 4-1: active 0 = long
+  53284  1332.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+  53284  1332.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+  55840  1396.000us  1 P0         drv0  uio0  P0L              wire       0         table 4-1: passive 0 = short 62-66 us
+  55844  1396.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+  55845  1396.125us  0 N          note  -     order                                 program order (nothing held it back)
+  58400  1460.000us  1 A1         rel   uio0  A1L              own        0         table 4-1: active 1 = short
+  58404  1460.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+  58404  1460.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+  58405  1460.125us  0 N          note  -     order                                 program order (nothing held it back)
+  62245  1556.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+  63520  1588.000us  1 P1         drv0  uio0  P1L              wire       0         table 4-1: passive 1 = long 126-130 us
+  63524  1588.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+  67365  1684.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+  68640  1716.000us  1 A0         rel   uio0  A0L              own        0         table 4-1: active 0 = long
+  68644  1716.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+  68644  1716.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+  72485  1812.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+  73760  1844.000us  1 P1         drv0  uio0  P1L              wire       0         table 4-1: passive 1 = long 126-130 us
+  73764  1844.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+  77605  1940.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+  78880  1972.000us  1 A0         rel   uio0  A0L              own        0         table 4-1: active 0 = long
+  78884  1972.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+  78884  1972.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+  82725  2068.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+  84000  2100.000us  1 P1         drv0  uio0  P1L              wire       0         table 4-1: passive 1 = long 126-130 us
+  84004  2100.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+  87845  2196.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+  89120  2228.000us  1 A0         rel   uio0  A0L              own        0         table 4-1: active 0 = long
+  89124  2228.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+  89124  2228.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+  92965  2324.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+  94240  2356.000us  1 P1         drv0  uio0  P1L              wire       0         table 4-1: passive 1 = long 126-130 us
+  94244  2356.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+  96800  2420.000us  1 A1         rel   uio0  A1L              own        0         table 4-1: active 1 = short
+  96804  2420.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+  96804  2420.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+  96805  2420.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 100645  2516.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 101920  2548.000us  1 P1         drv0  uio0  P1L              wire       0         table 4-1: passive 1 = long 126-130 us
+ 101924  2548.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 104480  2612.000us  1 A1         rel   uio0  A1L              own        0         table 4-1: active 1 = short
+ 104484  2612.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 104484  2612.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+ 104485  2612.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 107040  2676.000us  1 P0         drv0  uio0  P0L              wire       0         table 4-1: passive 0 = short 62-66 us
+ 107044  2676.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 107045  2676.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 110885  2772.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 112160  2804.000us  1 A0         rel   uio0  A0L              own        0         table 4-1: active 0 = long
+ 112164  2804.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 112164  2804.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+ 114720  2868.000us  1 P0         drv0  uio0  P0L              wire       0         table 4-1: passive 0 = short 62-66 us
+ 114724  2868.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 114725  2868.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 117280  2932.000us  1 A1         rel   uio0  A1L              own        0         table 4-1: active 1 = short
+ 117284  2932.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 117284  2932.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+ 117285  2932.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 119840  2996.000us  1 P0         drv0  uio0  P0L              wire       0         table 4-1: passive 0 = short 62-66 us
+ 119844  2996.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 119845  2996.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 123685  3092.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 124960  3124.000us  1 A0         rel   uio0  A0L              own        0         table 4-1: active 0 = long
+ 124964  3124.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 124964  3124.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+ 127520  3188.000us  1 P0         drv0  uio0  P0L              wire       0         table 4-1: passive 0 = short 62-66 us
+ 127524  3188.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 127525  3188.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 131365  3284.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 132640  3316.000us  1 A0         rel   uio0  A0L              own        0         table 4-1: active 0 = long
+ 132644  3316.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 132644  3316.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+ 135200  3380.000us  1 P0         drv0  uio0  P0L              wire       0         table 4-1: passive 0 = short 62-66 us
+ 135204  3380.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 135205  3380.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 139045  3476.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 140320  3508.000us  1 A0         rel   uio0  A0L              own        0         table 4-1: active 0 = long
+ 140324  3508.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 140324  3508.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+ 142880  3572.000us  1 P0         drv0  uio0  P0L              wire       0         table 4-1: passive 0 = short 62-66 us
+ 142884  3572.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 142885  3572.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 145440  3636.000us  1 A1         rel   uio0  A1L              own        0         table 4-1: active 1 = short
+ 145444  3636.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 145444  3636.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+ 145445  3636.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 148000  3700.000us  1 P0         drv0  uio0  P0L              wire       0         table 4-1: passive 0 = short 62-66 us
+ 148004  3700.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 148005  3700.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 151845  3796.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 153120  3828.000us  1 A0         rel   uio0  A0L              own        0         table 4-1: active 0 = long
+ 153124  3828.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 153124  3828.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+ 155680  3892.000us  1 P0         drv0  uio0  P0L              wire       0         table 4-1: passive 0 = short 62-66 us
+ 155684  3892.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 155685  3892.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 159525  3988.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 160800  4020.000us  1 A0         rel   uio0  A0L              own        0         table 4-1: active 0 = long
+ 160804  4020.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 160804  4020.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+ 163360  4084.000us  1 P0         drv0  uio0  P0L              wire       0         table 4-1: passive 0 = short 62-66 us
+ 163364  4084.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 163365  4084.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 167205  4180.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 168480  4212.000us  1 A0         rel   uio0  A0L              own        0         table 4-1: active 0 = long
+ 168484  4212.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 168484  4212.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+ 171040  4276.000us  1 P0         drv0  uio0  P0L              wire       0         table 4-1: passive 0 = short 62-66 us
+ 171044  4276.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 171045  4276.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 174885  4372.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 176160  4404.000us  1 A0         rel   uio0  A0L              own        0         table 4-1: active 0 = long
+ 176164  4404.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 176164  4404.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+ 178720  4468.000us  1 P0         drv0  uio0  P0L              wire       0         table 4-1: passive 0 = short 62-66 us
+ 178724  4468.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 178725  4468.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 182565  4564.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 183840  4596.000us  1 A0         rel   uio0  A0L              own        0         table 4-1: active 0 = long
+ 183844  4596.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 183844  4596.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+ 186400  4660.000us  1 P0         drv0  uio0  P0L              wire       0         table 4-1: passive 0 = short 62-66 us
+ 186404  4660.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 186405  4660.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 188960  4724.000us  1 A1         rel   uio0  A1L              own        0         table 4-1: active 1 = short
+ 188964  4724.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 188964  4724.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+ 188965  4724.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 191520  4788.000us  1 P0         drv0  uio0  P0L              wire       0         table 4-1: passive 0 = short 62-66 us
+ 191524  4788.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 191525  4788.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 194080  4852.000us  1 A1         rel   uio0  A1L              own        0         table 4-1: active 1 = short
+ 194084  4852.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 194084  4852.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+ 194085  4852.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 197925  4948.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 199200  4980.000us  1 P1         drv0  uio0  P1L              wire       0         table 4-1: passive 1 = long 126-130 us
+ 199204  4980.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 201760  5044.000us  1 A1         rel   uio0  A1L              own        0         table 4-1: active 1 = short
+ 201764  5044.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 201764  5044.100us  1 R          note  -     RB               wire       1    196  (the release's rising edge)
+ 201765  5044.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 205605  5140.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 208321  5208.025us  2 FRM        note  -     FRB              wire       0         table 4-3: SOF / EOD 164-239 us
+ 208324  5208.100us  0 ZS         smp   uio0  order                                 program order (nothing held it back)
+ 213764  5344.100us  2 W2         note  -     W2B              wire       1         (lane 2) next transition
+ 220321  5508.025us  2 FRM        note  -     FRB              wire       0         table 4-3: SOF / EOD 164-239 us
+ 220324  5508.100us  0 ZS         smp   uio0  order                                 program order (nothing held it back)
+ 220331  5508.275us  0 N          note  -     order                                 program order (nothing held it back)
+ 221764  5544.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 221764  5544.100us  2 W2         note  -     W2B              wire       1         (lane 2) next transition
+ 224324  5608.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 224325  5608.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 226884  5672.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 226885  5672.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 229444  5736.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 229445  5736.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 233285  5832.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 234564  5864.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 238405  5960.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 239684  5992.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 243525  6088.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 244804  6120.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 247364  6184.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 247365  6184.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 251205  6280.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 252484  6312.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 255044  6376.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 255045  6376.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 257604  6440.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 257605  6440.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 261445  6536.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 262724  6568.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 266565  6664.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 267844  6696.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 271685  6792.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 272964  6824.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 276805  6920.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 278084  6952.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 281925  7048.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 283204  7080.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 285764  7144.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 285765  7144.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 288324  7208.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 288325  7208.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 292165  7304.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 293444  7336.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 296004  7400.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 296005  7400.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 298564  7464.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 298565  7464.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 301124  7528.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 301125  7528.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 304965  7624.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 306244  7656.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 308804  7720.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 308805  7720.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 312645  7816.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 313924  7848.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 316484  7912.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 316485  7912.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 319044  7976.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 319045  7976.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 321604  8040.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 321605  8040.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 325445  8136.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 326724  8168.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 329284  8232.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 329285  8232.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 333125  8328.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 334404  8360.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 336964  8424.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 336965  8424.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 339524  8488.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 339525  8488.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 342084  8552.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 342085  8552.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 345925  8648.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 347204  8680.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 349764  8744.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 349765  8744.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 353605  8840.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 354884  8872.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 357444  8936.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 357445  8936.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 361285  9032.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 362564  9064.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 365124  9128.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 365125  9128.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 368965  9224.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 370244  9256.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 374085  9352.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 375364  9384.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 379205  9480.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 380484  9512.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 384325  9608.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 385604  9640.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 388164  9704.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 388165  9704.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 392005  9800.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 393284  9832.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 395844  9896.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 395845  9896.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 399685  9992.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 400964 10024.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 404805 10120.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 406084 10152.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 408644 10216.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 408645 10216.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 412485 10312.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 413764 10344.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 416324 10408.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 416325 10408.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 418884 10472.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 418885 10472.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 422725 10568.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 424004 10600.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 426564 10664.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 426565 10664.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 430405 10760.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 431684 10792.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 434244 10856.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 434245 10856.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 438085 10952.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 439364 10984.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 443205 11080.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 444484 11112.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 448325 11208.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 449604 11240.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 452164 11304.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 452165 11304.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 456005 11400.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 457284 11432.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 461125 11528.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 462404 11560.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 464964 11624.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 464965 11624.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 468805 11720.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 470084 11752.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 472644 11816.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 472645 11816.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 476485 11912.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 477764 11944.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 480324 12008.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 480325 12008.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 482884 12072.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 482885 12072.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 485444 12136.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 485445 12136.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 489285 12232.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 490564 12264.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 493124 12328.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 493125 12328.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 495684 12392.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 495685 12392.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 498244 12456.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 498245 12456.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 500804 12520.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 500805 12520.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 503364 12584.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 503365 12584.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 507205 12680.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 508484 12712.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 511044 12776.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 511045 12776.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 513604 12840.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 513605 12840.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 516164 12904.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 516165 12904.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 518724 12968.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 518725 12968.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 522565 13064.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 525281 13132.025us  2 FRM        note  -     FRB              wire       0         table 4-3: SOF / EOD 164-239 us
+ 525284 13132.100us  0 ZS         smp   uio0  order                                 program order (nothing held it back)
+ 530724 13268.100us  2 W2         note  -     W2B              wire       1         (lane 2) next transition
+ 537281 13432.025us  2 FRM        note  -     FRB              wire       0         table 4-3: SOF / EOD 164-239 us
+ 537284 13432.100us  0 ZS         smp   uio0  order                                 program order (nothing held it back)
+ 537291 13432.275us  0 N          note  -     order                                 program order (nothing held it back)
+ 538724 13468.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 538724 13468.100us  2 W2         note  -     W2B              wire       1         (lane 2) next transition
+ 541284 13532.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 541285 13532.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 545125 13628.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 546404 13660.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 548964 13724.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 548965 13724.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 552805 13820.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 554084 13852.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 556644 13916.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 556645 13916.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 560485 14012.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 561764 14044.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 564324 14108.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 564325 14108.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 566884 14172.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 566885 14172.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 569444 14236.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 569445 14236.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 573285 14332.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 574564 14364.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 578405 14460.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 579684 14492.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 583525 14588.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 584804 14620.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 587364 14684.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 587365 14684.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 589924 14748.100us  0 S          smp   uio0  SF               wire       0         table 4-3: a transition before 96 us ends a shor
+ 589925 14748.125us  0 N          note  -     order                                 program order (nothing held it back)
+ 593765 14844.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 595044 14876.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 598885 14972.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 600164 15004.100us  0 N          note  -     NB               wire       1         4.1.2: each bit is the level between two transit
+ 604005 15100.125us  0 S          smp   uio0  SL               wire       0         table 4-3: short 32-95 us, long 96-163 us
+ 606721 15168.025us  2 FRM        note  -     FRB              wire       0         table 4-3: SOF / EOD 164-239 us
+ 606724 15168.100us  0 ZS         smp   uio0  order                                 program order (nothing held it back)
