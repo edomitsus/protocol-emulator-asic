@@ -357,3 +357,62 @@ down to about 3 000 violations. It is close but not routable yet. The remaining 
 (a) win back the extra 1006 hold buffers (they grew while the logic shrank; attribute them with `hold_attr.py` as in Result 6);
 (b) one more round of horizontal-wire cuts in the scheduler/row-table block, or a small area cut (Result 4 sweep);
 (c) only after that, retry `GRT_ADJUSTMENT=0.15` as a single job (it OOMed in Result 6 only because two routes shared the VM).
+
+#### Result 7 addendum: why 5304 hold buffers, and where 0.592 vs 0.551 mm² comes from (analysis only, no new PnR), 2026-12-30
+Method: OpenSTA (OpenROAD lln-26.4.post5 in the LibreLane 3.1.0 image) on the run's own databases, before hold repair
+(`34-openroad-cts`) and after it (`35-openroad-resizertimingpostcts`), with the run's `resolved.sdc` (propagated clock),
+fast (1.32 V, -40 C; SRAM -55 C) and slow (1.08 V, 125 C) liberties, placement parasitics (`set_wire_rc` on Metal2-4).
+`find_timing_paths -path_delay min -endpoint_path_count 1 -slack_max 0.1` gives the endpoints below the resizer's target.
+My count (4286) matches the resizer's own RSZ-0046 count (4264), so the classification below is the same population.
+Scripts: `scratchpad/platform/holdan/{hold.tcl,holdc.tcl,summ.py}`.
+
+**Hold-critical endpoints before repair (fast corner, the run's 0.25 ns uncertainty):**
+| Path class | slack < 0 | slack < 0.1 (resizer target) |
+|---|---|---|
+| flop -> **the same flop** (Q -> 2 gates -> D: hold/enable feedback) | 3218 | **3952 (92 %)** |
+| flop -> other flop | 145 | 292 |
+| flop -> SRAM macro input pin (A_BM, A_ADDR, A_MEN, ...) | 41 | 42 |
+| IO ports, reset/synchroniser paths | 0 | 0 |
+| total | 3404 | 4286 |
+Same database, clock uncertainty changed in STA only: **0.1 ns -> 1706** endpoints below target (41 actually negative,
+all SRAM); **0 ns -> 41** (all SRAM). In the slow corner only the 41 SRAM pins (worst -0.68 ns) and 6 flop pairs are below target.
+
+**Typical path** (`_77673_` -> `_77673_`, fast): launch and capture use the same clock pin. The 5 % derating gives 0.484 vs 0.558 ns
+latency, and CRPR gives 0.073 back, so the real skew is about 0. Data = clk->Q 0.117 + nand2 0.022 + o21ai 0.024 = 0.163 ns. Required =
+0.250 uncertainty - 0.021 hold time. Slack is -0.066, and the resizer adds 0.1 ns margin. **The 0.25 ns clock uncertainty is the whole
+violation.** Without it the path has about +0.18 ns. `report_clock_skew -hold`: worst real hold skew about 0.15 ns (0.40 incl. uncertainty).
+
+**Clock settings (checked in source, pinned refs):** the 0.25 ns comes from the PDK, not from TT. `ihp-sg13cmos5l/libs.tech/librelane/sg13cmos5l_stdcell/config.tcl:60`
+`set ::env(CLOCK_UNCERTAINTY_CONSTRAINT) 0.25` (and `:62` `TIME_DERATING_CONSTRAINT 5`), at ihp-sg13 `e73adb40`. tt-support-tools `18d83711`
+does not override it (grep of `tech/ihp-sg13cmos5l` and `*.py`), and the run uses no project SDC (`PNR_SDC_FILE`/`SIGNOFF_SDC_FILE` = None), so
+LibreLane's `FALLBACK_SDC` `scripts/base.sdc` applies it to setup **and** hold (`:72` `set_clock_uncertainty $::env(CLOCK_UNCERTAINTY_CONSTRAINT) $clocks`).
+Hold repair is **not** run against ideal clocks. LibreLane repairs hold only after CTS (step 35, `repair_timing -hold -hold_margin 0.1`, log), and
+`base.sdc:84` sets `set_propagated_clock` there. `PL_RESIZER_HOLD_SLACK_MARGIN` defaults to 0.1 ns ("allows you to overfix", `steps/openroad.py:2959-2962`).
+Hold buffers by endpoint register (`hold_attr.py`): u_dmem.mem 768, g_lane dpath 732 / seq 520, sch_age 408, g_row 407, u_trace 321, row_lo 320,
+crc_cfg 208. Each register with a load enable is one self-loop endpoint and gets about one `dlygate4sd3_1` (all 5304 are this cell).
+
+**The "-0.58 ns hold WS" in Result 7:** my STA on the step-35 output finds **no** hold violation in either corner (worst fast +0.09 ns).
+The -0.58 / -0.42 ns values match the pre-repair SRAM-pin paths (my pre-repair: slow -0.68, fast -0.39). So the metric most likely
+comes from before the repair. I did not find in the source where in the step it is taken, so treat this as unconfirmed. Post-route signoff STA settles it.
+
+**Area, 0.592 (LibreLane) vs 0.551 mm² (RTL log 52):** the 0.551 figure is plain Yosys `synth; dfflibmap; abc -D 25000`, sg13g2 typ liberty,
+hierarchical. That script has no `hilomap`. LibreLane runs `hilomap -hicell/-locell` (`scripts/pyosys/synthesize.py:537-543`, no singleton
+option exposed) and flattens (`SYNTH_HIERARCHY_MODE` default `flatten`). The cmos5l library has only reset flops (`dfrbp*`, `sdfrbp*`). Our resets are synchronous,
+so every flop's RESET_B is tied high **through its own tie cell**: **4636 `tiehi` = 0.0336 mm²**, most of the 0.041 mm² gap. The remaining difference
+(sg13g2 vs sg13cmos5l liberty, ABC `-D 25000` vs `SYNTH_STRATEGY DEFAULT`, flattening; LibreLane's netlist also has 2404 `buf_1` = 0.017 mm²) was not split further.
+
+**Fixes, ranked by expected effect on hold buffers (H) and area/routing:**
+1. **A hold-only uncertainty in a project SDC** (`PNR_SDC_FILE` + `SIGNOFF_SDC_FILE`, `steps/openroad.py:163-169`; start from `base.sdc`; keep
+   `-setup 0.25`, set `-hold` lower, e.g. 0.1). Justification: the clock is propagated, so real skew, 5 % derating and CRPR are already
+   computed, and 0.25 ns is the PDK's generic value for both checks. Effect: endpoints below target 4286 -> 1706 (-60 %). The flop build at a global 0.1 ns
+   went 6137 -> 3566 buffers. Expect about 2000-2500 buffers instead of 5304, about -0.05 mm² of cells, and fewer Metal2/3 pin accesses. **This is a signoff-policy
+   decision for the coordinator.** It was not adopted (standing rule: no 0.1 ns for signoff).
+2. **`PL_RESIZER_HOLD_SLACK_MARGIN` 0.1 -> 0.05 or 0** (documented default 0.1, "overfix"). Effect: 4286 -> 3404 endpoints at margin 0 (-21 %). The flop build at 0.05
+   went 6137 -> 5705 (-7 %). Low risk, because signoff STA still checks hold at 0.25 ns uncertainty.
+3. **SRAM input pins (41 endpoints):** real (macro hold time, worst -0.68 ns slow). Keep the repair. A few hundred buffers at most.
+4. **Area, not hold: the 4636 per-flop `tiehi` (0.034 mm², 4636 extra cells).** No LibreLane knob shares tie cells. The RTL option is to drive
+   RESET_B from a synchronised reset (async assert, sync deassert). That removes the tie cells and the reset gate in each D path, but shortens the
+   self-loops, so it needs item 1 or 2 alongside it. It is an RTL-rules change (CLAUDE.md: synchronous reset), so it is not proposed unilaterally.
+5. **Not available as a knob: clock gating to remove the enable loops.** LibreLane's `SYNTH_CLOCKGATE_MIN_WIDTH` / `SYNTH_CLOCKGATE_POSEDGE_ICG`
+   (`steps/pyosys.py:198-208`) need an ICG cell. The PDK has `sg13cmos5l_lgcp_1`/`slgcp_1`, but lists both in `synth_exclude.cells` and
+   `pnr_exclude.cells`, so using them would override a PDK exclusion whose reason is not documented. Not recommended.
