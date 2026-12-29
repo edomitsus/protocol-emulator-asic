@@ -52,6 +52,7 @@ assert r.ok, r.summary()
 |---|---|---|---|---|---|
 | 1 | `sdcard_sd` | SD card, SDSC v1/v2 or SDHC, 1-bit DAT0 | done | 7 + 19 mutants, sigrok | see below |
 | 2 | `jtag` | JTAG host (probe), scripted scans | done | 4 + 9 mutants, sigrok | see below |
+| 3 | `sda2506` | controller: read, erase, write, erase+write | done | 4 + 12 mutants, sigrok (1 recorded disagreement) | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -97,3 +98,20 @@ checker predicts every TDO bit from it. The peer `JTAGHost` runs a script
 optional scratch-register write/read-back) and records `results`.
 `check_tdo_z=True` needs TDO on a `uio` pin given as `{"chip":..,"peer":..}`;
 a firmware that puts TDO on a `uo` pin cannot float it and must say so.
+
+### 3. `sda2506` (chip = EEPROM)
+
+Source: Siemens "Nonvolatile Memory 1-Kbit E2PROM SDA 2506-5", Preliminary
+Data 06.94 (scanned copy; the R3 tie-break): circuit description, pin table,
+characteristics (p. 21) and timing figures UED01268-UED01271. **Flags:** the
+text layer prints "ms" for the timing rows while the figures give
+microseconds; microseconds are used. Column assignment (min/max) is read as
+tH 2.5..60 us, tDD max 2.5 us, tL/tCE/tHD/delta-t minima, tER/tWR 10..20 ms.
+
+Read semantics: D0 appears after the *trailing* edge of the first clock
+pulse after /CE falls, then one bit per further falling edge, LSB first;
+the output is open drain and goes high-impedance when /CE rises. sigrok's
+`sda2506` decoder samples the read bits one pulse earlier (it reads the
+idle-high 1 first); the self-test records that disagreement and follows the
+datasheet text. Checker keeps a memory model (erase = 0xFF, write clears
+bits, program shorter than 10 ms = word unknown) and checks every read bit.
