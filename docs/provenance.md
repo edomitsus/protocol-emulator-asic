@@ -105,3 +105,4 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | TI SWCU185G (CC13x2/CC26x2 TRM) ch. 6.2 cJTAG and SEGGER KB "J-Link cJTAG specifics", consulted only; IEEE 1149.7 paywalled, so no checker was written | `cjtag` (blocked) |
 | NXP AN5134 "Introduction to the Zipwire Interface" Rev. 0 (sync pattern, clocking, bring-up sequence), read; LFAST reference-manual chapter not obtained, no checker written | `lfast` (blocked) |
 | ST RM0041 Rev 6 ch. 24 (HDMI-CEC controller: bit timing, ACK, SFT, arbitration, error bit, retransmission) and ST AN4066 / AN3127 (same figures); HDMI-CEC 1.3a itself not read | `cec` |
+| `wiegand` (panel firmware, PROG-B) | Same documents as the `wiegand` checker row (HID MaxiProx / ProxPro guides, SIA range as quoted by vendors, H10301 via a secondary source); SIA AC-01 not read |

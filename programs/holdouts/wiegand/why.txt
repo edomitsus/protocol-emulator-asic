@@ -1,0 +1,29 @@
+  cycle        time ln event      act   pin   binding row      source slack   room  clause
+------------------------------------------------------------------------------------------
+  20404   510.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+  32404   810.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+  44404  1110.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+  56404  1410.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+  68404  1710.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+  80404  2010.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+  92404  2310.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 104404  2610.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 116404  2910.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 128404  3210.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 140404  3510.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 152404  3810.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 164404  4110.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 176404  4410.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 188404  4710.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 200404  5010.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 212404  5310.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 224404  5610.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 236404  5910.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 248404  6210.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 260404  6510.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 272404  6810.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 284404  7110.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 296404  7410.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 308404  7710.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 320404  8010.100us  0 S          smp   ui3   SMP              wire       0         SIA AC-01 / HID: data pulse 20-100 us; read the 
+ 380564  9514.100us  1 END        note  -     GAP              peer       0         HID: pulse interval 200 us - 20 ms; a longer gap
