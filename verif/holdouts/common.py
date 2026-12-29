@@ -143,7 +143,8 @@ class Bench:
 
     ``chip`` and ``peer`` are devices with ``drive(n, view)``.  The chip's
     drives are recorded under the pin names themselves (as a chip pin trace
-    would show them, ``'z'`` when released), the peer's under ``ext_<pin>``.
+    would show them, ``'z'`` when released; for ``ui`` input pins the resolved
+    input value, as ``ui_in`` shows it), the peer's under ``ext_<pin>``.
     ``pullups`` lists pins with a pull-up; ``open_drain`` pins resolve as
     wired-AND (any 0 wins); other pins resolve push-pull and a 0/1 fight is
     recorded in ``contention``.
@@ -188,7 +189,9 @@ class Bench:
             else:
                 r = 1 if p in self.pullups else "z"
             new[p] = r
-            self._rec(n, p, dc.get(p))
+            # a ui pin is a chip input: its trace shows the input value, as ui_in would
+            is_input = p.startswith("ui") and not p.startswith("uio")
+            self._rec(n, p, r if is_input else dc.get(p))
             self._rec(n, f"ext_{p}", dp.get(p))
         self.view.prev = new
         self.n += 1

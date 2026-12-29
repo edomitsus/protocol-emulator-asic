@@ -51,6 +51,7 @@ assert r.ok, r.summary()
 | # | id | peer (role it plays) | checker | self-tests | sources |
 |---|---|---|---|---|---|
 | 1 | `sdcard_sd` | SD card, SDSC v1/v2 or SDHC, 1-bit DAT0 | done | 7 + 19 mutants, sigrok | see below |
+| 2 | `jtag` | JTAG host (probe), scripted scans | done | 4 + 9 mutants, sigrok | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -77,3 +78,22 @@ during busy, CMD/DAT0 contention, 8 trailing clocks, the HCS recommendation.
 Not covered: host timeouts (1 s ACMD41, 100 ms read, 250 ms write), 4-bit bus,
 multiple-block transfers, CMD6, UHS. The peer supports SDSC partial blocks
 (CMD16 1..512) so a bounded data memory can still do real transfers.
+
+### 2. `jtag` (chip = target TAP)
+
+Sources: IEEE Std 1149.1-2001 (paywalled) as stated in free material (TI
+SSYA002 testability primer, vendor TAP notes): TMS/TDI sampled on TCK rising,
+TDO changes on the falling edge and is high-Z outside Shift-IR/DR (§4.5.1),
+the 16-state controller (Fig. 5-1), IR capture 01 (§6.1.1), BYPASS all ones,
+1 cell capturing 0, unassigned opcodes = BYPASS (§7.2.1, §10.1), IDCODE
+format and selection at Test-Logic-Reset (§12). **Flag:** standard text not
+read; 1149.1 has no timing numbers, so TDO delay and host setup are
+parameters (`tdo_max_ns`, `tsu_ns`).
+
+Usage: describe the target the firmware implements with
+`Tap(ir_len, idcode=, idcode_op=, drs={op: DR(len, capture, keep)})`; the
+checker predicts every TDO bit from it. The peer `JTAGHost` runs a script
+(default: IDCODE after reset, BYPASS pattern, IDCODE via Pause-IR/Pause-DR,
+optional scratch-register write/read-back) and records `results`.
+`check_tdo_z=True` needs TDO on a `uio` pin given as `{"chip":..,"peer":..}`;
+a firmware that puts TDO on a `uo` pin cannot float it and must say so.
