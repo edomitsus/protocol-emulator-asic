@@ -122,3 +122,4 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | ST UM0470 "STM8 SWIM communication protocol and debug module" DocID14024 Rev 4 (2016), §3.2-3.10, from st.com; sigrok `swim` decoder used only as an oracle (run, not copied) | `swim` |
 | `avr_pdi` (target firmware, PROG-B) | Atmel 8331F "XMEGA AU Manual" chapter 32 (as cited by the `avr_pdi` checker); the KEY CRC-32 signature residue was computed by this project |
 | Microchip/SMSC LAN8720A/LAN8720Ai data sheet Rev 1.4 (2012) §3.5 and table 5.12, and TI DP83848C/I data sheet SNLS266E §6.4.3.2-6.4.3.3 (Clause 22 frame, turnaround, preamble, timing); IEEE 802.3 itself not read; sigrok `mdio` decoder used only as an oracle | `mdio` |
+| `xy2-100` (receiver firmware, PROG-B) | ScannerMAX Mach-DSP User's Manual MACH-DSP-9021 §3.2b and table 3.2c (as cited by the `xy2_100` checker) |
