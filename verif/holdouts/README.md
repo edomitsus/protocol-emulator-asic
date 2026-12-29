@@ -64,6 +64,7 @@ assert r.ok, r.summary()
 | 12 | `lfast` | - | **blocked: LFAST header/ICLC layout is in device reference manuals not obtained** (AN5134 read) | - | `lfast/README.md` |
 | 13 | `cec` | CEC device (TV, address 0): initiator with SFT, arbitration, retransmission; follower with ACK | done | 8 + 18 mutants, sigrok | see below |
 | 14 | `i2s` | I2S controller receiver (SCK + WS, any period/word length, WS on either edge, jitter) | done | 10 + 10 mutants, sigrok | see below |
+| 15 | `sae_j1850_vpw` | J1850 VPW node (sends with IFS and arbitration, retries; receives with CRC) | done | 6 + 12 mutants (no sigrok decoder in 0.5.3) | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -338,3 +339,22 @@ so an SD change in that cycle is a hold violation. Note for firmware: SD
 driven from the falling edge must settle within 0.8 T - tHC of it, e.g.
 4.4 cycles at T = 13 cycles (3.08 MHz, 48 kHz x 64); the self-tests use 4.
 sigrok's `i2s` decoder decodes the same samples.
+
+### 15. `sae_j1850_vpw` (chip = node with arbitration)
+
+SAE J1850 is paywalled. Source: Freescale "S12BDLC Block Guide" V01.03, the
+HC12 J1850 module, which gives "the SAE J1850 transmit and receive symbol
+timing specifications" for VPW at 10.4 kbit/s (tables 4-1, 4-3), the symbol
+definitions, frame format, 12-byte limit and CRC (poly 0x1D, preset 0xFF,
+complemented, residue $C4). The OBD-II request `68 6A F1 01 00` gives CRC 0x17
+(the widely published value) as a known-value test.
+
+Logic model (**flag**): one open-drain line, 0 = active (dominant); the
+checker takes `active=1` for a non-inverted line. Transmitter limits are the
+BDLC's own table 4-1 (+/-2 us around 64/128/200 us, IFS >= 298 us), which may
+be stricter than SAE. Arbitration: the active level dominates; a node that
+took part in the SOF and is passive while the other holds the bus active has
+lost and must not drive again in that frame. IFR / normalization bit are not
+covered. Caveat as for `pjdl`/`cec`: the chip side in the self-tests is a
+second `J1850Node`; a hand-built waveform pins the checker independently.
+sigrok 0.5.3 (installed) has no `sae_j1850_vpw` decoder. Self-tests at 1 MHz.
