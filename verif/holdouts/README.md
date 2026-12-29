@@ -77,6 +77,7 @@ assert r.ok, r.summary()
 | 26 | `dsi` | - | **BLOCKED: no reachable free spec** (Tridonic V2.0 only on a forum behind a bot challenge; coordinator decision) | - | `dsi/README.md` |
 | 27 | `swim` | STM8 target: entry detection, sync frames, SRST/ROTF/WOTF, NACK (not ready), parity faults, communication reset, high speed, HSI +/-5 % | done | 6 + 13 mutants, sigrok (session file) | see below |
 | 28 | `mdio` | Clause 22 station: reads/writes, other addresses, idle, preamble suppression, clock/setup variants | done (IEEE 802.3 not read: PHY data sheets, **flag**) | 5 + 13 mutants, sigrok | see below |
+| 29 | `am230x` | AM2302 sensor: answers starts of 0.8-20 ms, readings incl. negative temperature, wrong check byte, no answer, table 6 min/max timing | done | 6 + 13 mutants, sigrok (session file) | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -594,4 +595,32 @@ agrees on every frame (it reads FFFF where no PHY answers).
 Note for firmware: drive MDIO 0 after the rising edge of the first
 turnaround bit, then each data bit after each rising edge, within 300 ns
 (12 cycles at 40 MHz; MDC up to 2.5 MHz); release after D0.
+
+### 29. `am230x` (chip = host, sensor = peer)
+
+Source: Aosong "AM2302 product manual" v1.1 (Chinese, from aosong.com via the
+LCSC distributor): table 6 (Tbe start low 0.8-20 ms, Tgo 25-45 us, Trel/Treh
+75-85 us, TLOW 48-55 us, TH0 22-30 us, TH1 68-75 us, Ten 45-55 us), table 5
+(40 bits MSB first: RH hi, RH lo, T hi, T lo, check = sum; 10x values,
+temperature sign-magnitude), §7.1 (reads >= 2 s apart), §7.4 (2 s after
+power-up; host releases the bus). SDA is a `uio` line given as
+`{"chip": pin, "peer": "ext_" + pin}`, open drain with a pull-up.
+
+Checker: start width, read interval (start to start), power-up wait (only
+with `powered_at`), the chip pulling low during the answer, driving high, and
+the chip's `reported` readings (4 data bytes each) against the answers with a
+right check byte (a wrong one must be discarded). Sensor-side `sns-` checks
+for every table 6 time. **Flags**: check byte = low 8 bits of the sum;
+figure 7 draws a 20 us release where table 6 says Tgo >= 25 us (sensor-timed,
+peer check only); the manual does not say what the sensor does with a start
+outside 0.8-20 ms (the peer ignores a short one, answers a long one, and logs
+both). Self-tests at 1 MHz (reads 2 s apart are simulated in full); sigrok's
+`am230x` decoder agrees (from a session file, as for `swim`).
+
+Note for firmware: hold SDA low 0.8-20 ms (1 ms typical), release (never
+drive high), and do not drive until the sensor has released after its final
+50 us low (about 5 ms after the start); decode each bit from the high time
+after the sensor's low (0 = 22-30 us, 1 = 68-75 us; a threshold near 49 us
+works); keep at least 2 s between starts (at 40 MHz: 80 M cycles, a long
+maximum/minimum needs chained marks, see docs/holdouts.md C1).
 
