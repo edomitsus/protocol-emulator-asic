@@ -38,8 +38,9 @@ chip joins a running stream mid-subframe, that first word can be wrong).
 `tests/holdouts/test_spdif.py` (8 tests) against the independent transmitter peer and checker
 `verif/holdouts/spdif` (written from the CS8416/DIR9001 descriptions without seeing this
 firmware). The test plays the host: it reads each subframe word from data memory as the chip
-completes it and reads/clears the irq byte. Zero violations at 0 and +/-1000 ppm, with
-alternating 0.1 UI edge jitter; parity errors injected in frames 3 and 17 are flagged exactly
+completes it and reads/clears the irq byte. Zero violations at 0 and +/-900 ppm (the peer's
+cycle-quantised edges measure slightly over 1000 ppm at a nominal 1000, which the checker
+flags against the peer), and with alternating 0.1 UI edge jitter; parity errors injected in frames 3 and 17 are flagged exactly
 there; B preamble code every 192 frames. `why.txt`: binding row of every event of one frame.
 
 Prototype sweeps with my own transmitter (scratch): +/-1 cycle random jitter per edge and

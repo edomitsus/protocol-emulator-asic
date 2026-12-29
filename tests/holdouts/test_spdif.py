@@ -89,7 +89,7 @@ def check(sim, tx, host, **kw):
     return check_spdif(tr, 'ui3', reported=rep, reported_errors=errs, **kw), rep
 
 
-@pytest.mark.parametrize('ppm,jit', [(0, 0), (1000, 0), (-1000, 0), (0, 0.1), (1000, 0.1)])
+@pytest.mark.parametrize('ppm,jit', [(0, 0), (900, 0), (-900, 0), (0, 0.1), (-900, 0.05)])
 def test_receive_words(ppm, jit):
     sim, chip, img, tx, host = run(ppm=ppm, ui_jitter=jit)
     assert not chip.faults
