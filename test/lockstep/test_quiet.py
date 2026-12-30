@@ -5,8 +5,9 @@ Power-up garbage: build with Verilator `--x-initial unique` and run with
 `+verilator+rand+reset+2 +verilator+seed+N` (every flop and memory starts random). Then:
   * phase 0: reset, then QUIET_CYC cycles of random host writes to every writable register
     except RUN (0x3C0) and PINSET (0x358-0x35A), with random pad inputs;
-  * phases 1..QUIET_ROUNDS: random writes INCLUDING RUN (lanes run on garbage), then rst_n
-    again in the middle of that activity, then the quiet phase again.
+  * phases 1..QUIET_ROUNDS: a real image (extra_cases.WHY_PROG) is loaded and RUN, then random
+    writes including RUN, so lanes fire and drive pins; then rst_n again in the middle of that
+    activity, then the quiet phase again.
 In every quiet cycle: uo_out / uio_out / uio_oe at the pads equal their value in the first
 cycle after reset, and the scheduler's fire vector and lane_run are 0.
 Run: make SIM_BUILD=sim_build_quiet COCOTB_TEST_MODULES=test_quiet \\
@@ -18,6 +19,9 @@ import random
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import RisingEdge, Timer, ClockCycles
+
+from zsio.asm import assemble_text
+from extra_cases import WHY_PROG
 
 CYC = int(os.environ.get('QUIET_CYC', '3000'))
 ROUNDS = int(os.environ.get('QUIET_ROUNDS', '4'))
@@ -91,7 +95,19 @@ async def reset_quiet(dut):
     tot = await quiet(dut, up, rnd, 'power-up')
     nfire = 0
     for k in range(1, ROUNDS + 1):
-        # dirty phase: random writes including RUN, lanes run on whatever was loaded
+        # dirty phase: load and RUN a real image (so lanes fire and drive pins), then random
+        # writes including RUN
+        img = assemble_text(WHY_PROG)
+        wr = [(a + k, b) for a, hx in img['writes'] for k, b in enumerate(bytes.fromhex(hx))]
+        wr += [(0x3C2, 1), (0x3C0, img['run_mask'])]
+        for a, b in wr:
+            up.bd_we.value, up.bd_addr.value, up.bd_wdata.value = 1, a, b
+            await edge(dut)
+            nfire += bin(int(up.fire.value)).count('1')
+        up.bd_we.value = 0
+        for n in range(CYC // 2):
+            await edge(dut)
+            nfire += bin(int(up.fire.value)).count('1')
         for n in range(CYC // 2):
             if rnd.random() < 0.6:
                 rng = [RUN_RANGE] if rnd.random() < 0.05 else QUIET_RANGES
