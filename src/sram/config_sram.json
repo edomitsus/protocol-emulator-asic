@@ -31,6 +31,24 @@
   "//": "switches (flows/classic.py:141-166, default False, marked experimental): design repair and timing repair on global-route parasitics.",
   "RUN_POST_GRT_DESIGN_REPAIR": true,
   "RUN_POST_GRT_RESIZER_TIMING": true,
+  "//": "Result 15: the PDK leaves LAYERS_RC empty (ihp-sg13cmos5l libs.tech/librelane/config.tcl:133), so pre-route estimates used the tech LEF",
+  "//": "area+edge C (~0.09 fF/um, no coupling) = 0.475x of our RCX. LAYERS_RC (LibreLane steps/openroad.py:220-229, applied :404-443 and",
+  "//": "scripts/openroad/common/set_rc.tcl:26-49; units of the first lib: kOhm and pF per um): C fitted to the Result 14 RCX by",
+  "//": "tools/calib_layers_rc.py (17 966 nets, R^2 0.992); R = tech LEF RPERSQ 0.103 / width 0.20. Design-specific: re-check after each routed run.",
+  "LAYERS_RC": {"*": {
+    "Metal2": {"res": 0.000515, "cap": 0.000170},
+    "Metal3": {"res": 0.000515, "cap": 0.000222},
+    "Metal4": {"res": 0.000515, "cap": 0.000161}
+  }},
+  "//": "Buffer nets longer than 500 um in placement-stage and post-GRT design repair (steps/openroad.py:2832 and :2907; repair_design.tcl:49,",
+  "//": "repair_design_postgrt.tcl:36; default 0 = off).",
+  "DESIGN_REPAIR_MAX_WIRE_LENGTH": 500,
+  "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 500,
+  "//": "Result 14 left one fast-corner hold endpoint at -5 ps; overrides the 0.05 in src/config.json (rsz_timing_postgrt.tcl:49).",
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.08,
+  "//": "Magic DRC of the IHP SRAM GDS: flatten its subcells, as IHP's own LibreLane template does (IHP-GmbH/ihp-sg13g2-librelane-template",
+  "//": "@ a7c0d22, librelane/config.yaml:234-241, Apache-2.0; docs/provenance.md). MAGIC_GDS_FLATGLOB: LibreLane steps/magic.py:522-526.",
+  "MAGIC_GDS_FLATGLOB": ["lvsres_*", "VIA_M1_*", "VIA_M2_*", "*_CELL_CORNER", "RSC_*", "*_CELL_SUB"],
   "MACROS": {
     "RM_IHPSG13_1P_256x16_c2_bm_bist": {
       "gds": ["pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_256x16_c2_bm_bist.gds"],

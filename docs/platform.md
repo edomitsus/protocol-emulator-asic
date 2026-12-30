@@ -752,3 +752,85 @@ The pin, boundary and LEF checks were not run locally.
    The coordinator should weigh this against the 40 MHz target; 25 MHz, a 40 ns period, would already close slow with margin.
 4. Hold: one 5 ps endpoint in fast. Raising `GRT_RESIZER_HOLD_SLACK_MARGIN` from 0.05 to 0.08 is a cheap, contained fix.
 Local-only overrides (not committed): `STA_THREADS=1`, `STA_MAX_VIOLATOR_COUNT=100`, `STAMidPNR` steps skipped.
+
+### Result 15: why signoff missed the post-GRT estimate by 12 ns, LAYERS_RC calibration, Magic DRC of the SRAM, local precheck (2026-12-30)
+**1. Cause of the gap (no new P&R; OpenROAD harness `scratchpad/platform/gap15`).** Method:
+- `python -m librelane.steps eject` on the `pre14x2` `ResizerTimingPostGRT` step gives its exact environment.
+- A small Tcl loads one ODB, re-runs GRT and calls `estimate_parasitics -global_routing`, or reads the RCX SPEF, then reports the slow-corner path `_78270_/CLK -> _75728_/D` and `report_net` for its high-load nets.
+- Run on two inputs: the step-41 ODB of pre14x2 (GRT estimate) and the full14 final ODB with its SPEF.
+
+Results, slow corner, same harness: GRT estimate WNS -1.68 ns (this path -1.45); RCX -12.64 ns (signoff said -11.73, so the harness is about 0.9 ns pessimistic). No cell type changed on the 52 stages the two paths share.
+| net | GRT wire C (pF) | RCX wire C (pF) | GRT length (um) | routed length (um) | GRT fF/um | RCX fF/um |
+|---|---|---|---|---|---|---|
+| net2152 | 0.181 | 0.488 | 2405 | 2667 | 0.075 | 0.183 |
+| _07388_ | 0.184 | 0.370 | 2693 | 1880 | 0.068 | 0.197 |
+| _08247_ | 0.161 | 0.306 | 2282 | 1548 | 0.070 | 0.198 |
+| net62 | 0.118 | 0.249 | 1735 | 1224 | 0.068 | 0.203 |
+| _07063_ | 0.223 | 0.237 | 3204 | 1099 | 0.070 | 0.216 |
+| net51 | 0.089 | 0.195 | 1289 | 875 | 0.069 | 0.222 |
+| net2487 | 0.078 | 0.174 | 1130 | 804 | 0.069 | 0.216 |
+- **Not detours.** Global-route lengths are longer than the routed ones (gcell rounding). Routed length is 1.2-2.7x the HPWL, which is normal for multi-pin nets.
+- **Not corners.** Every resizer step runs on all three corners (`corners = RSZ_CORNERS or STA_CORNERS`, `steps/openroad.py:2630`, and the step log shows `define_corners` for all three).
+- **The cause is capacitance per micron.** The PDK's LibreLane config leaves `LAYERS_RC` empty (`ihp-sg13cmos5l/libs.tech/librelane/config.tcl:133`), so `set_rc.tcl` falls back to the tech LEF. For Metal3 that is 1.20e-5 pF/um² area plus 2 x 4.48e-5 pF/um edge, about 0.09 fF/um. That covers ground and fringe only, without coupling to neighbours, which dominates at 92 % Metal3 usage.
+- Every pre-route resizer stage therefore sized drivers for about 40 % of the real load. Load on the shared stages is 2.52 pF (estimate) vs 4.01 pF (RCX), and slews of 0.7-2.6 ns become 1.4-5.8 ns.
+
+**2. `LAYERS_RC` calibration (`tools/calib_layers_rc.py`, reproducible).**
+- Inputs: `runs/full14/final/def/tt_um_edomitsus_zeroslack.def` and `runs/full14/final/spef/nom/tt_um_edomitsus_zeroslack.nom.spef`.
+- Fit: SPEF `*D_NET` total C regressed on routed length per layer plus a constant, over the 17 966 signal nets with more than 20 um of routing.
+- Result: Metal2 **1.70e-4**, Metal3 **2.22e-4**, Metal4 **1.61e-4** pF/um, constant -1.0e-4 pF, **R² 0.992**. `check` mode with these values: predicted/RCX = 1.003. With the LEF values the flow used before: **0.475** (R² 0.60).
+- Resistance stays at the LEF value (0.103 ohm/sq / 0.20 um = 5.15e-4 kOhm/um). A fit on SPEF resistance absorbs via resistance and is not used.
+- Applied as `LAYERS_RC` (`steps/openroad.py:220-229`, applied at `:404-443` and `set_rc.tcl:26-49`), with units of the first liberty (pF, kOhm, um).
+- **Caveat:** these values are fitted to this design's congestion. They are a design-specific correction, not PDK data. Re-run `check` on every new routed run.
+```sh
+python tools/calib_layers_rc.py fit   <final.def> <final.nom.spef>
+python tools/calib_layers_rc.py check <final.def> <final.nom.spef> --m2 1.70e-4 --m3 2.22e-4 --m4 1.61e-4
+```
+
+**3. Pre-pass `pre15` (RTL `5109306`, `cfg_tr15` = tr14x2 + `LAYERS_RC` + `DESIGN_REPAIR_MAX_WIRE_LENGTH`/`GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH` 500 um (`steps/openroad.py:2832`, `:2907`) + `GRT_RESIZER_HOLD_SLACK_MARGIN` 0.08; 38 min).**
+- Routing: Metal3 91.97 %, overflow 16.1k, 0 global routes inside the macro. Utilisation 62.5 % (57.9 % before), because the resizer now sees real loads.
+- Post-GRT repair: 1337 setup endpoints, 262 buffers and 598 resizes, stopping at WNS -3.02 ns with 597 endpoints left (RSZ-0062). 226 hold buffers.
+
+Post-GRT STA (same harness, GRT parasitics with the calibrated RC):
+| | slow | typ | fast |
+|---|---|---|---|
+| setup WS (ns) | **-3.74** | +6.74 | +12.81 |
+| hold WS (ns) | +0.175 | +0.118 | +0.061 |
+Slow-corner TNS is -1604 ns. The worst path starts at `g_lane[1].u_seq.slot_v`: 89 nets, arrival 30.9 ns.
+The estimate is now honest, so this run predicts the gap the RTL must close (RTL commit `29e8355` and later). **The full-run gate is not met at `5109306`.**
+
+**4. Magic DRC of the IHP SRAM.**
+- TT does not set or force any DRC key for IHP:
+  - `IHPCmos5lTech` inherits `librelane_config = {}` (tt-support-tools `18d8371`, `tech.py:174,225`);
+  - `tt_tool --create-user-config` adds only design name, sources, die, DEF template, power pins and max layer (`librelane_utils.py:20-28`), merged over `src/config.json` (`project.py:489-492`);
+  - `tt-gds-action` adds nothing (`action.yml:81,89`).
+- IHP's own LibreLane template ([IHP-GmbH/ihp-sg13g2-librelane-template](https://github.com/IHP-GmbH/ihp-sg13g2-librelane-template) @ `a7c0d22`, Apache-2.0, `librelane/config.yaml:234-241`) keeps Magic DRC on the GDS. It sets `MAGIC_GDS_FLATGLOB` "For DRC of SRAM macros" to `lvsres_*`, `VIA_M1_*`, `VIA_M2_*`, `*_CELL_CORNER`, `RSC_*`, `*_CELL_SUB`. These match 43 of the 135 cells in our 256x16 macro.
+- `mflat15` (Magic.DRC only, full14 GDS, those six patterns, 48 min): **29 291 -> 33**, all inside the macro: 21 "Cnt.c SRAM exception" and 12 "Cnt.c".
+  - Where: array edge cells (`BITKIT_EDGE_LR`, `BITKIT_16x2_EDGE_LR`, `CELL_CORNER`), `WLDRV16X4`/`_tap`, `COLDRV13X4`, and the delay chain `DLY_MUX`/`DLY_1` around `RSC_IHPSG13_CDLYX1`.
+  - Same mechanism: diffusion split across subcell boundaries, so Magic checks each piece alone. The foundry KLayout deck reports **0** on the same GDS.
+- Next test (our own extension beyond IHP's six; not run yet): add `RM_IHPSG13_1P_BITKIT_*`, `RM_IHPSG13_1P_WLDRV16X4*`, `RM_IHPSG13_1P_COLDRV13X4`, `RM_IHPSG13_1P_DLY_*`. The Magic checker stays on whatever the result.
+- The single DEF-view marker from Result 14 (`MAGIC_DRC_USE_GDS` false) is an abstract artifact. It sits on pin `A_BM[8]` (LEF x 146.73-146.99), next to the LEF's solid `OBS Metal2 135.01 0.0 146.47 118.78`, which Magic's DEF view treats as metal wider than 10 um (rule M2.f). The real GDS has no such plate, and the GDS view has no M2.f marker anywhere. The DEF view is not used.
+
+**5. `PDN_VPITCH` 44.96 vs the template's 50.0 (below its "DO NOT CHANGE" line).**
+- 44.96 keeps the Metal4 stripes over the macro's power columns (Result 9).
+- tt-support-tools at `18d8371` states no reason for the fixed value, and nothing forces it.
+- Precheck's power-pin rules are: Metal4, width at least 2.1 um (`precheck/tech_data.py:235-246`), within 10 um of the top and bottom edges, inside the project area (`precheck/pin_check.py:358-410`). There is no pitch rule.
+- Not inspected: the chip-level `tt-multiplexer` that connects to the project's stripes.
+
+**6. Local precheck** (tt-support-tools `18d8371` `precheck.py`) on the full14 GDS: **passed, all 10 checks**. The checks were: pin label overlap, KLayout SG13CMOS5L DRC, zero area, KLayout checks, pin check, boundary, layer, cell name, analog pin, Verilog syntax.
+- The pin check passing confirms that precheck accepts `PDN_VPITCH` 44.96.
+- Inputs: the full14 GDS and LEF, the final powered netlist as the `.v` file, and the sram_r4 `info.yaml`. I staged these by hand; they did not come from `--create-tt-submission`.
+- Setup: a Python 3.11 venv on the Mac with the exact pinned `requirements.txt` (gdstk 0.9.52 and numpy 1.26.4 have macOS arm64 wheels; they would not build in the image's Python 3.14).
+- `yowasp-yosys` comes from that venv's `bin` on `PATH`. A two-line `klayout` shim forwards to KLayout 0.30.14 in the LibreLane container, which has the same bind-mounted paths.
+- Magic is not needed: for IHP, precheck's Magic checks are sky130A only.
+```sh
+S=<scratchpad>; /opt/homebrew/bin/python3.11 -m venv $S/pcvenv311 && $S/pcvenv311/bin/pip install -r tt/precheck/requirements.txt
+printf '#!/bin/sh\nexec docker exec -w "$PWD" platform-ll klayout "$@"\n' > $S/bin/klayout; chmod +x $S/bin/klayout
+cd tt/precheck && PATH=$S/pcvenv311/bin:$S/bin:$PATH PDK_ROOT=<pdk>/ciel/ihp-sg13/versions/e73adb40... \
+  $S/pcvenv311/bin/python precheck.py --gds <dir>/tt_submission/tt_um_edomitsus_zeroslack.gds --tech ihp-sg13cmos5l
+```
+
+**7. CI path.** `tt-gds-action` runs `tt_tool --create-user-config` and then `--harden` (`action.yml:81,89`). These read only `src/config.json` merged with the generated `src/user_config.json`, and take sources from `info.yaml`. So `src/sram/config_sram.json` is not what CI hardens.
+`tools/merge_sram_config.py` writes `src/sram/config_merged.preview.json`: `src/config.json` with the overlay merged in, keeping order and comments, verified key for key. Switching the CI build to SRAM would mean:
+- copying that file to `src/config.json`;
+- replacing `zs_pmem.v` with `zs_pmem_sram.v` in `info.yaml` `source_files`.
+Per the coordinator, the switch happens only after a clean local SRAM signoff. CI tests stay on the flop build, and the SRAM path is covered by the local lockstep against the IHP behavioural model.

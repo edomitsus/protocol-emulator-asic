@@ -68,6 +68,8 @@ ourselves against the precheck's layer list), no code or configuration of theirs
 | What | From | License |
 |---|---|---|
 | `src/zeroslack.sdc` (project SDC, decision D-HOLD) | LibreLane 3.1.0 `librelane/scripts/base.sdc` (the flow's `FALLBACK_SDC`), copied with one change: separate `-setup` (PDK value) and `-hold` (0.10 ns) clock uncertainty; see docs/platform.md "Project SDC" | Apache-2.0 (LibreLane, Copyright Efabless Corporation and LibreLane contributors); header and credit kept in the file |
+| `MAGIC_GDS_FLATGLOB` pattern list in `src/sram/config_sram.json` (flatten IHP SRAM subcells for Magic DRC) | [IHP-GmbH/ihp-sg13g2-librelane-template](https://github.com/IHP-GmbH/ihp-sg13g2-librelane-template) @ `a7c0d22`, `librelane/config.yaml:234-241` ("For DRC of SRAM macros"); the six glob patterns are used as given, cited in a config comment | Apache-2.0 (IHP GmbH) |
+| `LAYERS_RC` wire capacitance in `src/sram/config_sram.json` | Our own least-squares fit (`tools/calib_layers_rc.py`) of our own Result 14 RCX (OpenRCX with the PDK's `IHP_rcx_patterns.rules`) against routed length; see docs/platform.md Result 15 | ours |
 
 ## Hold-out peers and checkers (`verif/holdouts/`, `tests/verif_holdouts/`)
 
