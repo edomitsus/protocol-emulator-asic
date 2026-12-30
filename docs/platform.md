@@ -914,3 +914,22 @@ Fast hold fails on 3 endpoints only: `_79323_` -24 ps, `_79293_` -20 ps, `_79291
   - harness setup and hold are positive in all 3 corners;
   - Metal3 is at or under 95 %.
   - If the gate fails, stop before detailed routing.
+
+### Result 18: Result 17 plus a hard blockage of the strip right of the macro (RTL `a57e93e`, 30 MHz), 2026-12-31: gate failed, stopped before detailed routing
+
+Config: `cfg_tr16` plus a second `FP_OBSTRUCTIONS` rectangle [1682.56, 0, 1724.16, 575.90]. Pre-pass `pre18` ran from the floorplan to ResizerTimingPostGRT in 47 min.
+
+| Gate item | Result | Pass? |
+|---|---|---|
+| `tools/cross2.py` on the step-41 guides | 112 nets overlap the body; **none intrudes more than 4 um** into it (all sit in the bottom gcell row beside the pin strip, the same pin-access band as before); no full-span crossing (pre17 had 2) | yes |
+| Metal3 usage | 88.9 % (overflow 7.8k) | yes |
+| Harness setup slow / typ / fast | **+0.709** / +12.79 / +19.68 ns (pre17: +0.404) | yes |
+| Harness hold slow / typ / fast | +0.092 / **-0.109** / **-0.223** ns | **no** |
+| Resizer's own view | setup +0.690 (5 buffers), hold +0.080 (51 hold buffers, 49 endpoints) | |
+
+- Fast-corner hold fails on at least 30 endpoints (list capped at 30), from -223 ps to -83 ps. They are reg-reg `dfrbpq_1` flops (`_754xx_`, `_775xx_`-`_777xx_`, `_779xx_`).
+- **Cause on the worst path** (`_77824_` → `_77577_`): clock skew, not data.
+  - The capture clock arrives at 1.718 ns and the launch clock at 1.199 ns.
+  - Almost all of the 0.52 ns difference is in `clkbuf_2_1_0_clk_regs` (buf_8, 0.269 pF load, 0.456 ns versus 0.167 ns on the launch branch) and the stage after it.
+  - The resizer saw +0.080 before its own legalisation and re-GRT, so the clock-tree branch wire got longer in the re-GRT. The log warns that GRT removed the clock NDR to reduce congestion (`clk` and 10 similar nets).
+- Per the gate rule, no detailed routing was run.
