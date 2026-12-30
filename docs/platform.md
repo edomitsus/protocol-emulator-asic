@@ -966,3 +966,27 @@ The pre-pass ran from the floorplan to ResizerTimingPostGRT in 60 min.
 - The resizer added 1 setup buffer and 184 hold buffers.
 - The worst setup path (`_77944_` → `_75362_`, `g_lane[2].u_seq.slot_cls`) is again clock-skew driven: launch latency 2.545 ns against capture 1.709 ns.
 - Both failures come from a clock tree whose sink latencies spread from about 1.7 to 2.65 ns after the re-route, the same mechanism as Result 18.
+
+**pre19b: Result 19 plus only `CTS_APPLY_NDR` "none" (coordinator-approved single change; 60 min). Gate failed.**
+- The gate allowed slow setup down to -0.5 ns in the harness, because the harness was measured 2.2 ns pessimistic on full17.
+- GRT-0273 NDR drops: 0 (35 in pre19). Macro power PASS; at most 3.5 um intrusion (pin access only); Metal3 88.7 %; the resizer added 6 setup and 250 hold buffers.
+
+| Harness | slow | typ | fast |
+|---|---|---|---|
+| setup WS (ns) | **-5.678** (TNS -515) | +8.69 | +17.15 |
+| hold WS (ns) | +0.322 | +0.148 | **-0.024** |
+| hold skew / setup skew (ns) | -1.084 / +0.981 | -0.926 / +0.879 | -0.833 / +0.819 |
+
+- Sink latency, slow corner, rise: 1.118-2.901 ns (spread 1.78 ns). Worst clock-buffer output slew: 0.272 ns. Clock skew is the same as in pre19 (hold skew -1.03 ns slow there), so **the dropped NDR is not what causes the skew**. The spread comes from the clock tree as CTS builds it.
+- Setup collapses on long data paths with overloaded `_1` cells (an `a221oi_1` with 0.27 pF load and 5.2 ns slew) into `u_pmem.u_sram`. The NDR-free clock changes the placement and repair outcome; the clock itself is not slower.
+- The "before re-route" latency comparison could not be run: step 40 (RepairAntennasPostGRT) writes no ODB of its own in this run directory. Only the after numbers above exist.
+- Stopped per the gate rule. No further changes were stacked.
+
+**Cheap fallback (estimated, not run).**
+- `wire9061` and `wire9062`, the two buffers behind the full17 short, and `wire9518` were inserted at **step 38, RepairDesignPostGRT**. Steps 31-36 contain no `wireNNNN` cells.
+- That step's long-wire buffering is driven only by `GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH` 500 (`openroad.py:2907-2913`, default 0 = off). In pre17 it inserted **1265 buffers in 1103 nets**, and OpenROAD itself warned `RSZ-0065 max wire length less than 3979u increases wire delays`.
+- Proposal: keep the full17 config but set that one variable to 0, or to about 4000 um, and resume from pre17 step 37.
+- Steps 1-37 consume nothing that changes, so they stay byte-identical. CI, which runs the flow from scratch with the same config, would reproduce them, assuming the flow is deterministic across machines (expected, not verified).
+- Estimated cost: steps 38-41 about 15 min, harness gate 12 min, detailed routing plus signoff about 1 h 30 min, about 2 h in total.
+- Slew and capacitance repair at step 38 stays on (79 slew and 41 cap violations in pre17), so only the long-wire buffering goes away.
+- Adding a routing obstruction at y ~642 would not help: Metal2-4 are already obstructed there, and detailed routing shorted anyway because the guide forced the wire through. A small placement blockage acts at step 23/24 and reshuffles placement and CTS, a new lottery like pre18 and pre19.
