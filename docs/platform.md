@@ -933,3 +933,36 @@ Config: `cfg_tr16` plus a second `FP_OBSTRUCTIONS` rectangle [1682.56, 0, 1724.1
   - Almost all of the 0.52 ns difference is in `clkbuf_2_1_0_clk_regs` (buf_8, 0.269 pF load, 0.456 ns versus 0.167 ns on the launch branch) and the stage after it.
   - The resizer saw +0.080 before its own legalisation and re-GRT, so the clock-tree branch wire got longer in the re-GRT. The log warns that GRT removed the clock NDR to reduce congestion (`clk` and 10 similar nets).
 - Per the gate rule, no detailed routing was run.
+
+**Why the clock NDR gets dropped (read-only source check, pinned OpenROAD `librelane/OpenROAD` v26.4.post5, from librelane 3.1.0 `nix/openroad.nix:47-74`).**
+- `src/grt/src/fastroute/src/FastRoute.cpp:2248-2252` defines `kSoftNdrStagnantTh = 10` and `kSoftNdrMaxIter = 15`.
+  - `:2492-2507`: once total overflow is above 0 and the minimum overflow has stagnated more than 10 iterations, or the loop is past iteration 15, every congested NDR net is demoted to soft-NDR (warning GRT-0273, `:2646-2662`).
+  - `:2865-2905` applies the same rule on the incremental path (GRT-0296/0297).
+- There is no Tcl option to stop it. `GlobalRouter.tcl` and the grt README offer only `-critical_nets_percentage` (README:48), and LibreLane's `common/grt.tcl:23-26` does not pass even that.
+- We route with `GRT_ALLOW_CONGESTION` and thousands of overflows, so the demotion always fires: 43 nets in pre17, 56 in pre18, 35 in pre19.
+- The nearest documented knob is `CTS_APPLY_NDR` (`steps/openroad.py:2758-2761`, default `half`, passed as `cts.tcl:75 -apply_ndr`). Setting it to `none` removes the NDR from the start, so the hold repair sees the final clock topology.
+
+### Result 19: macro flush to the core's right edge (RTL `a57e93e`, 30 MHz), 2026-12-31: gate failed, stopped before detailed routing
+
+Config: `cfg_tr16` with these changes:
+- macro at (1484.16, 585.90) N, the last site that fits; the macro ends at 1720.96 and the core at 1721.28;
+- `PDN_VOFFSET` 3.265 (was 9.825; shifted by 38.40 um mod 44.96, so stripe pair n = 33 now lands where n = 32 did);
+- `ROUTING_OBSTRUCTIONS` shifted by +38.40 um;
+- `FP_OBSTRUCTIONS` [1474.16, 575.90, 1724.16, 710.64];
+- no strip rectangle.
+
+The pre-pass ran from the floorplan to ResizerTimingPostGRT in 60 min.
+
+| Gate item | Result | Pass? |
+|---|---|---|
+| Macro power (`check_macro_power.py`, step-41 DEF) | PASS: 2/20 VDD!, 2/16 VDDARRAY!, 2/20 VSS! columns; VDDARRAY! fed by 2 top stubs plus the Metal4 jumper from the VPWR stripe at x 1443.8 | yes |
+| `cross2.py` (body box shifted) | 106 nets overlap, at most 3.5 um deep, all in the pin-access row | yes |
+| Metal3 usage | 88.6 % (overflow 6.4k) | yes |
+| Harness setup slow / typ / fast | **-0.651** (TNS -7.28) / +11.85 / +19.08 ns | **no** |
+| Harness hold slow / typ / fast | +0.143 / +0.102 / **-0.014** ns | **no** |
+| Clock skew slow / typ / fast (`report_clock_skew`) | hold -1.025 / -0.861 / -0.765 ns; setup +0.988 / +0.877 / +0.845 ns | |
+| Worst clock-buffer output slew (slow corner) | 0.243 ns (`clkbuf_4_3_0_clk_regs`) | |
+
+- The resizer added 1 setup buffer and 184 hold buffers.
+- The worst setup path (`_77944_` → `_75362_`, `g_lane[2].u_seq.slot_cls`) is again clock-skew driven: launch latency 2.545 ns against capture 1.709 ns.
+- Both failures come from a clock tree whose sink latencies spread from about 1.7 to 2.65 ns after the re-route, the same mechanism as Result 18.
