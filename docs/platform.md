@@ -633,3 +633,48 @@ so the router accepts shorts rather than detouring. Candidate fixes for the next
 - TT's own reporting uses only the typical corner: `tech.py:170` `tt_corner = "nom_typ_1p20V_25C"` (inherited by `IHPCmos5lTech`, `tech.py:225`), read in `project.py:732-733`
   (`--print-warnings`, clock warnings from `stapostpnr/nom_typ_1p20V_25C/checks.rpt`).
 - So Result 11's slow-corner setup failure (-19 ns) would have failed the GDS action. Result 12's post-GRT repair targets exactly that. Post-route numbers are still to be measured.
+
+### Result 13: SRAM placement/obstruction/diode attempt (commit `5109306`), 2026-12-30: stopped after the pre-pass, no full run
+Worktree `scratchpad/platform/sram_r4`; variant configs `src/cfg_{tr,br,mh,ms}.json` there. **`src/sram/config_sram.json` is unchanged** (still the Result 12 version), because no variant is good enough to commit.
+**Facts used:**
+- The LEF has all 106 signal pins on the macro's bottom edge (y 0-0.26 um, Metal2).
+- LibreLane parses the `MACROS` instance `orientation` as the `Orientation` enum (`config/variable.py:63-75`, `Instance(location, Orientation[orientation])` at `:309`): N, FN, S, FS, ... with R0 = N.
+- `FP_MACRO_HORIZONTAL_HALO`/`FP_MACRO_VERTICAL_HALO` default to 10 um (`steps/openroad.py:1510-1521`) and are applied by `cut_rows.tcl:18-19` and `tapcell.tcl:24-25`, so no standard cell already sits within 10 um of any macro side.
+- `FP_OBSTRUCTIONS` (hard, "placement sites are never generated") and `PL_SOFT_OBSTRUCTIONS` (soft: only the initial placer avoids them) are at `steps/openroad.py:1236-1246`.
+- `RUN_HEURISTIC_DIODE_INSERTION` is at `flows/classic.py:168` (default False). The step itself (`steps/odb.py:904-916`) says it "requires GPL_CELL_PADDING and DPL_CELL_PADDING > 0 to work reliably". Threshold `HEURISTIC_ANTENNA_THRESHOLD` = 90 um (`:853`).
+
+**1. Corner placement is blocked by how the macro is powered (power-grid check only, about 2 min each):**
+| Variant | Result |
+|---|---|
+| top-right, N, top edge flush (x 1445.76, y 585.90), M2-M4 obstructions over the body, hard blockage on the right | **PSM-0069 VPWR**: 16 unconnected VPWR Metal4 shapes (the macro's upper column segments). Only 4 stripe-to-column bridges instead of 8 |
+| bottom-right, FS (pins facing up) | rejected by our own `src/sram/pdn_sram.tcl` (PDN-9001, "place ... with orientation N"); the bridge logic assumes N |
+| mid-height right (Result 12 position), **hard** blockage (`FP_OBSTRUCTIONS`) over everything above and right of the macro | same PSM-0069, 4 bridges |
+| mid-height right, **soft** blockage (`PL_SOFT_OBSTRUCTIONS`) over the same areas | **PASS**: 8 bridges, PSM "all shapes connected" on VPWR and VGND, `check_macro_power.py` PASS |
+Reason (from `pdn_sram.tcl`): VDD! columns are fed by stripe stubs from **below** the macro, and VDDARRAY! columns by stubs from **above**. Stripe stubs exist only where the standard-cell rows do.
+Any placement that leaves no rows above the macro (flush to the top, Result 9 `mtop`, or a hard blockage above) leaves VDDARRAY! unpowered. So "nothing on the far side" can only be a *soft* blockage
+unless `pdn_sram.tcl` changes (that is the memory engineer's file, and I did not touch it). The 17 PSM violations in Result 9 `mtop` were this same effect.
+
+**2. Pre-pass of the soft-blockage variant (`ms`) through `ResizerTimingPostGRT` (46 min):**
+macro N at (1445.76, 340.20); `ROUTING_OBSTRUCTIONS` on Metal2, Metal3 and Metal4 over (1444.76, 341.20)-(1683.56, 459.98), which leaves the pin strip (y 340.20-340.46) plus 0.74 um open;
+`PL_SOFT_OBSTRUCTIONS` [(1435.76, 468.98)-(1724.16, 710.64), (1682.56, 330.20)-(1724.16, 468.98)]; heuristic diodes on; both post-GRT repairs on.
+| | first GRT | after heuristic diodes + post-GRT repair |
+|---|---|---|
+| M2 / **M3** / M4 / total | 80.3 / **86.7** / 39.9 / 70.4 % | 85.8 / **92.3** / 50.8 / 77.6 % |
+| overflow total | 11 979 | 15 374 |
+| utilisation | 57.8 % (Result 12 level) | **76.0 %** |
+| post-GRT setup repair | | 865 violating endpoints -> WNS +0.001 ns (1 endpoint left at the margin, RSZ-0062) |
+| post-GRT hold repair | | 97 buffers, WNS +0.051 ns |
+- **The heuristic diode inserter added 40 131 `antennanp` diodes** (one per long net sink, threshold 90 um, with no cell padding), which took utilisation from 58 % to 76 % and Metal3 from 86.7 % to 92.3 %.
+  Result 12 had only 42 antenna violations after detailed routing, so this is the wrong trade. I'd turn it off, or keep it with a much larger `HEURISTIC_ANTENNA_THRESHOLD` and padding, which would need its own test.
+- **Global routes still cross the macro body.** In the final GRT guides, 30 nets have 162 Metal2 and 94 Metal3 gcells completely inside the macro (y 345.6-453.6), the same count as Result 12 (30 nets).
+  The obstructions only lower the capacity global routing sees, and TT's config sets `GRT_ALLOW_CONGESTION` 1 ("do not change" section), so global routing overflows straight through them. Detailed routing then has no legal path and
+  produces the shorts. Soft blockages don't stop buffers or other logic either. Some of these nets (e.g. `_04870_`, a fanout buffer net) run up the right-hand strip beside the macro.
+- The coordinator's gate (Metal3 at or under about 95 % and positive setup) is technically met (92.3 %, +0.001 ns). I still stopped before the full run: with 76 % utilisation and global routes still through the macro body, it would very likely
+  repeat Result 12's shorts after a 4.5 h run on a hot machine.
+
+**What should work instead (proposals, untested):**
+(a) **Change the macro's power feed so it can sit against a die edge**: let `pdn_sram.tcl` feed VDDARRAY! from below as well (or bridge from the side), then place it flush top-right in N with a hard blockage.
+That removes every "far side" and makes the routing problem geometric. It is the memory engineer's file.
+(b) Alternatively, find out *why* these 30 nets cross. Several are SRAM input nets whose drivers sit to the left and below. The crossing guides may be global routing's way around Metal3 congestion near the pin strip.
+Adding `GRT_MACRO_EXTENSION` = 1-2 (gcells of extra blockage around the macro, `steps/common.py:364`) and a hard placement blockage only on the right strip (which has no rows that power needs) are cheap GRT-only tests.
+(c) Leave the heuristic diodes off. Instead, cut the antenna-repair time with `DRT_ANTENNA_REPAIR_ITERS` 1 (`steps/openroad.py:2184`, default 3), which needs a check that the remaining violations are 0.
