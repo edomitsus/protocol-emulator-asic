@@ -1024,7 +1024,7 @@ Pre-GRT long-wire check (`DESIGN_REPAIR_MAX_WIRE_LENGTH` 500, step 31; left unch
 | Run | M3 overflow total | inside macro | left of macro | below macro | right of x 1300, below y 480 | rest of die | full-width crossers |
 |---|---|---|---|---|---|---|---|
 | pre14x2 (RTL 5109306, 25 ns, no long-wire repair) | 15 340 | **0** | 0 | 30 | 181 | 15 129 | 0 |
-| pre17 (full17's pre-pass) | 7 486 | **72** | 2 | 41 | 255 | 7 192 | 2 |
+| pre17 (full17's pre-pass) | 7 562 | **72** | 2 | 41 | 255 | 7 192 | 2 |
 | pre20 (no post-GRT long-wire repair) | 7 722 | **132** | 4 | 39 | 253 | 7 294 | 4 |
 
 - Metal2 has 29 overflowed gcells and Metal4 none.
