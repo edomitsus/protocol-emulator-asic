@@ -25,7 +25,7 @@ tolerance, jitter tolerance).  Facts:
 **Flags:** the sampling-frequency code and channel-status bit numbering are
 from the datasheet summaries, not the standard text.  At 40 MHz a 32 kHz
 stream has 9.77 cycles per UI, so peer edges are quantised to 25 ns
-(0.1 UI): the transmitter intrinsic-jitter limit cannot be checked; edges
+(0.1 UI; at 30 MHz 7.32 cycles per UI, 33.3 ns = 0.14 UI): the transmitter intrinsic-jitter limit cannot be checked; edges
 are checked against +/-0.25 UI instead (a receiver tolerance figure, flagged).
 """
 PRE = {"B": [1, 1, 1, 0, 1, 0, 0, 0], "M": [1, 1, 1, 0, 0, 0, 1, 0], "W": [1, 1, 1, 0, 0, 1, 0, 0]}

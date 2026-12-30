@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Dict, Optional, Sequence
 
 from ..checkers.trace import TraceBuilder
+from . import SYNTH_CLK_HZ
 
 
 def spi_transfer(mosi_words: Sequence[int], miso_words: Sequence[int], f_sck: float,
@@ -20,7 +21,7 @@ def spi_transfer(mosi_words: Sequence[int], miso_words: Sequence[int], f_sck: fl
     launch (to provoke setup / output-delay violations)."""
     sck, mosi, miso, cs = pins
     cpol, cpha = (mode >> 1) & 1, mode & 1
-    b = b or TraceBuilder()
+    b = b or TraceBuilder(SYNTH_CLK_HZ)
     b.set(0, sck, cpol)
     b.set(0, cs, 1); b.set(0, mosi, 0); b.set(0, miso, "z")
     half = 1e9 / f_sck / 2

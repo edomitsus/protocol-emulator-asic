@@ -12,13 +12,16 @@ extra low inserted after one bit (a defect when long), ``start_us``.
 """
 from __future__ import annotations
 
-from ..common import Peer
+from typing import Optional
+
+from ..common import Peer, bench_clk_hz
 from . import spec as S
 
 
 class WS281xController(Peer):
-    def __init__(self, din: str, dout: str, frames, *, clk_hz: float = 40e6, t0h=400.0, t1h=800.0, t0l=850.0,
+    def __init__(self, din: str, dout: str, frames, *, clk_hz: Optional[float] = None, t0h=400.0, t1h=800.0, t0l=850.0,
                  t1l=450.0, jitter_ns=0.0, reset_us=60.0, gap=None, start_us=60.0):
+        clk_hz = clk_hz or bench_clk_hz()
         super().__init__([din])
         self.din, self.dout = din, dout
         self.k = clk_hz / 1e9

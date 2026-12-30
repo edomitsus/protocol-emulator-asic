@@ -12,8 +12,9 @@ import math
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from ..checkers.trace import Trace
+from . import SYNTH_CLK_HZ
 
-CLK_HZ = 40_000_000
+CLK_HZ = SYNTH_CLK_HZ
 
 # Controller timings (ns): comfortably inside Table 11 of UM10204 Rev.7.
 GOOD = {

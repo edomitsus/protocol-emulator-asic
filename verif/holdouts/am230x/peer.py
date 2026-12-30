@@ -17,15 +17,18 @@ someone else while the sensor answers.
 """
 from __future__ import annotations
 
-from ..common import Peer
+from typing import Optional
+
+from ..common import Peer, bench_clk_hz
 from . import spec as S
 
 TYP = dict(tgo=S.TGO[1], trel=S.TREL[1], treh=S.TREH[1], tlow=S.TLOW[1], th0=S.TH0[1], th1=S.TH1[1], ten=S.TEN[1])
 
 
 class AM2302Sensor(Peer):
-    def __init__(self, pin: str, *, clk_hz: float = 40e6, readings=((0x02, 0x92, 0x01, 0x0D),), t=None,
+    def __init__(self, pin: str, *, clk_hz: Optional[float] = None, readings=((0x02, 0x92, 0x01, 0x0D),), t=None,
                  bad_check=(), no_answer=(), power_up_s=None):
+        clk_hz = clk_hz or bench_clk_hz()
         super().__init__([pin])
         self.pin = pin
         self.k = clk_hz / 1e6

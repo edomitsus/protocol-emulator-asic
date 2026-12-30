@@ -7,9 +7,9 @@ from the documents listed in :mod:`.spec`.
 Behaviour (clauses from [S6] unless marked [S1]):
 
 * samples CMD/DAT0 on CLK rising edges, drives after falling edges
-  (``odly`` extra cycles, default 0 = one 25 ns cycle; tODLY max 14 ns at
-  default speed is therefore exceeded by 11 ns, which a host sampling at the
-  next rising edge never sees);
+  (``odly`` extra cycles, default 0 = one cycle: 25 ns at 40 MHz, 33.3 ns at
+  30 MHz; tODLY max 14 ns at default speed is therefore exceeded by 11-19 ns,
+  which a host sampling at the next rising edge never sees);
 * command token checks: transmission bit 1, CRC7, end bit 1; a bad CRC or an
   illegal command gets **no response** and sets COM_CRC_ERROR /
   ILLEGAL_COMMAND, reported in the next response (§4.10.1, type B);

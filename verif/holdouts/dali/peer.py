@@ -26,16 +26,17 @@ from __future__ import annotations
 
 from typing import Callable, List, Optional
 
-from ..common import Peer
+from ..common import Peer, bench_clk_hz
 from . import spec as D
 from .manchester import decode, encode
 
 
 class DALIMaster(Peer):
     def __init__(self, bus: str, chip_tx: Optional[str] = None, chip_tx_active_high: bool = False,
-                 script: Optional[Callable] = None, *, clk_hz: float = 40e6, ed: int = 2, rate: float = 1.0,
+                 script: Optional[Callable] = None, *, clk_hz: Optional[float] = None, ed: int = 2, rate: float = 1.0,
                  jitter_us: float = 0.0, gap_ms: float = 0.0, start_ms: float = 1.0,
                  listen_ms: Optional[float] = None):
+        clk_hz = clk_hz or bench_clk_hz()
         super().__init__([bus])
         self.bus, self.chip_tx, self.tx_hi = bus, chip_tx, chip_tx_active_high
         self.cpu = clk_hz / 1e6

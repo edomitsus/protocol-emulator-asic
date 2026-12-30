@@ -14,16 +14,17 @@ from __future__ import annotations
 
 from typing import List, Optional, Sequence, Tuple
 
-from ..common import Peer
+from ..common import Peer, bench_clk_hz
 from . import spec as S
 from .codec import subframe_ui
 
 
 class SPDIFTx(Peer):
     def __init__(self, pin: str, samples: Sequence[Tuple[int, int]], *, fs: int = 32000, width: int = 16,
-                 clk_hz: float = 40e6, ppm: float = 0.0, start_us: float = 20.0, cs: Optional[list] = None,
+                 clk_hz: Optional[float] = None, ppm: float = 0.0, start_us: float = 20.0, cs: Optional[list] = None,
                  bad_parity=(), bad_pre: Optional[int] = None, ui_jitter: float = 0.0, validity: int = 0,
                  shift_edge: Optional[dict] = None):
+        clk_hz = clk_hz or bench_clk_hz()
         super().__init__([pin])
         self.pin, self.fs, self.width = pin, fs, width
         self.frames = list(samples)

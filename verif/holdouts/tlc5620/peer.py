@@ -18,7 +18,7 @@ period), ``lead``, ``hold`` (DATA flips ``hold`` cycles after the fall),
 """
 from __future__ import annotations
 
-from ..common import Peer
+from ..common import Peer, bench_clk_hz
 from . import spec as S
 
 
@@ -88,7 +88,7 @@ class TLC5620Host(Peer):
                 yield from self._wait(self.ldac_w, {self.ldac: 0})
                 yield from self._wait(8, {self.ldac: 1})
             elif op == "pause_us":
-                yield from self._wait(int(it[1] * 40))
+                yield from self._wait(int(it[1] * bench_clk_hz() / 1e6))
             else:
                 raise ValueError(op)
         yield from self._wait(40)

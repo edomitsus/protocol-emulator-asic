@@ -1,6 +1,6 @@
 """AUD branch-trace target: the peer for a chip in the DEBUGGER (receiver) role.
 
-Outputs AUDCK (``period`` 40 MHz cycles, ``high`` of them high), AUDSYNC
+Outputs AUDCK (``period`` chip cycles, ``high`` of them high), AUDSYNC
 and AUDATA3-0, changing AUDATA/AUDSYNC ``delay`` cycles after each AUDCK
 falling edge (T27.17: <= 40 ns, so 0 or 1 cycle is in spec).  If ``rst``
 (and ``md``) pins are given, the target idles until it sees AUDRST rise

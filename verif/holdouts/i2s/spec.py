@@ -21,7 +21,7 @@ the reissue of the Philips specification (1986, rev. 1996).
   signal and T").  Figure 3 (receiver): tsr >= 0.2 T, thr >= 0.
 * Table 1 example: 2.5 MHz, T = 360-440 ns.
 
-Discrete-time reading (25 ns cycles): a receiver samples SD at the cycle of
+Discrete-time reading (one chip cycle per step): a receiver samples SD at the cycle of
 the SCK rising edge, so an SD change in that same cycle violates thtr >= 0
 (it is a change "at" the edge with nothing to spare); a change at r + k
 cycles is a delay of k cycles, which must be <= 0.8 T.

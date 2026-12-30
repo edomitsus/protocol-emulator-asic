@@ -35,13 +35,16 @@ errors, missing line-control bit, clock periods outside 30..50 us x 2).
 """
 from __future__ import annotations
 
-from ..common import Peer
+from typing import Optional
+
+from ..common import Peer, bench_clk_hz
 from . import spec as S
 
 
 class PS2Host(Peer):
-    def __init__(self, clk: str, data: str, script=(), *, clk_hz: float = 40e6, start_us: float = 200.0,
+    def __init__(self, clk: str, data: str, script=(), *, clk_hz: Optional[float] = None, start_us: float = 200.0,
                  rts_us: float = 100.0, data_delay_us: float = 3.0, abort_delay_us: float = 10.0):
+        clk_hz = clk_hz or bench_clk_hz()
         super().__init__([clk, data])
         self.clk, self.data = clk, data
         self.k = clk_hz / 1e6

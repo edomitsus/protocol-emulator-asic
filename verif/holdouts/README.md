@@ -26,7 +26,7 @@ Run: `.venv/bin/python -m pytest tests/verif_holdouts -q`
 ## Using a peer with the chip model
 
 Peers follow the device contract of `tests/model/devices.py`:
-`drive(n, view) -> {pin: 0 | 1 | None}` per 40 MHz cycle, reading
+`drive(n, view) -> {pin: 0 | 1 | None}` per chip cycle (30 MHz guaranteed; peers take `clk_hz`), reading
 `view.prev[pin]` (the net one cycle earlier). Each peer logs its drives;
 `peer.samples()` returns them as trace samples named `ext_<pin>`. Merge them
 with the chip's pin samples into one `Trace` and give the checker each
@@ -94,11 +94,11 @@ tISU = tIH = 5 ns).
 Flags: the Simplified Spec leaves §4.12 "Timings" blank, so the N-values are
 taken from the 1.0 document (the same table appears in SanDisk SD product
 manuals); not verified against the current full spec. The peer drives its
-outputs one cycle (25 ns) after the CLK falling edge; tODLY max is 14 ns at
+outputs one cycle (25 ns on the 40 MHz self-test grid, 33.3 ns at 30 MHz) after the CLK falling edge; tODLY max is 14 ns at
 default speed, irrelevant at the rates a host here will use.
 
-Checker covers: clock limits per mode, setup/hold quantised to the 25 ns
-grid, init clocks, command/response format and CRC7, NCC, NRC, NCR (card),
+Checker covers: clock limits per mode, setup/hold quantised to the trace's
+cycle grid, init clocks, command/response format and CRC7, NCC, NRC, NCR (card),
 NID (card), the host abandoning a response inside NCR max, NWR, block
 length, CRC16, NAC (card), CRC status position and value, busy, commands
 during busy, CMD/DAT0 contention, 8 trailing clocks, the HCS recommendation.
@@ -161,7 +161,7 @@ answer to a non-query or unaddressed frame is flagged. `ed=1|2` selects the
 settling window. Pins: one open-drain `uio` pin, or separate chip TX/RX (the
 peer then plays the bus; `chip_tx_active_high` for a transistor interface).
 Self-tests run at a 1 MHz bench clock (bits are 833 us); the peer and checker
-take the clock from the trace, the chip runs them at 40 MHz.
+take the clock from the trace, the chip runs them at its clock (30 MHz guaranteed).
 
 ### 5. `pjdl` (chip = node)
 
@@ -200,7 +200,7 @@ IEC 60958 is paywalled. Sources: Cirrus Logic CS8416 and TI DIR9001
 datasheets (biphase-mark, preambles B/M/W and their bit patterns, subframe
 layout, even parity, 192-frame channel-status block, consumer fs code,
 +/-1000 ppm). **Flags:** fs code and channel-status numbering from datasheet
-summaries; at 40 MHz a 32 kHz stream has 9.77 cycles per UI, so the peer's
+summaries; at 40 MHz a 32 kHz stream has 9.77 cycles per UI (7.32 at 30 MHz), so the peer's
 edges are quantised to 0.1 UI and the transmitter jitter limit cannot be
 checked (edges are held to +/-0.25 UI instead).
 
@@ -374,8 +374,8 @@ with one dummy clock), §9.5 CSX break rejects the partial byte, tables
 
 **R6 flag for the coordinator:** tables 8.x.1 give tACC (read access from the
 SCL falling edge) as 10-50 ns, an absolute maximum measured from the host's
-edge. A 40 MHz chip reacting through synchronisers cannot meet it (needs
->= 125 ns), so the read path fails the datasheet whatever the host clock.
+edge. A 30 or 40 MHz chip reacting through synchronisers cannot meet it (needs
+>= 125 ns at 40 MHz, >= 167 ns at 30 MHz), so the read path fails the datasheet whatever the host clock.
 The checker enforces `tacc_max_ns=50` by default; a firmware test that passes
 a larger value must say so. This looks like a fact correction for
 docs/holdouts.md §6 (R6(b) fails for reads; the write path alone is a pure
@@ -576,7 +576,7 @@ Note for firmware: measure T from the 128-clock sync frame (16 us at 8 MHz);
 low speed bits are 2 T / 20 T low in a 22 T bit (windows 1.5-2.5 T and
 16-24 T); wait for the target's ack bit to run 22 T before the next host bit.
 High speed needs the 2 T low within +/-4 % (+/-10 ns at 8 MHz), i.e. exactly
-10 cycles at 40 MHz and only with a nominal HSI: treat it as out of reach
+10 cycles at 40 MHz (7.5, not a whole number, at 30 MHz) and only with a nominal HSI: treat it as out of reach
 (R6) unless the target clock is exactly 8 MHz.
 
 ### 28. `mdio` (chip = PHY, Clause 22)
@@ -603,7 +603,7 @@ agrees on every frame (it reads FFFF where no PHY answers).
 
 Note for firmware: drive MDIO 0 after the rising edge of the first
 turnaround bit, then each data bit after each rising edge, within 300 ns
-(12 cycles at 40 MHz; MDC up to 2.5 MHz); release after D0.
+(12 cycles at 40 MHz, 9 at 30 MHz; MDC up to 2.5 MHz); release after D0.
 
 ### 29. `am230x` (chip = host, sensor = peer)
 
@@ -630,6 +630,6 @@ Note for firmware: hold SDA low 0.8-20 ms (1 ms typical), release (never
 drive high), and do not drive until the sensor has released after its final
 50 us low (about 5 ms after the start); decode each bit from the high time
 after the sensor's low (0 = 22-30 us, 1 = 68-75 us; a threshold near 49 us
-works); keep at least 2 s between starts (at 40 MHz: 80 M cycles, a long
+works); keep at least 2 s between starts (at 30 MHz: 60 M cycles, a long
 maximum/minimum needs chained marks, see docs/holdouts.md C1).
 

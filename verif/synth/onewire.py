@@ -4,13 +4,14 @@ from __future__ import annotations
 from typing import Sequence
 
 from ..checkers.trace import TraceBuilder
+from . import SYNTH_CLK_HZ
 
 AN126 = dict(A=6, B=64, C=60, D=10, E=9, F=55, G=0, H=480, I=70, J=410)
 
 
 class OneWireGen:
     def __init__(self, ctrl="uio4", tgt="ow_t", presence=True, pd_high=30, pd_low=120, **t):
-        self.b = TraceBuilder()
+        self.b = TraceBuilder(SYNTH_CLK_HZ)
         self.ctrl, self.tgt = ctrl, tgt
         self.t = dict(AN126, **t)
         self.now = 10.0  # us

@@ -5,6 +5,7 @@ from typing import List, Optional, Sequence
 
 from ..checkers.crcbits import int_to_bits_lsb, usb_crc5_field, usb_crc16_field
 from ..checkers.trace import TraceBuilder
+from . import SYNTH_CLK_HZ
 
 PID = {"OUT": 0x1, "IN": 0x9, "SOF": 0x5, "SETUP": 0xD, "DATA0": 0x3, "DATA1": 0xB,
        "ACK": 0x2, "NAK": 0xA, "STALL": 0xE}
@@ -41,7 +42,7 @@ def stuff(bits: Sequence[int], disable=False) -> List[int]:
 
 class UsbLsGen:
     def __init__(self, dp="uio0", dm="uio1", bitrate=1.5e6, rate_error=0.0):
-        self.b = TraceBuilder()
+        self.b = TraceBuilder(SYNTH_CLK_HZ)
         self.dp, self.dm = dp, dm
         self.T = 1e9 / bitrate * (1 + rate_error)
         self.now = 2000.0

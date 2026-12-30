@@ -14,7 +14,7 @@ DI changes at the CLK falling edge.  Knobs (defects): ``half``, ``csl``,
 """
 from __future__ import annotations
 
-from ..common import Peer
+from ..common import Peer, bench_clk_hz
 from . import spec as S
 
 
@@ -57,7 +57,7 @@ class MicrowireHost(Peer):
         for it in self.script:
             op = it[0]
             if op == "pause_us":
-                yield from self._wait(int(it[1] * 40))
+                yield from self._wait(int(it[1] * bench_clk_hz() / 1e6))
                 continue
             yield from self._wait(self.css, {self.cs: 1, self.clk: 0, self.di: 0})
             if op == "read":

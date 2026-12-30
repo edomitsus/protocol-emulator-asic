@@ -18,22 +18,27 @@ there; a slow talker).
 """
 from __future__ import annotations
 
-from ..common import Peer
+from typing import Optional
+
+from ..common import Peer, bench_clk_hz
 from . import spec as S
 
 
 class GPIBController(Peer):
     def __init__(self, dio, dav, atn, eoi, ifc, nrfd, ndac, script=(), *, t1_ns: float = S.T1_NS,
                  atn_lead_ns: float = 1000.0, timeout_us: float = 200.0,
-                 dav_hold_ns: float = 0.0):
+                 dav_hold_ns: float = 0.0, clk_hz: Optional[float] = None):
+        clk_hz = clk_hz or bench_clk_hz()
         self.dio = list(dio)
         super().__init__(self.dio + [dav, atn, eoi, ifc])
         self.dav, self.atn, self.eoi, self.ifc, self.nrfd, self.ndac = dav, atn, eoi, ifc, nrfd, ndac
         self.script = list(script)
-        self.t1 = max(1, int(round(t1_ns / 25)))
-        self.lead = max(1, int(round(atn_lead_ns / 25)))
-        self.timeout = int(timeout_us * 40)
-        self.dav_hold = int(round(dav_hold_ns / 25))
+        self.cpu = clk_hz / 1e6                      # cycles per us
+        ns = 1e3 / self.cpu
+        self.t1 = max(1, int(round(t1_ns / ns)))
+        self.lead = max(1, int(round(atn_lead_ns / ns)))
+        self.timeout = int(timeout_us * self.cpu)
+        self.dav_hold = int(round(dav_hold_ns / ns))
         self.accepted, self.timeouts = [], 0
         self.done = False
         self._gen = self._main()
@@ -84,18 +89,18 @@ class GPIBController(Peer):
 
     def _main(self):
         yield {**self._bus(0), self.dav: 1, self.atn: 1, self.eoi: 1, self.ifc: 1}
-        yield from self._wait(40)
+        yield from self._wait(int(self.cpu))
         for it in self.script:
             if it[0] == "pause_us":
-                yield from self._wait(int(it[1] * 40))
+                yield from self._wait(int(it[1] * self.cpu))
             elif it[0] == "ifc":
-                yield from self._wait(4000, {self.ifc: 0})
-                yield from self._wait(40, {self.ifc: 1})
+                yield from self._wait(int(100 * self.cpu), {self.ifc: 0})   # IFC >= 100 us
+                yield from self._wait(int(self.cpu), {self.ifc: 1})
             elif it[0] == "cmd":
                 yield from self._wait(self.lead, {self.atn: 0})
                 for b in it[1]:
                     yield from self._send(b, True, False)
-                yield from self._wait(40, {self.atn: 1})
+                yield from self._wait(int(self.cpu), {self.atn: 1})
             elif it[0] == "data":
                 for i, b in enumerate(it[1]):
                     yield from self._send(b, False, i == len(it[1]) - 1)

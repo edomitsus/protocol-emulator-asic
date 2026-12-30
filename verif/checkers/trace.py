@@ -1,7 +1,8 @@
 """Trace model shared by all checkers.
 
 Shared contract: a trace is a list of ``(cycle, {pin_name: 0 | 1 | 'z'})``
-samples at a 40 MHz clock (25 ns per cycle), or a VCD file.  A sample sets the
+samples at the chip clock (default 30 MHz, 33.3 ns per cycle; any ``clk_hz``
+may be given), or a VCD file.  A sample sets the
 listed pins from that cycle onwards; pins that are not listed keep their value.
 Pin names are ``ui0..ui7``, ``uo0..uo7``, ``uio0..uio7`` (any other names are
 accepted too, which the self-tests use for external bus devices).
@@ -15,7 +16,7 @@ from __future__ import annotations
 import bisect
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
-DEFAULT_CLK_HZ = 40_000_000
+DEFAULT_CLK_HZ = 30_000_000   # guaranteed chip clock, 120 MHz / 4
 
 Value = Union[int, str]
 PinSpec = Union[str, Sequence[str]]
@@ -126,10 +127,12 @@ class Trace:
         return 1e9 / self.clk_hz
 
     def ns(self, cycles: float) -> float:
-        return cycles * self.ns_per_cycle
+        # multiply before dividing: at 30 MHz the period (33.33 ns) is not exact in binary, and
+        # 7200 cycles must read as exactly 240 us, not 240.00000000000003
+        return cycles * 1e9 / self.clk_hz
 
     def cycles(self, ns: float) -> float:
-        return ns / self.ns_per_cycle
+        return ns * self.clk_hz / 1e9
 
     # ---- access -------------------------------------------------------
     @property

@@ -37,17 +37,18 @@ from __future__ import annotations
 
 from typing import List, Optional
 
-from ..common import Peer
+from ..common import Peer, bench_clk_hz
 from . import spec as S
 
 
 class CECDevice(Peer):
-    def __init__(self, pin: str, addr: int, script=(), *, clk_hz: float = 40e6, start_ms: float = 1.0,
+    def __init__(self, pin: str, addr: int, script=(), *, clk_hz: Optional[float] = None, start_ms: float = 1.0,
                  start_low=3.7, start_period=4.5, low0=1.5, low1=0.6, period=2.4,
                  ack_delay_ms: float = 0.0, ack_low_ms: float = 1.5, ack_policy: str = "normal",
                  reject_broadcast: bool = False, sft_bits: Optional[float] = None, retries: int = S.MAX_RETX,
                  ignore_arbitration: bool = False, drive_high: bool = False, error_bits: bool = False,
                  error_ms: float = 3.6):
+        clk_hz = clk_hz or bench_clk_hz()
         super().__init__([pin])
         self.pin, self.addr = pin, addr
         self.cpm = clk_hz / 1000.0

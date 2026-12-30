@@ -12,7 +12,7 @@ Checks (name: what, clause):
   response to CMD3 ends (identification mode), >= 40 ns afterwards [S1] T53.
 * ``tWL`` / ``tWH``: clock low / high >= 50 ns in identification mode, >= 10 ns
   after [S1] T53.
-* ``setup-hold``: a host-driven CMD/DAT0 change in the same 25 ns cycle as a
+* ``setup-hold``: a host-driven CMD/DAT0 change in the same chip cycle as a
   CLK rising edge violates tISU = tIH = 5 ns [S1] T53.
 * ``init-clocks``: >= 74 clocks with CMD high before the first command [S6] 6.4.1.
 * ``cmd-format`` / ``cmd-crc``: host token start 0, transmission bit 1, CRC7,
