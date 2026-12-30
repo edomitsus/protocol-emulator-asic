@@ -1058,3 +1058,25 @@ Pre-GRT long-wire check (`DESIGN_REPAIR_MAX_WIRE_LENGTH` 500, step 31; left unch
 3. `PL_TARGET_DENSITY_PCT` / `GPL_CELL_PADDING`: little headroom at 58.8 % utilisation, and they re-roll placement.
 4. A halo or blockage band around the macro: does not reach the cause, because the crossers start far below the macro.
 5. Lowering the Metal3 adjustment: not available, since it is already 0.
+
+### Result 21: full17 configuration with `GRT_OVERFLOW_ITERS` 100, resumed from pre17 step 35 (2026-12-31): gate failed narrowly, stopped before detailed routing
+
+- Config: `cfg_tr16` with only `GRT_OVERFLOW_ITERS` 50 → 100.
+- Steps 36-41 were rerun from `runs/pre17/35-openroad-resizertimingpostcts/state_out.json`, so placement and CTS are identical to full17. Run time 63 min.
+
+| Gate item | Result | Pass? |
+|---|---|---|
+| Full-width crossers (`cross2.py`) | **0** (pre17: 2, pre20: 4) | yes |
+| Partial crossers above 7 um | **1**: `net79` (fanout of `fanout79` to 8 `a21oi_1` under the macro, y 548-571). Its guide runs a 50 um Metal3 segment at y 590.4-597.6, **10.7 um** into the body. The other overlaps are the 3.5 um pin-access row. | **no** (narrowly) |
+| M3 overflow total / inside macro | 7 476 / **6** (pre17: 7 562 / 72) | |
+| Metal3 usage | 88.8 % | yes |
+| Resizer | 2 setup buffers, 181 hold buffers | |
+| Harness setup slow / typ / fast | **-0.598** (TNS -22.9) / +12.26 / +19.53 ns; allowance -0.5 | **no** (by 0.1 ns) |
+| Harness hold slow / typ / fast | +0.328 / +0.159 / +0.019 ns | yes |
+| Clock skew (unchanged CTS) | hold -1.05 / -0.90 / -0.81 ns, setup +1.00 / +0.94 / +0.90 ns; sink latency 0.94 (SRAM `A_CLK`) to 2.68 ns; worst clock-buffer slew 0.268 ns | |
+
+- Doubling the congestion iterations removed the full-width crossings: in-macro overflow fell from 72 to 6.
+- Two gate items now miss by small margins:
+  - one partial intrusion, comparable to `_22954_` in full17 (50 um, 17.9 um deep), which detailed routing legalised there;
+  - slow setup 0.1 ns past the allowance. The pre17 harness predicted +0.404 for a signoff of +2.606, so it read 2.2 ns low.
+- Stopped per the gate rule.
