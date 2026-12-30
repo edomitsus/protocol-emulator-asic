@@ -834,3 +834,30 @@ cd tt/precheck && PATH=$S/pcvenv311/bin:$S/bin:$PATH PDK_ROOT=<pdk>/ciel/ihp-sg1
 - copying that file to `src/config.json`;
 - replacing `zs_pmem.v` with `zs_pmem_sram.v` in `info.yaml` `source_files`.
 Per the coordinator, the switch happens only after a clean local SRAM signoff. CI tests stay on the flop build, and the SRAM path is covered by the local lockstep against the IHP behavioural model.
+
+### Result 16: pre-pass on RTL `29e8355`, and why the SRAM build guarantees 30 MHz (2026-12-30)
+Worktree `scratchpad/platform/sram_r5`, detached at `29e8355`: flat `rw_req` and R3-1, which passed the RTL regression. The SRAM overlay and `cfg_tr15` are the same as `pre15`.
+
+**Pre-pass `pre16b` (32 min).**
+- Congestion is much lower than on `5109306`: Metal3 **88.0 %** (was 92.0 %), overflow **4.9k** (was 16.1k), 0 global routes inside the macro, utilisation 60.8 %.
+- Post-GRT repair: 1796 setup endpoints, stopping at WNS -4.22 ns with 453 left (RSZ-0062). 203 hold buffers, resizer hold WNS +0.080 ns.
+
+Post-GRT STA, calibrated RC (harness of Result 15). At 33.333 ns the same netlist is used, with the SDC's period and I/O delays rescaled:
+| period | setup slow | setup typ | setup fast | hold slow | hold typ | hold fast |
+|---|---|---|---|---|---|---|
+| 25 ns (40 MHz) | **-5.33** | +5.97 | +12.51 | +0.079 | -0.003 | -0.055 |
+| 33.333 ns (30 MHz) | **+3.36** | +14.62 | +21.13 | +0.338 | +0.175 | +0.068 |
+TNS is -1558 ns at 25 ns and 0 at 33.333 ns. The small hold negatives at 25 ns appear only in this harness, after the step's own legalisation; the resizer ended at +0.080.
+
+**The limiting path (the reason for the 30 MHz guarantee).**
+- At `29e8355` the lane-sequencer cone of Results 14/15 is no longer the worst path. The worst path now **starts at the SRAM macro**: `u_pmem.u_sram` clock-to-Q -> `g_lane[0].u_seq.pm_word[14]` -> instruction decode -> `_74193_`.
+- Arrival is 31.8 ns in the slow corner, so the program-word read and its decode share one cycle.
+- The macro's own slow-corner access time is a fixed cost that the resizer cannot touch. Closing 40 MHz in the slow corner would need a register between `pm_word` and decode, which changes cycle behaviour and would require re-verifying the lockstep model.
+- Decision (coordinator, 2026-12-30): **the SRAM build guarantees 30 MHz** (`CLOCK_PERIOD` 33.333 = 120 MHz / 4, an integer divider of the RP2350's clock). Typical-corner timing at 40 MHz stays a measured claim (+5.97 ns post-GRT at 25 ns).
+- `src/sram/config_sram.json` now carries `CLOCK_PERIOD` 33.333 (merged in place into `config_merged.preview.json`).
+- The next pre-pass repairs at the real period, on the RTL head that passed the latest RTL rerun.
+
+**Magic extension test.**
+- Started as `mflat16` on the full14 GDS, then stopped by PID after a few minutes so the RTL rerun could use the machine. No result.
+- Per the coordinator, it will run on the final full run's GDS instead. The patterns stay as listed in Result 15: IHP's six plus our four (`RM_IHPSG13_1P_BITKIT_*`, `RM_IHPSG13_1P_WLDRV16X4*`, `RM_IHPSG13_1P_COLDRV13X4`, `RM_IHPSG13_1P_DLY_*`).
+- Why the extra four: diffusion is split across subcell boundaries in the array-edge and delay cells. The foundry KLayout deck reports 0 on the same GDS.

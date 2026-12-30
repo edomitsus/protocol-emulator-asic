@@ -11,7 +11,7 @@
   "PL_TARGET_DENSITY_PCT": 60,
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
   "//": "The value is in nanoseconds, so 20ns == 50MHz.",
-  "CLOCK_PERIOD": 25,
+  "CLOCK_PERIOD": 33.333,
   "//": "Project change (docs/platform.md, Local hardening): LibreLane reads the sg13cmos5l_io liberty during synthesis",
   "//": "and the PDK synth exclude list does not cover the pad cells, so ABC used IOPadOut cells as core buffers.",
   "//": "EXTRA_EXCLUDED_CELLS: LibreLane common flow variable, 'Wildcards matching additional cells to exclude from both synthesis and PnR.'",
