@@ -88,6 +88,12 @@ OR into one class.
 | `rl_age`, `rl_cc` | out | NR, NR | comb | reload strobes for `zs_sched`'s row-local copies, in the write cycle: `rl_age[r]` on a write to row r byte 0 (new `ref`/`dst`), or on a CLASSLANE write to row r's `dst` when r is a PREV row (`ref` 15); `rl_cc[r]` on a write to row r byte 1 (new `ccls`) |
 | `rl_ref`, `rl_lane`, `rl_ccls` | out | 4, NL, 4 | comb | the new reference (15 on a CLASSLANE write), the new owner lane one-hot (next-state CLASSLANE), the new `ccls`; meaningful only while the matching strobe is set |
 
+`row_owner_oh` (2026-12-30, routing R3-1) is loaded only on the writes that change it: a write to the
+row's byte 0, or a CLASSLANE write to the row's `dst`. It loads `rl_lane`, so the rows no longer
+decode the whole CLASSLANE vector every cycle. It is valid once the row's byte 0 has been written
+after power-up (configuration is not reset, and every image writes all rows). Under `FORMAL` an
+inductive assertion checks `own == onehot(CLASSLANE[dst])`, proved in `fv_reload`.
+
 `roww` uses one shared saturating adder on the addressed field (one `roww` per cycle), not one
 adder per `lo`/`hi` field (routing change of 2026-12-29, `54_routing_restructure.md` option B).
 
@@ -170,6 +176,14 @@ running/parked/halted, cause*, last_bind` and lane configuration bytes 0-2. `zs_
 `txn, rxn, xp, yp`, the shift registers, coder, CRC (configuration bytes 4-15) and `capr`.
 `run`, `stop`, `clr_irq` (bit `LANE` of a write to 0x3C0/0x3C1/0x3C3) and `mailbox_bit` are
 per-lane inputs from `zs_hostregs`.
+
+`rw_req` (2026-12-30, slow-corner timing, platform.md Result 14) is a flat expression of
+start-of-cycle registers: `running & ~parked & ~divert & ~rep_active & buf_v & ~b_ev & ~slot_v &`
+DATA/ROWW. roww executes only with the slot empty, and then this cycle's park/fire cannot change
+`parked`. The old derivation through `parked_n` was logically the same, but it structurally put
+the whole scheduler decision cone in front of the roww adder: 448 of the 1000 worst slow-corner
+endpoints. It survives only under `FORMAL` as `rw_req_ref`, with an assertion that both are equal
+in every cycle (proved in `fv_top`, which has real `zs_seq` lanes).
 
 ### 3.5 `zs_dpath` x NL (model: `_tx_*`, `_tx_needs_byte`, `_rx`, `_crc_feed`, `_crccfg`, DATA ops)
 

@@ -62,6 +62,24 @@ module fv_reload #(
         .row_hi(row_hi), .row_frac(row_frac), .row_owner_oh(row_owner_oh), .classlane(classlane),
         .rl_age(rl_age), .rl_cc(rl_cc), .rl_ref(rl_ref), .rl_lane(rl_lane), .rl_ccls(rl_ccls));
 
+    // ------------------------------------------------------------------ row owner precondition
+    // Since routing R3-1 (2026-12-30) zs_table loads row_owner_oh only on the writes that change it
+    // (row byte 0, or CLASSLANE of the row's dst), so it equals one-hot(CLASSLANE[dst]) once the
+    // row's byte 0 has been written after power-up; every program image writes all rows before
+    // RUN. The free power-up state is therefore constrained by that precondition in the initial
+    // cycle only (rows, CLASSLANE and everything else stay free); after it, the equality is
+    // ASSERTED every cycle (it also strengthens the induction).
+    reg [NR*NL-1:0] own_exp;
+    integer oe, ol;
+    always @* begin
+        for (oe = 0; oe < NR; oe = oe + 1)
+            for (ol = 0; ol < NL; ol = ol + 1)
+                own_exp[oe*NL + ol] = (row_dst[oe*4 +: 4] < NC) &&
+                    (classlane[(row_dst[oe*4 +: 4] < NC ? row_dst[oe*4 +: 4] : 0)*8 +: 8] == ol);
+        if (init) assume (row_owner_oh == own_exp);
+        else      assert (row_owner_oh == own_exp);
+    end
+
     // ------------------------------------------------------------------ scheduler (real RTL)
     wire [NL-1:0] fire, park, divert; wire [NL*2-1:0] cause; wire [NL*5-1:0] cause_row, bind_row;
     wire [NC-1:0] occ; wire [NL*AGE_W-1:0] age_prev; wire [NL*4-1:0] phase;
