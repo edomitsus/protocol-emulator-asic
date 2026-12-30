@@ -861,3 +861,24 @@ TNS is -1558 ns at 25 ns and 0 at 33.333 ns. The small hold negatives at 25 ns a
 - Started as `mflat16` on the full14 GDS, then stopped by PID after a few minutes so the RTL rerun could use the machine. No result.
 - Per the coordinator, it will run on the final full run's GDS instead. The patterns stay as listed in Result 15: IHP's six plus our four (`RM_IHPSG13_1P_BITKIT_*`, `RM_IHPSG13_1P_WLDRV16X4*`, `RM_IHPSG13_1P_COLDRV13X4`, `RM_IHPSG13_1P_DLY_*`).
 - Why the extra four: diffusion is split across subcell boundaries in the array-edge and delay cells. The foundry KLayout deck reports 0 on the same GDS.
+
+### Result 17: 30 MHz SRAM build on RTL `a57e93e` (2026-12-31)
+Worktree `scratchpad/platform/sram_r6`, detached at `a57e93e`, which passed the RTL agent's full rerun. `b677abe` changes only a test. Config `cfg_tr16` = `cfg_tr15` + `CLOCK_PERIOD` 33.333, so the resizer repairs at the real period.
+
+**Pre-pass `pre17` (31 min).**
+- Routing: Metal3 89.3 %, overflow 7.7k, utilisation 61.1 %.
+- Post-GRT repair: 104 setup endpoints, ending at WNS +0.222 ns with 0 left. 137 hold buffers, resizer hold +0.080.
+- Macro crossings: one non-pin logic net, `_22954_` (a `buf_1` at x 1494 driving two `a21o` cells at x 1653-1696, y 563, under the macro). Global routing detoured it about 18 um up into the obstructed body (3 gcells). Detailed routing treats the Metal2-4 `ROUTING_OBSTRUCTIONS` as hard, so the coordinator accepted it, on condition that 0 shorts and 0 violations over the macro are confirmed after detailed routing.
+
+Post-GRT STA (Result 15 harness, calibrated RC):
+| | slow | typ | fast |
+|---|---|---|---|
+| setup WS (ns) | **+0.404** | +12.39 | +19.33 |
+| hold WS (ns) | +0.328 | +0.145 | **-0.024** |
+Fast hold fails on 3 endpoints only: `_79323_` -24 ps, `_79293_` -20 ps, `_79291_` -11 ps. They are one reg-reg flop cluster, and the next endpoint is at +8 ps. The resizer had reported +0.080, so the loss happens in the step's own legalisation and re-GRT after repair. LibreLane 3.1.0's classic flow has no resizer step after detailed routing (`flows/classic.py:78-89, 272-275`).
+
+**Rejected: `pre17b` (step 41 rerun from the pre17 step-40 state with `GRT_RESIZER_HOLD_SLACK_MARGIN` 0.15 and `GRT_MACRO_EXTENSION` 3).**
+- The resizer reported setup +0.137 and hold +0.150, but inserted **2795 hold buffers** (137 before; +6.2 % area, utilisation 64.7 %, Metal3 90.3 %). Crossings grew to 3 non-pin nets (9 gcells).
+- Harness: slow setup **-0.022**, fast hold **-0.067**, worse on both counts.
+- Lesson: a bigger hold margin buffers every near-critical endpoint, costs setup, and does not fix a local skew cluster that appears after legalisation.
+- The full run therefore starts from `pre17` (margin 0.08, extension 2), as the coordinator decided (option A).
