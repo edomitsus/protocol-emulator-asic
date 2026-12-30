@@ -599,7 +599,8 @@ so the STA violation *counts* below are capped at 100 per corner; the TNS values
 - `ROUTING_OBSTRUCTIONS` `[["Metal4", 1444.76, 339.20, 1683.56, 459.98]]`: the placed macro box from the Result 11 DEF (`FIXED ( 1445760 340200 ) N`, 236.8 x 118.78 um), plus the 1 um PDN halo.
   Source: `steps/odb.py:564-571` (tuples of layer, llx, lly, urx, ury, in um). The classic flow adds it in `Odb.AddRoutingObstructions` after `OpenROAD.GeneratePDN` and removes it in
   `Odb.RemoveRoutingObstructions` after routing (`flows/classic.py:88-90`). The log confirms "Creating an obstruction on Metal4 at [1444760, 339200, 1683560, 459980]". The power grid is built before
-  the obstruction exists: `check_macro_power.py` on the PDN DEF of the pre-pass still has to be run (the Result 9 `mright` check passed with the same PDN).
+  the obstruction exists. `check_macro_power.py` passes on both the pre-pass PDN DEF and the routed DEF (VDD! 2/20, VDDARRAY! 2/16, VSS! 2/20 columns touch our stripes).
+  The IR-drop/connectivity step was not reached.
 - `RUN_POST_GRT_DESIGN_REPAIR` and `RUN_POST_GRT_RESIZER_TIMING` = true (`flows/classic.py:141-166`).
 - `GRT_MACRO_EXTENSION` (`steps/common.py:364`, applied by `set_macro_extension` in `scripts/openroad/common/grt.tcl:20` and `gpl.tcl:51`) was left at 0. It only widens the global-routing blockage around macros
   by whole gcells, and Result 11's Metal3 shorts were not at the macro boundary.
