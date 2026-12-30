@@ -6,7 +6,7 @@ against [architecture.md](architecture.md) (the authority) and the golden model 
 
 Rules for every module:
 
-- Plain Verilog-2005, one clock `clk` (40 MHz), active-low synchronous reset `rst_n`, no latches,
+- Plain Verilog-2005, one clock `clk` (30 MHz guaranteed, `CLOCK_PERIOD` 33.333; see `docs/platform.md` Results 15-16), active-low synchronous reset `rst_n`, no latches,
   no `initial` for logic. Every register has a reset except the program memory array
   (`zs_pmem`), which the host loads before RUN (documented exception, architecture.md 14.3).
   Configuration memories (table, detectors, data) are likewise not reset, with the enable bits
@@ -363,7 +363,7 @@ Parallel where marked with ||.
 5. || `zs_hostlink`/`zs_hostregs` (SPI frame test against the transaction model), `zs_trace`.
 6. Random program and table lockstep (assembler-legal random generator), full-size hardening
    with the Tiny Tapeout flow, timing closure. Critical path estimate from the review: 16-22 ns
-   of 25 ns. Fallback if it does not close: share comparators between two rows per age mux.
+   of 25 ns (the review assumed 40 MHz; the guaranteed clock is now 30 MHz, 33.3 ns). Fallback if it does not close: share comparators between two rows per age mux.
    Never pipeline the decision.
 
 ## 6. Lockstep bench

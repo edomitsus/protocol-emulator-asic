@@ -10,6 +10,10 @@ sequencer with fixed per-instruction timing. Programs and configuration are load
 (128 words in flops by default). Because a deselected design loses its state, the host reloads
 the program after every reset or reselection.
 
+Clock: 30 MHz guaranteed (120 MHz / 4 on the demo board). Host link SCK at most clock / 8
+(3.75 MHz). 40 MHz is predicted to work at typical conditions only (post-route analysis, not
+signoff); the 10BASE-T transmit demo needs it.
+
 The full architecture and instruction set are in `docs/architecture.md` and `docs/isa.md`.
 
 ## Pinout

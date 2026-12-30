@@ -18,6 +18,12 @@ process at a time, without `ZS_SLOW` and `ZS_EVIDENCE_RTL`:
 | `tests/verif_holdouts` | 425 | 424 passed, 1 xfailed (sigrok S/PDIF decoder, recorded) | 237 s |
 | `tests/holdouts` | 138 | 131 passed, 4 skipped (`ZS_SLOW` runs), 3 xfailed (avr_pdi limits stated in its README) | 2698 s (machine loaded by place and route; wall times vary up to several times) |
 
+Re-run after the 30 MHz clock change (2026-12-30, working tree on top of `b677abe`, model at
+30 MHz): `tests/model` 137 passed (new: 10BASE-T TX fails at 30 MHz); `tests/checkers` 179 passed;
+`tests/evidence` 14 passed, 2 skipped; `tests/verif_holdouts` 424 passed, 1 xfailed (self-tests on
+their 40 MHz grid); `tests/holdouts` 143 collected, 134 passed, 4 skipped, 5 xfailed (avr_pdi 3 as
+before; S/PDIF 2 jitter cases, a stated 30 MHz limit), run in 3 parallel processes.
+
 Not re-run for this index (the machine was busy with place and route): lockstep, formal,
 hardening, and the `--rtl` evidence captures. Their numbers are quoted from the latest run, with
 its commit.
@@ -117,6 +123,10 @@ model, and the golden files below are produced from the RTL.
   made with `src/` at `5c6342a` and has not been repeated since `18b9543`; at `efe9680` the model
   regeneration still equals the golden files (`test_why_golden.py`, model part, passes), and at
   `cc54791` the current RTL equals the model on the same scheduler taps in every lockstep case.
+  **2026-12-30:** the golden files were regenerated from the model with the tables assembled for
+  the guaranteed 30 MHz clock (different cycle counts, same rows); the RTL capture of these new
+  files has not been run yet. The same holds for `counterfactual.md` (section 5) and
+  `report_timing.txt` (section 6), whose "Source" lines now say "the Python model".
 - How it is read from the RTL: `tests/evidence/rtl/rtl_capture.py` samples the scheduler's own
   `fire` and `bindrow` outputs and the lane slot class every cycle (the same taps the lockstep
   bench compares), not the why FIFO. The FIFO path (4 entries, host pops) is covered by lockstep
@@ -144,7 +154,11 @@ checker report that limit: tLOW, tSU;STA, tSU;STO, tHD;STA, CS setup, CS hold, S
   tight against the spec clause, so moving those edges correctly fails nothing; this is stated in
   the file and pinned by the test. Other clauses often fire together with the named one (an
   earlier SCL rise shortens tLOW and the clock period). At the SPI FAST part every edge is
-  released by program order, so there is nothing to move. UART, CAN, USB, 1-Wire are not covered
+  released by program order, so there is nothing to move; since the 30 MHz clock change
+  (2026-12-30) the same holds for the first SCK edge of SPI MID mode 0 (100 ns CS setup = 3
+  cycles, covered by program order), while MID mode 1 and SLOW still bind on CS setup. The
+  checked-in file was regenerated from the model at 30 MHz; the RTL capture has not been rerun.
+  UART, CAN, USB, 1-Wire are not covered
   (their checkers use tolerance bands).
 
 ## 5b. Datasheet clause coverage
@@ -201,13 +215,25 @@ model or the RTL.
   RTL reset audit, rtl-plan.md section 1). The second is reset state, not ISA: loaded images
   write all of these before RUN, so no program behaves differently. None of these commits names or was requested by a
   hold-out; the commit-by-commit table is in `docs/holdouts.md` section 3.
-- Result at `efe9680` (tally of 29, status per protocol in `verif/holdouts/README.md` and each
+- Clock change after the tag (2026-12-30, coordinator decision, not requested by a hold-out):
+  the guaranteed clock dropped from 40 to 30 MHz (`docs/platform.md` Results 15-16), so the
+  assembler (`zsio/asm.py`, a toolchain file, not `zsio/isa.py`) now converts times to 30 MHz
+  cycles, and every hold-out was re-run at 30 MHz with its peer at 30 MHz. Four hold-out programs
+  had clock-dependent constants changed by the coordinator side, not by their authors:
+  `sdcard_sd` (`T = CLK_HZ / $F` instead of `40000000 / $F`), `st7735` (`TACC` 125 ns -> `5cyc`,
+  the same 5 cycles as before), `swim` (`TC` 5 cycles -> `125ns`, so the default is a real 8 MHz
+  SWIM clock at any chip clock), `avr_pdi` (`TMAX` maximum 150 ns -> 200 ns, the same 6 cycles
+  as before). Tests that gave a peer's rate in chip cycles keep their cycle counts, so absolute
+  rates are 0.75x the 40 MHz figures; `xy2_100` is now tested at half periods 8, 7 and 6 cycles
+  (1.875, 2.14 and 2.5 MHz) to bracket its fixed 2 MHz clock.
+- Result (tally of 29; at the guaranteed 30 MHz clock since 2026-12-30, when spdif and microwire
+  moved from pass to partial; at `efe9680`, 40 MHz, it was 17 pass and 6 partial; status per protocol in `verif/holdouts/README.md` and each
   `programs/holdouts/<id>/README.md`):
 
 | result | count | protocols (# in SHA-256 work order) |
 |---|---|---|
-| passes the independent peer and checker | 17 | 1 sdcard_sd, 2 jtag, 3 sda2506, 4 dali, 5 pjdl, 6 spdif, 7 aud, 10 wiegand, 14 i2s, 15 sae_j1850_vpw, 16 st7735, 17 ieee488, 22 xy2-100, 24 ps2, 25 rgb_led_ws281x, 28 mdio, 29 am230x |
-| partial (passes on what is implemented) | 6 | 9 sle44xx (program memory full), 13 cec (follower only), 18 microwire (x16 only), 20 avr_pdi (subset), 23 tlc5620 (no LDAC update), 27 swim (read-on-the-fly, low speed) |
+| passes the independent peer and checker | 16 | 1 sdcard_sd, 2 jtag, 3 sda2506, 4 dali, 5 pjdl, 7 aud, 10 wiegand, 14 i2s, 15 sae_j1850_vpw, 16 st7735, 17 ieee488, 22 xy2-100, 24 ps2, 25 rgb_led_ws281x, 28 mdio, 29 am230x |
+| partial (passes on what is implemented) | 7 | 6 spdif (at 30 MHz: clean streams only, edge jitter loses frames), 9 sle44xx (program memory full), 13 cec (follower only), 18 microwire (x16 only; at 30 MHz misses tCZ, 267 vs 200 ns), 20 avr_pdi (subset), 23 tlc5620 (no LDAC update), 27 swim (read-on-the-fly, low speed) |
 | blocked by the specification | 3 | 11 cjtag, 12 lfast, 26 dsi |
 | dropped for licence reasons | 3 | 8 swd (ARM ADI), 19 flexray (consortium agreement), 21 usb_power_delivery |
 

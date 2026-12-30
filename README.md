@@ -8,7 +8,14 @@ and no compiler computes cycle counts ahead of time. Rows relate events to edges
 happened, including edges made by the other device, and hardware checks them every cycle.
 
 Tiny Tapeout entry for the Jane Street protocol emulator ASIC competition (IHP SG13 CMOS5L,
-8x4 tiles, 40 MHz). Top module `tt_um_edomitsus_zeroslack`.
+8x4 tiles). Top module `tt_um_edomitsus_zeroslack`.
+
+**Clock: guaranteed 30 MHz** (120 MHz / 4 from the demo board). Post-route timing with calibrated
+wire RC predicts that all corners close at 30 MHz; at 40 MHz (120 / 3) the typical corner closes
+with about 6 ns to spare but the slow corner (1.08 V, 125 C) fails by about 5 ns, on the SRAM read
+into same-cycle program-word decode ([`docs/platform.md`](docs/platform.md), Results 15-16). Both
+figures are post-global-route predictions, not signoff. Every number below is at 30 MHz unless it
+says otherwise; 10BASE-T transmit is the one demo that needs 40 MHz.
 
 **Status (2026-12-29):** RTL, formal proofs and simulation against the Python model pass; the
 8x4 layout does not route yet (Metal3, the only horizontal routing layer, at 126 % in the SRAM
@@ -19,7 +26,9 @@ details under [What does not work yet](#what-does-not-work-yet)).
 
 An I2C controller (Fast-mode table) writing to a target that holds SCL low for 3 us before the
 ACK bit. Copied from [`docs/evidence/why/i2c_ctrl_target_stretch.txt`](docs/evidence/why/i2c_ctrl_target_stretch.txt),
-which is generated from the RTL (Verilator) and from the Python model, and must equal both.
+which is generated from the Python model at 30 MHz (the RTL replay of this file was last run
+at the earlier 40 MHz table; the RTL is cycle-exact with the model, but the replay at the new
+cycle counts is pending, see [What does not work yet](#what-does-not-work-yet)).
 A *row* is one min/max separation from the timing table; `src wire` means it counts from an
 edge seen on the pin; slack 0 means the edge fired in the first cycle the row allowed; `rel`
 releases an open-drain pin, `drv0` drives it low, `smp` samples it. Four of
@@ -27,15 +36,15 @@ the ten marks are listed here (the file lists all):
 
 ```
 --- the target holds SCL low for 3 us before the ACK bit; our SCL release (TLOW) happens on time, the rise comes when the target lets go, and tHIGH counts from the rise seen on the wire
-cycles 755..1114, 3 cycle(s) per column, 1 cycle = 25 ns (# high, _ low, - floating)
-SCL |###__________________################________________________________________#################_________________#########
-SDA |________________________________________________________________________________________________________________________
-why |  a    b            c               d    e            f                               g      h   i             j        
+cycles 571..840, 3 cycle(s) per column, 1 cycle = 33.3 ns (# high, _ low, - floating)
+SCL |##_____________#############______________________________############______________######
+SDA |_______________________________#__________________________________________________________
+why | a   b         c           d  e         f                        g    h  i         j      
      cycle ln event     act   pin   binding row      src   slack  clause
-  c    815 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
-  f    917 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
-  g   1014 L0 SMP       smp   uio1  TSMP             wire      0  sample mid-high
-  h   1034 L0 SCL_L     drv0  uio0  THIGH            wire      0  tHIGH and fSCL(max), from the observed rise
+  c    615 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
+  f    692 L0 SCL_R     rel   uio0  TLOW             wire      0  tLOW from the observed fall
+  g    766 L0 SMP       smp   uio1  TSMP             wire      0  sample mid-high
+  h    780 L0 SCL_L     drv0  uio0  THIGH            wire      0  tHIGH and fSCL(max), from the observed rise
 ```
 
 At `f` we release SCL exactly when tLOW allows (slack 0). The line stays low because the target
@@ -46,19 +55,19 @@ with slack 0 (same file).
 ## report_timing for the wire
 
 Same firmware image, same Fast-mode table. Only the bus changes (an RC bus model and a target
-model). From [`docs/evidence/report_timing.txt`](docs/evidence/report_timing.txt) (RTL capture,
-equal to the model):
+model). From [`docs/evidence/report_timing.txt`](docs/evidence/report_timing.txt) (Python model
+at 30 MHz; RTL replay pending):
 
 ```
 bus                                Sonar rise  table   wire   peer      fSCL  bottleneck
 ----------------------------------------------------------------------------------------------------
-strong pull-up (2.2k, 50 pF)         0.075 us  97.3%   2.7%   0.0%    357 kHz  our table (Fast-mode minimums)
-weak pull-up (10k, 100 pF)           0.675 us  94.2%   5.8%   0.0%     87 kHz  our table (Standard-mode, chosen by Sonar); wire adds 5.8%
-target stretches 75 us per byte      0.075 us  31.8%   0.9%  67.3%    117 kHz  the peer (67% of SCL time)
+strong pull-up (2.2k, 50 pF)         0.067 us  97.6%   2.4%   0.0%    353 kHz  our table (Fast-mode minimums)
+weak pull-up (10k, 100 pF)           0.667 us  94.3%   5.7%   0.0%     86 kHz  our table (Standard-mode, chosen by Sonar); wire adds 5.7%
+target stretches 75 us per byte      0.067 us  32.1%   0.8%  67.1%    116 kHz  the peer (67% of SCL time)
 ```
 
 On the weak bus the chip rewrote its own timing rows to Standard-mode after measuring a
-0.675 us rise before the transfer (above the Fast-mode limit; "Wire Sonar"), with no host. The
+0.667 us rise before the transfer (above the Fast-mode limit; "Wire Sonar"), with no host. The
 "table" share is exact; the wire/peer split is an estimate (Sonar measures one rise, before the
 transfer).
 
@@ -70,7 +79,7 @@ allowed it, and a lane whose rows all allow its pending event fires in that cycl
 ([`formal/README.md`](formal/README.md), "Results"; limits in
 [`docs/evidence/README.md`](docs/evidence/README.md) section 1).
 
-**Counterfactual**: take the chip's own trace, move one edge one cycle (25 ns) earlier, and run
+**Counterfactual**: take the chip's own trace, move one edge one cycle (33.3 ns) earlier, and run
 the independent checker (written from UM10204 and SPI datasheets, not from our ISA). From
 [`docs/evidence/counterfactual.md`](docs/evidence/counterfactual.md), margin 0:
 
@@ -163,7 +172,7 @@ that replay these tests (`docs/evidence/README.md` sections 2-3).
 | `can_two_nodes.zs` | CAN 500 kbit/s, two nodes | arbitration, the loser resynchronises (`docs/evidence/why/can_arbitration.txt`) |
 | `onewire_readrom.zs` | 1-Wire READ ROM | CRC8 in hardware |
 | `usb_ls_tx.zs`, `usb_ls_rx.zs` | USB low-speed | NRZI, bit stuffing, CRC16; RX needs the packet length (limits below) |
-| `eth10_tx.zs`, `eth10_link.zs` | 10BASE-T TX, link pulses | Manchester and CRC32 on chip |
+| `eth10_tx.zs`, `eth10_link.zs` | 10BASE-T TX, link pulses | Manchester and CRC32 on chip; TX needs 40 MHz (typical corner only, below), link pulses work at 30 MHz |
 | `guard_demo.zs` | contention guard | the pin is released when something fights it |
 
 ## Hold-outs: protocols chosen to break the design
@@ -184,12 +193,12 @@ against an independent peer and checker (`verif/holdouts/`, status in
 
 | protocol (our role) | qualifying rule | result |
 |---|---|---|
-| SD card (host) | card response within NCR, max 64 clocks | passes; replayed on RTL |
-| JTAG (target TAP) | TDO on the host's TCK fall, TDI/TMS on its rise | passes; replayed on RTL |
+| SD card (host) | card response within NCR, max 64 clocks | passes (a data block starting during R1 needs F <= 300 kHz at 30 MHz); replayed on RTL at 40 MHz |
+| JTAG (target TAP) | TDO on the host's TCK fall, TDI/TMS on its rise | passes (TCK up to 1 MHz); replayed on RTL at 40 MHz |
 | SDA 2506 EEPROM | data out timed from the host's clock edges | passes |
 | DALI (control gear) | backward frame inside a min/max window after the forward frame | passes |
 | PJDL (node) | acknowledge within a maximum after the sender's frame | passes |
-| S/PDIF (receiver) | biphase cells read from the transmitter's edges | passes |
+| S/PDIF (receiver) | biphase cells read from the transmitter's edges | partial at 30 MHz: clean 32 kHz streams (+/-900 ppm) pass; 0.05-0.1 UI edge jitter loses frames (passed at 40 MHz) |
 | Renesas AUD (debugger) | AUDATA sampled on the target's AUDCK | passes |
 | Wiegand (panel) | pulse width and interval maxima | passes |
 | I2S (transmitter, receiver's clock) | maximum transmitter delay from the peer's SCK edge | passes |
@@ -205,14 +214,16 @@ against an independent peer and checker (`verif/holdouts/`, status in
 | HDMI-CEC (follower) | ACK timed from the initiator's fall | partial: follower only, initiator not written (scope) |
 | TLC5620 (DAC, *weak*) | data sampled on the host's CLK fall | partial: LDAC mode needs a data-memory read into the pin path |
 | STM8 SWIM (host) | bit times in the target's HSI clock, from its sync pulse | partial: read only, low speed; clock is a parameter (no adder on received data) |
-| Microwire (93xx EEPROM, *weak*) | DO valid within a maximum after the host's SK edge | partial: x16 only |
+| Microwire (93xx EEPROM, *weak*) | DO valid within a maximum after the host's SK edge | partial: x16 only; at 30 MHz DO is released 267 ns after CS falls, tCZ max is 200 ns (passed at 40 MHz) |
 | Atmel PDI (target) | DATA after the guard time, on the host's clock edges | partial: 16-byte window, subset of sizes, no collision detection |
 | cJTAG, LFAST, Tridonic DSI | | blocked: no usable free spec |
 | SWD, FlexRay, USB PD | | dropped: spec licences (ARM ADI; consortium agreement; evaluation only) |
 
-Tally: 17 pass, 6 partial, 6 blocked or dropped. *Weak* marks qualifiers whose wire layer is
-close to SPI (`docs/holdouts.md`). Results are from the model; SD and JTAG were also replayed on
-the full-chip RTL with all pads and taps equal every cycle (`tests/evidence/test_holdouts_rtl.py`).
+Tally at the guaranteed 30 MHz: 16 pass, 7 partial, 6 blocked or dropped (at 40 MHz it was 17 and
+6: S/PDIF lost its jitter margin and Microwire misses tCZ; see "Clock" under What does not work
+yet). *Weak* marks qualifiers whose wire layer is close to SPI (`docs/holdouts.md`). Results are
+from the model at 30 MHz; SD and JTAG were also replayed on the full-chip RTL with all pads and
+taps equal every cycle (`tests/evidence/test_holdouts_rtl.py`), at the 40 MHz tables.
 The qualifying rows bind in the clause counts
 ([`docs/evidence/clause_coverage.md`](docs/evidence/clause_coverage.md)): the SD NCR maximum
 parks the lane when no card answers.
@@ -306,13 +317,24 @@ table and data after every reset. Datasheet text: [`docs/info.md`](docs/info.md)
   layer, at 126 %, and detailed routing aborts. Routing knobs alone did not fix it; the
   scheduler/row-table wiring is being restructured. No precheck, no signoff STA, no gate-level
   simulation.
+- **Clock: 30 MHz guaranteed, 40 MHz not.** The slow corner fails at 40 MHz by about 5 ns
+  (SRAM read into program-word decode); 30 MHz is predicted to close in all corners with +3.4 ns
+  slow-corner setup. Both are post-global-route predictions with calibrated wire RC, not signoff
+  ([`docs/platform.md`](docs/platform.md), Results 15-16). At 40 MHz the typical corner closes
+  with about 6 ns to spare: a measured-at-typical claim, never a guarantee. Consequence:
+  10BASE-T transmit (a half bit is 1.5 cycles at 30 MHz) works only at 40 MHz; every other
+  protocol and hold-out in this README is tested at 30 MHz, where two hold-outs lost ground:
+  S/PDIF has no jitter margin left (7.3 cycles per half cell) and Microwire misses tCZ by 67 ns.
+  Rates given in chip cycles are 0.75x their 40 MHz values (SPI target 3-5 MHz, JTAG 1 MHz,
+  I2S 2.5 MHz, host link SCK 3.75 MHz). The tables were re-assembled for
+  30 MHz, so the RTL replays of the why-trace, counterfactual and report_timing files are pending.
 - **Some RTL captures predate the latest RTL change.** The evidence index names the commit of
   every number; the `--rtl` captures (why-traces, counterfactual, report_timing, clause counts)
   are still at `src/` 5c6342a, before the routing restructure `18b9543`. `make chip` includes `chip_reload`, which has not been run yet (the reload proof has passed at
   formal size: `reload_prove`).
 - **Pad timing is not characterised** for this shuttle. "Never late" is with respect to
   synchronised time: an outside edge is seen 2 cycles after the pad, an output moves 1 cycle
-  after its event. An SPI target therefore reaches about 4-6.7 MHz (`docs/architecture.md`
+  after its event. An SPI target therefore reaches about 3-5 MHz at 30 MHz (`docs/architecture.md`
   section 17).
 - **Pure transmitters degenerate into a delay chain.** UART TX, USB TX and 10BASE-T TX have
   nothing to react to; there the design has no advantage over a conventional programmable I/O
@@ -320,7 +342,7 @@ table and data after every reset. Datasheet text: [`docs/info.md`](docs/info.md)
 - **Greedy dispatch is not complete.** A table with interacting maxima can park a lane although
   another firing order would have met them all. No assembler check for this yet.
 - **Small memories.** 96 bytes of data memory (10BASE-T frames up to 74 payload bytes), 8 rows
-  with a maximum, row spans up to 1.6 ms (longer via three slow classes, up to 419 ms). USB-LS
+  with a maximum, row spans up to 2.18 ms (longer via three slow classes, up to 559 ms). USB-LS
   receive needs the packet length in advance (no EOP detection).
 - **Sonar** uses one input threshold: per edge, the chip cannot tell a slow wire from a late
   peer. report_timing runs on bus models only, not on a board.

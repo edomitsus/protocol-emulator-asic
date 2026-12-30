@@ -55,7 +55,7 @@ that role is the one we commit to implement.
 | R3 | **A defining document exists.** | A standard, the protocol owner's specification, or the datasheet/manual of the specific device the entry names, giving numeric timing. Paywalled standards count. Fails for generic families with no single defining document and for protocols known only from reverse engineering. |
 | R4 | **Electrically reachable from 3.3 V CMOS pins.** | Directly; or through passive parts, an open-drain level shifter, a logic buffer, a comparator or an optocoupler; or through a commercially available transceiver for that physical layer whose chip-side pins are per-bit logic (TX, RX, enable). |
 | R5 | **Fits the pins.** | For the role: lines the role both drives and reads <= 8 (`uio0-7`); input-only lines <= 5 plus unused `uio`; output-only lines <= 6 (`uo2-7`) plus unused `uio`; distinct input lines used as timing anchors <= 8 (edge detectors). The signal set is the minimum the spec requires for that role. Behind a transceiver, chip-side pins are counted. Host link pins (`ui0-2`, `uo0-1`) are not available. |
-| R6 | **Rate.** | At some speed grade or operating point the spec permits for the role: (a) every interval the role must generate or distinguish is >= 100 ns (4 cycles at 40 MHz), and (b) every maximum response time the role must meet, measured from an edge made by another device, is >= 125 ns (4 cycles of pad-to-pad reaction latency: 2 synchroniser cycles, 1 to fire, 1 to the output flop; plus 1 cycle margin). Long intervals do not fail R6 (see concern C1). |
+| R6 | **Rate.** | At some speed grade or operating point the spec permits for the role: (a) every interval the role must generate or distinguish is >= 100 ns (4 cycles at 40 MHz, the clock when the rules were written; 3 cycles at the guaranteed 30 MHz), and (b) every maximum response time the role must meet, measured from an edge made by another device, is >= 125 ns (4 cycles of pad-to-pad reaction latency: 2 synchroniser cycles, 1 to fire, 1 to the output flop; plus 1 cycle margin; at 40 MHz. At 30 MHz the same 5 cycles are 167 ns). Long intervals do not fail R6 (see concern C1). |
 | R7 | **Exercises the timing model (the headline rule).** | The spec gives the role at least one **maximum** timing constraint (in time or bit times) that it must meet or check, or at least one constraint it must honour that is **measured from an edge made by another device**. Pure transmitters with minimum-only timing fail. |
 | R8 | **Not a design-set protocol.** | Not UART, SPI, I2C, CAN, 1-Wire, USB low-speed, 10BASE-T. Also fails if (a) its own spec states that its wire layer is one of these, or (b) its bit-level timing parameters equal the nominal values of one of these. |
 
@@ -155,6 +155,13 @@ firmware commit is `6230571` (16:27); the integration commits interleave with it
 Gaps the hold-outs did find (a data-memory read into the pin path, an adder on received data,
 more program memory) are stated as limits in the hold-out READMEs (`am230x`, `tlc5620`, `swim`,
 `sle44xx`) and were not implemented: isa-v1 stays as tagged.
+
+**Clock change (2026-12-30).** The guaranteed clock dropped from 40 to 30 MHz for timing closure
+(`docs/platform.md` Results 15-16), not at a hold-out's request. The assembler now converts
+times to 30 MHz cycles, R6's cycle figures above are for 40 MHz, and every hold-out was re-run at
+30 MHz. Four hold-out programs had clock-dependent constants changed by the coordinator side
+(`sdcard_sd`, `st7735`, `swim`, `avr_pdi`; list and reasons in `docs/evidence/README.md`
+section 7).
 
 ## 4. Full table
 
