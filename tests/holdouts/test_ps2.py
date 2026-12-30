@@ -17,6 +17,7 @@ from zsio.asm import assemble
 from zsio.model import Chip
 from zsio.sim import Sim, load_image
 from zsio.why import why_records, why_table
+from verif.holdouts.common import CLK_HZ   # chip clock (30 MHz guaranteed)
 
 PROG = os.path.join(ROOT, 'programs', 'holdouts', 'ps2', 'ps2_kbd.zs')
 WHY = os.path.join(ROOT, 'programs', 'holdouts', 'ps2', 'why.txt')
@@ -49,8 +50,8 @@ def run(script, max_ms=100, **kw):
     pr = ChipProbe([CLK, DAT])
     acc = Accepted(chip, img)
     sim = Sim(chip, [pr, host, acc], pull={CLK: 'up', DAT: 'up'})
-    sim.run(until=lambda s: host.done, max_cycles=int(max_ms * 40_000))
-    sim.run(cycles=40_000)                  # 1 ms more: the last frame's final clock
+    sim.run(until=lambda s: host.done, max_cycles=int(max_ms * 1e-3 * CLK_HZ))
+    sim.run(cycles=int(1e-3 * CLK_HZ))                 # 1 ms more: the last frame's final clock
     tr = merged_trace(sim, pr, host)
     r = check_ps2(tr, {'chip': 'chip_' + CLK, 'peer': 'ext_' + CLK}, {'chip': 'chip_' + DAT, 'peer': 'ext_' + DAT},
                   reported=acc.bytes)

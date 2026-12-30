@@ -15,7 +15,7 @@
 ;   04h RDDID 24 bits dmem[0..2], 09h RDDST 32 bits dmem[4..7] (each after one dummy clock),
 ;   0Ah-0Fh dmem[16+n-10], DAh-DCh dmem[24+n-10] (8 bits, no dummy clock).
 ; Limit: a burst holds at most 32 packets (RAM write streams longer than that are not stored).
-.param TACC = 125ns                      ; reply bit valid after the SCL fall (datasheet tACC 50 ns: R6, see README)
+.param TACC = 5cyc                       ; reply bit valid after the SCL fall (datasheet tACC 50 ns: R6, see README); 5 cycles = 167 ns at 30 MHz (was 125 ns at 40 MHz)
 .pin csx = ui3
 .pin dcx = ui4
 .pin scl = ui5

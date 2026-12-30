@@ -23,6 +23,7 @@ from zsio.asm import assemble
 from zsio.model import Chip
 from zsio.sim import Sim, load_image
 from zsio.why import why_records, why_table
+from verif.holdouts.common import CLK_HZ   # chip clock (30 MHz guaranteed)
 
 PROG = os.path.join(ROOT, 'programs', 'holdouts', 'wiegand', 'wiegand_panel.zs')
 WHY = os.path.join(ROOT, 'programs', 'holdouts', 'wiegand', 'why.txt')
@@ -53,7 +54,7 @@ def run(frames, params=FAST, tpi_us=300.0, gap_ms=3.0, **kw):
     img = assemble(PROG, params)
     chip = Chip()
     load_image(chip, img)
-    rd = WiegandReader(D0, D1, frames, clk_hz=40e6, tpi_us=tpi_us, gap_ms=gap_ms, **kw)
+    rd = WiegandReader(D0, D1, frames, clk_hz=CLK_HZ, tpi_us=tpi_us, gap_ms=gap_ms, **kw)
     host = Host(chip)
     sim = Sim(chip, [rd, host], pull={D0: 'up', D1: 'up'})
     sim.run(until=lambda s: rd.done, max_cycles=10 ** 8)

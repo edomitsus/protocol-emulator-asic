@@ -27,8 +27,8 @@ PDI_DATA on `uio0` (bidirectional). Scratch pins, leave them unconnected: `uio1`
 - **LDS / STS** with 4-byte addresses and 1-4 data bytes.
 - **ST ptr** (4-byte pointer), **REPEAT** (1-byte count), and **LD / ST \*(ptr++)** with size
   1. These are the burst reads and writes that page programming uses.
-- **Rate**: PDI_CLK up to 714 kHz (half period 28 cycles at 40 MHz). Tested at 714, 500 and
-  200 kHz.
+- **Rate**: PDI_CLK up to 536 kHz at the guaranteed 30 MHz (half period 28 cycles; 714 kHz at
+  40 MHz). Tested at half periods 28, 40 and 100 cycles (536, 375 and 150 kHz).
 
 ## Limits (honest)
 
@@ -48,7 +48,7 @@ PDI_DATA on `uio0` (bidirectional). Scratch pins, leave them unconnected: `uio1`
 - **KEY**: the key bytes must be sent back to back, because IDLE bits between them would enter
   the signature. A 32-bit signature over a 64-bit key is not an exact compare: a deliberately
   constructed wrong key could match.
-- **Too fast fails silently**: above 714 kHz an STS data byte arrives before the pointer work
+- **Too fast fails silently**: above 536 kHz (half period under 28 cycles) an STS data byte arrives before the pointer work
   is done. The firmware loses frame alignment and does not park (`test_too_fast_fails`).
 
 ## How the ISA does it

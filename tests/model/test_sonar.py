@@ -13,6 +13,9 @@ from harness import run_program
 from devices import I2CTarget, RCWire, StuckTarget, Aggressor
 from verif.checkers import Trace, check_i2c
 from spec_checks import edges
+from verif.checkers.trace import DEFAULT_CLK_HZ as CLK_HZ
+
+NS = 1e9 / CLK_HZ                                  # ns per chip cycle
 
 
 def sonar(r, c, mode='FM', host_reloads=False):
@@ -30,13 +33,14 @@ def sonar(r, c, mode='FM', host_reloads=False):
 @pytest.mark.parametrize('r,c', [(2.2e3, 50e-12), (4.7e3, 100e-12), (10e3, 100e-12)])
 def test_rise_time_probe_matches_rc(r, c):
     sim, chip, img, done, tgt, scl, sda = sonar(r, c)
-    expect = r * c * math.log(2) / 25e-9          # release -> 50 % crossing, in cycles
+    expect = r * c * math.log(2) * CLK_HZ         # release -> 50 % crossing, in cycles
     for m in (scl, sda):
         assert expect + 2 <= m <= expect + 6       # + output flop, synchroniser and detection latency
     # the measured SDA rise time went into the tSU;DAT row
     tsu = [i for i, info in img['symbols']['row_info'].items() if info['label'] == 'TSU'][0]
-    slow = sda > 16                                # chip switched itself to Standard-mode
-    assert chip.rows[int(tsu)]['lo'] == sda + 4 + (6 if slow else 0)   # tSU;DAT FM 100 ns, SM 250 ns
+    slow = sda > 4 * (round(400 / NS) // 4)        # > 400 ns (cmpc counts 4-cycle units): chip switched to Standard-mode
+    fm, sm = math.ceil(100 / NS - 1e-9), math.ceil(250 / NS - 1e-9)   # tSU;DAT FM 100 ns, SM 250 ns, whole cycles
+    assert chip.rows[int(tsu)]['lo'] == sda + fm + ((sm - fm) if slow else 0)
     assert bool(chip.lanes[0].irq & 4) == slow
     assert tgt.regs[0x10:0x12] == [0xC3, 0x5A]
 

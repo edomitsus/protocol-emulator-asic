@@ -40,9 +40,10 @@ lane stops with STATUS naming the row.
 
 TMS and TDI are sampled at the observed TCK rise (rows `TMSR`, `TDIR`, exact). TDO changes
 at the observed TCK fall (row `TDOF`) and must be valid within `TDOV` = 200 ns of it (row
-`TDOV`, a maximum; the pad-to-pad latency is 4 cycles = 100 ns). Measured in the model:
-correct for TCK half periods >= 15 cycles (TCK <= 1.33 MHz); at 14 cycles and below the
-firmware parks on a `before` row (Shift-IR entry is the slowest path). Claimed rate: **TCK up to 1.25 MHz**.
+`TDOV`, a maximum; the pad-to-pad latency is 4 cycles = 133 ns at 30 MHz). Measured in the model:
+correct for TCK half periods >= 15 cycles (TCK <= 1.0 MHz at the guaranteed 30 MHz, 1.33 MHz at
+40 MHz); at 14 cycles and below the firmware parks on a `before` row (Shift-IR entry is the
+slowest path). Claimed rate: **TCK up to 1.0 MHz** (30 MHz clock).
 
 ## Limits (honest)
 
@@ -50,7 +51,7 @@ firmware parks on a `before` row (Shift-IR entry is the slowest path). Claimed r
   compliant boundary-scan device (1149.1 clause 8 mandatory instructions are not all present).
 - A scan longer than the data-memory buffer behind a register (IR 96 bits, IDCODE 160,
   DATA 512) shifts out 1s and stops recording TDI past that length.
-- TCK is limited to about 1.3 MHz by firmware latency (two lanes share one fetch port).
+- TCK is limited to about 1 MHz (at 30 MHz) by firmware latency (two lanes share one fetch port).
 - **Deviation from 1149.1 §7.2.1:** only IR[15:8] is decoded. IR values `0x00xx` all act as
   IDCODE and `0x01xx` as DATA; a strict reading wants every unassigned 16-bit opcode to be
   BYPASS (true here for the 65024 values with IR[15:8] not 0x00/0x01). The low byte is in data

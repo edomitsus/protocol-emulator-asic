@@ -4,12 +4,17 @@ Firmware only, written after the `isa-v1` freeze. Checked against the independen
 and checker in `verif/holdouts/sdcard_sd/` (HOLDOUT-CHECKER); test `tests/holdouts/test_sdcard_sd.py`.
 
 - **Role / rate:** host. CLK on `uo2`, CMD on `uio0` (pull-up), DAT0 on `uio1` (pull-up).
-  Identification clock 400 kHz by default (`-D F=...`, tested at 100 and 400 kHz).
+  Identification clock 400 kHz by default (`-D F=...`, tested at 100, 300 and 400 kHz). The clock
+  half period is rounded up to whole chip cycles (38 + 38 cycles = 395 kHz at 30 MHz), and the
+  NCR maximum counts that real period.
 - **Size:** 124 program words, 12 rows (2 with a maximum), 13 classes, lanes 0 and 1.
 - **What works:** 74+ power-up clocks, CMD0, CMD8 (R7), CMD55 + ACMD41 polled until the OCR
   busy bit is set, CMD2 (R2, CID with CRC7 over CID[127:8] via `crcskip 7`), CMD3 (R6), CMD7
   with the card's RCA, CMD16 (block length 8), CMD17 with the data block on DAT0 checked by
-  CRC16 on lane 1 (including a block whose start bit arrives while R1 is still on CMD).
+  CRC16 on lane 1 (including a block whose start bit arrives while R1 is still on CMD: at the
+  guaranteed 30 MHz clock this case needs F <= 300 kHz; at 400 kHz lane 1 starts sampling too late
+  and flags a CRC16 error, irq 4, instead of reporting the block; it passed at 400 kHz with a
+  40 MHz clock).
   CRC7 is appended by the chip on every command and checked on every R1/R6/R7/R2.
 - **How:** the command script lives in data memory as `FF + 5 bytes` per command (the FF gives
   the 8 clocks NCC/NRC). Lane 0 samples its own CMD line while sending (loopback), so the

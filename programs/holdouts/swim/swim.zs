@@ -6,8 +6,8 @@
 ; packet = header 0, bits, parity, ack from the target; target data = header 1, b7..b0, parity,
 ; ack from the host; a NACKed packet or byte is sent again); 3.5 ROTF; 3.9 table 3 timing.
 ;
-; Pin: SWIM = uio0, open drain (pull-up on the board). TC = the target's SWIM clock in 40 MHz
-; cycles (default 5 = 8 MHz HSI/2 after reset, 3.2 step 8): the host does not measure the
+; Pin: SWIM = uio0, open drain (pull-up on the board). TC = the target's SWIM clock period, a time
+; or chip cycles (default 125ns = 8 MHz HSI/2 after reset, 3.2 step 8): the host does not measure the
 ; synchronization frame (no arithmetic), so a target with a different HSI needs -D TC=.
 ; The parity bit is the CRC unit as x + 1 (width 1), appended after the data bits on transmit and
 ; checked on receive (the header is sampled before the CRC is switched on). Every host bit starts
@@ -15,7 +15,7 @@
 ; a bit inside one of the target's (table 3: inter-bit time > 0).
 ; Received bytes go to dmem from 16 as [byte, status, 0]: status 1 = parity good (ACKed), 0 =
 ; parity bad (NACKed: the target sends the same byte again in the next record).
-.param TC = 5
+.param TC = 125ns                   ; 8 MHz SWIM clock (was 5 cycles, written for 40 MHz; 3.75 cycles at 30 MHz)
 .param N = 4
 .param AE = 0x00                    ; address @E @H @L (24 bit, 3.5)
 .param AH = 0x48

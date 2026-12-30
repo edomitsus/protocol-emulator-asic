@@ -31,8 +31,8 @@ def test_can_arbitration_b_wins(delay):
     if delay <= 6:
         assert res.violations == [], res.summary()
     else:
-        # 300 ns loop delay: the checker sees one zero-delay bus, so the receiver's ACK edge, timed
-        # from the delayed bus it sees, looks 12 cycles (15 %) off. Real CAN puts this in PROP_SEG;
+        # 12-cycle loop delay (400 ns at 30 MHz): the checker sees one zero-delay bus, so the
+        # receiver's ACK edge, timed from the delayed bus it sees, looks 12 cycles (20 %) off. Real CAN puts this in PROP_SEG;
         # the checker has no propagation model (see architect log). Only that check may fire.
         assert res.checks_failed() <= {'bit-edge'}, res.summary()
     assert frames(res) == [(0x122, [0xBE, 0xEF], True, True, 'B'), (0x123, [0xDE, 0xAD], True, True, 'A')]

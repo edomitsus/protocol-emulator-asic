@@ -5,6 +5,7 @@ from util_a import run, merged_trace, why_text, golden
 from verif.holdouts.sae_j1850_vpw.peer import J1850Node
 from verif.holdouts.sae_j1850_vpw.checker import check_sae_j1850_vpw
 from verif.holdouts.sae_j1850_vpw import spec as S
+from verif.holdouts.common import CLK_HZ   # chip clock (30 MHz guaranteed)
 
 TX = [0x68, 0x6A, 0xF1, 0x01, 0x00]                    # OBD-II request, CRC 0x17
 
@@ -27,7 +28,7 @@ def decode(dmem):
 
 
 def node(script, lanes_restart=0, **kw):
-    peer = J1850Node('uio0', script, clk_hz=40e6, **kw)
+    peer = J1850Node('uio0', script, clk_hz=CLK_HZ, **kw)
     sim, chip, img, done, pr = run('sae_j1850_vpw', [peer], pull={'uio0': 'up'}, lanes=0, max_cycles=0,
                                    probe=['uio0'])
     for _ in range(lanes_restart + 1):
@@ -36,7 +37,7 @@ def node(script, lanes_restart=0, **kw):
         if chip.lanes[1].parked and lanes_restart:
             chip.host_write(0x3C0, bytes([2]))         # RUN lane 1 again: retry after a lost arbitration
             lanes_restart -= 1
-    sim.run(40_000)
+    sim.run(int(1e-3 * CLK_HZ))
     frames = decode(list(chip.dmem))
     got = [f for f, ok in frames if ok and f != TX]
     tr = merged_trace(sim, pr, peer)
@@ -53,10 +54,10 @@ def stays_off_after_losing(tr):
     pts = sorted(set(ch.cycles) | set(ex.cycles))
     sof_end = next(c for c in ch.cycles if c > 0 and ch.value_at(c) != 0)
     off = lambda c: ch.value_at(c) != 0 and ex.value_at(c) == 0        # noqa: E731
-    lost = next((c for c in pts if c > sof_end and off(c) and off(c + 80)), None)   # > 2 us (not a 1-cycle skew)
+    lost = next((c for c in pts if c > sof_end and off(c) and off(c + int(2e-6 * CLK_HZ))), None)   # > 2 us (not a 1-cycle skew)
     assert lost is not None, "the chip never lost"
     bus = [(c, 0 if 0 in (ch.value_at(c), ex.value_at(c)) else 1) for c in pts if c >= lost]
-    end = next(c for (c, v), (c2, _) in zip(bus, bus[1:]) if v == 1 and c2 - c >= 200 * 40)
+    end = next(c for (c, v), (c2, _) in zip(bus, bus[1:]) if v == 1 and c2 - c >= 200e-6 * CLK_HZ)
     assert all(ch.value_at(c) != 0 for c in pts if lost <= c <= end), "drove again after losing"
     return lost
 

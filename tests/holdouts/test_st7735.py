@@ -23,14 +23,15 @@ from zsio.asm import assemble
 from zsio.model import Chip
 from zsio.sim import Sim, load_image
 from zsio.why import why_records, why_table
+from verif.holdouts.common import CLK_HZ   # chip clock (30 MHz guaranteed)
 
 PROG = os.path.join(ROOT, 'programs', 'holdouts', 'st7735', 'st7735_if.zs')
 WHY = os.path.join(ROOT, 'programs', 'holdouts', 'st7735', 'why.txt')
 CSX, DCX, SCL, SDA = 'ui3', 'ui4', 'ui5', 'uio0'
 # R6 (spec.py flag): tACC <= 50 ns / tOH <= 50 ns are absolute times from the host's edge; the
 # chip answers through synchronisers. Measured bounds, not hidden:
-TACC_NS = 100   # reply bit valid 4 cycles after the SCL fall (datasheet 50 ns)
-TOH_NS = 150    # SDA released 6 cycles after CSX rises (datasheet 50 ns)
+TACC_NS = 4e9 / CLK_HZ   # reply bit valid 4 cycles after the SCL fall (133 ns at 30 MHz; datasheet 50 ns)
+TOH_NS = 6e9 / CLK_HZ    # SDA released 6 cycles after CSX rises (200 ns at 30 MHz; datasheet 50 ns)
 
 
 class Display:
@@ -132,7 +133,8 @@ def check(sim, host, pr, **kw):
 def test_script(rd_half):
     """Reads of ID and status registers, an init sequence (sleep out, colour mode, MADCTL, window,
     a few RAM pixels, display on), then reads that show the host's display model followed it.
-    Writes at the peer's default 5 MHz SCL; reads at 1 and 1.67 MHz."""
+    Writes at the peer's default 4-cycle half period (3.75 MHz at 30 MHz); reads at half periods
+    20 and 12 (0.75 and 1.25 MHz)."""
     sim, chip, img, host, disp, pr = run(SCRIPT, rd_half=rd_half)
     assert host.done and not chip.faults
     exp = expected_regs(SCRIPT)
@@ -146,7 +148,7 @@ def test_script(rd_half):
 
 
 def test_read_too_fast_parks():
-    """2.5 MHz reads (the peer's default): the first bit of an 8-bit reply would be later than
+    """Reads at half period 8 (the peer's default; 1.875 MHz at 30 MHz): the first bit of an 8-bit reply would be later than
     TACC after the SCL fall, so the lane parks instead of answering late."""
     sim, chip, img, host, disp, pr = run([("read", 0x0A)], rd_half=8)
     assert chip.faults and chip.faults[0][3] == 'band-max'

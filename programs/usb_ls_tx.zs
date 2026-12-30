@@ -10,7 +10,7 @@
 .param DATA = 0x12, 0x01, 0xFF, 0xFF, 0x00, 0x7E, 0x3F, 0x08
 .pin dm = uio0
 .idle dm=z uio1=z
-.equ BIT = 40000000 / 1500000
+.equ BIT = CLK_HZ / 1500000
 .class FIRST out lane=0
 .class TXB out lane=0
 .class SE0 out lane=0

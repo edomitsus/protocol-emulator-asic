@@ -24,8 +24,8 @@
 .pin cmd = uio0
 .pin dat = uio1
 .idle clk=0 cmd=z dat=z
-.equ T = 40000000 / $F
-.equ HALF = T / 2
+.equ HALF = ceil(CLK_HZ / $F / 2)   ; whole cycles, so the clock the table makes is the one NCR counts
+.equ T = 2 * HALF                   ; (400 kHz: 75 cycles at 30 MHz would give 37.5 + 37.5 -> 38 + 38)
 .equ SCR = 59
 .equ CID = 61
 .equ DATA = 78

@@ -19,6 +19,7 @@ from zsio.asm import assemble
 from zsio.model import Chip
 from zsio.sim import Sim, load_image
 from zsio.why import why_records, why_table
+from verif.holdouts.common import CLK_HZ   # chip clock (30 MHz guaranteed)
 
 PROG = os.path.join(ROOT, 'programs', 'holdouts', 'i2s', 'i2s_tx.zs')
 WHY = os.path.join(ROOT, 'programs', 'holdouts', 'i2s', 'why.txt')
@@ -38,7 +39,7 @@ def ring(frames):
 
 
 def run(t_cyc=13, sys_bits=32, n=30, **kw):
-    img = assemble(PROG, {'TSCK': f'{t_cyc * 25}ns'})
+    img = assemble(PROG, {'TSCK': f'{t_cyc * 1e9 / CLK_HZ}ns'})
     chip = Chip()
     load_image(chip, img)
     chip.dmem[0:96] = ring(TONE)
@@ -54,12 +55,12 @@ def check(sim, n):
 
 
 @pytest.mark.parametrize('t_cyc,sys_bits,kw', [
-    (13, 32, {}),                       # 3.08 MHz SCK, 32-bit slots: 16 data bits + 16 zeros
+    (13, 32, {}),                       # 2.31 MHz SCK at 30 MHz, 32-bit slots: 16 data bits + 16 zeros
     (13, 16, {}),                       # 16-bit slots: the LSB slot is the WS-change clock
-    (40, 24, {}),                       # 1 MHz, 24-bit slots
+    (40, 24, {}),                       # 750 kHz, 24-bit slots
     (13, 32, {'ws_on_rise': True}),     # WS changed just after the rising edge (section 3.2)
     (14, 32, {'jitter': 1}),            # SCK low phase alternating +/- 1 cycle
-    (12, 16, {}),                       # 3.33 MHz, the fastest that passes
+    (12, 16, {}),                       # 2.5 MHz, the fastest that passes
     (12, 32, {'ws_on_rise': True}),
 ])
 def test_tone(t_cyc, sys_bits, kw):
@@ -71,7 +72,7 @@ def test_tone(t_cyc, sys_bits, kw):
 
 
 def test_too_fast_parks():
-    """SCK period 11 cycles (3.6 MHz): the MSB after a WS change would be later than 0.8 T,
+    """SCK period 11 cycles (2.73 MHz at 30 MHz): the MSB after a WS change would be later than 0.8 T,
     so the lane parks on that row instead of sending a late bit."""
     sim, chip, img, peer = run(11, 16, 4)
     assert chip.faults and chip.faults[0][3] == 'band-max'

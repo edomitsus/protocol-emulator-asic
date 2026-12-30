@@ -2,9 +2,11 @@
 
 Written from the protocol specifications only. They never import zsio internals
 (only the trace/pin naming convention): they see pins exactly like a real part would.
-Each device reacts at least one cycle after what it observes (40 MHz grid).
+Each device reacts at least one cycle after what it observes (one chip clock = CLK_HZ, 30 MHz).
 """
 import math
+
+from verif.checkers.trace import DEFAULT_CLK_HZ as CLK_HZ
 
 
 class Sched:
@@ -152,7 +154,7 @@ class OneWireTarget:
                  tsample=30, thold=30):
         self.pin = pin
         self.rom = list(rom7) + [onewire_crc8(rom7)]
-        us = lambda x: int(x * 40)
+        us = lambda x: int(x * CLK_HZ / 1e6)
         self.tpdhigh, self.tpdlow, self.tsample, self.thold = us(tpdhigh), us(tpdlow), us(tsample), us(thold)
         self.prev = 1
         self.fall = None
@@ -180,7 +182,7 @@ class OneWireTarget:
         if self.prev == 0 and v == 1 and self.fall is not None and self.drive_from is None:
             low = n - self.fall
             self.fall = None
-            if low >= 480 * 40:                                       # reset pulse ended
+            if low >= 480 * CLK_HZ / 1e6:                                       # reset pulse ended
                 self.state = 'cmd'
                 self.bits_in = []
                 self.drive_from = n + self.tpdhigh
@@ -232,7 +234,7 @@ class RCWire:
     def __init__(self, pin, r_pull=4700.0, c=50e-12, vth=0.5, r_on=50.0, extra_pullup_pin=None):
         self.pin, self.r, self.c, self.vth, self.r_on = pin, r_pull, c, vth, r_on
         self.v = 1.0 if r_pull else 0.0
-        self.dt = 25e-9
+        self.dt = 1 / CLK_HZ
 
     def drive(self, n, view):
         val, oe = view.chip[self.pin]
@@ -285,7 +287,7 @@ class UARTTx:
 
     def __init__(self, pin, baud, data, start=100, err=0.0, gap=0.0):
         self.pin = pin
-        bit = 40e6 / baud * (1 + err)
+        bit = CLK_HZ / baud * (1 + err)
         self.edges = []
         t = start
         for b in data:
@@ -566,7 +568,9 @@ class CANBus:
     sees the bus `delay` cycles later. The reference node decodes frames from the spec (bit
     timing BIT cycles, sample point SP), checks CRC, stuffing and form, and ACKs good frames."""
 
-    def __init__(self, tx_pins, rx_pins, bit=80, sp=60, delay=2):
+    def __init__(self, tx_pins, rx_pins, bit=None, sp=None, delay=2):
+        bit = bit or round(CLK_HZ / 500e3)               # 500 kbit/s: 60 cycles at 30 MHz
+        sp = sp or round(0.75 * bit)                     # sample point 75 %
         self.tx, self.rx, self.bit, self.sp, self.delay = tx_pins, rx_pins, bit, sp, delay
         self.hist = []
         self.frames, self.errors = [], []

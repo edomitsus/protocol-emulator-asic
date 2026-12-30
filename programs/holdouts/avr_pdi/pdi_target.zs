@@ -45,7 +45,8 @@
 .class Z  note lane=0
 .class E  smp  lane=0
 .class Q  out  lane=0
-.row TMAX: T band ref=CKF lo=0 hi=150ns cond=CKF since=prev mode=if ; 32.3.4: drive in the CLK low phase, or park
+.row TMAX: T band ref=CKF lo=0 hi=200ns cond=CKF since=prev mode=if ; 32.3.4: drive in the CLK low phase, or park
+; (TMAX was 150 ns = 6 cycles at 40 MHz; 200 ns keeps 6 cycles at the guaranteed 30 MHz, far inside the >= 700 ns low phase)
 .row SMP:  S band ref=CKR lo=0 cond=CKR since=prev mode=need    ; 32.3.4 / fig. 32-6: sample at the rising edge
 .row TOUT: T band ref=CKF lo=0 cond=CKF since=prev mode=need    ; 32.3.4: change data at the falling edge
 .row GRD:  G band ref=CKF lo=0 cond=CKF since=prev mode=need    ; 32.3.7: count IDLE bits for the guard time

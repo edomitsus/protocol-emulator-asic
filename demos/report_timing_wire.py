@@ -30,15 +30,16 @@ from harness import run_program                      # noqa: E402
 from devices import I2CTarget, RCWire                # noqa: E402
 from zsio.why import why_records                     # noqa: E402
 from spec_checks import edges                        # noqa: E402
+from verif.checkers.trace import DEFAULT_CLK_HZ as CLK_HZ   # noqa: E402
 
 OUT = os.path.join(ROOT, 'docs', 'evidence', 'report_timing.txt')
-NS = 25
+NS = 1e9 / CLK_HZ                                    # ns per chip cycle (30 MHz: 33.3 ns)
 
-# (name, pull-up ohms, bus farads, target stretch in CYCLES before each ACK; 3000 cycles = 75 us)
+# (name, pull-up ohms, bus farads, target stretch in CYCLES before each ACK: 75 us)
 SCENARIOS = [
     ('strong pull-up (2.2k, 50 pF)', 2.2e3, 50e-12, 0),
     ('weak pull-up (10k, 100 pF)', 10e3, 100e-12, 0),
-    ('target stretches 75 us per byte', 2.2e3, 50e-12, 3000),
+    ('target stretches 75 us per byte', 2.2e3, 50e-12, round(75e-6 * CLK_HZ)),
 ]
 KEYS = ['rtw_strong', 'rtw_weak', 'rtw_stretch']
 

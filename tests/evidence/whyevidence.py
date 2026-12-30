@@ -39,12 +39,19 @@ from devices import I2CTarget, I2CController, CANBus            # noqa: E402
 GOLDEN_DIR = os.path.join(ROOT, 'docs', 'evidence', 'why')
 RTL_DIR = os.path.join(HERE, 'rtl')
 CAPTURE_DIR = os.path.join(RTL_DIR, 'out')
-NS = 25.0
+from verif.checkers.trace import DEFAULT_CLK_HZ as CLK_HZ          # noqa: E402
+
+NS = 1e9 / CLK_HZ                     # ns per chip cycle (33.3 at the guaranteed 30 MHz)
+
+
+def C(ns):
+    """A time in ns as whole chip cycles (windows and model knobs are stated in time)."""
+    return round(ns / NS)
 
 
 # --------------------------------------------------------------------------- scenarios
 def _i2c_ctrl_stretch():
-    tgt = I2CTarget('uio0', 'uio1', stretch=120, regs=[0] * 18 + [0x77, 0x44])   # 120 cycles = 3 us
+    tgt = I2CTarget('uio0', 'uio1', stretch=C(3000), regs=[0] * 18 + [0x77, 0x44])   # 3 us
     sim, chip, img, done = run_program('i2c_ctrl.zs', {'M': 'FM', 'MARGIN': '1'}, [tgt],
                                        pull={'uio0': 'up', 'uio1': 'up'})
     return sim, chip, img
@@ -59,7 +66,7 @@ def _i2c_target_stretch():
     img = assemble(prog('i2c_target.zs'), {'STRETCH': '3us'})
     chip = Chip()
     load_image(chip, img)
-    ctl = I2CController('uio0', 'uio1', TARGET_SCRIPT, tlow=60, thigh=40)
+    ctl = I2CController('uio0', 'uio1', TARGET_SCRIPT, tlow=C(1500), thigh=C(1000))
     sim = Sim(chip, [ctl], pull={'uio0': 'up', 'uio1': 'up'})
     sim.run(until=lambda s: ctl.done, max_cycles=400000)
     sim.run(100)
@@ -92,28 +99,28 @@ def _first(evs, name, after=-1, lane=None):
 
 
 def _win_ctrl_stretch(evs, trace):
-    """The first stretch: the first SCL low phase longer than 100 cycles after the START."""
+    """The first stretch: the first SCL low phase longer than 2.5 us after the START."""
     ch = level_at(trace, 'uio0')
-    f = next(a[0] for a, b in zip(ch, ch[1:]) if a[1] == 0 and b[0] - a[0] > 100 and a[0] > 100)
-    return [(0, 960, 'START and the address byte 0xA0 (the controller runs at its own minimums)'),
-            (f - 110, f + 250, 'the target holds SCL low for 3 us before the ACK bit; our SCL release '
+    f = next(a[0] for a, b in zip(ch, ch[1:]) if a[1] == 0 and b[0] - a[0] > C(2500) and a[0] > C(2500))
+    return [(0, C(24000), 'START and the address byte 0xA0 (the controller runs at its own minimums)'),
+            (f - C(2750), f + C(6250), 'the target holds SCL low for 3 us before the ACK bit; our SCL release '
                                '(TLOW) happens on time, the rise comes when the target lets go, and '
                                'tHIGH counts from the rise seen on the wire')]
 
 
 def _win_target_stretch(evs, trace):
     s = _first(evs, 'STR')['n']
-    return [(s - 120, s + 260, 'our target holds SCL low for STRETCH = 3 us, then follows the controller')]
+    return [(s - C(3000), s + C(6500), 'our target holds SCL low for STRETCH = 3 us, then follows the controller')]
 
 
 def _win_clocksync(evs, trace):
-    return [(0, 560, 'START, then two controllers on one SCL: low = the longer tLOW (SM, lane 0), '
+    return [(0, C(14000), 'START, then two controllers on one SCL: low = the longer tLOW (SM, lane 0), '
                      'high = the shorter tHIGH (FM, lane 1)')]
 
 
 def _win_can(evs, trace):
     lost = next(e for e in evs if e['lane'] == 0 and e['event'] == 'TXB_A' and e['action'] == 'drv1')['n']
-    return [(lost - 250, lost + 590, 'node A loses arbitration (sends recessive, sees dominant), '
+    return [(lost - C(6250), lost + C(14750), 'node A loses arbitration (sends recessive, sees dominant), '
                                     'then resynchronises on node B\'s edges')]
 
 
@@ -122,7 +129,7 @@ SCENARIOS = {
         run=_i2c_ctrl_stretch, windows=_win_ctrl_stretch,
         pins=[('uio0', 'SCL'), ('uio1', 'SDA')],
         about='I2C controller (programs/i2c_ctrl.zs, Fast-mode table, margin 1 cycle) writing to a '
-              'target model that stretches SCL for 3 us (120 cycles) before each ACK bit.'),
+              'target model that stretches SCL for 3 us before each ACK bit.'),
     'i2c_target_stretch': dict(
         run=_i2c_target_stretch, windows=_win_target_stretch,
         pins=[('uio0', 'SCL'), ('uio1', 'SDA')],
@@ -232,7 +239,7 @@ def level_at(trace, pin):
 def _lanes(trace, evs, pins, start, end, cols=120):
     step = max(1, -(-(end - start) // cols))
     ncol = -(-(end - start) // step)
-    lines = [f'cycles {start}..{end - 1}, {step} cycle(s) per column, 1 cycle = 25 ns '
+    lines = [f'cycles {start}..{end - 1}, {step} cycle(s) per column, 1 cycle = {NS:.1f} ns '
              f'(# high, _ low, - floating)']
     w = max(len(lbl) for _, lbl in pins)
     for pin, lbl in pins:

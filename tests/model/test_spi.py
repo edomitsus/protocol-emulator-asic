@@ -7,6 +7,9 @@ from harness import run_program, prog
 from devices import SPITarget, SPIController
 from spec_checks import spi_decode
 from verif.checkers import Trace, check_spi
+from verif.checkers.trace import DEFAULT_CLK_HZ as CLK_HZ
+
+NS = 1e9 / CLK_HZ            # ns per chip cycle (30 MHz: 33.3 ns)
 
 # the datasheet numbers of programs/tables/spi_part.tbl, restated here for the external checker
 PART = {'FAST': dict(tv=15, tsu=5, th=5, css=50, csh=50, csd=100, tch=45),
@@ -19,7 +22,7 @@ def words(bits):
 
 
 def cyc(ns):
-    return max(1, math.ceil(ns / 25))
+    return max(1, math.ceil(ns / NS - 1e-9))
 
 
 @pytest.mark.parametrize('mode', [0, 1, 2, 3])
@@ -40,7 +43,7 @@ def test_spi_controller(mode, part):
     # numbers; the MISO window is the cycle-quantised delay of the target model itself
     r = check_spi(Trace(sim.trace), 'uo2', 'uo3', 'ui3', 'uo4', mode=mode, t_setup_ns=p['tsu'],
                   t_hold_ns=p['th'], t_cs_setup_ns=p['css'], t_cs_hold_ns=p['csh'], t_cs_idle_ns=p['csd'],
-                  f_max_hz=1e9 / (2 * p['tch']), miso_delay_ns=cyc(p['tv']) * 25)
+                  f_max_hz=1e9 / (2 * p['tch']), miso_delay_ns=cyc(p['tv']) * NS)
     assert r.violations == [], r.summary()
     assert [(f.mosi, f.miso) for f in r.transactions] == [([0x9F, 0x00, 0xA5, 0x3C], [0x11, 0x22, 0x33, 0x44])]
     assert chip.dmem[32:36] == [0x11, 0x22, 0x33, 0x44]
@@ -68,16 +71,16 @@ def run_target(mode, half, out):
     ctl = SPIController('ui3', 'ui4', 'uio2', 'ui5', mode, [0x12, 0x34, 0x56, 0x78], half=half, lead=8)
     sim = Sim(chip, [ctl])
     sim.run(ctl.end + 200)
-    kw = dict(miso_delay_ns=125) if out == 'launch' else {}       # 2 sync + fire + pad = 4 cycles
-    r = check_spi(Trace(sim.trace), 'ui3', 'ui4', 'uio2', 'ui5', mode=mode, miso_release_ns=150, **kw)
+    kw = dict(miso_delay_ns=5 * NS) if out == 'launch' else {}    # 2 sync + fire + pad = 4 cycles, + 1 margin
+    r = check_spi(Trace(sim.trace), 'ui3', 'ui4', 'uio2', 'ui5', mode=mode, miso_release_ns=6 * NS, **kw)
     return chip, ctl, r
 
 
 @pytest.mark.parametrize('mode', [0, 1, 2, 3])
 @pytest.mark.parametrize('half,out', [(20, 'launch'), (5, 'launch'), (20, 'sample'), (5, 'sample'), (3, 'sample')])
 def test_spi_target(mode, half, out):
-    """1 MHz and 4 MHz SCK with the datasheet-style launch edge; up to 6.7 MHz when MISO moves
-    right after the sampling edge."""
+    """At 30 MHz: 750 kHz and 3 MHz SCK with the datasheet-style launch edge; up to 5 MHz when
+    MISO moves right after the sampling edge (half periods 20, 5, 3 chip cycles)."""
     chip, ctl, r = run_target(mode, half, out)
     assert not chip.faults
     assert r.violations == [], r.summary()

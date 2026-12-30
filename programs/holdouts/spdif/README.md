@@ -6,9 +6,15 @@ Firmware and timing table only, on the frozen ISA (tag `isa-v1`). Program `spdif
 ## Role, pins, rate
 
 Receiver. Input `ui3`: TTL-level S/PDIF, or coaxial S/PDIF through a comparator. Frame rate
-32 kHz (cell 488.3 ns = 19.5 cycles, half cell 9.8 cycles). 44.1 kHz and 48 kHz are out of
-reach: a half cell is 7.1 / 6.5 cycles and the loop needs about 4 cycles of slack on each side
-of the sample.
+32 kHz (cell 488.3 ns = 14.6 cycles, half cell 7.3 cycles at the guaranteed 30 MHz clock; 19.5
+and 9.8 cycles at 40 MHz). 44.1 kHz and 48 kHz are out of reach: a half cell is 5.3 / 4.9 cycles
+at 30 MHz (7.1 / 6.5 at 40 MHz) and the loop needs about 4 cycles of slack on each side of the
+sample.
+
+**Clock limit (30 MHz):** at 30 MHz the 32 kHz half cell (7.3 cycles) is itself close to that
+slack. Clean streams at 0 and +/-900 ppm decode; streams with alternating edge jitter of 0.1 UI
+(at 0 ppm) or 0.05 UI (at -900 ppm) lose frames (strict xfails in the test). At 40 MHz all five
+cases passed. So at the guaranteed clock this receiver has no jitter margin to speak of.
 
 ## How
 
@@ -40,10 +46,11 @@ chip joins a running stream mid-subframe, that first word can be wrong).
 firmware). The test plays the host: it reads each subframe word from data memory as the chip
 completes it and reads/clears the irq byte. Zero violations at 0 and +/-900 ppm (the peer's
 cycle-quantised edges measure slightly over 1000 ppm at a nominal 1000, which the checker
-flags against the peer), and with alternating 0.1 UI edge jitter; parity errors injected in frames 3 and 17 are flagged exactly
+flags against the peer), and (at 40 MHz only, see the clock limit above) with alternating 0.1 UI
+edge jitter; parity errors injected in frames 3 and 17 are flagged exactly
 there; B preamble code every 192 frames. `why.txt`: binding row of every event of one frame.
 
-Prototype sweeps with my own transmitter (scratch): +/-1 cycle random jitter per edge and
+Prototype sweeps with my own transmitter (scratch, at 40 MHz): +/-1 cycle random jitter per edge and
 clock error up to +/-5 % decode correctly; +/-1.5 cycles or +/-10 % do not (parity irq raised).
 IEC 60958-3 Level II accuracy is +/-1000 ppm.
 

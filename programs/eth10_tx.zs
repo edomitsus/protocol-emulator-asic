@@ -5,6 +5,11 @@
 ; Then TP_IDL: hold + and go idle 300 ns later (802.3 14.3.1.2.1).
 ; dmem holds 7 x 0x55, 0xD5 and then the frame without FCS (-D LEN bytes, -D FRAME list).
 ; Honest note: transmit-only, so the table is again a delay chain (2 cycles per half bit).
+; Clock: needs 40 MHz (120/3), which is NOT the guaranteed clock. At the guaranteed 30 MHz a half bit
+; is 1.5 cycles: the lane cannot issue an event every 1.5 cycles (band-max fault), and even a
+; perfect 1/2-cycle alternation would put bit-boundary edges 16.7 ns off the grid (802.3 TD jitter
+; is a few ns). 40 MHz closes timing only at the typical corner (docs/platform.md Results 15-16).
+.clock 40000000
 .param LEN = 60
 .param FRAME = 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x02, 0x00, 0x00, 0x00, 0x00, 0x01, 0x08, 0x00
 .pin tdp = uo6

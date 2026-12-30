@@ -2,7 +2,7 @@
 independent sensor peer and host checker in verif/holdouts/am230x.
 
 The 2 s read interval is 5 links of GAP; most tests run with GAP = 4 ms (interval 20 ms, checker
-told min_interval_s = 0.02) because 2 s is 80 M cycles per read in the Python model. The full-scale
+told min_interval_s = 0.02) because 2 s is 60 M cycles per read in the Python model. The full-scale
 interval runs only with ZS_SLOW=1."""
 import functools
 import os
@@ -11,6 +11,7 @@ from util_a import run, merged_trace, why_text, golden
 from verif.holdouts.am230x.peer import AM2302Sensor
 from verif.holdouts.am230x.checker import check_am230x
 from verif.holdouts.am230x import spec as S
+from verif.holdouts.common import CLK_HZ   # chip clock (30 MHz guaranteed)
 
 
 def host(reads, gap='4ms', interval=0.02, **kw):
@@ -25,7 +26,7 @@ def host(reads, gap='4ms', interval=0.02, **kw):
             got.append((list(chip.dmem[:5]), chip.dmem[5]))
         last[0] = y
         return len(got) >= reads
-    sim.run(until=watch, max_cycles=reads * (int(float(gap[:-2]) * 1e-3 * 40e6) * 6 + 400_000))
+    sim.run(until=watch, max_cycles=reads * (int(float(gap[:-2]) * 1e-3 * CLK_HZ) * 6 + 400_000))
     sim.run(4000)
     good = [d[:4] for d, st in got if st == 1 and S.check_byte(d[:4]) == d[4]]   # host-side check byte
     tr = merged_trace(sim, pr, sen)
@@ -65,7 +66,7 @@ def test_sensor_timing_corners():
         assert good == [list(x) for x in READ[:2]]
 
 
-@pytest.mark.skipif(not os.environ.get('ZS_SLOW'), reason='2 s intervals: 80 M cycles per read (ZS_SLOW=1)')
+@pytest.mark.skipif(not os.environ.get('ZS_SLOW'), reason='2 s intervals: 60 M cycles per read (ZS_SLOW=1)')
 def test_full_scale_interval():
     sim, chip, img, sen, got, good, r = host(2, gap='410ms', interval=2.0, readings=READ, power_up_s=2.0)
     assert r.ok, r.summary()

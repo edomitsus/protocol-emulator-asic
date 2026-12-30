@@ -5,7 +5,7 @@
 .param BAUD = 115200
 .param N = 8
 .pin rx = ui3
-.equ BIT = 40000000 / $BAUD
+.equ BIT = CLK_HZ / $BAUD
 .equ W = BIT / 4
 .detect RXF pin=rx edge=fall
 .detect RXE pin=rx edge=any

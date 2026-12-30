@@ -39,7 +39,7 @@ def good():
     ({'init_acmd41': 0, 'odly': 1}, {}),
     ({'init_acmd41': 6, 'rca': 0xBEEF}, {}),
     ({'nac': 300, 'busy_clocks': 0}, {}),
-    ({'nac': 2}, {}),                    # data start bit while the R1 response is still on CMD
+    ({'nac': 2}, {'F': '300000'}),       # data start bit while the R1 response is still on CMD (300 kHz: see below)
 ])
 def test_init_and_read_block(card_kw, params):
     sim, chip, img, done, card, r = good() if not (card_kw or params) else sd(card_kw, params)
@@ -86,3 +86,14 @@ def test_late_read_data_parks_at_nac_row():
     # NAC limit given as 1 ms (a table parameter); the card answers after 1000 clocks = 2.5 ms
     sim, chip, img, done, card, r = sd({'nac': 1000}, {'NACMS': '1'}, lanes=2)
     assert parked_row(chip, img, 1) == 'NAC'
+
+
+def test_early_data_at_400khz_is_flagged_not_lost_silently():
+    """Stated limit at the guaranteed 30 MHz clock: with the data start bit 2 clocks after CMD17
+    (NAC = 2, while R1 is still on CMD) at 400 kHz, lane 1 is not sampling yet (2 clocks = 152 chip
+    cycles; at 40 MHz it was 200) and the block fails its CRC16: lane 1 raises irq 4, the error
+    bit, instead of reporting a good block. At 300 kHz the same case passes (parametrized above)."""
+    sim, chip, img, done, card, r = sd({'nac': 2}, {})
+    assert done and not chip.faults
+    assert chip.lanes[0].irq == 1 and chip.lanes[1].irq == 4
+

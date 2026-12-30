@@ -30,7 +30,7 @@ interface and the host owns the display model, as an emulator would:
   per packet.
 - **Read commands are recognised bit by bit** while the byte arrives (04h, 09h, 0Ah-0Fh are
   `0000_xxxx`, DAh-DCh are `1101_1xxx`): every other packet leaves the decision tree early and
-  finishes in a `rep`, so writes keep up with a 5 MHz SCL and no code runs after their last
+  finishes in a `rep`, so writes keep up with a 4-cycle SCL half period (3.75 MHz at 30 MHz) and no code runs after their last
   bit. The reply pointer comes from the command's low nibble (`ptrx`).
 - The reply is shifted out on the SCL fall (section 9.4.2) and held until CSX rises; a WATCH
   on CSX rising ends the burst in both lanes.
@@ -38,11 +38,13 @@ interface and the host owns the display model, as an emulator would:
 ## Limits
 
 - **R6, measured:** the datasheet's tACC (reply valid 10-50 ns after the SCL fall) and tOH
-  (50 ns) are absolute response times that a 40 MHz chip reacting through synchronisers cannot
-  meet: here tACC is 100 ns and tOH 150 ns (the test passes these bounds to the checker).
-  A reply bit later than 125 ns parks the lane.
-- Reads up to 1.67 MHz SCL (the datasheet allows 6.6 MHz); at 2.5 MHz the first bit of an 8-bit
-  reply would be late and the lane parks. Writes work at the peer's 5 MHz.
+  (50 ns) are absolute response times that a chip reacting through synchronisers cannot
+  meet: here tACC is 4 cycles and tOH 6 cycles (133 and 200 ns at the guaranteed 30 MHz, 100 and
+  150 ns at 40 MHz; the test passes these bounds to the checker). A reply bit later than
+  5 cycles (`TACC`, 167 ns at 30 MHz) parks the lane.
+- Reads up to 1.25 MHz SCL at 30 MHz (half period 12 cycles; the datasheet allows 6.6 MHz); at
+  half period 8 (1.875 MHz) the first bit of an 8-bit reply would be late and the lane parks.
+  Writes work at the peer's half period of 4 cycles (3.75 MHz at 30 MHz).
 - A burst holds at most 32 packets: longer RAM writes are not stored (the frame buffer is not
   emulated).
 - 4-line mode only (no 3-line 9-bit packets), no RAM read (2Eh).
@@ -56,10 +58,10 @@ interface and the host owns the display model, as an emulator would:
 
 - ID and status reads, an init sequence (SLPOUT, COLMOD, MADCTL, CASET, RASET, RAMWR with six
   bytes, DISPON), then reads showing the host's display model followed it; the command stream
-  the chip stored equals the wire's. Reads at 1 and 1.67 MHz. No checker violations (with the
+  the chip stored equals the wire's. Reads at half periods 20 and 12 cycles (0.75 and 1.25 MHz at 30 MHz). No checker violations (with the
   R6 bounds above).
 - CSX break in the middle of a parameter: the partial byte is dropped.
-- 2.5 MHz reads: the lane parks.
+- Reads at half period 8 (1.875 MHz at 30 MHz): the lane parks.
 - Why-trace golden `why.txt`.
 
 ## Spec sources

@@ -5,7 +5,7 @@ and the binding row's minimum is the spec minimum, the moved edge must fail exac
 the binding row cites.
 
 The runs use margin 0 (rows anchored on observed edges get no extra guard cycle), so the
-binding row's minimum is the spec minimum rounded up to a whole 25 ns cycle.
+binding row's minimum is the spec minimum rounded up to a whole chip cycle (33.3 ns at the guaranteed 30 MHz).
 
     python tests/evidence/counterfactual.py          # write docs/evidence/counterfactual.md (model)
     python tests/evidence/counterfactual.py --rtl    # same, from RTL captures; must agree with the model
@@ -25,6 +25,9 @@ from zsio import isa as I                                     # noqa: E402
 from harness import run_program                               # noqa: E402
 from devices import I2CTarget, SPITarget                      # noqa: E402
 from verif.checkers import Trace, check_i2c, check_spi        # noqa: E402
+from verif.checkers.trace import DEFAULT_CLK_HZ as CLK_HZ     # noqa: E402
+
+NS = 1e9 / CLK_HZ                    # ns per chip cycle (33.3 at the guaranteed 30 MHz)
 
 OUT_MD = os.path.join(ROOT, 'docs', 'evidence', 'counterfactual.md')
 
@@ -35,7 +38,7 @@ SPI_PART = {'FAST': dict(tv=15, tsu=5, th=5, css=50, csh=50, csd=100, tch=45),
 
 
 def _cyc(ns):
-    return max(1, math.ceil(ns / 25))
+    return max(1, math.ceil(ns / NS - 1e-9))
 
 
 def _i2c(mode):
@@ -66,7 +69,7 @@ def _check_spi(part, mode):
     return lambda tr: check_spi(Trace(tr), 'uo2', 'uo3', 'ui3', 'uo4', mode=mode, t_setup_ns=p['tsu'],
                                 t_hold_ns=p['th'], t_cs_setup_ns=p['css'], t_cs_hold_ns=p['csh'],
                                 t_cs_idle_ns=p['csd'], f_max_hz=1e9 / (2 * p['tch']),
-                                miso_delay_ns=_cyc(p['tv']) * 25)
+                                miso_delay_ns=_cyc(p['tv']) * NS)
 
 
 # Which checker clause each binding row cites. I2C rows by label, SPI rows by clause text.
@@ -81,7 +84,7 @@ SPI_CLAUSE = [('CS setup', 'cs-setup'), ('SCK idle-phase width', 'sck-period'),
 NOTES = {
     'tHIGH': 'THIGH is tHIGH raised to 1/fSCL - tLOW (1.2 us in Fast-mode, not 0.6 us), so the SCL '
              'fall it times is limited by fSCL, not by tHIGH. Moving that fall one cycle earlier '
-             'shortens the high phase by 25 ns, still far above tHIGH, and lengthens the low phase '
+             'shortens the high phase by one cycle, still far above tHIGH, and lengthens the low phase '
              'by the same amount; the checker measures the period rise to rise, which does not '
              'change. Nothing fails, correctly. The row is tight against fSCL only if the next rise '
              'moves too, which is not a one-edge change.',
@@ -213,7 +216,7 @@ def main(argv):
         W.run_rtl(names)
     md = ['# One-cycle-earlier counterfactual', '',
           'For each edge the chip emitted, the trace is copied with only that pad edge moved one cycle '
-          '(25 ns) earlier, and the independent checker in `verif/checkers/` (written from UM10204 '
+          f'({NS:.1f} ns at {CLK_HZ / 1e6:g} MHz) earlier, and the independent checker in `verif/checkers/` (written from UM10204 '
           'and the SPI part numbers, not from our ISA) is run on it. "named clause flagged" counts '
           'moved edges for which the checker reports the clause the binding row cites. "flagged '
           'alone" counts those where it is the only failing clause.', '',

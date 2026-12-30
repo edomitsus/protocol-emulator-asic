@@ -6,7 +6,8 @@ and host checker in `verif/holdouts/swim/`. The test is `tests/holdouts/test_swi
 - **Role / rate:** debug host on one open-drain wire `uio0`. Low speed: 22 SWIM clocks per bit,
   about 364 kbit/s with the 8 MHz SWIM clock after reset.
 - **Parameters:** `-D N= AE= AH= AL=` give the read length and the 24-bit address. `-D TC=` is
-  the target's SWIM clock in 40 MHz cycles (default 5).
+  the target's SWIM clock period, as a time or in chip cycles (default `125ns`, 8 MHz; it was
+  5 cycles when the chip clock was 40 MHz).
 - **Size:** 94 program words, 12 rows (none with a maximum), one lane, 11 classes,
   2 detectors.
 - **What works:**
@@ -29,7 +30,8 @@ and host checker in `verif/holdouts/swim/`. The test is `tests/holdouts/test_swi
   - Entry plus ROTF.
   - NACKs in both directions: target not ready on two packets, and two target bytes with bad
     parity.
-  - Targets with HSI 5 % slow and 10 % fast, using a matching `TC`.
+  - Targets with HSI 5 % slow and 10 % fast, using a matching `TC` (at 30 MHz the nominal SWIM
+    clock is 3.75 chip cycles; the fractional value works).
   - The why golden.
   - A mutant that ACKs everything fails, and so does one with a 21-clock bit spacing.
 - **Limits (honest):**

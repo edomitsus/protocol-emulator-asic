@@ -4,11 +4,15 @@ import functools
 from util_a import run, merged_trace, why_text, golden
 from verif.holdouts.swim.peer import SWIMTarget
 from verif.holdouts.swim.checker import check_swim
+from verif.holdouts.common import CLK_HZ   # chip clock (30 MHz guaranteed)
+
+TC = 125e-9 * CLK_HZ          # one 8 MHz SWIM clock (HSI after reset) in chip cycles: 3.75 at 30 MHz
 
 MEM = {0x4800 + i: v for i, v in enumerate([0x71, 0x8E, 0x00, 0xFF, 0x5A, 0xA5, 0x13, 0x37])}
 
 
-def host(n=4, addr=0x4800, tc=5, **kw):
+def host(n=4, addr=0x4800, tc=TC, **kw):
+    kw.setdefault('t_cyc', tc)
     tgt = SWIMTarget('uio0', mem=MEM, **kw)
     params = dict(N=str(n), AE=str(addr >> 16), AH=str((addr >> 8) & 255), AL=str(addr & 255), TC=str(tc))
     sim, chip, img, done, pr = run('swim', [tgt], params=params, pull={'uio0': 'up'}, lanes=1,
@@ -48,9 +52,9 @@ def test_nacks_both_ways():
 
 
 def test_other_hsi():
-    """A target whose HSI runs 5 % slow (T = 5.25 cycles) and one 10 % fast, with -D TC to match;
-    one byte from an odd address."""
-    for t, n, a in ((5.25, 1, 0x4805), (4.5, 3, 0x4801)):
+    """A target whose HSI runs 5 % slow (T = 1.05 x 3.75 cycles at 30 MHz) and one 10 % fast, with
+    -D TC to match; one byte from an odd address."""
+    for t, n, a in ((TC * 1.05, 1, 0x4805), (TC * 0.9, 3, 0x4801)):
         sim, chip, img, tgt, recs, got, r = host(n=n, addr=a, tc=t, t_cyc=t)
         assert r.ok, (t, r.summary())
         assert got == [MEM[a + i] for i in range(n)]

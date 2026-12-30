@@ -24,12 +24,13 @@ the receiver manual used as the source.
 - **Bit 20** is ignored (the source says parity is not used). The peer alternates it.
 - **Frame Sync Error** (SYNC still high at clock 20): the firmware waits for SYNC low before
   it looks for the next frame.
-- **Rate**: tested at 2 MHz (the usual XY2-100 rate), 2.5 MHz and 3.3 MHz, with back-to-back
-  frames, gaps, and a stopped clock.
+- **Rate** (30 MHz clock): tested at half periods 8, 7 and 6 cycles (1.875, 2.14 and 2.5 MHz,
+  bracketing the usual 2 MHz, which is 7.5 cycles), with back-to-back frames, gaps, and a
+  stopped clock.
 
 ## Limits
 
-- **Clock**: up to 3.3 MHz (half period 6 cycles at 40 MHz). Above that, the 5 trailing zero
+- **Clock**: up to 2.5 MHz at the guaranteed 30 MHz (half period 6 cycles; 3.3 MHz at 40 MHz). Above that, the 5 trailing zero
   bits and the clock-20 SYNC check do not fit in one bit time when frames are back to back,
   and every other frame is lost. The firmware does not park.
 - **Host read time**: the host must read the 6 bytes within one frame time (20 clocks) after
