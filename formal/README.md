@@ -156,7 +156,7 @@ the effective maximum is `hi + carry`. With `hi = AGE_MAX - 1` and carry 1 it eq
 and a saturated age ("never or long ago") is never greater, so the overdue is never raised
 although real time has passed the maximum. Found by the first BMC run of P3 against the shadow
 (`cex/spec_hi_carry_saturation.vcd`: AGE_MAX 63, hi 62, frac 15, phase 8, PREV right after
-RUN). On the chip it is a 65534-cycle maximum with a fraction (1.6 ms). Fix requested in
+RUN). On the chip it is a 65534-cycle maximum with a fraction (2.18 ms at 30 MHz). Fix requested in
 `research_notes/Overnight design log/51_interface_requests.md`: the assembler should cap `hi` at
 0xFFFD on fractional rows. The proofs assume that cap (`ASM_LEGAL`), along with the existing
 assembler rules `lo <= AGE_MAX - 1` and "no fraction on a row whose reference is slow".
