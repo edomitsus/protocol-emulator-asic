@@ -565,3 +565,30 @@ violations and Result 8 (101.9 %, 26k) at about 2000. A full run now has a reali
 at x 300-600). Cheap next RTL levers if it doesn't converge: localise `cp_addr`/`cp_wdata` further, and place the output-port registers' logic closer to the pins.
 **Proposal:** one full run of exactly this configuration (Result 8 stop rules: stop by PID if detailed routing is above about 1000 violations after iteration 30, or after about 2.5 h).
 Not started.
+
+### Result 11: full SRAM run of the Result 10 configuration (commit `5109306` + `mright`), 2026-12-30
+Worktree `scratchpad/platform/sram_r2`, tag `full`. One job, local STA memory workaround (mid-PnR STA skipped, `STA_MAX_VIOLATOR_COUNT=100`,
+so the STA violation *counts* below are capped at 100 per corner; the TNS values are not capped). Total 3 h 36 min (06:24-10:00). **The flow stopped at step 53 (IR drop), exit 2.**
+- **Detailed routing converges (first time):** violations 68 941, 35 750, 31 493, 5413, 1774, 1029, 770 ... 148 at iteration 30 (under the 1000 stop limit), 54 at 38, 24 at 42,
+  **17 after iteration 64** (1 h 30 min, 3.4 GiB). The post-DRT antenna repair (diodes plus incremental DRT) took **1 h 54 min** and ended with 0 antenna violations but **57 shorts**.
+- **All 57 shorts are over the SRAM macro** (x 1445.8-1682.6, y 340.2-459.0): 48 on Metal4 between signal nets (mostly `u_pmem.a8[*]`, `u_pmem.fetch` and other SRAM fan-in)
+  and VPWR/VGND, and 9 on Metal3 against the macro's full-area Metal3 obstruction. The router runs signals on Metal4 through the gaps of the macro's Metal4 obstruction (57 rectangles in the LEF), where
+  they hit the macro power columns and our stripes. As a result, `OpenROAD.IRDropReport` fails with PSM-0069 "Check connectivity failed on VPWR" (PSM-0043 shorted shapes at the same spots).
+  **Proposed fix (not applied):** `ROUTING_OBSTRUCTIONS` (LibreLane `steps/odb.py:564`, "Add routing obstructions to the design"). In this flow it is added at step 23, after PDN (step 21), and removed at step 42.
+  Use it on Metal4 over the macro bounding box, and check `GRT_MACRO_EXTENSION` (`steps/common.py:364`, 0 today) for the Metal3 pin-access shorts.
+- **Signoff STA ran (step 52, RCX parasitics, project SDC) and setup fails badly in the slow corner:**
+  | Corner | Setup WS / TNS | Hold WS / TNS | Max slew / max cap violations |
+  |---|---|---|---|
+  | slow 1.08 V 125 C | **-19.09 ns** / -13 372 ns | +0.228 / 0 | 650 / 130 |
+  | typ 1.20 V 25 C | **-2.52 ns** / -440 ns | +0.051 / 0 | 151 / 133 |
+  | fast 1.32 V -40 C | +7.18 / 0 | **-0.058** / -0.187 ns (10 endpoints) | 17 / 136 |
+  Before routing (step 35, placement parasitics) the same design had a slow-corner setup WS of +9.35 ns. **Cause: the real routed wires are far longer than estimated, and nothing repairs after
+  routing.** The routed wirelength is 3.41 m against a placement estimate of 1.99 m (1.7x). The worst path (`g_lane[0].u_seq.slot_cls[0]` -> ...) has a `dfrbpq_1` Q driving 0.19 pF (0.98 ns slew),
+  an `inv_1` driving 0.16 pF and a `buf_1` driving 0.26 pF (1.7 ns slew), with about 1 ns per stage. LibreLane's post-GRT repair steps are off by default:
+  `RUN_POST_GRT_DESIGN_REPAIR` and `RUN_POST_GRT_RESIZER_TIMING` (both default False, "experimental and may result in hangs and/or extended run times", `flows/classic.py:141-166`).
+  `DESIGN_REPAIR_MAX_WIRE_LENGTH` is 0 (off). Candidates, in this order: enable `RUN_POST_GRT_DESIGN_REPAIR` and `RUN_POST_GRT_RESIZER_TIMING` (repair on global-route parasitics fixes slew/cap and
+  upsizes the weak drivers); set `DESIGN_REPAIR_MAX_WIRE_LENGTH` so long nets are buffered before routing. The 10 fast-corner hold endpoints (-0.058 ns) would also be repaired post-GRT.
+  Whether TT gates on the slow corner is not known to me. The `ttihp27a` action prints a timing summary, and I did not find a hard timing gate in it. But -2.5 ns at *typical* is a real 40 MHz failure.
+- Antenna: 0 net / 0 pin violations after repair. Disconnected pins: only `ena` (unused by design, as in every TT project).
+- Utilisation 57.7 % (std cells 56.6 %). Power (STA estimate, typ): 20.3 mW.
+- Not reached: IR drop (failed), Magic DRC, KLayout checks, LVS, `check_macro_power.py` on the final DEF, precheck.
