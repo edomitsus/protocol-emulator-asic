@@ -1,18 +1,32 @@
 {
   "//": "Overlay for the SRAM program-memory variant (docs/sram_pmem.md): merge these keys into src/config.json (dir:: paths are relative to src/).",
-  "//": "Macro at (1445.76, 340.20), orientation N (docs/platform.md Result 9 'mright'): the original x 771.36 = core x 2.88 + 0.48 * 1601",
-  "//": "plus 5 x 134.88 um (134.88 = lcm of PDN_VPITCH 44.96 and the 0.48 um site), y = row 90.",
+  "//": "Macro at (1445.76, 585.90), orientation N (docs/platform.md Result 14 'top-right'): x = core x 2.88 + 0.48 * 1601 + 5 x 134.88 um",
+  "//": "(134.88 = lcm of PDN_VPITCH 44.96 and the 0.48 um site), y = core y 3.78 + 154 rows of 3.78 um, macro top 704.68 um under the core top 706.86 um.",
   "//": "Stripe pairs (VPWR centre 2.88 + PDN_VOFFSET + n * PDN_VPITCH, VGND 5.62 um to its right) then sit over",
   "//": "the macro's VDD!/VDDARRAY! and VSS! columns 0 and 4 of the left array (n = 32, 33); 44.96 = 4 x 11.24.",
+  "//": "No rows above the macro: VDDARRAY! is fed by the Metal4 jumper in sram/pdn_sram.tcl (zs_feed_vddarray_from_jumper, Result 14).",
   "VERILOG_DEFINES": ["ZS_PMEM_SRAM"],
   "//": "Same project SDC as src/config.json (D-HOLD); repeated here so the overlay is complete on its own.",
   "PNR_SDC_FILE": "dir::zeroslack.sdc",
   "SIGNOFF_SDC_FILE": "dir::zeroslack.sdc",
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.05,
-  "//": "Result 11: 57 shorts over the macro (signals on Metal4 through gaps in its Metal4 OBS, hitting VPWR/VGND). ROUTING_OBSTRUCTIONS",
-  "//": "(LibreLane 3.1.0 steps/odb.py:564, tuples of layer, llx, lly, urx, ury in um) is added after PDN and removed after routing:",
-  "//": "Metal4 over the placed macro box (1445.76, 340.20)-(1682.56, 458.98) from the DEF, plus a 1 um halo (same as PDN_*_HALO).",
-  "ROUTING_OBSTRUCTIONS": [["Metal4", 1444.76, 339.20, 1683.56, 459.98]],
+  "//": "Result 11-13: signals routed over the macro and shorted to its power. ROUTING_OBSTRUCTIONS (LibreLane 3.1.0 steps/odb.py:564,",
+  "//": "layer, llx, lly, urx, ury in um; added after PDN, removed after routing, flows/classic.py:88-90) on Metal2/3/4 over the macro box",
+  "//": "(1445.76, 585.90)-(1682.56, 704.68) plus 1 um. Bottom edge at 586.90 leaves the bottom-edge Metal2 pins reachable.",
+  "ROUTING_OBSTRUCTIONS": [
+    ["Metal2", 1444.76, 586.90, 1683.56, 705.68],
+    ["Metal3", 1444.76, 586.90, 1683.56, 705.68],
+    ["Metal4", 1444.76, 586.90, 1683.56, 705.68]
+  ],
+  "//": "No standard cells to the right of / above the macro (FP_OBSTRUCTIONS, openroad.py:1236-1246, floorplan.tcl:99-127; hard: no rows).",
+  "FP_OBSTRUCTIONS": [[1435.76, 575.90, 1724.16, 710.64]],
+  "//": "Global router treats 2 gcells around the macro as blocked (common.py:364; grt.tcl:20, gpl.tcl:51). Result 14 pre-pass: 0 global",
+  "//": "routes inside the macro body (ext 2; ext 1 not tried).",
+  "GRT_MACRO_EXTENSION": 2,
+  "//": "Result 13: heuristic diodes added 40k cells (util 58 -> 76 %); off (classic.py:168). One antenna repair pass in DRT",
+  "//": "(DRT_ANTENNA_REPAIR_ITERS, openroad.py:2184, default 3): Result 12 spent its last hours there.",
+  "RUN_HEURISTIC_DIODE_INSERTION": false,
+  "DRT_ANTENNA_REPAIR_ITERS": 1,
   "//": "Result 11: setup failed after routing (routed wires 1.7x the placement estimate; no repair after GRT). LibreLane classic flow",
   "//": "switches (flows/classic.py:141-166, default False, marked experimental): design repair and timing repair on global-route parasitics.",
   "RUN_POST_GRT_DESIGN_REPAIR": true,
@@ -28,7 +42,7 @@
         "*_fast_*": ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_fast_1p32V_m55C.lib"]
       },
       "instances": {
-        "u_pmem.u_sram": {"location": [1445.76, 340.20], "orientation": "N"}
+        "u_pmem.u_sram": {"location": [1445.76, 585.90], "orientation": "N"}
       }
     }
   },

@@ -678,3 +678,77 @@ That removes every "far side" and makes the routing problem geometric. It is the
 (b) Alternatively, find out *why* these 30 nets cross. Several are SRAM input nets whose drivers sit to the left and below. The crossing guides may be global routing's way around Metal3 congestion near the pin strip.
 Adding `GRT_MACRO_EXTENSION` = 1-2 (gcells of extra blockage around the macro, `steps/common.py:364`) and a hard placement blockage only on the right strip (which has no rows that power needs) are cheap GRT-only tests.
 (c) Leave the heuristic diodes off. Instead, cut the antenna-repair time with `DRT_ANTENNA_REPAIR_ITERS` 1 (`steps/openroad.py:2184`, default 3), which needs a check that the remaining violations are 0.
+
+### Result 14: SRAM flush top-right with a new VDDARRAY! feed (commit `5109306` RTL, unchanged), 2026-12-30: first SRAM run through signoff
+Worktree `scratchpad/platform/sram_r4`, config `src/cfg_tr14x2.json` there. It is now committed as `src/sram/config_sram.json`.
+**Power-feed change (`src/sram/pdn_sram.tcl`, new proc `zs_feed_vddarray_from_jumper`).** From the LEF: the 16 VDDARRAY! columns are Metal4 at y 45.465-118.78 inside the macro. Metal1/Metal3 are fully obstructed, so they can only be reached on Metal4 from the macro's top edge.
+The old script fed them only from stripe stubs in the standard-cell rows above the macro, so a macro flush with the top of the core (no rows above) was unpowered (Result 13, PSM-0069). The new proc runs after `zs_bridge_macro_columns` and does nothing if a VPWR Metal4 shape already touches a VDDARRAY! column top.
+Otherwise it adds three kinds of shape on the VPWR special wire:
+- a Metal4 stub over each bridged column, from the macro top up to the jumper;
+- a Metal4 link up from the nearest full-height VPWR stripe to the left of the macro;
+- a horizontal Metal4 jumper joining them, 0.5 um above the highest Metal4 power shape and 1.6 um wide.
+
+Log: `VDDARRAY! fed by 2 top stub(s) and a Metal4 jumper at y 707.58-709.18 um from the VPWR stripe at x 1405.415 um`.
+- PDN-only check (`pg14a`): PSM reports "all shapes on VPWR and VGND connected" (no PSM-0038/0069). `check_macro_power.py` PASS (VDD! 2/20, VDDARRAY! 2/16, VSS! 2/20 columns touched).
+- **Caveat on `check_macro_power.py`:** it checks only that a column *touches* a same-net Metal4 shape, not that the shape is connected to the grid. An isolated stub would pass it. Connectivity is covered by PSM (PDN step and `OpenROAD.IRDropReport`), so read the two together.
+
+**Configuration** (each key commented with its LibreLane source line in `config_sram.json`):
+- macro N at (1445.76, 585.90): x as before (stripe pairs 32/33 over columns 0 and 4); y = 154 rows, so the macro top is at 704.68, under the core top at 706.86.
+- `ROUTING_OBSTRUCTIONS` on Metal2/3/4 over (1444.76, 586.90)-(1683.56, 705.68). This leaves the bottom-edge pin strip open.
+- `FP_OBSTRUCTIONS` [(1435.76, 575.90)-(1724.16, 710.64)]: a hard blockage, so no rows right of or above the macro. That is now allowed because power no longer needs those rows.
+- `GRT_MACRO_EXTENSION` 2. Only 2 was tried; 1 was not.
+- heuristic diodes off; `DRT_ANTENNA_REPAIR_ITERS` 1; both post-GRT repairs on.
+
+**GRT-only pre-pass `pre14x2` (through `ResizerTimingPostGRT`, 31 min). Gate passed on all three conditions:**
+| | first GRT | after post-GRT repair |
+|---|---|---|
+| M2 / **M3** / M4 / total | 82.50 / **91.75** / 38.03 / 72.44 % | 82.45 / **91.77** / 38.43 / 72.56 % |
+| overflow | 15 915 | 15 570 |
+| global-route gcells fully inside the macro body (`cross.py`) | **0** | **0** (Results 12/13: 30 nets) |
+| setup (resizer estimate, all 3 corners) | 606 violating endpoints | WNS **+0.027 ns**, 0 left |
+| hold | 113 endpoints | 86 buffers, WNS **+0.053 ns** |
+| utilisation | 55.7 % | 57.9 % |
+
+**Full run `full14` (resumed from the pre-pass at `DetailedRouting`, 2 h 30 min wall time). Signoff reached for the first time with the SRAM:**
+| Check | Result |
+|---|---|
+| Detailed routing | 2072 violations at iteration 0, 5 at iteration 8, **0 at iteration 13** (1 h 11 min). Antenna repair reopened 102 and finished at **0** (23 min). TrDRC checker pass. **No shorts over the macro** (Results 11/12: 57 and 23) |
+| Antenna (OpenROAD) | 0 nets, 0 pins (25 repair diodes) |
+| LVS (Netgen) | **pass**, 0 differences |
+| IR drop (PSM, typ) | **pass**: all VPWR/VGND shapes connected; worst 0.82 mV VPWR / 1.26 mV VGND (0.07 / 0.10 %), 20.4 mW |
+| `check_macro_power.py`, final DEF | PASS (VDD! 2/20, VDDARRAY! 2/16, VSS! 2/20) |
+| **KLayout DRC, foundry deck `ihp-sg13cmos5l.drc`** (as precheck runs it, see below) | **0 violations** on the full GDS including the SRAM (5 min 18 s); KLayout zero-area 0 |
+| **Magic DRC** (LibreLane `Magic.DRC` on the GDS) | **29 291 errors, all inside the SRAM macro's own layout**; 0 in our cells or routing (see below) |
+| STA setup, slow 1.08 V 125 C | **-11.73 ns** WS, at least 100 violating endpoints (local `STA_MAX_VIOLATOR_COUNT=100` cap, so TNS -9146 ns is a lower bound) |
+| STA setup, typ / fast | +1.91 / +9.80 ns |
+| STA hold, fast | **-0.005 ns**, 1 endpoint (`_77782_/Q -> _77792_/D`); typ +0.116, slow +0.266 |
+| max slew / max cap | 484 / 108 (slow), 158 / 112 (typ), 18 / 116 (fast). Warnings only (`checker.py:658,669`) |
+| Utilisation / instances | 57.9 %; 49 348 standard cells (4993 flops), 64 498 fill |
+
+LibreLane exits with deferred errors: Magic DRC, setup (slow), hold (fast). So `tt_tool --harden` would fail on these three (project.py:541-547).
+
+**Magic DRC vs the precheck.** Grouped by rule: 15 360 M2.d (Metal2 minimum area), 13 087 "can't overlap those layers", 368 subcell abut/overlap, 330 LU.d tie extension, 113 NW.d SRAM exception, 21 Cnt.c SRAM exception, 12 Cnt.c. Every marker lies inside the macro box (1445.76, 585.90)-(1682.56, 704.68).
+These are Magic's reading of IHP's vendor SRAM GDS, and the foundry KLayout deck finds none of them. In tt-support-tools `18d8371`, `precheck.py:593-597` runs Magic DRC **only for sky130A**; for `ihp-sg13cmos5l` it runs the KLayout deck (`:638-641`), zero-area and the pin checks.
+LibreLane's own `Checker.MagicDRC` still fails the harden step (`ERROR_ON_MAGIC_DRC`, default True, `steps/checker.py:204-210`). LibreLane offers `MAGIC_DRC_USE_GDS` (`steps/magic.py:517-521`): when false, Magic checks the DEF view, where the macro is its LEF abstract.
+DEF-view rerun (`mdrc14`, `Magic.DRC` + `Checker.MagicDRC` only, from the `full14` state, 22 min): **1 error**. It is M2.f (wide-Metal2 spacing) at (1592.54, 575.90)-(1592.74, 585.90), a 10 um sliver directly under the macro's bottom (pin) edge.
+The GDS-view run has no M2.f marker anywhere, and the KLayout deck has none either, so this is a by-product of Magic seeing the macro as its LEF abstract. `MAGIC_DRC_USE_GDS` false alone therefore still fails the checker.
+The cleanest choice is the coordinator's: (i) `MAGIC_DRC_USE_GDS` false, plus a fix for that one abstract-edge marker; or (ii) `ERROR_ON_MAGIC_DRC` false, with `RUN_KLAYOUT_DRC` 1 so that LibreLane gates on the foundry deck instead.
+Option (ii) needs a check that TT's CI config allows `RUN_KLAYOUT_DRC` to be changed (TT's template sets it to 0). I have not committed either.
+Precheck in full was not run: its pinned Python packages (numpy 1.26.4, gdstk 0.9.52) do not build for the image's Python 3.14 on arm64 (no CMake), and there is no Nix here. I ran the DRC checks precheck runs with its exact arguments instead:
+`klayout -b -r $PDK/libs.tech/klayout/tech/drc/ihp-sg13cmos5l.drc -rd sg13cmos5l=true -rd input=<gds> -rd thr=1 -rd report=<xml> -rd report_file=<xml>`, items counted with `rdb.ReportDatabase.num_items()` as in `precheck.py:130-136`.
+The pin, boundary and LEF checks were not run locally.
+
+**Setup failure (the main open problem).** The post-GRT resizer, using all 3 corners (`RSZ_CORNERS` unset, so `STA_CORNERS`, `steps/openroad.py:2630`), estimated WNS +0.027 ns. Signoff STA on RCX parasitics gives -11.73 ns in the slow corner.
+- 99 of the 100 worst endpoints start at one flop, `_78270_` (`g_lane[1].u_seq.slot_cls[0]`). The worst path is 79 cells deep, with arrival 37.96 ns against a 25 ns period.
+- 15.9 ns of it is in 19 stages whose loads exceed 0.1 pF. Those nets are long: for example net2152 has 10 pins, a bounding box from x 94 to 1077 um, and routes at 2667 um; _08247_ 1548 um; _07388_ 1880 um.
+- Routed length is 1.2-2.7x the HPWL, which is normal for multi-pin nets, so these are **not** routing detours. The logic on this path is spread across about 1 mm of the die, and long-wire buffering is off (`DESIGN_REPAIR_MAX_WIRE_LENGTH` and `GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH` = 0; `repair_design.tcl:49`, `repair_design_postgrt.tcl:36`).
+- The slew violations (up to 6.4 ns against 2.5 ns) are the same effect: weak drivers on long nets. The typ corner closes (+1.91 ns), so the path is about 1.5x too slow in the slow corner.
+- Why the GRT-parasitic estimate missed by 12 ns is **not established**. The next check is OpenSTA on this one path, comparing GRT-estimated against RCX parasitics.
+
+**Proposals (untested, in order):**
+1. Magic DRC gate: option (i) or (ii) above.
+2. Setup, physical side: `DESIGN_REPAIR_MAX_WIRE_LENGTH` and `GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH` about 400-600 um, so long nets get buffered. Then measure GRT-estimate vs RCX on `_78270_`'s cone.
+3. Setup, RTL side (the RTL owner's call): `slot_cls` in `u_seq` fans out through about 79 levels to a few hundred flops. A pipeline register, or keeping each lane's sequencer local, would fix it at the source.
+   The coordinator should weigh this against the 40 MHz target; 25 MHz, a 40 ns period, would already close slow with margin.
+4. Hold: one 5 ps endpoint in fast. Raising `GRT_RESIZER_HOLD_SLACK_MARGIN` from 0.05 to 0.08 is a cheap, contained fix.
+Local-only overrides (not committed): `STA_THREADS=1`, `STA_MAX_VIOLATOR_COUNT=100`, `STAMidPNR` steps skipped.
