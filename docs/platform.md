@@ -990,3 +990,29 @@ The pre-pass ran from the floorplan to ResizerTimingPostGRT in 60 min.
 - Estimated cost: steps 38-41 about 15 min, harness gate 12 min, detailed routing plus signoff about 1 h 30 min, about 2 h in total.
 - Slew and capacitance repair at step 38 stays on (79 slew and 41 cap violations in pre17), so only the long-wire buffering goes away.
 - Adding a routing obstruction at y ~642 would not help: Metal2-4 are already obstructed there, and detailed routing shorted anyway because the guide forced the wire through. A small placement blockage acts at step 23/24 and reshuffles placement and CTS, a new lottery like pre18 and pre19.
+
+### Result 20: full17 configuration with `GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH` 0, resumed from pre17 step 37 (2026-12-31): gate failed, stopped before detailed routing
+
+- Config: `cfg_tr16` with only `GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH` 500 → 0 (`openroad.py:2907-2913`; LibreLane's default).
+- Steps 38-41 were rerun from `runs/pre17/37-openroad-checkantennas/state_out.json`, so placement and CTS are those of pre17/full17. The rerun took 84 min.
+- Note for CI: CI reruns the whole flow from scratch. A clean CI GDS with this config would therefore also confirm that the flow reproduces steps 1-37 on another machine.
+
+Pre-GRT long-wire check (`DESIGN_REPAIR_MAX_WIRE_LENGTH` 500, step 31; left unchanged as the coordinator asked):
+- Step 31 inserted 3539 buffers in 2965 nets, 684 of them `wireNNNN` long-wire buffers.
+- None of the full17/pre17 full-width crossers came from that step. `net9061` and `net9518` are both step-38 buffers. The other deep overlap, `_22954_` (50 um, 18 um deep), is a logic net.
+
+| Gate item | Result | Pass? |
+|---|---|---|
+| Step 38 (RepairDesignPostGRT) | 107 buffers in 111 nets (pre17: 1265 in 1103); 79 slew and 41 cap violations found and repaired as before | |
+| Resizer setup | started at WNS -2.570 ns (365 endpoints, TNS -446) without the long-wire buffers; ended at +0.112 ns with 8 buffers and 3 resizes | |
+| Resizer hold | +0.080 ns, 141 hold buffers | |
+| Metal3 | 89.2 %, overflow 7.7k | yes |
+| `cross2.py` | **4 full-width crossers (236.8 um each): `net8722`, `_29163_`, `_29390_`, `_29826_`** | **no** |
+
+- I stopped on the crossing gate, so neither the harness STA nor detailed routing was run.
+- Without the step-38 buffers, the long nets themselves cross the macro. So the buffers were not the cause.
+- **Likely mechanism (a hypothesis, not yet checked):**
+  - `GRT_ALLOW_CONGESTION` is true and global routing ends with about 7.7k overflowed edges.
+  - FastRoute can then leave routes on zero-capacity edges, including those over the obstructed macro.
+  - Detailed routing later cannot follow such a guide legally; full17 got one short out of two such nets.
+- What would fix it is fewer overflows near the macro, or making the body's edges impossible for the global router to use. A different buffering setting does not.
