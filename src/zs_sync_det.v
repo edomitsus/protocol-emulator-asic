@@ -8,7 +8,7 @@
 // detectors on a pin without a synchroniser and detectors mapped to class 15 are ignored
 // (their filtered level does not move). Several detectors may OR into one class.
 // SYNC (strobe in cycle n): s3, s4 and the filtered levels are 0 in cycle n+1 (s1, s2 shift).
-// Detector configuration at 0x1C0 + 4*n is not reset (host reloads); synchronisers and filtered
+// Detector configuration at 0x1C0 + 4*n is not reset (host reloads) except each en bit (reset to 0); synchronisers and filtered
 // levels are reset to 0.
 
 module zs_sync_det #(
@@ -64,7 +64,11 @@ module zs_sync_det #(
             wire hw = rb_we && (rb_addr[10:5] == 6'b001110) && (rb_addr[4:2] == gd);   // 0x1C0 + 4*gd
             always @(posedge clk) begin
                 if (hw && rb_addr[1:0] == 2'd0) c0 <= rb_wdata;
+                // en (byte 1 bit 7) is reset, so no detector produces occurrences from power-up
+                // garbage. A same-cycle bus write wins: none can happen on the chip while rst_n is
+                // low (the host link is held in reset), but unit benches load the detectors in reset.
                 if (hw && rb_addr[1:0] == 2'd1) c1 <= rb_wdata;
+                else if (!rst_n)                c1[7] <= 1'b0;
                 if (hw && rb_addr[1:0] == 2'd2) c2 <= rb_wdata;
             end
             wire [4:0] pin   = c0[4:0];

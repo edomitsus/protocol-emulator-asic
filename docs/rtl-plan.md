@@ -9,7 +9,8 @@ Rules for every module:
 - Plain Verilog-2005, one clock `clk` (40 MHz), active-low synchronous reset `rst_n`, no latches,
   no `initial` for logic. Every register has a reset except the program memory array
   (`zs_pmem`), which the host loads before RUN (documented exception, architecture.md 14.3).
-  Configuration memories (table, detectors, data, lane configuration) are likewise not reset, except CLASSLANE (0xFF) and the derived row owners (0).
+  Configuration memories (table, detectors, data) are likewise not reset, with the enable bits
+  and owners reset as listed in "Reset exceptions" below.
 - Do not name anything `bind` (a SystemVerilog keyword under `iverilog -g2012`): the binding-row
   signal is `bind_row`. Parameterise sizes (`NL`, `NR`, `NH`, `NC`, `AGE_W`) from day one, so
   the formal proofs run small and the chip builds large.
@@ -19,6 +20,36 @@ Rules for every module:
   strobed in cycle n is visible to all logic in cycle n+1.
 - Each module ships with a cocotb unit test that drives the module and compares it with the
   matching part of the model, using the tap names of section 4.
+
+### Reset exceptions (audit of 2026-12-30)
+
+Found by a Yosys pass (`proc; opt_dff`, flops with no sync reset, grouped by register; script in
+the RTL log). Every flop not listed is reset by `rst_n`. After `rst_n`, no lane runs
+(`running` = 0), no slot is valid, all pins are released or at their reset level, CLASSLANE is
+0xFF (no class owned) and every row and detector is disabled, so nothing can fire, drive a pin or
+produce an occurrence from power-up contents. The full-chip test `test/lockstep/test_quiet.py`
+checks it from a random power-up state (Verilator `--x-initial unique`) and after resets in the
+middle of activity: between `rst_n` and the first RUN no pin changes and no event fires, while the
+host writes every register except RUN and PINSET.
+
+| Register | Module | Why it may stay unreset |
+|---|---|---|
+| program memory `mem` (flops) / SRAM macro | `zs_pmem`, `zs_pmem_sram` | memory array; read only by a running lane's fetch, after RUN |
+| data memory `mem` | `zs_dmem` | memory array; read by running lanes and host reads of loaded data |
+| why-FIFO `mem` | `zs_trace` | entries are read only between the (reset) write and read pointers |
+| `loopbuf` | `zs_seq` | a REP loop's words are written before `rep_active` lets them issue |
+| row bytes `dst`, `ref`, `ccls`, `since`, `mode`, `kind`, `frac`, `lo`, `hi` | `zs_table` | used only for an enabled row (`en` reset to 0) or after the row's own writes: the row-local age copy and the owner are reloaded by the byte-0 write, and the age copy equals its source from reset (both 0xFFFF) |
+| detector bytes `pin`, `edge`, `filt`, `cls`, `qpin`, `qlev`, `qen` | `zs_sync_det` | used only while the detector's `en` (reset to 0) is set |
+| write buffer `wb_a`, `wb_d`, `wb_m` | `zs_pmem_sram` | data of the buffered word, used only while `wb_v` is set; `wb_v` is 0 after reset (its reset term `wb_v & h_new` is 0 because the host link is in reset) |
+
+Reset by `rst_n` through the data path rather than a plain reset branch (Yosys lists them, they
+are reset): `zs_seq` `running`/`pc` (`!rst_n || run` branch), `zs_sync_det` `q1`.
+Reset since the audit: CLASSLANE (0xFF), the row owners (0), row `en` and detector `en` (0) and
+the CRC profile registers (`zs_dpath`, the model's power-on profile). The model's `Chip.reset`
+matches (a change after `isa-v1`, listed in `docs/evidence/README.md`). Unit benches that loaded
+the table or the detectors while `rst_n` was low now load after one reset cycle, as the chip
+must (its host link is held in reset); the detector and CRC-profile resets let a same-cycle bus
+write win for the same reason.
 
 ## 1. Parameters
 

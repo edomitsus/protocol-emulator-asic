@@ -127,7 +127,7 @@ class Chip:
     # ------------------------------------------------------------ reset / host
     def reset(self):
         """rst_n asserted: lanes stop, pins released, dispatcher state cleared.
-        Configuration memories (pmem, rows, dmem, ...) are NOT reset (CLASSLANE is: 0xFF): in silicon
+        Configuration memories (pmem, rows, dmem, ...) are NOT reset (except CLASSLANE = 0xFF, the row / detector en bits = 0 and the lane configuration): in silicon
         they hold garbage after power-up and the host must load them."""
         self.cycle = 0
         self.uio_out = [0] * 8
@@ -149,6 +149,12 @@ class Chip:
         self.mailbox = 0
         self.guard = 0
         self.class_lane = [0xFF] * I.N_CLASSES   # CLASSLANE is reset (no owner), unlike the other tables
+        for r in self.rows:                      # so are the row and detector enable bits
+            r['en'] = 0
+        for d in self.det:
+            d['en'] = 0
+        for c in self.lanecfg:                   # lane configuration registers are all reset
+            c.update(start=0, cbase=0, pair=0, pbase=0, poly=0, width=1, init1=0, xor1=0, residue=0)
         self._pin_prev = None
         self.pm_wb = None               # program word waiting in the host write buffer (spec 14.4)
         self._pm_wb_start, self._pm_fetch = None, None

@@ -195,8 +195,11 @@ model or the RTL.
   the implementation of the frozen spec v1.2 (11-bit register bus, NL=3, PMW 128/256, 8-bit
   jump targets, SRAM program-memory option; 16:16-16:37 on the tag day), the SRAM power-grid
   script, and the behaviour-preserving row-local restructure for routing (`18b9543`, lockstep
-  against the unchanged model). The model changed once (`647d59e`, reads of lanes >= NL return
-  0, an RTL-integration review item). None of these commits names or was requested by a
+  against the unchanged model). The model changed twice: `647d59e` (reads of lanes >= NL return
+  0, an RTL-integration review item) and, on 2026-12-30, the reset state (`Chip.reset` sets
+  CLASSLANE to 0xFF, clears the row and detector en bits and resets the lane configuration; the
+  RTL reset audit, rtl-plan.md section 1). The second is reset state, not ISA: loaded images
+  write all of these before RUN, so no program behaves differently. None of these commits names or was requested by a
   hold-out; the commit-by-commit table is in `docs/holdouts.md` section 3.
 - Result at `efe9680` (tally of 29, status per protocol in `verif/holdouts/README.md` and each
   `programs/holdouts/<id>/README.md`):
@@ -215,8 +218,8 @@ model or the RTL.
   424 passed, 1 xfailed (sigrok's S/PDIF decoder decodes nothing at 40 MHz; recorded). An
   earlier version of this file said `tests/holdouts` "176 passed"; that figure was not recorded with its
   commit or test set and is withdrawn.
-- No model bug was found by a hold-out: the only commit to `zsio/` since `isa-v1` is `647d59e`
-  (above, not from a hold-out; `git log isa-v1..HEAD -- zsio`), and no hold-out README in
+- No model bug was found by a hold-out: the only commits to `zsio/model.py` since `isa-v1` are
+  `647d59e` and the reset-state change above (neither from a hold-out; `git log isa-v1..HEAD -- zsio`), and no hold-out README in
   `programs/holdouts/` reports a model or assembler defect (ten of them state "no ISA, spec or
   model change" in their first lines). What the hold-outs did find were checker bugs, fixed
   against the specs with a regression test each (`70f5413`, `8f7074a`, `53fbaf4`, `92f2b8e`,

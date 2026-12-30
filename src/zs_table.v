@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Configuration storage: not reset by rst_n (the host always reloads, architecture.md s14.3),
-// except CLASSLANE (reset to 0xFF, no owner) and the derived row owners (reset to 0).
+// except CLASSLANE (reset to 0xFF, no owner), the derived row owners (reset to 0) and each row's
+// en bit (reset to 0: no row is enabled until the host writes its byte 1).
 // Host row bytes at 0x100 + 8*row (rows 0..NR-1), CLASSLANE at 0x340 + class (entry 15 ignored).
 // Row byte layout (zsio/isa.py enc_row):
 //   byte 0: [3:0] dst  [7:4] ref        byte 1: [3:0] ccls [4] since [6:5] mode [7] en
@@ -30,7 +31,7 @@ module zs_table #(
     parameter AGE_W = 16
 ) (
     input  wire                 clk,
-    input  wire                 rst_n,          // resets only CLASSLANE (to 0xFF) and the row owners
+    input  wire                 rst_n,          // resets only CLASSLANE (to 0xFF), the row owners and row en
     // register bus
     input  wire                 rb_we,
     input  wire [10:0]          rb_addr,        // spec v1.2: 11-bit host address
@@ -156,7 +157,10 @@ module zs_table #(
 
             always @(posedge clk) begin
                 b0 <= b0_nx;
-                if (hw && hw_o == 3'd1) b1 <= rb_wdata;
+                if (hw && hw_o == 3'd1) b1[6:0] <= rb_wdata[6:0];
+                // en (byte 1 bit 7) is reset: after rst_n no row is enabled until the host writes it
+                if (!rst_n)                  b1[7] <= 1'b0;
+                else if (hw && hw_o == 3'd1) b1[7] <= rb_wdata[7];
                 if (hw && hw_o == 3'd2) kind <= rb_wdata[1:0];
                 lo <= lo_nx;
             end

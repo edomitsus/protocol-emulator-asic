@@ -103,7 +103,8 @@ module zs_dpath #(
   // flags
   reg         lastbit, arblost, eq, gt, stufferr, underrun;
 
-  // CRC configuration (lane configuration bytes 4..15; not reset: configuration). Instance 0 is this
+  // CRC configuration (lane configuration bytes 4..15; reset to the model's power-on profile; a
+  // same-cycle bus write wins, which only unit benches do in reset). Instance 0 is this
   // lane's profile (row 0x30 + LANE); with ALT_LOCAL, instance 1 is a copy of the partner lane's
   // (row 0x30 + (LANE ^ 1)), loaded by the same host writes as the partner's own registers.
   wire [141:0] cf_vec;                            // {partner copy, own}
@@ -117,7 +118,10 @@ module zs_dpath #(
         localparam [6:0] CF_ROW = 7'h30 + (gi == 0 ? LANE : (LANE ^ 1));   // 16-byte row (all 11 bits)
         wire       cf_hit  = rb_we && (rb_addr[10:4] == CF_ROW);
         always @(posedge clk) begin
-          if (cf_hit) begin
+          if (!rst_n && !cf_hit) begin
+            // reset to the power-on profile of the model (poly 0, width 1, no init/xor, residue 0)
+            cf_poly <= 32'd0;  cf_res <= 32'd0;  cf_wm1 <= 5'd0;  cf_init1 <= 1'b0;  cf_xor1 <= 1'b0;
+          end else if (cf_hit) begin
             case (rb_addr[3:0])
               4'd4:  cf_poly[7:0]   <= rb_wdata;
               4'd5:  cf_poly[15:8]  <= rb_wdata;

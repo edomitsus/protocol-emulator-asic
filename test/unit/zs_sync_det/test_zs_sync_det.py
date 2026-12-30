@@ -1,7 +1,7 @@
 """zs_sync_det unit test against zsio/model.py (detectors: `step` section 1; synchronisers: end of `step`).
 
-Replays recorded model cycles: pads, SYNC strobes and detector writes (load-time writes while in
-reset, later single-byte writes on the register bus in lockstep). Each cycle checks occ_in
+Replays recorded model cycles: pads, SYNC strobes and detector writes (load-time writes after one reset
+cycle, later single-byte writes on the register bus in lockstep). Each cycle checks occ_in
 (combinational) and then s2/s3/s4 and the filtered levels after the clock edge.
 Traces: every tests/model program (shared with the zs_sched bench) and random detector setups.
 """
@@ -31,7 +31,21 @@ async def replay(dut, pre, cycles, name):
     bus_idle(dut)
     dut.sync.value = 0
     dut.pad_in.value = 0
-    await preload(dut, pre.get('hw', []), DET_LO, DET_HI)
+    # one reset cycle, then the load-time writes out of reset as on the chip (the host link is held
+    # in reset, and rst_n clears each detector's en bit). Pads stay 0 during the load, so the
+    # synchronisers and filtered levels keep their reset value 0 and no edge is seen.
+    dut.rst_n.value = 0
+    await settle(dut)
+    await tick(dut)
+    dut.rst_n.value = 1
+    for a, b in pre.get('hw', []):
+        if DET_LO <= a < DET_HI:
+            bus_write(dut, a, b)
+            await settle(dut)
+            await tick(dut)
+    bus_idle(dut)
+    await settle(dut)
+    await tick(dut)
     nocc = 0
     for n, rec in enumerate(cycles):
         dut.pad_in.value = rec['pads']
