@@ -8,7 +8,7 @@ Each timing-table row is one datasheet clause (its trailing comment). Every fire
 - **dominated**: the event fired, but another row (or instruction issue, "program order") was always later, so the clause never set the timing in these runs.
 - **before** rows ("must happen before the next outside edge") never bind; for them, and for maxima, the verdict says whether they were reached or parked the lane.
 
-Source: events and slack of the I2C/SPI runs from the RTL capture (tests/evidence/rtl), checked equal to the model; headroom and hold-out sections from the model.
+Source: the Python model.
 
 Reproduce: `python tests/evidence/clause_coverage.py [--rtl]`; test: `pytest tests/evidence/test_clause_coverage.py`.
 
@@ -46,7 +46,7 @@ Lane 0 Standard-mode, lane 1 Fast-mode, same code.
 | SCL_L | - | tHD;STA | band | 0 | - | - | dominated: its event fired 28x, always released later by someone else pulled SCL  28 |
 | SCL_L | - | tHIGH and fSCL(max), from the observed rise | band | 0 | - | - | dominated: its event fired 28x, always released later by someone else pulled SCL  28 |
 | SCL_L | - | someone else pulled SCL low already | follow | 28 | 1 | - | binds |
-| SDA_D | - | data hold after the observed fall | band | 28 | 0 | - | binds |
+| SDA_D | - | data hold after the observed fall | band | 25 | 0 | - | binds |
 | SCL_R | - | tLOW from the observed fall | band | 28 | 0 | - | binds |
 | SMP | - | sample mid-high | band | 0 | - | - | dominated: its event fired 3x, always released later by high cut short (other co 3 |
 | SMP | - | high cut short (other controller): sample now | follow | 3 | 0 | - | binds |
@@ -79,11 +79,11 @@ Parts MID (modes 0 and 1), FAST (mode 0), SLOW (mode 3).
 
 | event | row | clause | kind | edges bound | min slack | tightest max headroom | verdict |
 |---|---|---|---|---|---|---|---|
-| LEAD | - | CS setup | band | 3 | 0 | - | binds |
-| LEAD | - | first MISO bit valid after CS fall (+ our round trip) | band | 0 | - | - | dominated: its event fired 64x, always released later by program order 32, SCK idle-phase width 31 |
-| LEAD | - | MOSI setup to the sampling (leading) edge | band | 0 | - | - | dominated: its event fired 64x, always released later by program order 32, SCK idle-phase width 31 |
+| LEAD | - | CS setup | band | 2 | 0 | - | binds |
+| LEAD | - | first MISO bit valid after CS fall (+ our round trip) | band | 0 | - | - | dominated: its event fired 64x, always released later by program order 33, SCK idle-phase width 31 |
+| LEAD | - | MOSI setup to the sampling (leading) edge | band | 0 | - | - | dominated: its event fired 64x, always released later by program order 33, SCK idle-phase width 31 |
 | LEAD | - | SCK idle-phase width | band | 62 | 0 | - | binds |
-| LEAD | - | MISO valid after the drive (trailing) edge | band | 0 | - | - | dominated: its event fired 64x, always released later by program order 32, SCK idle-phase width 31 |
+| LEAD | - | MISO valid after the drive (trailing) edge | band | 0 | - | - | dominated: its event fired 64x, always released later by program order 33, SCK idle-phase width 31 |
 | SMP | - | sample MISO as the leading edge leaves the pad | band | 64 | 0 | - | binds |
 | TRAIL | - | SCK active-phase width | band | 64 | 0 | - | binds |
 | MO | - | MOSI hold after the sampling edge | band | 0 | - | - | dominated: its event fired 64x, always released later by program order 64 |
@@ -101,8 +101,8 @@ Qualified by maxima (SD 4.12 NCR, NAC). Runs: default card; card answering at NC
 
 | event | row | clause | kind | edges bound | min slack | tightest max headroom | verdict |
 |---|---|---|---|---|---|---|---|
-| WSMP | NCR | SD 4.12 NCR <= 64 clocks between end bit and response start bit (start bit at the 65th rise) | band + max | 0 | - | 51 | parked the lane 1x (its maximum was missed: nothing answered) |
-| DWSMP | NAC | SD 4.12 NAC: read data within the access time (<= 100 ms SDSC); lo -100 ns = the sample's pad offset, so the slow unit adds no delay | band + max | 0 | - | 15579 | maximum never reached (tightest headroom 15579 cycles) |
+| WSMP | NCR | SD 4.12 NCR <= 64 clocks between end bit and response start bit (start bit at the 65th rise) | band + max | 0 | - | 39 | parked the lane 1x (its maximum was missed: nothing answered) |
+| DWSMP | NAC | SD 4.12 NAC: read data within the access time (<= 100 ms SDSC); lo -100 ns = the sample's pad offset, so the slow unit adds no delay | band + max | 2 | 0 | 11683 | binds |
 | CLKR | TWL | SD PLS 6.7 fOD <= 400 kHz / tWL: clock low half period | band | 3470 | 0 | - | binds |
 | CLKF | TWH | SD PLS 6.7 tWH: clock high half period | band | 3469 | 0 | - | binds |
 | CLKR | TISU | SD PLS 6.7 tISU >= 5 ns: CMD setup before the card's CLK rise | band | 0 | - | - | dominated: its event fired 3470x, always released later by TWL 3470 |
@@ -111,7 +111,7 @@ Qualified by maxima (SD 4.12 NCR, NAC). Runs: default card; card answering at NC
 | WSMP | WS | host samples CMD at the CLK rise (card drives after the fall, tODLY) | band | 577 | 0 | - | binds |
 | SMP | SS | host samples CMD at the CLK rise | band | 1120 | 0 | - | binds |
 | DARM | ARM | lane 1 starts with CMD17's end | band | 2 | 1 | - | binds |
-| DWSMP | DWS | DAT0 sampled at each CLK rise of lane 0 | band | 172 | 0 | - | binds |
+| DWSMP | DWS | DAT0 sampled at each CLK rise of lane 0 | band | 164 | 0 | - | binds |
 | DSMP | DS | DAT0 sampled at each CLK rise of lane 0 | band | 162 | 0 | - | binds |
 
 ## Hold-out: JTAG TAP (programs/holdouts/jtag)
@@ -120,7 +120,7 @@ Qualified by rows anchored on the host's TCK edges and the TDO-valid maximum. Ru
 
 | event | row | clause | kind | edges bound | min slack | tightest max headroom | verdict |
 |---|---|---|---|---|---|---|---|
-| TDO | TDOV | TDO valid within TDOV of that falling edge, or the lane parks | band + max | 0 | - | 3 | maximum never reached (tightest headroom 3 cycles) |
+| TDO | TDOV | TDO valid within TDOV of that falling edge, or the lane parks | band + max | 0 | - | 1 | maximum never reached (tightest headroom 1 cycles) |
 | TDO | TDOF | 1149.1 6.1.2: TDO changes on the falling edge of TCK | band | 193 | 1 | - | binds |
 | T | TMSR | 1149.1 6.1.1: TMS sampled on the rising edge of TCK | band | 257 | 0 | - | binds |
 | SI | TDIR | 1149.1 6.1.1: TDI sampled on the rising edge of TCK | band | 186 | 0 | - | binds |

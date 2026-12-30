@@ -13,63 +13,63 @@ and fire taps plus pads) and from the Python model. Both must equal this file.
 Regenerate: python tests/evidence/whyevidence.py [--rtl]
 
 --- node A loses arbitration (sends recessive, sees dominant), then resynchronises on node B's edges
-cycles 1592..2431, 7 cycle(s) per column, 1 cycle = 25 ns (# high, _ low, - floating)
-TX_A |_____________###########################################################################################################
-TX_B |______________###########_________________________________________________________############___________###########____
-RX_A |______________############_________________________________________________________###########____________###########___
- why | *        *  *        * *        * mn        * *        * *        wx *        * *        *  *        IJKL       MN *   
+cycles 1194..1823, 6 cycle(s) per column, 1 cycle = 33.3 ns (# high, _ low, - floating)
+TX_A |____________#############################################################################################
+TX_B |____________##########__________________________________________________##########__________##########___
+RX_A |_____________##########__________________________________________________##########__________##########__
+ why | *       * *       * *       * *       * *       * *       * *       * *       * *       IJKL      MNOP  
      cycle ln event     act   pin   binding row      src   slack  clause
-  a   1602 L0 TXB_A     sym   uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
-  b   1603 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
-  c   1666 L0 SMPT_A    smp   ui3   SMPT_A.band.1    own       0  transmitting: no resync on our own (delayed) edges
-  d   1667 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
-  e   1682 L0 TXB_A     sym   uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
-  f   1683 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
-  g   1746 L0 SMPT_A    smp   ui3   SMPT_A.band.1    own       0  transmitting: no resync on our own (delayed) edges
-  h   1747 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
-  i   1762 L0 TXB_A     sym   uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
-  j   1763 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
-  k   1826 L0 SMPT_A    smp   ui3   SMPT_A.band.1    own       0  transmitting: no resync on our own (delayed) edges
-  l   1827 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
-  m   1842 L0 TXB_A     drv1  uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
-  n   1843 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
-  o   1906 L0 SMP_A     smp   ui3   SMP_A.prefer.11  own       0  no edge: SP after our bit start
-  p   1907 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
-  q   1922 L0 TXB_A     drv1  uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
-  r   1923 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
-  s   1986 L0 SMP_A     smp   ui3   SMP_A.prefer.11  own       0  no edge: SP after our bit start
-  t   1987 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
-  u   2002 L0 TXB_A     drv1  uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
-  v   2003 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
-  w   2066 L0 SMP_A     smp   ui3   SMP_A.prefer.11  own       0  no edge: SP after our bit start
-  x   2067 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
-  y   2082 L0 TXB_A     drv1  uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
-  z   2083 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
-  A   2146 L0 SMP_A     smp   ui3   SMP_A.prefer.11  own       0  no edge: SP after our bit start
-  B   2147 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
-  C   2162 L0 TXB_A     drv1  uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
-  D   2163 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
-  E   2226 L0 SMP_A     smp   ui3   SMP_A.prefer.11  own       0  no edge: SP after our bit start
-  F   2227 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
-  G   2242 L0 TXB_A     drv1  uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
-  H   2243 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
-  I   2307 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
-  J   2313 L0 SMP_A     smp   ui3   SMP_A.prefer.10  wire      0  edge in this bit: sample SP after it
-  K   2323 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
-  L   2329 L0 TXB_A     drv1  uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
-  M   2387 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
-  N   2393 L0 SMP_A     smp   ui3   SMP_A.prefer.11  own       0  no edge: SP after our bit start
-  O   2403 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
-  P   2409 L0 TXB_A     drv1  uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
+  a   1202 L0 TXB_A     sym   uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
+  b   1203 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
+  c   1251 L0 SMPT_A    smp   ui3   SMPT_A.band.1    own       0  transmitting: no resync on our own (delayed) edges
+  d   1252 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
+  e   1262 L0 TXB_A     sym   uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
+  f   1263 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
+  g   1311 L0 SMPT_A    smp   ui3   SMPT_A.band.1    own       0  transmitting: no resync on our own (delayed) edges
+  h   1312 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
+  i   1322 L0 TXB_A     sym   uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
+  j   1323 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
+  k   1371 L0 SMPT_A    smp   ui3   SMPT_A.band.1    own       0  transmitting: no resync on our own (delayed) edges
+  l   1372 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
+  m   1382 L0 TXB_A     drv1  uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
+  n   1383 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
+  o   1431 L0 SMP_A     smp   ui3   SMP_A.prefer.11  own       0  no edge: SP after our bit start
+  p   1432 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
+  q   1442 L0 TXB_A     drv1  uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
+  r   1443 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
+  s   1491 L0 SMP_A     smp   ui3   SMP_A.prefer.11  own       0  no edge: SP after our bit start
+  t   1492 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
+  u   1502 L0 TXB_A     drv1  uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
+  v   1503 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
+  w   1551 L0 SMP_A     smp   ui3   SMP_A.prefer.11  own       0  no edge: SP after our bit start
+  x   1552 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
+  y   1562 L0 TXB_A     drv1  uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
+  z   1563 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
+  A   1611 L0 SMP_A     smp   ui3   SMP_A.prefer.11  own       0  no edge: SP after our bit start
+  B   1612 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
+  C   1622 L0 TXB_A     drv1  uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
+  D   1623 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
+  E   1671 L0 SMP_A     smp   ui3   SMP_A.prefer.11  own       0  no edge: SP after our bit start
+  F   1672 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
+  G   1682 L0 TXB_A     drv1  uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
+  H   1683 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
+  I   1732 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
+  J   1737 L0 SMP_A     smp   ui3   SMP_A.band.0     own      12  resynchronisation limit
+  K   1743 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
+  L   1748 L0 TXB_A     drv1  uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
+  M   1792 L1 SMPT_B    smp   ui4   SMPT_B.band.4    own       0  transmitting: no resync on our own (delayed) edges
+  N   1797 L0 SMP_A     smp   ui3   SMP_A.prefer.11  own       0  no edge: SP after our bit start
+  O   1803 L1 TXB_B     sym   uo3   TXB_B.band.5     own       0  next bit starts phase-segment-2 after the sample
+  P   1808 L0 TXB_A     drv1  uo2   TXB_A.band.2     own       0  next bit starts phase-segment-2 after the sample
 
-whole run: 394 events, 392 held back by a row, 392 of them with slack 0
+whole run: 394 events, 391 held back by a row, 390 of them with slack 0
 binding rows over the whole run (row, src, count):
   TXB_A.band.2       own    128
   SMPT_A.band.1      own     76
   SMPT_B.band.4      own     66
   TXB_B.band.5       own     65
   SMP_A.prefer.11    own     44
-  SMP_A.prefer.10    wire    10
+  SMP_A.prefer.10    wire     9
+  SMP_A.band.0       own      1
   SOF_A.band.7       own      1
-  SOF_A.band.8       own      1
   SOF_B.band.13      own      1

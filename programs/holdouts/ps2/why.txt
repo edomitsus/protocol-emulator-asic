@@ -1,94 +1,94 @@
   cycle        time ln event      act   pin   binding row      source slack   room  clause
 ------------------------------------------------------------------------------------------
-  12203   305.075us  0 W          note  -     W                wire       1         [HITR90] sending steps 1-2
-  13199   329.975us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
-  14799   369.975us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  15403   385.075us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
-  16399   409.975us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
-  17999   449.975us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  18603   465.075us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
-  19599   489.975us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
-  21199   529.975us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  21803   545.075us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
-  22799   569.975us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
-  24399   609.975us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  25003   625.075us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
-  25999   649.975us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
-  27599   689.975us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  28203   705.075us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
-  29199   729.975us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
-  30799   769.975us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  31403   785.075us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
-  32399   809.975us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
-  33999   849.975us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  34603   865.075us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
-  35599   889.975us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
-  37199   929.975us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  37803   945.075us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
-  38799   969.975us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
-  40399  1009.975us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  41003  1025.075us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
-  41999  1049.975us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
-  43599  1089.975us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  44203  1105.075us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
-  44399  1109.975us  0 LC         drv0  uio1  LC               own        0         fig. 9: line-control bit after the stop bit is r
-  45395  1134.875us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
-  46995  1174.875us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  47711  1192.775us  0 TD         rel   uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
-  47720  1193.000us  0 P          drv0  uio2  order                                 program order (nothing held it back)
-  47721  1193.025us  0 C          smp   uio0  order                                 program order (nothing held it back)
-  47724  1193.100us  0 C          smp   uio1  order                                 program order (nothing held it back)
-  48440  1211.000us  0 TD         drv0  uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
-  49080  1227.000us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
-  50680  1267.000us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  50764  1269.100us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
-  51480  1287.000us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
-  51564  1289.100us  0 TS         smp   uio1  TS               own        0         read our own data bit back
-  52204  1305.100us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
-  53804  1345.100us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  53888  1347.200us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
-  54604  1365.100us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
-  54688  1367.200us  0 TS         smp   uio1  TS               own        0         read our own data bit back
-  55328  1383.200us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
-  56928  1423.200us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  57012  1425.300us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
-  57728  1443.200us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
-  57812  1445.300us  0 TS         smp   uio1  TS               own        0         read our own data bit back
-  58452  1461.300us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
-  60052  1501.300us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  60136  1503.400us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
-  60852  1521.300us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
-  60936  1523.400us  0 TS         smp   uio1  TS               own        0         read our own data bit back
-  61576  1539.400us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
-  63176  1579.400us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  63260  1581.500us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
-  63976  1599.400us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
-  64060  1601.500us  0 TS         smp   uio1  TS               own        0         read our own data bit back
-  64700  1617.500us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
-  66300  1657.500us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  66384  1659.600us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
-  67100  1677.500us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
-  67184  1679.600us  0 TS         smp   uio1  TS               own        0         read our own data bit back
-  67824  1695.600us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
-  69424  1735.600us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  69508  1737.700us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
-  70224  1755.600us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
-  70308  1757.700us  0 TS         smp   uio1  TS               own        0         read our own data bit back
-  70948  1773.700us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
-  72548  1813.700us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  72632  1815.800us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
-  73348  1833.700us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
-  73432  1835.800us  0 TS         smp   uio1  TS               own        0         read our own data bit back
-  74072  1851.800us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
-  75672  1891.800us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  75756  1893.900us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
-  76472  1911.800us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
-  76556  1913.900us  0 TS         smp   uio1  TS               own        0         read our own data bit back
-  77196  1929.900us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
-  78796  1969.900us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  78880  1972.000us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
-  79596  1989.900us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
-  79680  1992.000us  0 TS         smp   uio1  TS               own        0         read our own data bit back
-  80320  2008.000us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
-  81920  2048.000us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
-  81921  2048.025us  0 Z          note  -     order                                 program order (nothing held it back)
+   9153   305.100us  0 W          note  -     W                wire       1         [HITR90] sending steps 1-2
+   9899   329.967us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
+  11099   369.967us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  11553   385.100us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
+  12299   409.967us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
+  13499   449.967us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  13953   465.100us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
+  14699   489.967us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
+  15899   529.967us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  16353   545.100us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
+  17099   569.967us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
+  18299   609.967us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  18753   625.100us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
+  19499   649.967us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
+  20699   689.967us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  21153   705.100us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
+  21899   729.967us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
+  23099   769.967us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  23553   785.100us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
+  24299   809.967us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
+  25499   849.967us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  25953   865.100us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
+  26699   889.967us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
+  27899   929.967us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  28353   945.100us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
+  29099   969.967us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
+  30299  1009.967us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  30753  1025.100us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
+  31499  1049.967us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
+  32699  1089.967us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  33153  1105.100us  0 SM         smp   uio1  SM               own        0         fig. 9 T9: sample 5-25 us after the rising edge
+  33299  1109.967us  0 LC         drv0  uio1  LC               own        0         fig. 9: line-control bit after the stop bit is r
+  34045  1134.833us  0 KF         drv0  uio0  KF               own        0         fig. 9 T8: clock high 40 us (and 25 us after RTS
+  35245  1174.833us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  35781  1192.700us  0 TD         rel   uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
+  35790  1193.000us  0 P          drv0  uio2  order                                 program order (nothing held it back)
+  35791  1193.033us  0 C          smp   uio0  order                                 program order (nothing held it back)
+  35794  1193.133us  0 C          smp   uio1  order                                 program order (nothing held it back)
+  36330  1211.000us  0 TD         drv0  uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
+  36810  1227.000us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
+  38010  1267.000us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  38074  1269.133us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
+  38610  1287.000us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
+  38674  1289.133us  0 TS         smp   uio1  TS               own        0         read our own data bit back
+  39154  1305.133us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
+  40354  1345.133us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  40418  1347.267us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
+  40954  1365.133us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
+  41018  1367.267us  0 TS         smp   uio1  TS               own        0         read our own data bit back
+  41498  1383.267us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
+  42698  1423.267us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  42762  1425.400us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
+  43298  1443.267us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
+  43362  1445.400us  0 TS         smp   uio1  TS               own        0         read our own data bit back
+  43842  1461.400us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
+  45042  1501.400us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  45106  1503.533us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
+  45642  1521.400us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
+  45706  1523.533us  0 TS         smp   uio1  TS               own        0         read our own data bit back
+  46186  1539.533us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
+  47386  1579.533us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  47450  1581.667us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
+  47986  1599.533us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
+  48050  1601.667us  0 TS         smp   uio1  TS               own        0         read our own data bit back
+  48530  1617.667us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
+  49730  1657.667us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  49794  1659.800us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
+  50330  1677.667us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
+  50394  1679.800us  0 TS         smp   uio1  TS               own        0         read our own data bit back
+  50874  1695.800us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
+  52074  1735.800us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  52138  1737.933us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
+  52674  1755.800us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
+  52738  1757.933us  0 TS         smp   uio1  TS               own        0         read our own data bit back
+  53218  1773.933us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
+  54418  1813.933us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  54482  1816.067us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
+  55018  1833.933us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
+  55082  1836.067us  0 TS         smp   uio1  TS               own        0         read our own data bit back
+  55562  1852.067us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
+  56762  1892.067us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  56826  1894.200us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
+  57362  1912.067us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
+  57426  1914.200us  0 TS         smp   uio1  TS               own        0         read our own data bit back
+  57906  1930.200us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
+  59106  1970.200us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  59170  1972.333us  0 TC         smp   uio0  TC               own        0         [HITR90] receiving step 3: clock still high? els
+  59706  1990.200us  0 TD         symod uio1  TD               own        0         fig. 8 T2: data changes 20 us after the rising e
+  59770  1992.333us  0 TS         smp   uio1  TS               own        0         read our own data bit back
+  60250  2008.333us  0 TF         drv0  uio0  TF               own        0         fig. 8 T1: falling edge 18 us after the data cha
+  61450  2048.333us  0 KR         rel   uio0  KR               own        0         fig. 8/9 T3, T7: clock low 40 us
+  61451  2048.367us  0 Z          note  -     order                                 program order (nothing held it back)

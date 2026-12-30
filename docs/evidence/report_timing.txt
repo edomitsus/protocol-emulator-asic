@@ -1,7 +1,7 @@
 report_timing for the wire
 ==========================
 Firmware: programs/sonar_i2c.zs, Fast-mode table (-D M=FM), the same image in every run.
-Source of events and pins: the RTL (Verilator full-chip capture, tests/evidence/rtl); Sonar result read from RTL data memory; equal to the model.
+Source of events and pins: the Python model (zsio).
 Only the bus changes: pull-up/capacitance (RCWire model) and the target's clock stretching.
 
 Every SCL clock period is split into
@@ -15,32 +15,32 @@ wire from a late target per edge (no second input threshold).
 
 bus                                Sonar rise  table   wire   peer      fSCL  bottleneck
 ----------------------------------------------------------------------------------------------------
-strong pull-up (2.2k, 50 pF)         0.075 us  97.3%   2.7%   0.0%    357 kHz  our table (Fast-mode minimums)
-weak pull-up (10k, 100 pF)           0.675 us  94.2%   5.8%   0.0%     87 kHz  our table (Standard-mode, chosen by Sonar); wire adds 5.8%
-target stretches 75 us per byte      0.075 us  31.8%   0.9%  67.3%    117 kHz  the peer (67% of SCL time)
+strong pull-up (2.2k, 50 pF)         0.067 us  97.6%   2.4%   0.0%    353 kHz  our table (Fast-mode minimums)
+weak pull-up (10k, 100 pF)           0.667 us  94.3%   5.7%   0.0%     86 kHz  our table (Standard-mode, chosen by Sonar); wire adds 5.7%
+target stretches 75 us per byte      0.067 us  32.1%   0.8%  67.1%    116 kHz  the peer (67% of SCL time)
 (fSCL = 1 / mean rise-to-rise SCL period; Fast-mode allows 400 kHz, Standard-mode 100 kHz)
 
 --- strong pull-up (2.2k, 50 pF)
-  Sonar: SCL rise 3 cycles (0.075 us) after release.  Within Fast-mode: table kept.
-  SCL periods: 64, min 2.800 us, max 2.800 us, mean 2.800 us
-  SCL time (cycles): table 6965, wire 192, peer 0
+  Sonar: SCL rise 2 cycles (0.067 us) after release.  Within Fast-mode: table kept.
+  SCL periods: 64, min 2.833 us, max 2.833 us, mean 2.833 us
+  SCL time (cycles): table 5288, wire 128, peer 0
   binding rows of the SCL edges (row, source of its reference edge, count):
     THIGH    wire    65
     TLOW     wire    65
 
 --- weak pull-up (10k, 100 pF)
-  Sonar: SCL rise 27 cycles (0.675 us) after release.  Above the Fast-mode limit: irq 4, the chip rewrote its rows to Standard-mode.
-  SCL periods: 64, min 11.500 us, max 14.125 us, mean 11.541 us
-  SCL time (cycles): table 27942, wire 1728, peer 0
+  Sonar: SCL rise 20 cycles (0.667 us) after release.  Above the Fast-mode limit: irq 4, the chip rewrote its rows to Standard-mode.
+  SCL periods: 64, min 11.533 us, max 14.133 us, mean 11.574 us
+  SCL time (cycles): table 21020, wire 1280, peer 0
   binding rows of the SCL edges (row, source of its reference edge, count):
     TLOW     wire    65
     THIGH    wire    63
     THDSTA   own      2
 
 --- target stretches 75 us per byte
-  Sonar: SCL rise 3 cycles (0.075 us) after release.  Within Fast-mode: table kept.
-  SCL periods: 64, min 2.800 us, max 76.425 us, mean 8.552 us
-  SCL time (cycles): table 6965, wire 192, peer 14725
+  Sonar: SCL rise 2 cycles (0.067 us) after release.  Within Fast-mode: table kept.
+  SCL periods: 64, min 2.833 us, max 76.467 us, mean 8.586 us
+  SCL time (cycles): table 5288, wire 128, peer 11045
   binding rows of the SCL edges (row, source of its reference edge, count):
     THIGH    wire    65
     TLOW     wire    65

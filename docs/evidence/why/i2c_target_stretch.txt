@@ -13,18 +13,18 @@ and fire taps plus pads) and from the Python model. Both must equal this file.
 Regenerate: python tests/evidence/whyevidence.py [--rtl]
 
 --- our target holds SCL low for STRETCH = 3 us, then follows the controller
-cycles 6738..7117, 4 cycle(s) per column, 1 cycle = 25 ns (# high, _ low, - floating)
-SCL |##_______________##########__________________________________##########_______________#########
-SDA |_________#####################____________________________________________#####################
-why |                 a           b*                             e            fg                    
+cycles 5120..5404, 3 cycle(s) per column, 1 cycle = 33.3 ns (# high, _ low, - floating)
+SCL |#_______________###########__________________________________##########_______________#########
+SDA |_________#####################_____________________________________________####################
+why |                 a           b*                             e             *                    
      cycle ln event     act   pin   binding row      src   slack  clause
-  a   6806 L0 SMP       smp   uio1  SMP.band.0       wire      0  sample at the observed rise
-  b   6856 L0 FALL      note  -     FALL.band.1      wire      0  SDA may change after a fall + hold
-  c   6857 L0 SDAO      drv0  uio1  order                         program order (no row held it back)
-  d   6858 L0 STR       drv0  uio0  order                         program order (no row held it back)
-  e   6978 L0 STRR      rel   uio0  STRR.band.3      own       0  hold SCL low at least this long
-  f   7032 L0 FALL      note  -     FALL.band.1      wire      0  SDA may change after a fall + hold
-  g   7033 L0 SDAO      symod uio1  order                         program order (no row held it back)
+  a   5171 L0 SMP       smp   uio1  SMP.band.0       wire      0  sample at the observed rise
+  b   5208 L0 FALL      note  -     FALL.band.1      wire      0  SDA may change after a fall + hold
+  c   5209 L0 SDAO      drv0  uio1  order                         program order (no row held it back)
+  d   5210 L0 STR       drv0  uio0  order                         program order (no row held it back)
+  e   5300 L0 STRR      rel   uio0  STRR.band.3      own       0  hold SCL low at least this long
+  f   5341 L0 FALL      note  -     FALL.band.1      wire      0  SDA may change after a fall + hold
+  g   5342 L0 SDAO      symod uio1  order                         program order (no row held it back)
 
 whole run: 141 events, 100 held back by a row, 100 of them with slack 0
 binding rows over the whole run (row, src, count):

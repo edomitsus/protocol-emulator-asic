@@ -10,453 +10,453 @@ binding rows (events held back by each row):
 by source: wire 75%, own 25%
   cycle        time ln event      act   pin   binding row      source slack   room  clause
 ------------------------------------------------------------------------------------------
-  40003  1000.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
- 104000  2600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
- 120004  3000.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
- 120007  3000.175us  1 STB        note  -     order                                 program order (nothing held it back)
- 120010  3000.250us  0 WA         note  -     order                                 program order (nothing held it back)
- 220003  5500.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
- 262004  6550.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
- 284000  7100.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
- 300004  7500.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
- 316003  7900.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
- 358004  8950.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
- 380000  9500.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
- 396004  9900.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
- 412003 10300.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
- 454004 11350.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
- 476000 11900.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
- 492004 12300.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
- 508003 12700.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
- 550004 13750.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
- 572000 14300.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
- 588004 14700.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
- 604003 15100.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
- 646004 16150.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
- 668000 16700.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
- 684004 17100.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
- 700003 17500.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
- 742004 18550.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
- 764000 19100.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
- 780004 19500.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
- 796003 19900.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
- 838004 20950.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
- 860000 21500.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
- 876004 21900.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
- 892003 22300.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
- 934004 23350.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
- 956000 23900.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
- 972004 24300.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
- 988003 24700.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-1030004 25750.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-1030005 25750.125us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-1030006 25750.150us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-1030007 25750.175us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-1030008 25750.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-1030009 25750.225us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-1030010 25750.250us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-1030011 25750.275us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-1052000 26300.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-1068004 26700.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-1084003 27100.075us  0 AK         drv0  uio0  AKB              wire       1  11995  fig. 272: follower ACK starts after the initiato
-1084003 27100.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-1144000 28600.000us  0 AR         rel   uio0  ARL              wire       0         fig. 271: a 0 is low 1.5 ms (1.3-1.7)
-1148000 28700.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-1164004 29100.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-1180003 29500.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-1222004 30550.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-1244000 31100.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-1260004 31500.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-1276003 31900.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-1318004 32950.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-1340000 33500.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-1356004 33900.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-1372003 34300.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-1414004 35350.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-1436000 35900.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-1452004 36300.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-1468003 36700.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-1510004 37750.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-1532000 38300.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-1548004 38700.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-1564003 39100.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-1606004 40150.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-1628000 40700.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-1644004 41100.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-1660003 41500.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-1702004 42550.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-1724000 43100.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-1740004 43500.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-1756003 43900.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-1798004 44950.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-1820000 45500.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-1836004 45900.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-1852003 46300.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-1894004 47350.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-1916000 47900.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-1932004 48300.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-1948003 48700.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-1990004 49750.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-1990005 49750.125us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-1990006 49750.150us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-1990007 49750.175us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-1990008 49750.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-1990009 49750.225us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-1990010 49750.250us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-1990011 49750.275us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-2012000 50300.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-2028004 50700.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-2044003 51100.075us  0 AK         drv0  uio0  AKB              wire       1  11995  fig. 272: follower ACK starts after the initiato
-2044003 51100.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-2104000 52600.000us  0 AR         rel   uio0  ARL              wire       0         fig. 271: a 0 is low 1.5 ms (1.3-1.7)
-2108000 52700.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-2124004 53100.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-2716003 67900.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-2780000 69500.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-2796004 69900.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-2796007 69900.175us  1 STB        note  -     order                                 program order (nothing held it back)
-2796010 69900.250us  0 WA         note  -     order                                 program order (nothing held it back)
-2896003 72400.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-2938004 73450.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-2960000 74000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-2976004 74400.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-2992003 74800.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-3034004 75850.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-3056000 76400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-3072004 76800.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-3088003 77200.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-3130004 78250.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-3152000 78800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-3168004 79200.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-3184003 79600.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-3226004 80650.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-3248000 81200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-3264004 81600.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-3280003 82000.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-3322004 83050.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-3344000 83600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-3360004 84000.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-3376003 84400.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-3418004 85450.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-3440000 86000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-3456004 86400.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-3472003 86800.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-3514004 87850.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-3536000 88400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-3552004 88800.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-3568003 89200.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-3610004 90250.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-3632000 90800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-3648004 91200.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-3664003 91600.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-3706004 92650.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-3706005 92650.125us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-3706006 92650.150us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-3706007 92650.175us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-3706008 92650.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-3706009 92650.225us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-3706010 92650.250us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-3706011 92650.275us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-3728000 93200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-3744004 93600.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-3760003 94000.075us  0 WA         note  -     WAB              wire       1         the ACK slot's falling edge
-3760003 94000.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-3824000 95600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-3840004 96000.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-3856003 96400.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-3898004 97450.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-3920000 98000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-3936004 98400.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-3952003 98800.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-3994004 99850.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-4016000 100400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-4032004 100800.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-4048003 101200.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-4090004 102250.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-4112000 102800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-4128004 103200.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-4144003 103600.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-4186004 104650.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-4208000 105200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-4224004 105600.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-4240003 106000.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-4282004 107050.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-4304000 107600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-4320004 108000.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-4336003 108400.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-4378004 109450.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-4400000 110000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-4416004 110400.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-4432003 110800.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-4474004 111850.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-4496000 112400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-4512004 112800.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-4528003 113200.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-4570004 114250.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-4592000 114800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-4608004 115200.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-4624003 115600.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-4666004 116650.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-4666005 116650.125us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-4666006 116650.150us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-4666007 116650.175us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-4666008 116650.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-4666009 116650.225us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-4666010 116650.250us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-4666011 116650.275us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-4688000 117200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-4704004 117600.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-4720003 118000.075us  0 WA         note  -     WAB              wire       1         the ACK slot's falling edge
-4720003 118000.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-4784000 119600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-4800004 120000.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-5392003 134800.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-5456000 136400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-5472004 136800.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-5472007 136800.175us  1 STB        note  -     order                                 program order (nothing held it back)
-5472010 136800.250us  0 WA         note  -     order                                 program order (nothing held it back)
-5572003 139300.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-5614004 140350.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-5636000 140900.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-5652004 141300.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-5668003 141700.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-5710004 142750.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-5732000 143300.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-5748004 143700.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-5764003 144100.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-5806004 145150.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-5828000 145700.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-5844004 146100.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-5860003 146500.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-5902004 147550.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-5924000 148100.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-5940004 148500.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-5956003 148900.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-5998004 149950.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-6020000 150500.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-6036004 150900.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-6052003 151300.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-6094004 152350.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-6116000 152900.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-6132004 153300.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-6148003 153700.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-6190004 154750.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-6212000 155300.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-6228004 155700.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-6244003 156100.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-6286004 157150.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-6308000 157700.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-6324004 158100.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-6340003 158500.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-6382004 159550.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-6382005 159550.125us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-6382006 159550.150us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-6382007 159550.175us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-6382008 159550.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-6382009 159550.225us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-6382010 159550.250us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-6382011 159550.275us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-6404000 160100.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-6420004 160500.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-6436003 160900.075us  0 AK         drv0  uio0  AKB              wire       1  11995  fig. 272: follower ACK starts after the initiato
-6436003 160900.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-6496000 162400.000us  0 AR         rel   uio0  ARL              wire       0         fig. 271: a 0 is low 1.5 ms (1.3-1.7)
-6500000 162500.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-6516004 162900.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-7108003 177700.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-7172000 179300.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-7188004 179700.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-7188007 179700.175us  1 STB        note  -     order                                 program order (nothing held it back)
-7188010 179700.250us  0 WA         note  -     order                                 program order (nothing held it back)
-7288003 182200.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-7330004 183250.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-7352000 183800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-7368004 184200.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-7384003 184600.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-7426004 185650.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-7448000 186200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-7464004 186600.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-7480003 187000.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-7522004 188050.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-7544000 188600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-7560004 189000.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-7576003 189400.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-7618004 190450.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-7640000 191000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-7656004 191400.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-7672003 191800.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-7714004 192850.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-7736000 193400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-7752004 193800.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-7768003 194200.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-7810004 195250.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-7832000 195800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-7848004 196200.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-7864003 196600.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-7906004 197650.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-7928000 198200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-7944004 198600.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-7960003 199000.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-8002004 200050.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-8024000 200600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-8040004 201000.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-8056003 201400.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-8098004 202450.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-8098005 202450.125us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-8098006 202450.150us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-8098007 202450.175us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-8098008 202450.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-8098009 202450.225us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-8098010 202450.250us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-8098011 202450.275us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-8120000 203000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-8136004 203400.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-8152003 203800.075us  0 AK         drv0  uio0  AKB              wire       1  11995  fig. 272: follower ACK starts after the initiato
-8152003 203800.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-8212000 205300.000us  0 AR         rel   uio0  ARL              wire       0         fig. 271: a 0 is low 1.5 ms (1.3-1.7)
-8216000 205400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-8232004 205800.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-8248003 206200.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-8290004 207250.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-8312000 207800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-8328004 208200.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-8344003 208600.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-8386004 209650.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-8408000 210200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-8424004 210600.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-8440003 211000.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-8482004 212050.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-8504000 212600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-8520004 213000.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-8536003 213400.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-8578004 214450.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-8600000 215000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-8616004 215400.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-8632003 215800.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-8674004 216850.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-8696000 217400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-8712004 217800.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-8728003 218200.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-8770004 219250.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-8792000 219800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-8808004 220200.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-8824003 220600.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-8866004 221650.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-8888000 222200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-8904004 222600.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-8920003 223000.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-8962004 224050.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-8984000 224600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-9000004 225000.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-9016003 225400.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-9058004 226450.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-9058005 226450.125us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-9058006 226450.150us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-9058007 226450.175us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-9058008 226450.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-9058009 226450.225us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-9058010 226450.250us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-9058011 226450.275us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-9080000 227000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-9096004 227400.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-9112003 227800.075us  0 AK         drv0  uio0  AKB              wire       1  11995  fig. 272: follower ACK starts after the initiato
-9112003 227800.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-9172000 229300.000us  0 AR         rel   uio0  ARL              wire       0         fig. 271: a 0 is low 1.5 ms (1.3-1.7)
-9176000 229400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-9192004 229800.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-9208003 230200.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-9250004 231250.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-9272000 231800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-9288004 232200.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-9304003 232600.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-9346004 233650.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-9368000 234200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-9384004 234600.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-9400003 235000.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-9442004 236050.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-9464000 236600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-9480004 237000.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-9496003 237400.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-9538004 238450.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-9560000 239000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-9576004 239400.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-9592003 239800.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-9634004 240850.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-9656000 241400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-9672004 241800.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-9688003 242200.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-9730004 243250.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-9752000 243800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-9768004 244200.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-9784003 244600.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-9826004 245650.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-9848000 246200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-9864004 246600.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-9880003 247000.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-9922004 248050.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-9944000 248600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-9960004 249000.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-9976003 249400.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-10018004 250450.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-10018005 250450.125us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-10018006 250450.150us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-10018007 250450.175us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-10018008 250450.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-10018009 250450.225us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-10018010 250450.250us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-10018011 250450.275us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-10040000 251000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-10056004 251400.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-10072003 251800.075us  0 AK         drv0  uio0  AKB              wire       1  11995  fig. 272: follower ACK starts after the initiato
-10072003 251800.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-10132000 253300.000us  0 AR         rel   uio0  ARL              wire       0         fig. 271: a 0 is low 1.5 ms (1.3-1.7)
-10136000 253400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-10152004 253800.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-10168003 254200.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-10210004 255250.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-10232000 255800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-10248004 256200.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-10264003 256600.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-10306004 257650.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-10328000 258200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-10344004 258600.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-10360003 259000.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-10402004 260050.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-10424000 260600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-10440004 261000.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-10456003 261400.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-10498004 262450.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-10520000 263000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-10536004 263400.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-10552003 263800.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-10594004 264850.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-10616000 265400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-10632004 265800.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-10648003 266200.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-10690004 267250.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-10712000 267800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-10728004 268200.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-10744003 268600.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-10786004 269650.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-10808000 270200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-10824004 270600.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-10840003 271000.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-10882004 272050.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-10904000 272600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-10920004 273000.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-10936003 273400.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-10978004 274450.100us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
-10978005 274450.125us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-10978006 274450.150us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-10978007 274450.175us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-10978008 274450.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-10978009 274450.225us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-10978010 274450.250us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-10978011 274450.275us  0 SE         smp   uio0  order                                 program order (nothing held it back)
-11000000 275000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-11016004 275400.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
-11032003 275800.075us  0 AK         drv0  uio0  AKB              wire       1  11995  fig. 272: follower ACK starts after the initiato
-11032003 275800.075us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
-11092000 277300.000us  0 AR         rel   uio0  ARL              wire       0         fig. 271: a 0 is low 1.5 ms (1.3-1.7)
-11096000 277400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
-11112004 277800.100us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+  30003  1000.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+  78000  2600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+  90004  3000.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+  90007  3000.233us  1 STB        note  -     order                                 program order (nothing held it back)
+  90010  3000.333us  0 WA         note  -     order                                 program order (nothing held it back)
+ 165003  5500.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+ 196504  6550.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+ 213000  7100.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+ 225004  7500.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+ 237003  7900.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+ 268504  8950.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+ 285000  9500.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+ 297004  9900.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+ 309003 10300.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+ 340504 11350.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+ 357000 11900.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+ 369004 12300.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+ 381003 12700.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+ 412504 13750.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+ 429000 14300.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+ 441004 14700.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+ 453003 15100.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+ 484504 16150.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+ 501000 16700.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+ 513004 17100.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+ 525003 17500.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+ 556504 18550.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+ 573000 19100.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+ 585004 19500.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+ 597003 19900.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+ 628504 20950.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+ 645000 21500.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+ 657004 21900.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+ 669003 22300.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+ 700504 23350.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+ 717000 23900.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+ 729004 24300.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+ 741003 24700.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+ 772504 25750.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+ 772505 25750.167us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+ 772506 25750.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+ 772507 25750.233us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+ 772508 25750.267us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+ 772509 25750.300us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+ 772510 25750.333us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+ 772511 25750.367us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+ 789000 26300.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+ 801004 26700.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+ 813003 27100.100us  0 AK         drv0  uio0  AKB              wire       1   8995  fig. 272: follower ACK starts after the initiato
+ 813003 27100.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+ 858000 28600.000us  0 AR         rel   uio0  ARL              wire       0         fig. 271: a 0 is low 1.5 ms (1.3-1.7)
+ 861000 28700.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+ 873004 29100.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+ 885003 29500.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+ 916504 30550.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+ 933000 31100.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+ 945004 31500.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+ 957003 31900.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+ 988504 32950.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+1005000 33500.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+1017004 33900.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+1029003 34300.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+1060504 35350.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+1077000 35900.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+1089004 36300.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+1101003 36700.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+1132504 37750.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+1149000 38300.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+1161004 38700.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+1173003 39100.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+1204504 40150.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+1221000 40700.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+1233004 41100.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+1245003 41500.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+1276504 42550.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+1293000 43100.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+1305004 43500.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+1317003 43900.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+1348504 44950.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+1365000 45500.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+1377004 45900.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+1389003 46300.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+1420504 47350.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+1437000 47900.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+1449004 48300.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+1461003 48700.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+1492504 49750.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+1492505 49750.167us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+1492506 49750.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+1492507 49750.233us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+1492508 49750.267us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+1492509 49750.300us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+1492510 49750.333us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+1492511 49750.367us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+1509000 50300.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+1521004 50700.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+1533003 51100.100us  0 AK         drv0  uio0  AKB              wire       1   8995  fig. 272: follower ACK starts after the initiato
+1533003 51100.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+1578000 52600.000us  0 AR         rel   uio0  ARL              wire       0         fig. 271: a 0 is low 1.5 ms (1.3-1.7)
+1581000 52700.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+1593004 53100.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+2037003 67900.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+2085000 69500.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+2097004 69900.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+2097007 69900.233us  1 STB        note  -     order                                 program order (nothing held it back)
+2097010 69900.333us  0 WA         note  -     order                                 program order (nothing held it back)
+2172003 72400.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+2203504 73450.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+2220000 74000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+2232004 74400.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+2244003 74800.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+2275504 75850.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+2292000 76400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+2304004 76800.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+2316003 77200.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+2347504 78250.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+2364000 78800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+2376004 79200.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+2388003 79600.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+2419504 80650.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+2436000 81200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+2448004 81600.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+2460003 82000.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+2491504 83050.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+2508000 83600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+2520004 84000.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+2532003 84400.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+2563504 85450.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+2580000 86000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+2592004 86400.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+2604003 86800.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+2635504 87850.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+2652000 88400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+2664004 88800.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+2676003 89200.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+2707504 90250.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+2724000 90800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+2736004 91200.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+2748003 91600.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+2779504 92650.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+2779505 92650.167us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+2779506 92650.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+2779507 92650.233us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+2779508 92650.267us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+2779509 92650.300us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+2779510 92650.333us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+2779511 92650.367us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+2796000 93200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+2808004 93600.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+2820003 94000.100us  0 WA         note  -     WAB              wire       1         the ACK slot's falling edge
+2820003 94000.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+2868000 95600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+2880004 96000.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+2892003 96400.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+2923504 97450.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+2940000 98000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+2952004 98400.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+2964003 98800.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+2995504 99850.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+3012000 100400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+3024004 100800.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+3036003 101200.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+3067504 102250.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+3084000 102800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+3096004 103200.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+3108003 103600.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+3139504 104650.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+3156000 105200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+3168004 105600.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+3180003 106000.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+3211504 107050.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+3228000 107600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+3240004 108000.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+3252003 108400.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+3283504 109450.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+3300000 110000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+3312004 110400.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+3324003 110800.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+3355504 111850.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+3372000 112400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+3384004 112800.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+3396003 113200.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+3427504 114250.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+3444000 114800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+3456004 115200.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+3468003 115600.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+3499504 116650.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+3499505 116650.167us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+3499506 116650.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+3499507 116650.233us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+3499508 116650.267us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+3499509 116650.300us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+3499510 116650.333us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+3499511 116650.367us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+3516000 117200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+3528004 117600.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+3540003 118000.100us  0 WA         note  -     WAB              wire       1         the ACK slot's falling edge
+3540003 118000.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+3588000 119600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+3600004 120000.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+4044003 134800.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+4092000 136400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+4104004 136800.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+4104007 136800.233us  1 STB        note  -     order                                 program order (nothing held it back)
+4104010 136800.333us  0 WA         note  -     order                                 program order (nothing held it back)
+4179003 139300.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+4210504 140350.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+4227000 140900.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+4239004 141300.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+4251003 141700.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+4282504 142750.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+4299000 143300.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+4311004 143700.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+4323003 144100.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+4354504 145150.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+4371000 145700.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+4383004 146100.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+4395003 146500.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+4426504 147550.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+4443000 148100.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+4455004 148500.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+4467003 148900.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+4498504 149950.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+4515000 150500.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+4527004 150900.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+4539003 151300.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+4570504 152350.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+4587000 152900.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+4599004 153300.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+4611003 153700.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+4642504 154750.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+4659000 155300.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+4671004 155700.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+4683003 156100.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+4714504 157150.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+4731000 157700.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+4743004 158100.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+4755003 158500.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+4786504 159550.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+4786505 159550.167us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+4786506 159550.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+4786507 159550.233us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+4786508 159550.267us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+4786509 159550.300us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+4786510 159550.333us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+4786511 159550.367us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+4803000 160100.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+4815004 160500.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+4827003 160900.100us  0 AK         drv0  uio0  AKB              wire       1   8995  fig. 272: follower ACK starts after the initiato
+4827003 160900.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+4872000 162400.000us  0 AR         rel   uio0  ARL              wire       0         fig. 271: a 0 is low 1.5 ms (1.3-1.7)
+4875000 162500.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+4887004 162900.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+5331003 177700.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+5379000 179300.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+5391004 179700.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+5391007 179700.233us  1 STB        note  -     order                                 program order (nothing held it back)
+5391010 179700.333us  0 WA         note  -     order                                 program order (nothing held it back)
+5466003 182200.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+5497504 183250.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+5514000 183800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+5526004 184200.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+5538003 184600.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+5569504 185650.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+5586000 186200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+5598004 186600.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+5610003 187000.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+5641504 188050.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+5658000 188600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+5670004 189000.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+5682003 189400.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+5713504 190450.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+5730000 191000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+5742004 191400.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+5754003 191800.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+5785504 192850.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+5802000 193400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+5814004 193800.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+5826003 194200.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+5857504 195250.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+5874000 195800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+5886004 196200.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+5898003 196600.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+5929504 197650.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+5946000 198200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+5958004 198600.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+5970003 199000.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+6001504 200050.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+6018000 200600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+6030004 201000.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+6042003 201400.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+6073504 202450.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+6073505 202450.167us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+6073506 202450.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+6073507 202450.233us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+6073508 202450.267us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+6073509 202450.300us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+6073510 202450.333us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+6073511 202450.367us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+6090000 203000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+6102004 203400.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+6114003 203800.100us  0 AK         drv0  uio0  AKB              wire       1   8995  fig. 272: follower ACK starts after the initiato
+6114003 203800.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+6159000 205300.000us  0 AR         rel   uio0  ARL              wire       0         fig. 271: a 0 is low 1.5 ms (1.3-1.7)
+6162000 205400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+6174004 205800.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+6186003 206200.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+6217504 207250.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+6234000 207800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+6246004 208200.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+6258003 208600.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+6289504 209650.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+6306000 210200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+6318004 210600.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+6330003 211000.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+6361504 212050.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+6378000 212600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+6390004 213000.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+6402003 213400.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+6433504 214450.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+6450000 215000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+6462004 215400.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+6474003 215800.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+6505504 216850.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+6522000 217400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+6534004 217800.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+6546003 218200.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+6577504 219250.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+6594000 219800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+6606004 220200.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+6618003 220600.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+6649504 221650.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+6666000 222200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+6678004 222600.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+6690003 223000.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+6721504 224050.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+6738000 224600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+6750004 225000.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+6762003 225400.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+6793504 226450.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+6793505 226450.167us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+6793506 226450.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+6793507 226450.233us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+6793508 226450.267us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+6793509 226450.300us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+6793510 226450.333us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+6793511 226450.367us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+6810000 227000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+6822004 227400.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+6834003 227800.100us  0 AK         drv0  uio0  AKB              wire       1   8995  fig. 272: follower ACK starts after the initiato
+6834003 227800.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+6879000 229300.000us  0 AR         rel   uio0  ARL              wire       0         fig. 271: a 0 is low 1.5 ms (1.3-1.7)
+6882000 229400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+6894004 229800.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+6906003 230200.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+6937504 231250.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+6954000 231800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+6966004 232200.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+6978003 232600.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+7009504 233650.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+7026000 234200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+7038004 234600.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+7050003 235000.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+7081504 236050.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+7098000 236600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+7110004 237000.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+7122003 237400.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+7153504 238450.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+7170000 239000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+7182004 239400.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+7194003 239800.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+7225504 240850.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+7242000 241400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+7254004 241800.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+7266003 242200.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+7297504 243250.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+7314000 243800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+7326004 244200.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+7338003 244600.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+7369504 245650.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+7386000 246200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+7398004 246600.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+7410003 247000.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+7441504 248050.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+7458000 248600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+7470004 249000.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+7482003 249400.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+7513504 250450.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+7513505 250450.167us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+7513506 250450.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+7513507 250450.233us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+7513508 250450.267us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+7513509 250450.300us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+7513510 250450.333us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+7513511 250450.367us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+7530000 251000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+7542004 251400.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+7554003 251800.100us  0 AK         drv0  uio0  AKB              wire       1   8995  fig. 272: follower ACK starts after the initiato
+7554003 251800.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+7599000 253300.000us  0 AR         rel   uio0  ARL              wire       0         fig. 271: a 0 is low 1.5 ms (1.3-1.7)
+7602000 253400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+7614004 253800.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+7626003 254200.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+7657504 255250.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+7674000 255800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+7686004 256200.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+7698003 256600.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+7729504 257650.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+7746000 258200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+7758004 258600.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+7770003 259000.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+7801504 260050.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+7818000 260600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+7830004 261000.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+7842003 261400.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+7873504 262450.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+7890000 263000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+7902004 263400.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+7914003 263800.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+7945504 264850.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+7962000 265400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+7974004 265800.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+7986003 266200.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+8017504 267250.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+8034000 267800.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+8046004 268200.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+8058003 268600.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+8089504 269650.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+8106000 270200.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+8118004 270600.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+8130003 271000.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+8161504 272050.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+8178000 272600.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+8190004 273000.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+8202003 273400.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+8233504 274450.133us  0 S          smp   uio0  SB               wire       0         RM0041 24.3.3 / table 137: sample between 1 (<= 
+8233505 274450.167us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+8233506 274450.200us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+8233507 274450.233us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+8233508 274450.267us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+8233509 274450.300us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+8233510 274450.333us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+8233511 274450.367us  0 SE         smp   uio0  order                                 program order (nothing held it back)
+8250000 275000.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+8262004 275400.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta
+8274003 275800.100us  0 AK         drv0  uio0  AKB              wire       1   8995  fig. 272: follower ACK starts after the initiato
+8274003 275800.100us  1 W1         note  -     W1B              wire       1         (lane 1) each falling edge
+8319000 277300.000us  0 AR         rel   uio0  ARL              wire       0         fig. 271: a 0 is low 1.5 ms (1.3-1.7)
+8322000 277400.000us  1 M1         note  -     M1B              wire       0         (chained: a row spans at most 1.6 ms)
+8334004 277800.133us  1 L1         smp   uio0  L1B              own        0         table 137: data bits are low at most 1.7 ms, sta

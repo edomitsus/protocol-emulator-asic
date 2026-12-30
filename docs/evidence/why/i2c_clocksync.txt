@@ -13,38 +13,38 @@ and fire taps plus pads) and from the Python model. Both must equal this file.
 Regenerate: python tests/evidence/whyevidence.py [--rtl]
 
 --- START, then two controllers on one SCL: low = the longer tLOW (SM, lane 0), high = the shorter tHIGH (FM, lane 1)
-cycles 0..559, 5 cycle(s) per column, 1 cycle = 25 ns (# high, _ low, - floating)
-SCL |##########______________________________________##########______________________________________#########_______
-SDA |#####________###############################################________________________________________________####
-why |     *   cd *       g                          h         ij *       m                          n         * *    
+cycles 0..419, 4 cycle(s) per column, 1 cycle = 33.3 ns (# high, _ low, - floating)
+SCL |##########___________________________________#########____________________________________#########______
+SDA |#####_______#############################################_____________________________________________###
+why |    ab   cd*       g                        h         ij*       m                        n        op *   
      cycle ln event     act   pin   binding row      src   slack  clause
-  a     24 L1 START_B   drv0  uio3  START_B.band.10  wire      0  tSU;STA, after an observed SCL rise
-  b     28 L0 START     drv0  uio1  START.follow.1   wire      1  another controller started: join it
-  c     48 L1 SCL_L_B   drv0  uio2  SCL_L_B.band.12  own       0  tHD;STA
-  d     52 L0 SCL_L     drv0  uio0  SCL_L.follow.4   wire      1  someone else pulled SCL low already
-  e     61 L0 SDA_D     symod uio1  SDA_D.band.5     wire      0  data hold after the observed fall
-  f     61 L1 SDA_D_B   symod uio3  SDA_D_B.band.15  wire      0  data hold after the observed fall
-  g    101 L1 SCL_R_B   rel   uio2  SCL_R_B.band.16  wire      0  tLOW from the observed fall
-  h    237 L0 SCL_R     rel   uio0  SCL_R.band.6     wire      0  tLOW from the observed fall
-  i    286 L1 SCL_L_B   drv0  uio2  SCL_L_B.band.13  wire      0  tHIGH and fSCL(max), from the observed rise
-  j    290 L0 SCL_L     drv0  uio0  SCL_L.follow.4   wire      1  someone else pulled SCL low already
-  k    299 L0 SDA_D     symod uio1  SDA_D.band.5     wire      0  data hold after the observed fall
-  l    299 L1 SDA_D_B   symod uio3  SDA_D_B.band.15  wire      0  data hold after the observed fall
-  m    339 L1 SCL_R_B   rel   uio2  SCL_R_B.band.16  wire      0  tLOW from the observed fall
-  n    475 L0 SCL_R     rel   uio0  SCL_R.band.6     wire      0  tLOW from the observed fall
-  o    524 L1 SCL_L_B   drv0  uio2  SCL_L_B.band.13  wire      0  tHIGH and fSCL(max), from the observed rise
-  p    528 L0 SCL_L     drv0  uio0  SCL_L.follow.4   wire      1  someone else pulled SCL low already
-  q    537 L0 SDA_D     symod uio1  SDA_D.band.5     wire      0  data hold after the observed fall
-  r    537 L1 SDA_D_B   symod uio3  SDA_D_B.band.15  wire      0  data hold after the observed fall
+  a     18 L1 START_B   drv0  uio3  START_B.band.10  wire      0  tSU;STA, after an observed SCL rise
+  b     22 L0 START     drv0  uio1  START.follow.1   wire      1  another controller started: join it
+  c     36 L1 SCL_L_B   drv0  uio2  SCL_L_B.band.12  own       0  tHD;STA
+  d     40 L0 SCL_L     drv0  uio0  SCL_L.follow.4   wire      1  someone else pulled SCL low already
+  e     46 L0 SDA_D     symod uio1  SDA_D.band.5     wire      0  data hold after the observed fall
+  f     46 L1 SDA_D_B   symod uio3  SDA_D_B.band.15  wire      0  data hold after the observed fall
+  g     76 L1 SCL_R_B   rel   uio2  SCL_R_B.band.16  wire      0  tLOW from the observed fall
+  h    178 L0 SCL_R     rel   uio0  SCL_R.band.6     wire      0  tLOW from the observed fall
+  i    215 L1 SCL_L_B   drv0  uio2  SCL_L_B.band.13  wire      0  tHIGH and fSCL(max), from the observed rise
+  j    219 L0 SCL_L     drv0  uio0  SCL_L.follow.4   wire      1  someone else pulled SCL low already
+  k    225 L0 SDA_D     symod uio1  SDA_D.band.5     wire      0  data hold after the observed fall
+  l    225 L1 SDA_D_B   symod uio3  SDA_D_B.band.15  wire      0  data hold after the observed fall
+  m    255 L1 SCL_R_B   rel   uio2  SCL_R_B.band.16  wire      0  tLOW from the observed fall
+  n    357 L0 SCL_R     rel   uio0  SCL_R.band.6     wire      0  tLOW from the observed fall
+  o    394 L1 SCL_L_B   drv0  uio2  SCL_L_B.band.13  wire      0  tHIGH and fSCL(max), from the observed rise
+  p    398 L0 SCL_L     drv0  uio0  SCL_L.follow.4   wire      1  someone else pulled SCL low already
+  q    404 L0 SDA_D     symod uio1  SDA_D.band.5     wire      0  data hold after the observed fall
+  r    404 L1 SDA_D_B   symod uio3  SDA_D_B.band.15  wire      0  data hold after the observed fall
 
-whole run: 178 events, 178 held back by a row, 149 of them with slack 0
+whole run: 178 events, 175 held back by a row, 146 of them with slack 0
 binding rows over the whole run (row, src, count):
   SCL_L.follow.4     wire    28
   SCL_R.band.6       wire    28
   SCL_R_B.band.16    wire    28
-  SDA_D.band.5       wire    28
   SDA_D_B.band.15    wire    28
   SCL_L_B.band.13    wire    27
+  SDA_D.band.5       wire    25
   SMP.follow.8       wire     3
   SMP_B.band.17      wire     3
   SCL_L_B.band.12    own      1

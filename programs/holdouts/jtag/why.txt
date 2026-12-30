@@ -1,180 +1,180 @@
   cycle        time ln event      act   pin   binding row      source slack   room  clause
 ------------------------------------------------------------------------------------------
-     63     1.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    103     2.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    143     3.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    183     4.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    223     5.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    263     6.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    303     7.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    343     8.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    383     9.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    423    10.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    426    10.650us  0 SDR        note  -     order                                 program order (nothing held it back)
-    427    10.675us  1 W          note  -     WSDR             peer       1         lane handshake: wait for Shift-DR
-    430    10.750us  1 ACK        note  -     order                                 program order (nothing held it back)
-    443    11.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-    463    11.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    463    11.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-    466    11.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-    467    11.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-    483    12.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-    503    12.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    503    12.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-    506    12.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-    507    12.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-    523    13.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-    543    13.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    543    13.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-    546    13.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-    547    13.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-    563    14.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-    583    14.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    583    14.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-    586    14.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-    587    14.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-    603    15.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-    623    15.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    623    15.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-    626    15.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-    627    15.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-    643    16.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-    663    16.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    663    16.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-    666    16.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-    667    16.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-    683    17.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-    703    17.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    703    17.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-    706    17.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-    707    17.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-    723    18.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-    743    18.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    743    18.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-    746    18.650us  0 EX         note  -     order                                 program order (nothing held it back)
-    763    19.075us  1 TDO        rel   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-    783    19.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    786    19.650us  0 UPD        note  -     order                                 program order (nothing held it back)
-    787    19.675us  1 U          note  -     WUPD             peer       1         lane handshake: wait for Update-xR
-    823    20.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    863    21.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    903    22.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    943    23.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    983    24.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-    986    24.650us  0 IRX        note  -     order                                 program order (nothing held it back)
-    987    24.675us  0 CONT       note  -     order                                 program order (nothing held it back)
-    996    24.900us  1 ACK        note  -     order                                 program order (nothing held it back)
-    997    24.925us  1 K          note  -     order                                 program order (nothing held it back)
-   1003    25.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1023    25.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1023    25.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1026    25.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-   1027    25.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-   1043    26.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1063    26.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1063    26.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1066    26.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-   1067    26.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-   1083    27.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1103    27.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1103    27.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1106    27.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-   1107    27.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-   1123    28.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1143    28.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1143    28.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1146    28.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-   1147    28.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-   1163    29.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1183    29.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1183    29.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1186    29.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-   1187    29.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-   1203    30.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1223    30.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1223    30.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1226    30.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-   1227    30.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-   1243    31.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1263    31.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1263    31.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1266    31.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-   1267    31.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-   1283    32.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1303    32.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1303    32.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1306    32.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-   1307    32.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-   1323    33.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1343    33.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1343    33.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1346    33.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-   1347    33.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-   1363    34.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1383    34.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1383    34.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1386    34.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-   1387    34.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-   1403    35.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1423    35.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1423    35.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1426    35.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-   1427    35.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-   1443    36.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1463    36.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1463    36.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1466    36.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-   1467    36.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-   1483    37.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1503    37.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1503    37.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1506    37.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-   1507    37.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-   1523    38.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1543    38.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1543    38.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1546    38.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-   1547    38.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-   1563    39.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1583    39.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1583    39.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1586    39.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-   1587    39.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-   1603    40.075us  1 TDO        sym   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1623    40.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1623    40.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1626    40.650us  0 EX         note  -     order                                 program order (nothing held it back)
-   1643    41.075us  1 TDO        rel   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1663    41.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1666    41.650us  0 UPD        note  -     order                                 program order (nothing held it back)
-   1667    41.675us  1 U          note  -     WUPD             peer       1         lane handshake: wait for Update-xR
-   1703    42.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1743    43.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1783    44.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1823    45.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1826    45.650us  0 SDR        note  -     order                                 program order (nothing held it back)
-   1827    45.675us  1 W          note  -     WSDR             peer       1         lane handshake: wait for Shift-DR
-   1830    45.750us  1 ACK        note  -     order                                 program order (nothing held it back)
-   1843    46.075us  1 TDO        drv0  uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1863    46.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1863    46.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1866    46.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-   1867    46.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-   1883    47.075us  1 TDO        drv1  uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1903    47.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1903    47.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1906    47.650us  0 CONT       note  -     order                                 program order (nothing held it back)
-   1907    47.675us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
-   1923    48.075us  1 TDO        drv0  uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1943    48.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1943    48.575us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
-   1946    48.650us  0 EX         note  -     order                                 program order (nothing held it back)
-   1963    49.075us  1 TDO        rel   uio0  TDOF             wire       1      3  1149.1 6.1.2: TDO changes on the falling edge of
-   1983    49.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   1986    49.650us  0 UPD        note  -     order                                 program order (nothing held it back)
-   1987    49.675us  1 U          note  -     WUPD             peer       1         lane handshake: wait for Update-xR
-   2023    50.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   2063    51.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   2103    52.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   2143    53.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
-   2183    54.575us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+     63     2.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    103     3.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    143     4.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    183     6.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    223     7.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    263     8.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    303    10.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    343    11.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    383    12.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    423    14.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    426    14.200us  0 SDR        note  -     order                                 program order (nothing held it back)
+    427    14.233us  1 W          note  -     WSDR             peer       1         lane handshake: wait for Shift-DR
+    430    14.333us  1 ACK        note  -     order                                 program order (nothing held it back)
+    443    14.767us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+    463    15.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    463    15.433us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+    466    15.533us  0 CONT       note  -     order                                 program order (nothing held it back)
+    467    15.567us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+    483    16.100us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+    503    16.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    503    16.767us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+    506    16.867us  0 CONT       note  -     order                                 program order (nothing held it back)
+    507    16.900us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+    523    17.433us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+    543    18.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    543    18.100us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+    546    18.200us  0 CONT       note  -     order                                 program order (nothing held it back)
+    547    18.233us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+    563    18.767us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+    583    19.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    583    19.433us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+    586    19.533us  0 CONT       note  -     order                                 program order (nothing held it back)
+    587    19.567us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+    603    20.100us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+    623    20.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    623    20.767us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+    626    20.867us  0 CONT       note  -     order                                 program order (nothing held it back)
+    627    20.900us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+    643    21.433us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+    663    22.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    663    22.100us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+    666    22.200us  0 CONT       note  -     order                                 program order (nothing held it back)
+    667    22.233us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+    683    22.767us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+    703    23.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    703    23.433us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+    706    23.533us  0 CONT       note  -     order                                 program order (nothing held it back)
+    707    23.567us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+    723    24.100us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+    743    24.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    743    24.767us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+    746    24.867us  0 EX         note  -     order                                 program order (nothing held it back)
+    763    25.433us  1 TDO        rel   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+    783    26.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    786    26.200us  0 UPD        note  -     order                                 program order (nothing held it back)
+    787    26.233us  1 U          note  -     WUPD             peer       1         lane handshake: wait for Update-xR
+    823    27.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    863    28.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    903    30.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    943    31.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    983    32.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+    986    32.867us  0 IRX        note  -     order                                 program order (nothing held it back)
+    987    32.900us  0 CONT       note  -     order                                 program order (nothing held it back)
+    996    33.200us  1 ACK        note  -     order                                 program order (nothing held it back)
+    997    33.233us  1 K          note  -     order                                 program order (nothing held it back)
+   1003    33.433us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1023    34.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1023    34.100us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1026    34.200us  0 CONT       note  -     order                                 program order (nothing held it back)
+   1027    34.233us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+   1043    34.767us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1063    35.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1063    35.433us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1066    35.533us  0 CONT       note  -     order                                 program order (nothing held it back)
+   1067    35.567us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+   1083    36.100us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1103    36.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1103    36.767us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1106    36.867us  0 CONT       note  -     order                                 program order (nothing held it back)
+   1107    36.900us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+   1123    37.433us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1143    38.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1143    38.100us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1146    38.200us  0 CONT       note  -     order                                 program order (nothing held it back)
+   1147    38.233us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+   1163    38.767us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1183    39.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1183    39.433us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1186    39.533us  0 CONT       note  -     order                                 program order (nothing held it back)
+   1187    39.567us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+   1203    40.100us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1223    40.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1223    40.767us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1226    40.867us  0 CONT       note  -     order                                 program order (nothing held it back)
+   1227    40.900us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+   1243    41.433us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1263    42.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1263    42.100us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1266    42.200us  0 CONT       note  -     order                                 program order (nothing held it back)
+   1267    42.233us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+   1283    42.767us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1303    43.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1303    43.433us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1306    43.533us  0 CONT       note  -     order                                 program order (nothing held it back)
+   1307    43.567us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+   1323    44.100us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1343    44.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1343    44.767us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1346    44.867us  0 CONT       note  -     order                                 program order (nothing held it back)
+   1347    44.900us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+   1363    45.433us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1383    46.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1383    46.100us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1386    46.200us  0 CONT       note  -     order                                 program order (nothing held it back)
+   1387    46.233us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+   1403    46.767us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1423    47.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1423    47.433us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1426    47.533us  0 CONT       note  -     order                                 program order (nothing held it back)
+   1427    47.567us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+   1443    48.100us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1463    48.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1463    48.767us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1466    48.867us  0 CONT       note  -     order                                 program order (nothing held it back)
+   1467    48.900us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+   1483    49.433us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1503    50.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1503    50.100us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1506    50.200us  0 CONT       note  -     order                                 program order (nothing held it back)
+   1507    50.233us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+   1523    50.767us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1543    51.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1543    51.433us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1546    51.533us  0 CONT       note  -     order                                 program order (nothing held it back)
+   1547    51.567us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+   1563    52.100us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1583    52.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1583    52.767us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1586    52.867us  0 CONT       note  -     order                                 program order (nothing held it back)
+   1587    52.900us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+   1603    53.433us  1 TDO        sym   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1623    54.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1623    54.100us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1626    54.200us  0 EX         note  -     order                                 program order (nothing held it back)
+   1643    54.767us  1 TDO        rel   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1663    55.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1666    55.533us  0 UPD        note  -     order                                 program order (nothing held it back)
+   1667    55.567us  1 U          note  -     WUPD             peer       1         lane handshake: wait for Update-xR
+   1703    56.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1743    58.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1783    59.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1823    60.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1826    60.867us  0 SDR        note  -     order                                 program order (nothing held it back)
+   1827    60.900us  1 W          note  -     WSDR             peer       1         lane handshake: wait for Shift-DR
+   1830    61.000us  1 ACK        note  -     order                                 program order (nothing held it back)
+   1843    61.433us  1 TDO        drv0  uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1863    62.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1863    62.100us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1866    62.200us  0 CONT       note  -     order                                 program order (nothing held it back)
+   1867    62.233us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+   1883    62.767us  1 TDO        drv1  uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1903    63.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1903    63.433us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1906    63.533us  0 CONT       note  -     order                                 program order (nothing held it back)
+   1907    63.567us  1 K          note  -     WCNT             peer       1         lane handshake: still in Shift-xR after this ris
+   1923    64.100us  1 TDO        drv0  uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1943    64.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1943    64.767us  1 SI         smp   ui5   TDIR             wire       0         1149.1 6.1.1: TDI sampled on the rising edge of 
+   1946    64.867us  0 EX         note  -     order                                 program order (nothing held it back)
+   1963    65.433us  1 TDO        rel   uio0  TDOF             wire       1      1  1149.1 6.1.2: TDO changes on the falling edge of
+   1983    66.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   1986    66.200us  0 UPD        note  -     order                                 program order (nothing held it back)
+   1987    66.233us  1 U          note  -     WUPD             peer       1         lane handshake: wait for Update-xR
+   2023    67.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   2063    68.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   2103    70.100us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   2143    71.433us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 
+   2183    72.767us  0 T          smp   ui4   TMSR             wire       0         1149.1 6.1.1: TMS sampled on the rising edge of 

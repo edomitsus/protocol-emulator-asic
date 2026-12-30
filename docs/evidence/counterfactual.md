@@ -1,10 +1,10 @@
 # One-cycle-earlier counterfactual
 
-For each edge the chip emitted, the trace is copied with only that pad edge moved one cycle (25 ns) earlier, and the independent checker in `verif/checkers/` (written from UM10204 and the SPI part numbers, not from our ISA) is run on it. "named clause flagged" counts moved edges for which the checker reports the clause the binding row cites. "flagged alone" counts those where it is the only failing clause.
+For each edge the chip emitted, the trace is copied with only that pad edge moved one cycle (33.3 ns at 30 MHz) earlier, and the independent checker in `verif/checkers/` (written from UM10204 and the SPI part numbers, not from our ISA) is run on it. "named clause flagged" counts moved edges for which the checker reports the clause the binding row cites. "flagged alone" counts those where it is the only failing clause.
 
 Runs use margin 0, so a row anchored on an observed edge waits exactly the spec minimum rounded up to a whole cycle. Every unshifted trace passes the checker.
 
-Source of events and traces: the RTL (Verilator capture, tests/evidence/rtl), checked equal to the model.
+Source of events and traces: the Python model.
 
 Reproduce: `python tests/evidence/counterfactual.py` (model) or `python tests/evidence/counterfactual.py --rtl` (RTL); the regression is `pytest tests/evidence/test_counterfactual.py`.
 
@@ -37,7 +37,7 @@ Reproduce: `python tests/evidence/counterfactual.py` (model) or `python tests/ev
 | binding row | clause it cites | checker clause | edges moved | named clause flagged | flagged alone | other clauses also flagged |
 |---|---|---|---|---|---|---|
 | THDSTA | tHD;STA | tHD;STA | 2 | 2/2 | 2/2 | - |
-| TLOW | tLOW from the observed fall | tLOW | 65 | 65/65 | 2/65 | fSCL |
+| TLOW | tLOW from the observed fall | tLOW | 65 | 65/65 | 2/65 | fSCL, tSU;DAT |
 | TSUSTA | tSU;STA, after an observed SCL rise | tSU;STA | 1 | 1/1 | 1/1 | - |
 | TSUSTO | tSU;STO | tSU;STO | 1 | 1/1 | 1/1 | - |
 
@@ -48,7 +48,6 @@ Reproduce: `python tests/evidence/counterfactual.py` (model) or `python tests/ev
 
 | binding row | clause it cites | checker clause | edges moved | named clause flagged | flagged alone | other clauses also flagged |
 |---|---|---|---|---|---|---|
-| LEAD.band.0 | CS setup | cs-setup | 1 | 1/1 | 0/1 | miso-setup |
 | LEAD.band.3 | SCK idle-phase width | sck-period | 31 | 31/31 | 15/31 | miso-setup |
 | CSH.band.8 | CS hold | cs-hold | 1 | 1/1 | 1/1 | - |
 
@@ -74,7 +73,7 @@ Every pin edge in this run was released by program order (binding row "order"): 
 
 ## Rows the counterfactual cannot test, and why
 
-- **tHIGH**: THIGH is tHIGH raised to 1/fSCL - tLOW (1.2 us in Fast-mode, not 0.6 us), so the SCL fall it times is limited by fSCL, not by tHIGH. Moving that fall one cycle earlier shortens the high phase by 25 ns, still far above tHIGH, and lengthens the low phase by the same amount; the checker measures the period rise to rise, which does not change. Nothing fails, correctly. The row is tight against fSCL only if the next rise moves too, which is not a one-edge change.
+- **tHIGH**: THIGH is tHIGH raised to 1/fSCL - tLOW (1.2 us in Fast-mode, not 0.6 us), so the SCL fall it times is limited by fSCL, not by tHIGH. Moving that fall one cycle earlier shortens the high phase by one cycle, still far above tHIGH, and lengthens the low phase by the same amount; the checker measures the period rise to rise, which does not change. Nothing fails, correctly. The row is tight against fSCL only if the next rise moves too, which is not a one-edge change.
 
 - **tHD;DAT**: The SDA_D row (300 ns after the observed SCL fall) is deliberately longer than the Table 11 minimum of 0 ns (UM10204 3.1.3 asks devices to bridge the SCL fall internally). The edge is tight against our row, not against the spec, so the checker correctly passes the moved edge.
 

@@ -1,82 +1,82 @@
   cycle        time ln event      act   pin   binding row      source slack   room  clause
 ------------------------------------------------------------------------------------------
-    803    20.075us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-    817    20.425us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-    825    20.625us  1 T          note  -     TPRE             wire       0         IEC 60958-1 preambles: 1.5 cells without a trans
-    832    20.800us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-    846    21.150us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-    856    21.400us  0 SH         smp   ui3   SHALF            own        0         preamble: one half cell later
-    876    21.900us  0 S2         smp   ui3   SFULL            own        0         preamble: one cell later (the last half cell of 
-    881    22.025us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-    895    22.375us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-    901    22.525us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-    915    22.875us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-    920    23.000us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-    934    23.350us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-    940    23.500us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-    954    23.850us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-    959    23.975us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-    973    24.325us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-    979    24.475us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-    993    24.825us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-    998    24.950us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1012    25.300us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1018    25.450us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1032    25.800us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1037    25.925us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1051    26.275us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1057    26.425us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1071    26.775us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1076    26.900us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1090    27.250us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1096    27.400us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1110    27.750us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1115    27.875us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1129    28.225us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1135    28.375us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1149    28.725us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1155    28.875us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1169    29.225us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1174    29.350us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1188    29.700us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1194    29.850us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1208    30.200us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1213    30.325us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1227    30.675us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1233    30.825us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1247    31.175us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1252    31.300us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1266    31.650us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1272    31.800us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1286    32.150us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1291    32.275us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1305    32.625us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1311    32.775us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1325    33.125us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1330    33.250us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1344    33.600us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1350    33.750us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1364    34.100us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1369    34.225us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1383    34.575us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1389    34.725us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1403    35.075us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1408    35.200us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1422    35.550us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1428    35.700us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1442    36.050us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1450    36.250us  1 T          note  -     TPRE             wire       0         IEC 60958-1 preambles: 1.5 cells without a trans
-   1457    36.425us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1471    36.775us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1481    37.025us  0 SH         smp   ui3   SHALF            own        0         preamble: one half cell later
-   1501    37.525us  0 S2         smp   ui3   SFULL            own        0         preamble: one cell later (the last half cell of 
-   1506    37.650us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1520    38.000us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1526    38.150us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1540    38.500us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1545    38.625us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1559    38.975us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1565    39.125us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1579    39.475us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
-   1584    39.600us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
-   1598    39.950us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    603    20.100us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    615    20.500us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    619    20.633us  1 T          note  -     TPRE             wire       0         IEC 60958-1 preambles: 1.5 cells without a trans
+    625    20.833us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    637    21.233us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    645    21.500us  0 SH         smp   ui3   SHALF            own        0         preamble: one half cell later
+    660    22.000us  0 S2         smp   ui3   SFULL            own        0         preamble: one cell later (the last half cell of 
+    662    22.067us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    674    22.467us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    676    22.533us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    688    22.933us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    691    23.033us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    703    23.433us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    706    23.533us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    718    23.933us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    720    24.000us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    732    24.400us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    735    24.500us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    747    24.900us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    749    24.967us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    761    25.367us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    764    25.467us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    776    25.867us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    779    25.967us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    791    26.367us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    793    26.433us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    805    26.833us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    808    26.933us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    820    27.333us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    823    27.433us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    835    27.833us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    837    27.900us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    849    28.300us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    852    28.400us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    864    28.800us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    867    28.900us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    879    29.300us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    881    29.367us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    893    29.767us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    896    29.867us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    908    30.267us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    911    30.367us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    923    30.767us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    925    30.833us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    937    31.233us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    940    31.333us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    952    31.733us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    955    31.833us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    967    32.233us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    969    32.300us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    981    32.700us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    984    32.800us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+    996    33.200us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+    999    33.300us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+   1011    33.700us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+   1013    33.767us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+   1025    34.167us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+   1028    34.267us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+   1040    34.667us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+   1042    34.733us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+   1054    35.133us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+   1057    35.233us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+   1069    35.633us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+   1072    35.733us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+   1084    36.133us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+   1088    36.267us  1 T          note  -     TPRE             wire       0         IEC 60958-1 preambles: 1.5 cells without a trans
+   1094    36.467us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+   1106    36.867us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+   1114    37.133us  0 SH         smp   ui3   SHALF            own        0         preamble: one half cell later
+   1129    37.633us  0 S2         smp   ui3   SFULL            own        0         preamble: one cell later (the last half cell of 
+   1130    37.667us  0 F          note  -     order                                 program order (nothing held it back)
+   1142    38.067us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+   1145    38.167us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+   1157    38.567us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+   1160    38.667us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+   1172    39.067us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+   1174    39.133us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+   1186    39.533us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
+   1189    39.633us  0 F          note  -     FEDGE            wire       1         IEC 60958-4 biphase mark: a transition at every 
+   1201    40.033us  0 S          smp   ui3   SNORM            own        0         read the second half of the cell, after any mid-
