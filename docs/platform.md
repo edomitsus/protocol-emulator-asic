@@ -592,3 +592,43 @@ so the STA violation *counts* below are capped at 100 per corner; the TNS values
 - Antenna: 0 net / 0 pin violations after repair. Disconnected pins: only `ena` (unused by design, as in every TT project).
 - Utilisation 57.7 % (std cells 56.6 %). Power (STA estimate, typ): 20.3 mW.
 - Not reached: IR drop (failed), Magic DRC, KLayout checks, LVS, `check_macro_power.py` on the final DEF, precheck.
+
+### Result 12: Result 10/11 configuration plus the SRAM obstruction and post-GRT repair (commit `5109306`, overlay changes below), 2026-12-30
+**Config changes, all in `src/sram/config_sram.json`:**
+- Macro position `mright` written into the overlay (x 1445.76, y 340.20, N; stripe pairs n = 32, 33).
+- `ROUTING_OBSTRUCTIONS` `[["Metal4", 1444.76, 339.20, 1683.56, 459.98]]`: the placed macro box from the Result 11 DEF (`FIXED ( 1445760 340200 ) N`, 236.8 x 118.78 um), plus the 1 um PDN halo.
+  Source: `steps/odb.py:564-571` (tuples of layer, llx, lly, urx, ury, in um). The classic flow adds it in `Odb.AddRoutingObstructions` after `OpenROAD.GeneratePDN` and removes it in
+  `Odb.RemoveRoutingObstructions` after routing (`flows/classic.py:88-90`). The log confirms "Creating an obstruction on Metal4 at [1444760, 339200, 1683560, 459980]". The power grid is built before
+  the obstruction exists: `check_macro_power.py` on the PDN DEF of the pre-pass still has to be run (the Result 9 `mright` check passed with the same PDN).
+- `RUN_POST_GRT_DESIGN_REPAIR` and `RUN_POST_GRT_RESIZER_TIMING` = true (`flows/classic.py:141-166`).
+- `GRT_MACRO_EXTENSION` (`steps/common.py:364`, applied by `set_macro_extension` in `scripts/openroad/common/grt.tcl:20` and `gpl.tcl:51`) was left at 0. It only widens the global-routing blockage around macros
+  by whole gcells, and Result 11's Metal3 shorts were not at the macro boundary.
+- `DESIGN_REPAIR_MAX_WIRE_LENGTH` does apply here (`scripts/openroad/repair_design.tcl:49`, in RepairDesignPostGPL; post-GRT has its own `GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH`,
+  `repair_design_postgrt.tcl:36`). It was left at 0, so that the post-GRT repair (which uses real global-route parasitics) is measured on its own.
+
+**Pre-pass (through `OpenROAD.ResizerTimingPostGRT`, no detailed routing, 40 min):** GRT M2 / **M3** / M4 / total = 84.9 / **91.5** / 41.6 / 74.2 %, overflow 12 996 (Result 10: 13 324).
+After the post-GRT repairs: M3 91.7 %, overflow 12 753, utilisation **57.8 %**. `RepairDesignPostGRT` found 54 slew and 1 fanout violations (now 0 slew / 0 cap).
+`ResizerTimingPostGRT` found **578 setup-violating endpoints on global-route parasitics** (invisible to the placement-parasitic repair in Result 11) and repaired them to WNS +0.011 ns
+(143 cells upsized, 100 buffers, 1 endpoint left at the margin), plus 70 hold buffers (WNS +0.051). This is the mechanism that was missing in Result 11.
+
+**Full run:** continued from the pre-pass state (`-i runs/pre/41-.../state_out.json --from OpenROAD.DetailedRouting`, same config). Detailed routing: 67 976 violations at iteration 0, 287 at iteration 30
+(under the 1000 limit), **23 after iteration 64** (1 h 03 min). Then the post-DRT antenna repair (42 antenna violations, up to `DRT_ANTENNA_REPAIR_ITERS` = 3 rounds of diodes plus incremental DRT, `steps/openroad.py:2184-2187`)
+was still running at the **4.5 h wall-time limit** (14:34; it had reached its 3rd incremental DRT at about 23-28 violations). **Stopped by PID.** Not reached: signoff STA, IR drop, Magic/KLayout DRC, LVS, final macro-power check, precheck.
+
+**The Metal4 obstruction did not remove the shorts.** All 23 remaining violations are shorts over the macro again: 13 on Metal3 against the macro OBS, and 10 on Metal4, each reported twice (against the new obstruction
+and against VGND/VPWR). The nets are the same SRAM input nets as before (`u_pmem.a8[*]`, `u_pmem.fetch`, `_04856_`, ...). The shapes are 0.2 um wide and run the **full macro height** (y 339.2-460.0) at fixed x,
+plus one Metal3 L-shape inside the macro (`a8[2]`, to y 376 and the macro's right edge). Reading: the drivers of some SRAM inputs are placed **above** the macro, and the router takes the
+straight vertical path across it to the pins on the macro's bottom edge. Global routing gives it that path because Metal2 over the macro is only partly obstructed in the LEF (gaps between OBS rectangles),
+so the router accepts shorts rather than detouring. Candidate fixes for the next attempt, cheapest first: (a) extend `ROUTING_OBSTRUCTIONS` to Metal2 over the macro *above the pin strip*
+(the pins are Metal2 at the bottom edge, y 340.20-340.46, so start the box at about y 341), which forces the detour in global routing too; (b) a placement blockage or halo above the macro so its drivers sit below it;
+(c) `RUN_HEURISTIC_DIODE_INSERTION` (`flows/classic.py:168`, default False) to shorten the antenna repair, which now costs about 1.5-2 h per run.
+
+**Which STA corners does Tiny Tapeout gate on? (pinned refs)** Effectively **all three, for setup and hold**, through LibreLane, not through TT's own code:
+- tt-gds-action `cb8b4224` `action.yml:89` runs `tt_tool.py --harden`. tt-support-tools `18d83711` `project.py:541-547` runs LibreLane and `exit(1)`s ("harden failed") on any non-zero return.
+- LibreLane's classic flow ends with `Checker.SetupViolations` / `Checker.HoldViolations` (`flows/classic.py:118-119`). They raise a `DeferredStepError`, which makes the run fail, for every corner matching
+  their corner list (`steps/checker.py:577-627`). The PDK sets `TIMING_VIOLATION_CORNERS "*"` (`ihp-sg13cmos5l/libs.tech/librelane/config.tcl:29`), so `nom_slow_1p08V_125C`, `nom_typ_1p20V_25C`
+  and `nom_fast_1p32V_m40C` are all gating (`HOLD_VIOLATION_CORNERS` defaults to `["*"]`, `checker.py:680`).
+- Max slew and max cap checkers default to `[""]` (no corners, `checker.py:658,669`), so they are warnings only.
+- TT's own reporting uses only the typical corner: `tech.py:170` `tt_corner = "nom_typ_1p20V_25C"` (inherited by `IHPCmos5lTech`, `tech.py:225`), read in `project.py:732-733`
+  (`--print-warnings`, clock warnings from `stapostpnr/nom_typ_1p20V_25C/checks.rpt`).
+- So Result 11's slow-corner setup failure (-19 ns) would have failed the GDS action. Result 12's post-GRT repair targets exactly that. Post-route numbers are still to be measured.

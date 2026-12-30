@@ -1,13 +1,22 @@
 {
   "//": "Overlay for the SRAM program-memory variant (docs/sram_pmem.md): merge these keys into src/config.json (dir:: paths are relative to src/).",
-  "//": "Macro at (771.36, 340.20), orientation N: x = core x 2.88 + 0.48 * 1601 (on the site grid), y = row 90.",
+  "//": "Macro at (1445.76, 340.20), orientation N (docs/platform.md Result 9 'mright'): the original x 771.36 = core x 2.88 + 0.48 * 1601",
+  "//": "plus 5 x 134.88 um (134.88 = lcm of PDN_VPITCH 44.96 and the 0.48 um site), y = row 90.",
   "//": "Stripe pairs (VPWR centre 2.88 + PDN_VOFFSET + n * PDN_VPITCH, VGND 5.62 um to its right) then sit over",
-  "//": "the macro's VDD!/VDDARRAY! and VSS! columns 0 and 4 of the left array (n = 17, 18); 44.96 = 4 x 11.24.",
+  "//": "the macro's VDD!/VDDARRAY! and VSS! columns 0 and 4 of the left array (n = 32, 33); 44.96 = 4 x 11.24.",
   "VERILOG_DEFINES": ["ZS_PMEM_SRAM"],
   "//": "Same project SDC as src/config.json (D-HOLD); repeated here so the overlay is complete on its own.",
   "PNR_SDC_FILE": "dir::zeroslack.sdc",
   "SIGNOFF_SDC_FILE": "dir::zeroslack.sdc",
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+  "//": "Result 11: 57 shorts over the macro (signals on Metal4 through gaps in its Metal4 OBS, hitting VPWR/VGND). ROUTING_OBSTRUCTIONS",
+  "//": "(LibreLane 3.1.0 steps/odb.py:564, tuples of layer, llx, lly, urx, ury in um) is added after PDN and removed after routing:",
+  "//": "Metal4 over the placed macro box (1445.76, 340.20)-(1682.56, 458.98) from the DEF, plus a 1 um halo (same as PDN_*_HALO).",
+  "ROUTING_OBSTRUCTIONS": [["Metal4", 1444.76, 339.20, 1683.56, 459.98]],
+  "//": "Result 11: setup failed after routing (routed wires 1.7x the placement estimate; no repair after GRT). LibreLane classic flow",
+  "//": "switches (flows/classic.py:141-166, default False, marked experimental): design repair and timing repair on global-route parasitics.",
+  "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "RUN_POST_GRT_RESIZER_TIMING": true,
   "MACROS": {
     "RM_IHPSG13_1P_256x16_c2_bm_bist": {
       "gds": ["pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_256x16_c2_bm_bist.gds"],
@@ -19,7 +28,7 @@
         "*_fast_*": ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_fast_1p32V_m55C.lib"]
       },
       "instances": {
-        "u_pmem.u_sram": {"location": [771.36, 340.20], "orientation": "N"}
+        "u_pmem.u_sram": {"location": [1445.76, 340.20], "orientation": "N"}
       }
     }
   },
