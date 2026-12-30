@@ -110,11 +110,12 @@ class Sim:
         return all((not L.running) or L.parked for i, L in enumerate(self.chip.lanes) if mask >> i & 1)
 
     # ------------------------------------------------------------ trace export
-    def write_vcd(self, path, pins=None, labels=None):
+    def write_vcd(self, path, pins=None, labels=None, clk_hz=30e6):
         pins = pins or I.ALL_PINS
+        ps = 1e12 / clk_hz                      # cycle -> picoseconds (default: the guaranteed 30 MHz)
         ids = {p: chr(33 + i) for i, p in enumerate(pins)}
         with open(path, 'w') as f:
-            f.write('$timescale 1ns $end\n$scope module zsio $end\n')
+            f.write('$timescale 1ps $end\n$scope module zsio $end\n')
             for p in pins:
                 name = (labels or {}).get(p, p)
                 f.write(f'$var wire 1 {ids[p]} {name} $end\n')
@@ -128,7 +129,7 @@ class Sim:
                         lines.append(f"{'z' if v == 'z' else v}{ids[p]}")
                         last[p] = v
                 if lines:
-                    f.write(f'#{cyc * 25}\n' + '\n'.join(lines) + '\n')
+                    f.write(f'#{int(round(cyc * ps))}\n' + '\n'.join(lines) + '\n')
 
 
 def load_image(chip, image, run=True):

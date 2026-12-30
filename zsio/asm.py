@@ -16,7 +16,10 @@ Syntax summary (full reference in docs/isa.md):
     .dmem ADDR: b0, b1, ...  | .dmem ADDR "text"
     .guard PIN ...               .margin CYCLES             .run MASK
     .idle PIN=0|1|z ...          pin levels the host sets while loading (before RUN)
+    .clock HZ                    chip clock the times are converted for (default CLK_HZ = 30 MHz, the
+                                 guaranteed clock); must come before the first time with a unit
 Times: 4.7us 250ns 1ms 12cyc, plain numbers are cycles; arithmetic + - * / ( ) and .equ names.
+The name CLK_HZ holds the clock in Hz (e.g. .equ BIT = CLK_HZ / $BAUD).
 A row's trailing ; comment is kept as its clause tag (shown in why-traces), e.g. "; UM10204 tLOW".
 Text macros: `$NAME` is replaced by include/-D parameters; `.param NAME = default` gives a default.
 """
@@ -29,8 +32,17 @@ import re
 import sys
 from . import isa as I
 
-CYC_NS = 25.0
-UNITS = {'ns': 1 / CYC_NS, 'us': 1000 / CYC_NS, 'ms': 1e6 / CYC_NS, 'cyc': 1.0, 's': 1e9 / CYC_NS}
+# Guaranteed chip clock: 120 MHz / 4 = 30 MHz (coordinator decision 2026-12-30, docs/platform.md Results 15-16:
+# the slow corner does not close at 40 MHz). Times with a unit are converted to cycles of this clock unless the
+# program says otherwise with `.clock`, or the caller passes clk_hz.
+CLK_HZ = 30_000_000
+
+
+def units(clk_hz):
+    cyc_ns = 1e9 / clk_hz
+    return {'ns': 1 / cyc_ns, 'us': 1000 / cyc_ns, 'ms': 1e6 / cyc_ns, 'cyc': 1.0, 's': 1e9 / cyc_ns}
+
+
 PAD_OFF = {'out': 1, 'note': 1, 'smp': -3, 'in': -2, 'inf': -4}
 
 
@@ -55,13 +67,19 @@ def _eval(node, env):
         if node.id in env:
             return env[node.id]
         raise AsmError(f'unknown name {node.id}')
-    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ('round', 'int', 'max', 'min'):
-        return {'round': round, 'int': int, 'max': max, 'min': min}[node.func.id](*[_eval(a, env) for a in node.args])
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ('round', 'int', 'max', 'min', 'ceil'):
+        return {'round': round, 'int': int, 'max': max, 'min': min, 'ceil': math.ceil}[node.func.id](*[_eval(a, env) for a in node.args])
     raise AsmError(f'bad expression element {ast.dump(node)}')
 
 
 def eval_expr(s, env):
-    s = re.sub(r'(\d+(?:\.\d+)?)\s*(ns|us|ms|cyc|s)\b', lambda m: f'({m.group(1)}*{UNITS[m.group(2)]!r})', s)
+    u = units(env.get('CLK_HZ', CLK_HZ))
+
+    def conv(m):
+        if m.group(2) != 'cyc' and '_times_used' in env.get('__flags__', {}):
+            env['__flags__']['_times_used'] = True
+        return f'({m.group(1)}*{u[m.group(2)]!r})'
+    s = re.sub(r'(\d+(?:\.\d+)?)\s*(ns|us|ms|cyc|s)\b', conv, s)
     s = re.sub(r'\b0x([0-9a-fA-F]+)\b', lambda m: str(int(m.group(1), 16)), s)
     try:
         return _eval(ast.parse(s.strip(), mode='eval'), env)
@@ -86,8 +104,9 @@ def _split(s):
 
 
 class Assembler:
-    def __init__(self):
-        self.env = {}
+    def __init__(self, clk_hz=None):
+        self.env = {'CLK_HZ': clk_hz or CLK_HZ, '__flags__': {'_times_used': False}}
+        self.clk_fixed = clk_hz is not None     # a caller-given clock wins over .clock
         self.pins = {}
         self.classes = {}        # name -> dict(num, kind, lane)
         self.class_num_used = {}
@@ -146,7 +165,12 @@ class Assembler:
         d, _, rest = line.partition(' ')
         d = d.lower()
         rest = rest.strip()
-        if d == '.equ':
+        if d == '.clock':
+            if self.env['__flags__']['_times_used']:
+                raise AsmError(f'{where}: .clock after a time with a unit was converted')
+            if not self.clk_fixed:
+                self.env['CLK_HZ'] = float(eval_expr(rest, self.env))
+        elif d == '.equ':
             name, _, expr = rest.partition('=')
             self.env[name.strip()] = eval_expr(expr, self.env)
         elif d == '.pin':
@@ -422,7 +446,9 @@ class Assembler:
                 # hi + carry must stay below the saturated age, or a passed maximum is never seen
                 raise AsmError(f"{r['where']}: maximum too close to the 16-bit age limit for a fractional row")
             if lo > 0xFFFE or (hi is not None and hi > 0xFFFE):
-                raise AsmError(f"{r['where']}: time exceeds 16-bit age range (1.6 ms; declare the reference class slow for up to 419 ms)")
+                ms = 0xFFFE / self.env['CLK_HZ'] * 1e3
+                raise AsmError(f"{r['where']}: time exceeds 16-bit age range ({ms:.2f} ms; declare the reference "
+                               f"class slow for up to {ms * I.SLOW_UNIT:.0f} ms)")
             r['enc'] = dict(dst=dst, ref=ref, cond=cond_n, lo=lo, hi=hi, frac=frac)
             r['bytes'] = I.enc_row(dst, ref, cond_n, since, mode, k, frac, lo, I.HI_NONE if hi is None else hi)
         # Only rows 0..N_HIROWS-1 have a maximum and a fraction in hardware. Place the rows that
@@ -446,6 +472,10 @@ class Assembler:
         v = eval_expr(s, self.env)
         if abs(v - round(v)) < 1e-6:            # times like 4.7us are not exact in binary floating point
             return int(round(v))
+        if re.search(r'\d\s*(ns|us|ms|s)\b', s) or any(re.search(rf'\b{k}\b', s) for k in self.env
+                                                       if k[0] != '_' and k != 'CLK_HZ' and k.isupper()):
+            self.warnings.append(f'immediate {s.strip()!r} = {v:.3f} cycles at {self.env["CLK_HZ"] / 1e6:g} MHz '
+                                 f'truncated to {int(v)} (use ceil() for a minimum)')
         return int(v)
 
     def _addr(self, s, where):
@@ -697,7 +727,8 @@ class Assembler:
             run |= 1 << n
         writes.append([I.A_GUARD, bytes([self.guard]).hex()])
         writes.append([I.A_SLOW, bytes([self.slow]).hex()])
-        sym = dict(classes={c['num']: name for name, c in self.classes.items()},
+        sym = dict(clk_hz=self.env['CLK_HZ'],
+                   classes={c['num']: name for name, c in self.classes.items()},
                    rows=rownames, pins={k: I.pin_name(v) for k, v in self.pins.items()}, labels=self.labels,
                    class_kind={name: c['kind'] for name, c in self.classes.items()},
                    row_enc={r['label']: r['enc'] for r in self.rows},
@@ -708,19 +739,19 @@ class Assembler:
                     words=len(words), nrows=len(rows))
 
 
-def assemble(path, params=None):
-    a = Assembler()
+def assemble(path, params=None, clk_hz=None):
+    a = Assembler(clk_hz)
     a.read(path, params)
     return a.image()
 
 
-def assemble_text(text, params=None, name='inline.zs', base_dir='.'):
+def assemble_text(text, params=None, name='inline.zs', base_dir='.', clk_hz=None):
     import tempfile
     with tempfile.NamedTemporaryFile('w', suffix='.zs', dir=base_dir, delete=False) as f:
         f.write(text)
         p = f.name
     try:
-        return assemble(p, params)
+        return assemble(p, params, clk_hz)
     finally:
         os.unlink(p)
 
@@ -731,9 +762,11 @@ def main(argv=None):
     ap.add_argument('src')
     ap.add_argument('-o', '--out')
     ap.add_argument('-D', action='append', default=[], help='macro K=V')
+    ap.add_argument('--clk-hz', type=float, default=None,
+                    help=f'chip clock for time conversion (default: the program\'s .clock, else {CLK_HZ})')
     args = ap.parse_args(argv)
     params = dict(kv.split('=', 1) for kv in args.D)
-    img = assemble(args.src, params)
+    img = assemble(args.src, params, args.clk_hz)
     out = args.out or os.path.splitext(args.src)[0] + '.img.json'
     with open(out, 'w') as f:
         json.dump(img, f, indent=1)
