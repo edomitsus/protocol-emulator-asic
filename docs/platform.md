@@ -882,3 +882,35 @@ Fast hold fails on 3 endpoints only: `_79323_` -24 ps, `_79293_` -20 ps, `_79291
 - Harness: slow setup **-0.022**, fast hold **-0.067**, worse on both counts.
 - Lesson: a bigger hold margin buffers every near-critical endpoint, costs setup, and does not fix a local skew cluster that appears after legalisation.
 - The full run therefore starts from `pre17` (margin 0.08, extension 2), as the coordinator decided (option A).
+
+**Full run `full17` (from pre17 state 41 at DetailedRouting, 1 h 26 min, harden exit 2): timing clean, one route short across the macro.**
+
+| Check | Result |
+|---|---|
+| Signoff setup slow / typ / fast (RCX, 33.333 ns) | **+2.606** (post-GRT harness +0.404, so the harness is about 2.2 ns pessimistic) / +13.85 / +20.35 ns |
+| Hold fast / slow / typ | +0.040 / +0.265 / +0.120 ns, 0 violations; no endpoint below 0 ps in any corner (the `_793xx_` cluster recovered after detailed routing) |
+| Max cap / max slew | 0 / 8 slow-corner warnings |
+| LVS / antenna | 0 / 0 |
+| IR drop worst | 0.34 mV VPWR, 0.81 mV VGND; every macro supply pin connected (`src/sram/check_macro_power.py` PASS) |
+| Utilisation | 61.1 % |
+| Route DRC | **2 errors**: net `net9061` has a Metal3 wire across the full macro width (x 1444.76-1683.56, y ~642.1), shorting with the obstruction and `u_pmem.u_sram` |
+| Magic DRC | 1195 = 1161 M3.b in that band + 34 known SRAM-internal Cnt.c |
+| Magic illegal overlap | 35, all "obsm3 and metal3" at y 642.08 (same wire) |
+
+- `net9061` joins two long-wire repair buffers (`DESIGN_REPAIR_MAX_WIRE_LENGTH` 500): `wire9061` at (1711.2, 570.8), in the placeable strip right of the macro below `FP_OBSTRUCTIONS`, and `wire9062` at (1384.3, 631.3). Its pre17 GRT guide was already a Metal3 rectangle straight across the macro (1418-1714 x 641-648).
+- **Gate flaw.** The crossing check used for pre17 counted only guide rectangles lying fully inside the macro, so it missed rectangles spanning it. `tools/cross2.py` counts any Metal2-4 overlap above 1 um in both directions. On pre17 it finds 2 full-width crossings: `net9061` and `net9518`, 236.8 um each (detailed routing happened to route `net9518` legally). It also finds `_22954_` at 50 um. About 110 SRAM pin nets overlap by 3.5 um, which is normal pin access. pre14x2 had no full-width crossing.
+- **LAYERS_RC recheck** on full17 (`tools/calib_layers_rc.py check`): predicted/RCX 1.016, R2 0.986. A refit (M2 1.721e-4, M3 2.132e-4, M4 1.627e-4 pF/um) lands within 4 % of the committed values, so they stay.
+- **On hold** until a clean GDS exists: precheck, the Magic extension-pattern test, and the CI switch.
+
+**Why the 40 um strip right of the macro exists.**
+- The core rows run from x 2.88 to 1721.28 (3580 sites of 0.48 um).
+- The macro x is quantised to 134.88 um steps (lcm of `PDN_VPITCH` 44.96 and the 0.48 um site), so that the Metal4 stripe pairs land on the macro's power columns (Result 9).
+- x 1445.76 is the rightmost such step that fits: the next one, 1580.64, would end at 1817 um, beyond the die. The macro therefore ends at 1682.56, and 38.7 um of rows remain to its right.
+- `FP_OBSTRUCTIONS` removed those rows only above y 575.9, so the placer put 806 cells, including long-wire repair buffers, into the strip below.
+- **Flush alternative.** Place the macro at x 1484.16 (the last site that fits; the macro width of 236.8 um is not a whole number of sites, leaving 0.32 um) and shift `PDN_VOFFSET` by +38.40 um (mod 44.96: 9.825 → 3.265) so the stripes follow it. This is cleaner, because it removes the strip and returns about 22 000 um² to the left side. It does, however, move every Metal4 stripe and needs a new PDN and macro-power check.
+- **Chosen for Result 18 (coordinator):** keep the PDN and add a hard blockage over the strip (`FP_OBSTRUCTIONS` second rectangle [1682.56, 0, 1724.16, 575.90]). The flush placement stays the candidate for a later run.
+- **Result 18 gate before detailed routing:**
+  - `cross2.py` finds no non-pin crossing of the body above ~7 um on M2-M4;
+  - harness setup and hold are positive in all 3 corners;
+  - Metal3 is at or under 95 %.
+  - If the gate fails, stop before detailed routing.
