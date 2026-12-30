@@ -1016,3 +1016,45 @@ Pre-GRT long-wire check (`DESIGN_REPAIR_MAX_WIRE_LENGTH` 500, step 31; left unch
   - FastRoute can then leave routes on zero-capacity edges, including those over the obstructed macro.
   - Detailed routing later cannot follow such a guide legally; full17 got one short out of two such nets.
 - What would fix it is fewer overflows near the macro, or making the body's edges impossible for the global router to use. A different buffering setting does not.
+
+### Why global routing sends nets through the SRAM, and what can stop it (read-only analysis, 2026-12-31)
+
+**Overflow map.** Source: the FastRoute gcell capacity/usage that the global router stores in each step-41 ODB (`tools/grt_overflow_map.py`; 7.2 um gcells).
+
+| Run | M3 overflow total | inside macro | left of macro | below macro | right of x 1300, below y 480 | rest of die | full-width crossers |
+|---|---|---|---|---|---|---|---|
+| pre14x2 (RTL 5109306, 25 ns, no long-wire repair) | 15 340 | **0** | 0 | 30 | 181 | 15 129 | 0 |
+| pre17 (full17's pre-pass) | 7 486 | **72** | 2 | 41 | 255 | 7 192 | 2 |
+| pre20 (no post-GRT long-wire repair) | 7 722 | **132** | 4 | 39 | 253 | 7 294 | 4 |
+
+- Metal2 has 29 overflowed gcells and Metal4 none.
+- Metal3 is the only horizontal routing layer under `RT_MAX_LAYER` Metal4, which TT sets. `GRT_LAYER_ADJUSTMENTS` [0,0,0,0,0] overrides `GRT_ADJUSTMENT` 0.3 per layer (`set_layer_adjustments.tcl`), so no derate is left to remove.
+- Overflow is spread over the whole die. It is not concentrated at the macro's left or bottom edge: 2-4 and 39-41 there.
+- Inside the macro body, the stored usage equals capacity on every Metal2-4 gcell (the obstruction is counted as used tracks). Every overflowed gcell inside the macro is a route over a fully blocked edge (Metal3 usage 18 against capacity 17).
+- The pre20 crossers all join points **below** the macro (y 18-415). Example: the guide of `net8722` climbs on Metal4 from y 417 to 619 and then zigzags across the macro row.
+- One pre20 crosser, `net8722`, is driven by `wire8723`, a step-31 long-wire buffer (`DESIGN_REPAIR_MAX_WIRE_LENGTH`). In full17 no crosser came from step 31.
+- pre14x2 had twice the overflow but none inside the macro, so crossing is not simply a matter of total overflow.
+
+**Why the router does this.**
+- FastRoute's maze cost is soft: `maze.cpp:1006-1027`, cost = height / (exp((cap - usage) * k) + 1) + 1, plus a linear term above capacity.
+- A fully blocked edge (usage = capacity) therefore costs only height/2 + 1 for one more track. That is the same as any just-full edge, and cheaper than the overflowed edges below the macro.
+- The hard per-layer check exists only in the 3D maze (`maze3D.cpp:919`).
+- With `GRT_ALLOW_CONGESTION` (`GlobalRouter.cpp:553, 582`), the overflow is accepted. Detailed routing then cannot legalise such a guide. full17's detailed routing sat at 2 violations from iteration 30 to 60, then skipped 61-64, so more `DRT_OPT_ITERS` would not help.
+
+**No global-routing-only way to make the body unusable.**
+- Obstructions already reach the router at full blockage: `GlobalRouter.cpp:5452-5536`, `findObstructions` → `applyObstructionAdjustment`.
+- `set_global_routing_region_adjustment` (`GlobalRouter.tcl:43-86` → `computeRegionAdjustments`, `GlobalRouter.cpp:2276-2330`) ends in the same capacity model, so the cost stays soft.
+- LibreLane 3.1.0 has no user Tcl hook before global routing. The only user Tcl hooks are `PAD_CFG` and `PDN_CFG` (`common/io.tcl:138, 168`), which run in other steps, and global-routing adjustments are not stored in the ODB.
+- `meta.substituting_steps` (`__main__.py:86-106`) can only swap in registered steps: built-ins or pip-installed `librelane_plugin_*` packages (`plugins.py:17-21`). CI cannot install those from `src/`.
+- TT runs `python -m librelane ... src/config_merged.json` (`tt/project.py:541`).
+
+**Congestion levers, ranked.**
+1. `GRT_OVERFLOW_ITERS` (50 → 100 or 150).
+   - Read only by `common/grt.tcl:24` (steps 36, 38, 41) and `odbpy/reader.py:226`.
+   - Resumable from pre17 step 35, so full17's signed-off placement and CTS stay, and a CI run from scratch reproduces them.
+   - Cost: about 1.5 h for the pre-pass, plus 1.5 h for the full run if it passes.
+   - Confidence low to medium: more rip-up rounds, but the same cost model.
+2. Fewer horizontal wires: macro position, or RTL changes that shorten the about 370 um nets between x 1310-1380 and x 1680-1706. These are the only levers that address the cause, but they re-roll placement and CTS (the pre18/19 skew lottery) or touch RTL.
+3. `PL_TARGET_DENSITY_PCT` / `GPL_CELL_PADDING`: little headroom at 58.8 % utilisation, and they re-roll placement.
+4. A halo or blockage band around the macro: does not reach the cause, because the crossers start far below the macro.
+5. Lowering the Metal3 adjustment: not available, since it is already 0.
