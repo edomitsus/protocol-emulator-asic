@@ -754,7 +754,9 @@ one documented exception to "every register has a reset".
 
 `rst_n` stops all lanes, clears the dispatcher state (ages to 65535, prescalers, flags, PREV
 columns, why FIFO, cycle counter), releases all `uio` pins, sets outputs to 0 and sets the
-registers marked "yes" above to their reset values. Configuration memories are not reset:
+registers marked "yes" above to their reset values. It also sets CLASSLANE to 0xFF (no class
+owned by any lane; added 2026-12-30 so the table's stored row owners are consistent from reset).
+The other configuration memories are not reset:
 after power-up they hold garbage, and on Tiny Tapeout a deselected design loses its state. So
 the host **always reloads** before running:
 

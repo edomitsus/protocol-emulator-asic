@@ -88,10 +88,28 @@ def roww(dut, op):
     dut.rw_val.value = v
 
 
+async def preload_run(dut, writes):
+    for a, b in writes:
+        if LO <= a < HI:
+            bus_write(dut, a, b)
+            await settle(dut)
+            await tick(dut)
+    bus_idle(dut)
+    await settle(dut)
+    await tick(dut)
+
+
 async def replay(dut, pre, cycles, name):
     bus_idle(dut)
     roww_idle(dut)
-    await preload(dut, pre.get('hw', []), LO, HI)
+    # one reset cycle first (rst_n resets CLASSLANE to 0xFF and the row owners), then the load-time
+    # writes out of reset: on the chip the host link is itself held in reset, so the table is
+    # always loaded after rst_n
+    dut.rst_n.value = 0
+    await settle(dut)
+    await tick(dut)
+    dut.rst_n.value = 1
+    await preload_run(dut, pre.get('hw', []))
     nrw = nrl = 0
     prev = None
     for n, rec in enumerate(cycles):

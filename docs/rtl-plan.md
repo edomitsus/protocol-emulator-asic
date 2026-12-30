@@ -9,7 +9,7 @@ Rules for every module:
 - Plain Verilog-2005, one clock `clk` (40 MHz), active-low synchronous reset `rst_n`, no latches,
   no `initial` for logic. Every register has a reset except the program memory array
   (`zs_pmem`), which the host loads before RUN (documented exception, architecture.md 14.3).
-  Configuration memories (table, detectors, data, lane configuration) are likewise not reset.
+  Configuration memories (table, detectors, data, lane configuration) are likewise not reset, except CLASSLANE (0xFF) and the derived row owners (0).
 - Do not name anything `bind` (a SystemVerilog keyword under `iverilog -g2012`): the binding-row
   signal is `bind_row`. Parameterise sizes (`NL`, `NR`, `NH`, `NC`, `AGE_W`) from day one, so
   the formal proofs run small and the chip builds large.
@@ -90,9 +90,12 @@ OR into one class.
 
 `row_owner_oh` (2026-12-30, routing R3-1) is loaded only on the writes that change it: a write to the
 row's byte 0, or a CLASSLANE write to the row's `dst`. It loads `rl_lane`, so the rows no longer
-decode the whole CLASSLANE vector every cycle. It is valid once the row's byte 0 has been written
-after power-up (configuration is not reset, and every image writes all rows). Under `FORMAL` an
-inductive assertion checks `own == onehot(CLASSLANE[dst])`, proved in `fv_reload`.
+decode the whole CLASSLANE vector every cycle. `rst_n` resets CLASSLANE to 0xFF (no owner) and
+every `row_owner_oh` to 0, which is the decode of 0xFF for any (unreset) `dst`, so
+`own == onehot(CLASSLANE[dst])` holds from the first cycle after reset with no assumption on the
+power-up state. Under `FORMAL` it is asserted every cycle after reset (inside `zs_table` and,
+with an independent decode, in `fv_reload`, which starts from a free power-up state and one
+reset cycle); mutants with a wrong owner or CLASSLANE reset value fail it at step 1.
 
 `roww` uses one shared saturating adder on the addressed field (one `roww` per cycle), not one
 adder per `lo`/`hi` field (routing change of 2026-12-29, `54_routing_restructure.md` option B).
