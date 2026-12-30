@@ -12,8 +12,12 @@
 // One `roww` per cycle (the lowest requesting lane's, arbitrated in zs_seq). It is applied
 // before a same-cycle host write, so a host byte written in the same cycle wins on that byte.
 // A write in cycle n is visible on the outputs in cycle n+1.
-// row_owner_oh[r] = one-hot of CLASSLANE[dst[r]] (0 if not a lane 0..NL-1), registered from the
-// next-state values every cycle, so it is plain configuration and off the decision path.
+// row_owner_oh[r] = one-hot of CLASSLANE[dst[r]] (0 if not a lane 0..NL-1). It is plain
+// configuration, off the decision path, and changes only on the writes that change it: a write to
+// row r byte 0 (new dst) or a CLASSLANE write to row r's dst. It then loads `rl_lane` (the shared
+// one-hot of the next-state CLASSLANE entry), instead of every row re-decoding the whole CLASSLANE
+// vector every cycle (routing, research_notes 55 R3-1). It is valid once row r's byte 0 has been
+// written after power-up (configuration is not reset; every image writes all rows).
 // AGE_W must be 9..16 (host bytes fill lo/hi little-endian); the formal size uses zs_sched alone.
 
 module zs_table #(
@@ -68,6 +72,9 @@ module zs_table #(
     wire [7:0] cl_nx  [0:NC-1];
     // per class, next-state owner one-hot (lane 0..NL-1, else none)
     wire [NL-1:0] cl_oh_nx [0:15];
+`ifdef FORMAL
+    wire [NL-1:0] cl_oh_cur [0:15];   // decode of the current CLASSLANE (row_owner_oh invariant)
+`endif
 
     genvar gc, gr, gl;
     generate
@@ -78,9 +85,15 @@ module zs_table #(
                 assign classlane[gc*8 +: 8] = cl[gc];
                 for (gl = 0; gl < NL; gl = gl + 1) begin : g_oh
                     assign cl_oh_nx[gc][gl] = (cl_nx[gc] == gl);
+`ifdef FORMAL
+                    assign cl_oh_cur[gc][gl] = (cl[gc] == gl);
+`endif
                 end
             end else begin : g_none
                 assign cl_oh_nx[gc] = {NL{1'b0}};     // class 15 (and unused codes) have no owner
+`ifdef FORMAL
+                assign cl_oh_cur[gc] = {NL{1'b0}};
+`endif
             end
         end
     endgenerate
@@ -156,10 +169,20 @@ module zs_table #(
             assign dst_all[gr*4 +: 4] = b0[3:0];
             assign ref_all[gr*4 +: 4] = b0[7:4];
 
-            // owner one-hot, registered from next-state dst and CLASSLANE
+            // owner one-hot: loaded on the writes that change CLASSLANE[dst] for this row
             reg [NL-1:0] own;
-            always @(posedge clk) own <= cl_oh_nx[b0_nx[3:0]];
+            wire         own_ld = (hw && hw_o == 3'd0) || (hw_cl && b0[3:0] == rb_addr[3:0]);
+            always @(posedge clk) if (own_ld) own <= rl_lane;
             assign row_owner_oh[gr*NL +: NL] = own;
+`ifdef FORMAL
+            // invariant: once byte 0 has been written, own == one-hot of CLASSLANE[dst] (as the
+            // old every-cycle decode gave it); inductive under any write sequence
+            reg own_valid;
+            initial own_valid = 1'b0;
+            always @(posedge clk) if (hw && hw_o == 3'd0) own_valid <= 1'b1;
+            wire [NL-1:0] own_ref = cl_oh_cur[b0[3:0]];
+            always @* if (own_valid) assert (own == own_ref);
+`endif
 
             if (gr < NH) begin : g_hi
                 reg  [3:0]       frac;

@@ -79,7 +79,7 @@ module zs_seq #(
     input  wire           op_ack,
     input  wire [7:0]     rxsr,         // for movx (capr goes from zs_dpath straight to zs_rwarb)
     // roww request (one table write port, lowest lane first: see zs_rwarb)
-    output reg            rw_req,
+    output wire           rw_req,
     output wire [4:0]     rw_row,
     output wire           rw_hi,
     output wire           rw_add,
@@ -225,6 +225,18 @@ module zs_seq #(
     endcase
   end
 
+  // roww request, written flat (slow-corner timing, platform.md Result 14): roww executes only with
+  // the slot empty at the start of the cycle, and then this cycle's park/fire cannot change
+  // `parked`, so the request does not depend on the scheduler's decision. The step-4 block used to
+  // derive it through parked_n, which put the whole decision cone in front of the roww adder. The
+  // old derivation survives only under FORMAL (rw_req_ref) and the assertion proves both equal.
+  assign rw_req = running & ~parked & ~divert & ~rep_active & buf_v & ~b_ev & ~slot_v &
+                  (b_op == OP_DATA) & (b_sub == D_ROWW);
+`ifdef FORMAL
+  reg rw_req_ref;
+  always @* if (rst_n) assert (rw_req == rw_req_ref);
+`endif
+
   reg active, dv, slot_free, head, done;
   reg [7:0] xd;
 
@@ -241,7 +253,10 @@ module zs_seq #(
     ev_act_n = ev_act;  ev_pin_n = ev_pin;  ev_sym_n = ev_sym;  ev_x_n = ev_x;  ev_w_n = ev_w;
     irq_n = irq;
     cand_word = rep_active ? {1'b0, lb_cur} : buf_w;
-    iss = 1'b0;  op_v = 1'b0;  rw_req = 1'b0;
+    iss = 1'b0;  op_v = 1'b0;
+`ifdef FORMAL
+    rw_req_ref = 1'b0;
+`endif
     head = 1'b0;  done = 1'b0;  xd = x - 8'd1;
 
     // ---- step 2: divert / park / fire
@@ -346,7 +361,9 @@ module zs_seq #(
                 irq_n = irq_n | buf_w[7:0];
                 buf_v_n = 1'b0;
               end else if (b_sub == D_ROWW) begin
-                rw_req = 1'b1;
+`ifdef FORMAL
+                rw_req_ref = 1'b1;
+`endif
                 if (rw_gnt) buf_v_n = 1'b0;
               end else if (b_sub == D_MOVX) begin
                 x_n = rxsr;
