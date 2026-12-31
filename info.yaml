@@ -21,10 +21,11 @@ project:
     - "zs_sync_det.v"
     - "zs_table.v"
     - "zs_sched.v"
-    # Flop program memory (default, PMW=128). The SRAM variant (docs/sram_pmem.md) swaps this
-    # line for "zs_pmem_sram.v" and defines ZS_PMEM_SRAM; not enabled until a hardening run
-    # proves the macro power hookup.
-    - "zs_pmem.v"
+    # Program memory in the IHP SRAM macro (PMW=256; ZS_PMEM_SRAM is defined by VERILOG_DEFINES in
+    # src/config.json). Signed off locally in docs/platform.md Result 21. The flop variant
+    # (zs_pmem.v, PMW=128) stays in src/ for the unit and lockstep benches; its archived
+    # config is src/flop/config_flop.json.
+    - "zs_pmem_sram.v"
     - "zs_seq.v"
     - "zs_dpath.v"
     - "zs_dmem.v"
