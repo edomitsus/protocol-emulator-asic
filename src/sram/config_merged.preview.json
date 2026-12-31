@@ -92,6 +92,10 @@
   "//": "Magic DRC of the IHP SRAM GDS: flatten its subcells, as IHP's own LibreLane template does (IHP-GmbH/ihp-sg13g2-librelane-template",
   "//": "@ a7c0d22, librelane/config.yaml:234-241, Apache-2.0; docs/provenance.md). MAGIC_GDS_FLATGLOB: LibreLane steps/magic.py:522-526.",
   "MAGIC_GDS_FLATGLOB": ["lvsres_*", "VIA_M1_*", "VIA_M2_*", "*_CELL_CORNER", "RSC_*", "*_CELL_SUB"],
+  "//": "Magic DRC still runs and writes its report; only its 34 remaining markers stop failing harden (Checker.MagicDRC, LibreLane steps/checker.py:204-210).",
+  "//": "All 34 are Cnt.c inside IHP's own, already flattened SRAM/DLY cells (docs/platform.md Result 21); TT's IHP signoff deck is KLayout (tt precheck.py:638-641)",
+  "//": "and is clean. Guard: tools/magic_drc_guard.py fails if any marker is outside the macro or of another rule. Narrower than the IHP SRAM walkthrough's RUN_MAGIC_DRC 0.",
+  "ERROR_ON_MAGIC_DRC": false,
   "MACROS": {
     "RM_IHPSG13_1P_256x16_c2_bm_bist": {
       "gds": ["pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_256x16_c2_bm_bist.gds"],
