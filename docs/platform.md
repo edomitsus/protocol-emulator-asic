@@ -1119,3 +1119,42 @@ Waivers granted by the coordinator before detailed routing:
 2. `info.yaml` `source_files`: `zs_pmem.v` → `zs_pmem_sram.v`, and `test/Makefile` to match. The run's worktree still had `clock_hz` 40000000; the flow does not read it.
 3. RTL `src/*.v` and `src/zeroslack.sdc` at HEAD are identical to `a57e93e`, the run's RTL.
 4. The CI run goes from scratch. A clean CI GDS would therefore also show that steps 1-35 reproduce on another machine; local runs resumed from pre17 states. This is expected (deterministic flow) but not verified.
+
+### Result 21 becomes the CI build (2026-12-31, coordinator decision)
+
+**Magic DRC waiver.**
+- `ERROR_ON_MAGIC_DRC` false (`steps/checker.py:204-210`). Magic DRC still runs, writes `drc.magic.rpt`, and keeps the FLATGLOB patterns that cut 29 291 markers to 34.
+- Reasons:
+  - TT's IHP signoff deck is KLayout (`precheck.py:638-641`), and it is clean on full21.
+  - All 34 markers are Cnt.c inside IHP's own, already flattened SRAM/DLY cells.
+  - An IHP SRAM walkthrough (credited in `docs/provenance.md`) sets `RUN_MAGIC_DRC` 0; we chose the narrower setting.
+- Guard: `tools/magic_drc_guard.py <drc.magic.rpt> --max 34` exits 1 if any marker lies outside the macro box or belongs to a rule other than Cnt.c. On full21 it passes (34 inside, 0 outside). On full17 it fails (1145 M3.b inside the macro from the short, 16 outside).
+- In CI, download the `GDS_logs` artefact (tt-gds-action@ttihp27a uploads `runs/wokwi/*`, `action.yml:158-161`) and run the guard on `<NN>-magic-drc/reports/drc.magic.rpt`.
+
+**Files.**
+
+| File | State |
+|---|---|
+| `src/config.json` | `src/sram/config_merged.preview.json` with a two-line header: the template-derived base, the SRAM overlay, `GRT_OVERFLOW_ITERS` 100 and `ERROR_ON_MAGIC_DRC` false. It matches full21's `cfg_tr21.json` key for key, except the 7 keys `tt_tool` adds itself and the checker-only `ERROR_ON_MAGIC_DRC`, which cannot change steps 1-35. So no new harden was run. |
+| `src/flop/config_flop.json` | Archive of the former flop config, with a header saying how to restore it. |
+| `info.yaml` | `source_files` lists `zs_pmem_sram.v`. `ZS_PMEM_SRAM` comes from `VERILOG_DEFINES` in `src/config.json`. |
+| `test/Makefile` | `PROJECT_SOURCES` mirrors `info.yaml`. RTL and gate-level runs add the IHP behavioural model from `test/sram_model/` (IHP-Open-PDK e73adb40, copied unmodified, Apache-2.0) and `-DZS_PMEM_SRAM`; RTL runs also add `-DFUNCTIONAL`, which the GL branch already sets. |
+| `test/lockstep/Makefile`, `tests/evidence/rtl/Makefile` | They read `PROJECT_SOURCES` from `test/Makefile`. They now default to the flop `zs_pmem.v` explicitly, as before, and the lockstep swaps in the SRAM variant with `PMEM_SRAM=1`. |
+| `test/test.py` | The gate-level netlist has no `rb_we`/`rb_addr` nets. In GL the smoke test therefore checks the 100-cycle pulse width and the STATUS/IRQ results, but not the cycle of the rise. RTL still checks that cycle against the model. |
+
+**What CI runs at ttihp27a, and why it now works.**
+- `test.yaml`: apt `iverilog`, `pip install -r test/requirements.txt`, then `cd test; make; check_results`. Everything it needs is in the repo: the SRAM model is committed under `test/sram_model/`.
+- `gds.yaml` → `tt-gds-action@ttihp27a`. It runs `tt_tool --create-user-config` and `--harden` (`action.yml:81,89`) on `src/config.json`, plus `info.yaml`. The macro LEF/GDS/LIB come from `pdk_dir::` in the PDK the action installs.
+- `gl_test` (`gl_test/action.yml`):
+  - It installs the PDK with ciel (version from `tt_submission/pdk.json`), copies `tt_submission/*.v` to `test/gate_level_netlist.v`, and runs `GATES=yes make`.
+  - For IHP the netlist is the unpowered `nl` view (`tt/tech.py:172`, `IHPCmos5lTech` inherits it; `tt/project.py:598-600`). The macro instance therefore has only signal pins, which match the behavioural model's port list.
+- `precheck` and `viewer`: unchanged.
+
+**Local checks run after the switch (no Docker harden).**
+- RTL smoke test (Icarus 13, SRAM variant): PASS, `check_results` 0. Mutant: flipping `A_DIN` bit 0 into the macro fails it.
+- GL smoke test on full21's `nl.v` (`GATES=yes`, local ciel PDK, the template Makefile flow): PASS, `check_results` 0. Mutant: XOR-ing bit 8 of the model's `A_DOUT` fails it.
+- Verilator lint, flop and SRAM builds (the SRAM build with the macro blackbox `src/sram/RM_IHPSG13_1P_256x16_c2_bm_bist_bb.v`): warnings only (UNUSEDSIGNAL/UNUSEDPARAM/WIDTHEXPAND, as before), no errors.
+- Yosys latch check on the SRAM build: no latches.
+- Lockstep `test/lockstep` GATE=3: default (flop `zs_pmem.v`) 8/8 PASS, and `PMEM_SRAM=1` (`zs_pmem_sram.v` plus model) 8/8 PASS. The benches still pick the right program memory after the `PROJECT_SOURCES` change.
+- pytest `tests/model tests/checkers`: 305 pass, 11 fail (9 `test_usb_ls_rx_*`, `test_usb_ls_rx_bad_crc`, `test_report_timing_for_the_wire_moves_the_bottleneck`). They are model/program tests, which read no file this switch touched. They need a look by the model owners.
+- The full `tests/` run: 877 pass, 11 fail (the same 11), 6 skip, 6 xfail, in 56 min.
