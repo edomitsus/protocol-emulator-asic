@@ -1080,3 +1080,42 @@ Pre-GRT long-wire check (`DESIGN_REPAIR_MAX_WIRE_LENGTH` 500, step 31; left unch
   - one partial intrusion, comparable to `_22954_` in full17 (50 um, 17.9 um deep), which detailed routing legalised there;
   - slow setup 0.1 ns past the allowance. The pre17 harness predicted +0.404 for a signoff of +2.606, so it read 2.2 ns low.
 - Stopped per the gate rule.
+
+**Result 21 full: detailed routing and signoff from pre21 step 41 (`run_full21.sh`, 3 h 14 min, harden exit 2 on Magic DRC only).**
+
+Waivers granted by the coordinator before detailed routing:
+- `net79`'s 10.7 um partial intrusion: full17's `_22954_` was legalised at 17.9 um deep.
+- Harness slow setup of -0.598 ns against the -0.5 allowance: the harness read 2.2 ns pessimistic on this same placement.
+- Signoff, not the harness, is the real gate.
+
+| Check | Result |
+|---|---|
+| Detailed routing | **0 violations** (`route__drc_errors` 0), so 0 shorts and 0 violations over the macro |
+| Magic illegal overlap | **0** |
+| Signoff setup slow / typ / fast (RCX, 33.333 ns) | **+2.479** / +14.11 / +20.80 ns, 0 violations (harness predicted -0.598) |
+| Signoff hold fast / slow / typ | **+0.036** / +0.307 / +0.147 ns, 0 violations |
+| LVS / antenna / max cap | 0 / 0 / 0 |
+| Max slew / max fanout | 32 slow-corner warnings (full17: 8) / 1 |
+| IR drop worst | 0.81 mV |
+| Utilisation | 61.2 % |
+| Magic DRC | **34, all inside the SRAM**: 12 Cnt.c and 22 "Cnt.c SRAM exception" |
+| Local TT precheck (Mac venv, `pc21/`) | **PASS**, all 8 checks: KLayout sg13cmos5l DRC, pin_label, zero_area, top macro name, forbidden layers, prBoundary, pin check, Verilog syntax |
+| LAYERS_RC recheck | predicted/RCX 1.017, R2 0.986; refit M2 1.745e-4, M3 2.118e-4, M4 1.642e-4 pF/um (within 3 %), values unchanged |
+
+**Magic extension test (`mflat21`: Magic.DRC only on the full21 state, FLATGLOB = IHP's six patterns plus our four).**
+- Our four patterns are `RM_IHPSG13_1P_BITKIT_*`, `RM_IHPSG13_1P_WLDRV16X4*`, `RM_IHPSG13_1P_COLDRV13X4` and `RM_IHPSG13_1P_DLY_*`.
+- Result: still 34. The resolved step config confirms all ten patterns were applied.
+- The markers sit in IHP cells that are already flattened (`RSC_IHPSG13_CDLYX1` under `RM_IHPSG13_1P_DLY_*`, `RM_IHPSG13_1P_BITKIT_CELL_CORNER`, `RM_IHPSG13_1P_WLDRV16X4`, `RM_IHPSG13_1P_COLDRV13X4`). So flattening does not reach them: they are Cnt.c hits in IHP's own SRAM layout under Magic's rules.
+- TT's IHP signoff deck (KLayout, `precheck.py:638-641`) passes on the same GDS.
+- The extension patterns are not adopted, and the Magic DRC checker stays on.
+
+**Consequence for CI.**
+- `tt_tool --harden` exits 1 when LibreLane returns non-zero (`tt/project.py:544-547`), and LibreLane returns 2 on these 34 deferred Magic errors (Checker.MagicDRC, `ERROR_ON_MAGIC_DRC`, `checker.py:204-210`).
+- **As configured, the SRAM build would fail the CI harden step** even though signoff, LVS and precheck are clean. Resolving this is the coordinator's decision. TT's flow does not set any Magic key for IHP (`tech.py:174,225`).
+
+**What makes CI reproduce full21 from scratch** (not switched; the coordinator does that step):
+1. `src/config.json` := `src/sram/config_merged.preview.json`. The preview is regenerated in this commit with `GRT_OVERFLOW_ITERS` 100 added to `src/sram/config_sram.json`.
+   - Checked key by key against the run's `cfg_tr21.json`: the only differences are the 7 keys `tt_tool --create-user-config` adds (DESIGN_NAME, VERILOG_FILES, DIE_AREA, FP_DEF_TEMPLATE, VDD_PIN, GND_PIN, RT_MAX_LAYER).
+2. `info.yaml` `source_files`: `zs_pmem.v` → `zs_pmem_sram.v`, and `test/Makefile` to match. The run's worktree still had `clock_hz` 40000000; the flow does not read it.
+3. RTL `src/*.v` and `src/zeroslack.sdc` at HEAD are identical to `a57e93e`, the run's RTL.
+4. The CI run goes from scratch. A clean CI GDS would therefore also show that steps 1-35 reproduce on another machine; local runs resumed from pre17 states. This is expected (deterministic flow) but not verified.
