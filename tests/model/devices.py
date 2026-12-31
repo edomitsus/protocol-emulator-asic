@@ -210,17 +210,21 @@ class OneWireTarget:
 # ---------------------------------------------------------------- replay of an external trace
 class TraceReplay:
     """Drives pins from a verif.checkers Trace (e.g. one built by a verif/synth generator):
-    value_at(cycle) per pin; 'z' releases the pin."""
+    value_at(cycle) per pin; 'z' releases the pin. The trace keeps its own sampling clock
+    (trace.clk_hz, e.g. the 40 MHz synth grid): chip cycle n is replayed at the same instant in
+    time, n * trace.clk_hz / chip_hz, so the waveform keeps its real timing at any chip clock."""
 
-    def __init__(self, trace, pins, offset=0):
+    def __init__(self, trace, pins, offset=0, chip_hz=CLK_HZ):
         self.sig = {p: trace.pin(src) for p, src in pins.items()}
         self.offset = offset
-        self.end = trace.end + offset
+        self.num, self.den = int(trace.clk_hz), int(chip_hz)
+        self.end = math.ceil(trace.end * self.den / self.num) + offset
 
     def drive(self, n, view):
         out = {}
         for p, s in self.sig.items():
-            v = s.value_at(n - self.offset) if n >= self.offset else s.value_at(0)
+            t = (n - self.offset) * self.num // self.den if n >= self.offset else 0
+            v = s.value_at(t)
             out[p] = None if v == 'z' else v
         return out
 
