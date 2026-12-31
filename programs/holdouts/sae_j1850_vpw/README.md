@@ -35,13 +35,10 @@ peer and checker in `verif/holdouts/sae_j1850_vpw/`. The test is `tests/holdouts
   - Arbitration won: the peer retries after our frame.
   - The why golden.
   - Mutants that drop the LOST rows or the 5 us maximum fail the arbitration tests.
-- **Test note:** two transmitters can never start in exactly the same cycle here. The peer starts
-  only on an idle bus, so it is always one cycle ahead. The checker credits a frame only to the
-  side(s) driving in the SOF edge cycle, so in the arbitration tests it attributes the shared
-  frame to the peer and skips its own arbitration checks. Those tests therefore accept only
-  rx-frame/rx-count findings from the checker. They check the received frames against the bus,
-  and check "the loser never drives again in that frame" with their own function. This has been
-  reported to the checker writer.
+- **Test note:** in the arbitration tests both nodes start the SOF together. The peer starts
+  one cycle ahead, because it starts only on an idle bus. The checker counts a co-starting side
+  as a starter (8f7074a), so these tests pass it clean. They also check, with their own
+  function, that the loser never drives again during the winner's frame.
 - **Limits (honest):**
   - Retry after a lost arbitration needs the host (one register write). The lane cannot restart
     itself: a parked lane stays parked by design.

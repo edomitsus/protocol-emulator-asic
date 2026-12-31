@@ -7,6 +7,7 @@ from util_a import run, merged_trace, why_text, golden
 from verif.holdouts.sle44xx.peer import SLE4442Reader
 from verif.holdouts.sle44xx.checker import check_sle44xx
 from verif.holdouts.sle44xx.model import Card
+from verif.holdouts.common import CLK_HZ   # chip clock (30 MHz guaranteed)
 
 MEM16 = [0xA2, 0x13, 0x10, 0x91, 0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB]
 PROT, PSC = 0xFFFFFFF0, (0x12, 0x34, 0x56)
@@ -18,7 +19,7 @@ def card():
 
 
 def sle(script, **kw):
-    rdr = SLE4442Reader('ui3', 'ui4', 'uio0', script, clk_hz=40e6, **kw)
+    rdr = SLE4442Reader('ui3', 'ui4', 'uio0', script, clk_hz=CLK_HZ, **kw)
     sim, chip, img, done, pr = run('sle44xx', [rdr], pull={'uio0': 'up', 'uio6': 'up'}, lanes=0,
                                    max_cycles=0, probe=['uio0', 'uio6'])
     sim.run(until=lambda s: rdr.done, max_cycles=8_000_000)

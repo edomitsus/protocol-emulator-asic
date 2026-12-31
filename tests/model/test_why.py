@@ -109,7 +109,7 @@ def test_report_timing_for_the_wire_moves_the_bottleneck():
         sim, chip, img, done = run_program('sonar_i2c.zs', {'M': 'FM'}, devs, max_cycles=600000)
         rise = (chip.dmem[48] | chip.dmem[49] << 8) - 4
         out[stretch, r] = rtw.split_periods(sim, chip, img, rise)
-    strong, weak, stretched = out[0, 2.2e3], out[0, 10e3], out[3000, 2.2e3]
+    strong, weak, stretched = (out[s, r] for _, r, _, s in rtw.SCENARIOS)
     assert strong['peer'] == 0 and weak['peer'] == 0
     assert weak['wire'] > 5 * strong['wire']
     assert stretched['peer'] > stretched['table'] > stretched['wire']

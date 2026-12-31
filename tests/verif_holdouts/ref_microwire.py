@@ -9,7 +9,7 @@ and CS low.  DO is released ``delay`` cycles after CS falls.
 Knobs (defects): ``delay``, ``busy_us``, ``no_dummy``, ``ignore_ewds``,
 ``hold_do`` (keeps driving DO after CS falls), ``lsb_first``.
 """
-from verif.holdouts.common import Peer
+from verif.holdouts.common import Peer, bench_clk_hz
 from verif.holdouts.microwire import spec as S
 
 
@@ -20,7 +20,7 @@ class RefEEPROM(Peer):
         self.cs, self.clk, self.di, self.do = cs, clk, di, do
         self.ab, self.db = S.layout(org)
         self.mem = dict(init or {})
-        self.delay, self.busy = delay, int(busy_us * 40)
+        self.delay, self.busy = delay, int(busy_us * bench_clk_hz() / 1e6)
         self.no_dummy, self.ignore_ewds, self.hold_do, self.lsb_first = no_dummy, ignore_ewds, hold_do, lsb_first
         self.ewen = False
         self.c_s, self.ck = 0, 0

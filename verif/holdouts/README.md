@@ -26,7 +26,7 @@ Run: `.venv/bin/python -m pytest tests/verif_holdouts -q`
 ## Using a peer with the chip model
 
 Peers follow the device contract of `tests/model/devices.py`:
-`drive(n, view) -> {pin: 0 | 1 | None}` per 40 MHz cycle, reading
+`drive(n, view) -> {pin: 0 | 1 | None}` per chip cycle (30 MHz guaranteed; peers take `clk_hz`), reading
 `view.prev[pin]` (the net one cycle earlier). Each peer logs its drives;
 `peer.samples()` returns them as trace samples named `ext_<pin>`. Merge them
 with the chip's pin samples into one `Trace` and give the checker each
@@ -70,6 +70,7 @@ assert r.ok, r.summary()
 | 18 | `microwire` | Microwire host (93xx46 x16/x8: READ incl. sequential, WRITE, ERASE, ERAL, WRAL, EWEN/EWDS, Ready/Busy polling) | done | 3 + 8 mutants, sigrok | see below |
 | 19 | `flexray` | - | **BLOCKED: spec licence requires FlexRay Consortium agreement** (coordinator decision; quote in README) | - | `flexray/README.md` |
 | 20 | `avr_pdi` | PDI programmer (enable, BREAKs, KEY, NVMEN polling, LDCS/STCS, LDS/STS, LD/ST with REPEAT and pointer modes, parity-error recovery, collision, clock-stop disable) | done | 3 + 16 mutants, sigrok | see below |
+| 21 | `usb_power_delivery` | - | **BLOCKED: USB PD spec licence covers only evaluating a compliant product** (quote in README) | - | `usb_power_delivery/README.md` |
 | 22 | `xy2-100` | XY2-100 controller (16/18-bit frames, coherent and isolated, reserved control, clock 20 varied) | done (source: receiver vendor manual, **flag**) | 4 + 7 mutants (no sigrok decoder in 0.5.3) | see below |
 | 23 | `tlc5620` | TLC5620 host (11- and 16-clock writes, LOAD- and LDAC-controlled updates) | done | 4 + 12 mutants, sigrok | see below |
 | 24 | `ps2` | PS/2 system (host): receives with inhibit/abort, sends commands with request-to-send, parity and framing errors, Reset/BAT | done | 6 + 22 mutants, hand-built frame, sigrok (see below) | see below |
@@ -77,6 +78,7 @@ assert r.ok, r.summary()
 | 26 | `dsi` | - | **BLOCKED: no reachable free spec** (Tridonic V2.0 only on a forum behind a bot challenge; coordinator decision) | - | `dsi/README.md` |
 | 27 | `swim` | STM8 target: entry detection, sync frames, SRST/ROTF/WOTF, NACK (not ready), parity faults, communication reset, high speed, HSI +/-5 % | done | 6 + 13 mutants, sigrok (session file) | see below |
 | 28 | `mdio` | Clause 22 station: reads/writes, other addresses, idle, preamble suppression, clock/setup variants | done (IEEE 802.3 not read: PHY data sheets, **flag**) | 5 + 13 mutants, sigrok | see below |
+| 29 | `am230x` | AM2302 sensor: answers starts of 0.8-20 ms, readings incl. negative temperature, wrong check byte, no answer, table 6 min/max timing | done | 6 + 13 mutants, sigrok (session file) | see below |
 
 ### 1. `sdcard_sd` (chip = host)
 
@@ -92,11 +94,11 @@ tISU = tIH = 5 ns).
 Flags: the Simplified Spec leaves §4.12 "Timings" blank, so the N-values are
 taken from the 1.0 document (the same table appears in SanDisk SD product
 manuals); not verified against the current full spec. The peer drives its
-outputs one cycle (25 ns) after the CLK falling edge; tODLY max is 14 ns at
+outputs one cycle (25 ns on the 40 MHz self-test grid, 33.3 ns at 30 MHz) after the CLK falling edge; tODLY max is 14 ns at
 default speed, irrelevant at the rates a host here will use.
 
-Checker covers: clock limits per mode, setup/hold quantised to the 25 ns
-grid, init clocks, command/response format and CRC7, NCC, NRC, NCR (card),
+Checker covers: clock limits per mode, setup/hold quantised to the trace's
+cycle grid, init clocks, command/response format and CRC7, NCC, NRC, NCR (card),
 NID (card), the host abandoning a response inside NCR max, NWR, block
 length, CRC16, NAC (card), CRC status position and value, busy, commands
 during busy, CMD/DAT0 contention, 8 trailing clocks, the HCS recommendation.
@@ -159,7 +161,7 @@ answer to a non-query or unaddressed frame is flagged. `ed=1|2` selects the
 settling window. Pins: one open-drain `uio` pin, or separate chip TX/RX (the
 peer then plays the bus; `chip_tx_active_high` for a transistor interface).
 Self-tests run at a 1 MHz bench clock (bits are 833 us); the peer and checker
-take the clock from the trace, the chip runs them at 40 MHz.
+take the clock from the trace, the chip runs them at its clock (30 MHz guaranteed).
 
 ### 5. `pjdl` (chip = node)
 
@@ -198,7 +200,7 @@ IEC 60958 is paywalled. Sources: Cirrus Logic CS8416 and TI DIR9001
 datasheets (biphase-mark, preambles B/M/W and their bit patterns, subframe
 layout, even parity, 192-frame channel-status block, consumer fs code,
 +/-1000 ppm). **Flags:** fs code and channel-status numbering from datasheet
-summaries; at 40 MHz a 32 kHz stream has 9.77 cycles per UI, so the peer's
+summaries; at 40 MHz a 32 kHz stream has 9.77 cycles per UI (7.32 at 30 MHz), so the peer's
 edges are quantised to 0.1 UI and the transmitter jitter limit cannot be
 checked (edges are held to +/-0.25 UI instead).
 
@@ -372,8 +374,8 @@ with one dummy clock), §9.5 CSX break rejects the partial byte, tables
 
 **R6 flag for the coordinator:** tables 8.x.1 give tACC (read access from the
 SCL falling edge) as 10-50 ns, an absolute maximum measured from the host's
-edge. A 40 MHz chip reacting through synchronisers cannot meet it (needs
->= 125 ns), so the read path fails the datasheet whatever the host clock.
+edge. A 30 or 40 MHz chip reacting through synchronisers cannot meet it (needs
+>= 125 ns at 40 MHz, >= 167 ns at 30 MHz), so the read path fails the datasheet whatever the host clock.
 The checker enforces `tacc_max_ns=50` by default; a firmware test that passes
 a larger value must say so. This looks like a fact correction for
 docs/holdouts.md §6 (R6(b) fails for reads; the write path alone is a pure
@@ -449,6 +451,14 @@ LDAC falling, **flag**). The chip has no analog output, so the test reports
 each output update (cycle, DAC, code, range) and the checker compares it with
 the updates the edges require. sigrok's `tlc5620` decoder reads the same
 DAC/gain/value for every load, including the 16-clock one.
+
+### 21. `usb_power_delivery`: blocked
+
+No checker: the USB PD 3.3 specification (free from usb.org) grants a
+copyright licence only "for the sole purpose of [...] evaluating whether to
+implement the specification in products that would comply with the
+specification"; an open-source partial sink PHY and a public checker are
+outside that, as for `swd` and `flexray`. See `usb_power_delivery/README.md`.
 
 ### 22. `xy2-100` (chip = galvo receiver; package `xy2_100`)
 
@@ -566,7 +576,7 @@ Note for firmware: measure T from the 128-clock sync frame (16 us at 8 MHz);
 low speed bits are 2 T / 20 T low in a 22 T bit (windows 1.5-2.5 T and
 16-24 T); wait for the target's ack bit to run 22 T before the next host bit.
 High speed needs the 2 T low within +/-4 % (+/-10 ns at 8 MHz), i.e. exactly
-10 cycles at 40 MHz and only with a nominal HSI: treat it as out of reach
+10 cycles at 40 MHz (7.5, not a whole number, at 30 MHz) and only with a nominal HSI: treat it as out of reach
 (R6) unless the target clock is exactly 8 MHz.
 
 ### 28. `mdio` (chip = PHY, Clause 22)
@@ -593,5 +603,33 @@ agrees on every frame (it reads FFFF where no PHY answers).
 
 Note for firmware: drive MDIO 0 after the rising edge of the first
 turnaround bit, then each data bit after each rising edge, within 300 ns
-(12 cycles at 40 MHz; MDC up to 2.5 MHz); release after D0.
+(12 cycles at 40 MHz, 9 at 30 MHz; MDC up to 2.5 MHz); release after D0.
+
+### 29. `am230x` (chip = host, sensor = peer)
+
+Source: Aosong "AM2302 product manual" v1.1 (Chinese, from aosong.com via the
+LCSC distributor): table 6 (Tbe start low 0.8-20 ms, Tgo 25-45 us, Trel/Treh
+75-85 us, TLOW 48-55 us, TH0 22-30 us, TH1 68-75 us, Ten 45-55 us), table 5
+(40 bits MSB first: RH hi, RH lo, T hi, T lo, check = sum; 10x values,
+temperature sign-magnitude), §7.1 (reads >= 2 s apart), §7.4 (2 s after
+power-up; host releases the bus). SDA is a `uio` line given as
+`{"chip": pin, "peer": "ext_" + pin}`, open drain with a pull-up.
+
+Checker: start width, read interval (start to start), power-up wait (only
+with `powered_at`), the chip pulling low during the answer, driving high, and
+the chip's `reported` readings (4 data bytes each) against the answers with a
+right check byte (a wrong one must be discarded). Sensor-side `sns-` checks
+for every table 6 time. **Flags**: check byte = low 8 bits of the sum;
+figure 7 draws a 20 us release where table 6 says Tgo >= 25 us (sensor-timed,
+peer check only); the manual does not say what the sensor does with a start
+outside 0.8-20 ms (the peer ignores a short one, answers a long one, and logs
+both). Self-tests at 1 MHz (reads 2 s apart are simulated in full); sigrok's
+`am230x` decoder agrees (from a session file, as for `swim`).
+
+Note for firmware: hold SDA low 0.8-20 ms (1 ms typical), release (never
+drive high), and do not drive until the sensor has released after its final
+50 us low (about 5 ms after the start); decode each bit from the high time
+after the sensor's low (0 = 22-30 us, 1 = 68-75 us; a threshold near 49 us
+works); keep at least 2 s between starts (at 30 MHz: 60 M cycles, a long
+maximum/minimum needs chained marks, see docs/holdouts.md C1).
 

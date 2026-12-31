@@ -8,7 +8,9 @@ TOPLEVEL_LANG ?= verilog
 REPO = $(abspath $(PWD)/../../..)
 SRC_DIR = $(REPO)/src
 LOCKSTEP = $(REPO)/test/lockstep
-PROJECT_SOURCES = $(shell sed -n 's/^PROJECT_SOURCES *= *//p' $(REPO)/test/Makefile)
+# test/Makefile lists the hardened sources (SRAM program memory since Result 21); this capture
+# bench keeps the flop zs_pmem.v, which test/lockstep PMEM_SRAM=1 proves equivalent.
+PROJECT_SOURCES = $(filter-out zs_pmem.v zs_pmem_sram.v,$(shell sed -n 's/^PROJECT_SOURCES *= *//p' $(REPO)/test/Makefile)) zs_pmem.v
 SIM_BUILD ?= sim_build
 COMPILE_ARGS += -DZS_BACKDOOR -I$(SRC_DIR)
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES)) $(PWD)/$(SIM_BUILD)/tb_lockstep.v

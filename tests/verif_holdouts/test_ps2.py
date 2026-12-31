@@ -158,6 +158,9 @@ def run(kbd_kw=None, host_kw=None, script=SCRIPT, keys=(), **ck):
 SHORT = [("send", 0xEE), ("expect", [0xEE]), ("send", 0xF2), ("expect", [0xFA, 0xAB, 0x83])]
 
 MUTANTS = [
+    Mutant("ps2", "accept-bad", "keyboard takes a byte with parity AND framing errors as valid (answers EE)",
+           run(dict(accept_bad=True), script=[("send", 0xEE, dict(parity_err=True, stop_low=2)), ("wait_ms", 30)]),
+           "dev-reply"),
     Mutant("ps2", "even-parity", "device sends even parity", run(dict(even_parity=True), script=SHORT), "dev-parity"),
     Mutant("ps2", "msb-first", "device sends MSB first", run(dict(msb_first=True), script=[("expect", KEYS, 30)], keys=KEYS), "dev-keys"),
     Mutant("ps2", "slow-clock", "device clock 55 us low/high", run(dict(half_us=55, t2_us=20), script=SHORT),
@@ -204,3 +207,19 @@ MUTANTS = [
 @pytest.mark.parametrize("m", MUTANTS, ids=lambda m: m.name)
 def test_mutant_caught(m):
     assert_caught(m)
+
+
+@pytest.mark.parametrize("opts", [dict(parity_err=True), dict(stop_low=2), dict(parity_err=True, stop_low=2)],
+                         ids=["parity", "framing", "both"])
+def test_accepting_a_bad_byte_is_flagged(opts):
+    """[HITR88] keyboard: Resend (FE) "following receipt of an invalid input, or any input with
+    incorrect parity"; [HITR90] step 6: on a low stop bit keep clocking, clock the line-control
+    bit, then send Resend.  A keyboard that takes the byte instead is flagged twice: its reply is
+    not FE, and the byte must not appear among the correctly received ones."""
+    sc = [("send", 0xEE, opts), ("wait_ms", 30)]
+    tr, kbd, host = simulate(dict(accept_bad=True), script=sc, keys=())
+    assert kbd.received == [0xEE]
+    failed = check_ps2(tr, LC, LD, keys=(), reported=kbd.received).checks_failed()
+    assert {"dev-reply", "dev-reported"} <= set(failed), failed
+    tr, kbd, host = simulate(script=sc, keys=())
+    assert check_ps2(tr, LC, LD, keys=(), reported=kbd.received).ok

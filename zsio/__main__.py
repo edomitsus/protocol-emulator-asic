@@ -1,6 +1,8 @@
 """Command line: python -m zsio {asm,dis,run} ...
 
     asm  SRC [-D K=V ...] [-o IMG.json]          assemble to a host-load image
+    (asm, dis and run take --clk-hz HZ: the chip clock times are converted for; default the
+     program's .clock, else 30 MHz, the guaranteed clock)
     dis  SRC|IMG.json [-D K=V ...]               list program words and timing rows
     run  SRC [-D K=V ...] [--cycles N] [--pull uio0=up ...] [--vcd OUT] [--why] [--hist]
                                                   run the model with no external devices
@@ -23,15 +25,15 @@ def _params(kvs):
     return dict(kv.split('=', 1) for kv in kvs)
 
 
-def _load(src, kvs):
+def _load(src, kvs, clk_hz=None):
     if src.endswith('.json'):
         with open(src) as f:
             return json.load(f)
-    return assemble(src, _params(kvs))
+    return assemble(src, _params(kvs), clk_hz)
 
 
 def cmd_asm(a):
-    img = assemble(a.src, _params(a.D))
+    img = assemble(a.src, _params(a.D), a.clk_hz)
     for w in img.get('warnings', []):
         print(f'warning: {w}', file=sys.stderr)
     out = a.out or os.path.splitext(a.src)[0] + '.img.json'
@@ -41,7 +43,7 @@ def cmd_asm(a):
 
 
 def cmd_dis(a):
-    img = _load(a.src, a.D)
+    img = _load(a.src, a.D, a.clk_hz)
     sym = img['symbols']
     labels = {}
     for k, v in sym['labels'].items():
@@ -73,7 +75,7 @@ def cmd_dis(a):
 
 
 def cmd_run(a):
-    img = assemble(a.src, _params(a.D))
+    img = assemble(a.src, _params(a.D), a.clk_hz)
     chip = Chip()
     load_image(chip, img)
     pull = dict(p.split('=', 1) for p in a.pull)
@@ -104,10 +106,12 @@ def main(argv=None):
     p.add_argument('src')
     p.add_argument('-o', '--out')
     p.add_argument('-D', action='append', default=[])
+    p.add_argument('--clk-hz', type=float)
     p.set_defaults(fn=cmd_asm)
     p = sub.add_parser('dis')
     p.add_argument('src')
     p.add_argument('-D', action='append', default=[])
+    p.add_argument('--clk-hz', type=float)
     p.set_defaults(fn=cmd_dis)
     p = sub.add_parser('run')
     p.add_argument('src')
@@ -119,6 +123,7 @@ def main(argv=None):
     p.add_argument('--why', action='store_true')
     p.add_argument('--hist', action='store_true')
     p.add_argument('--limit', type=int)
+    p.add_argument('--clk-hz', type=float)
     p.set_defaults(fn=cmd_run)
     a = ap.parse_args(argv)
     try:

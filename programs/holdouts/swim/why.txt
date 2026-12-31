@@ -1,0 +1,180 @@
+163 events; table below omits classes (none)
+binding rows (events held back by each row):
+  DF                 wire     48  ############
+  AB                 wire     45  ###########
+  R0L                own      39  ##########
+  R1L                own      10  ##
+  Z0L                own       4  #
+  Y0L                own       4  #
+  Z1L                own       4  #
+  Y1L                own       4  #
+  DR                 wire      1  #
+  E16L               own       1  #
+  SFB                wire      1  #
+  SRB                wire      1  #
+by source: wire 59%, own 41%
+  cycle        time ln event      act   pin   binding row      source slack   room  clause
+------------------------------------------------------------------------------------------
+      9     0.300us  0 D          drv0  uio0  DR               wire       0         3.2 step 5: line high >= 300 ns before communica
+    489    16.300us  0 E16        rel   uio0  E16L             own        0         3.2: SWIM pin low 16 us
+  15489   516.300us  0 Z0         drv0  uio0  Z0L              own        0         3.2: four pulses at 1 kHz
+  30489  1016.300us  0 Y0         rel   uio0  Y0L              own        0         (same)
+  45489  1516.300us  0 Z0         drv0  uio0  Z0L              own        0         3.2: four pulses at 1 kHz
+  60489  2016.300us  0 Y0         rel   uio0  Y0L              own        0         (same)
+  75489  2516.300us  0 Z0         drv0  uio0  Z0L              own        0         3.2: four pulses at 1 kHz
+  90489  3016.300us  0 Y0         rel   uio0  Y0L              own        0         (same)
+ 105489  3516.300us  0 Z0         drv0  uio0  Z0L              own        0         3.2: four pulses at 1 kHz
+ 120489  4016.300us  0 Y0         rel   uio0  Y0L              own        0         (same)
+ 127989  4266.300us  0 Z1         drv0  uio0  Z1L              own        0         3.2: four pulses at 2 kHz
+ 135489  4516.300us  0 Y1         rel   uio0  Y1L              own        0         (same)
+ 142989  4766.300us  0 Z1         drv0  uio0  Z1L              own        0         3.2: four pulses at 2 kHz
+ 150489  5016.300us  0 Y1         rel   uio0  Y1L              own        0         (same)
+ 157989  5266.300us  0 Z1         drv0  uio0  Z1L              own        0         3.2: four pulses at 2 kHz
+ 165489  5516.300us  0 Y1         rel   uio0  Y1L              own        0         (same)
+ 172989  5766.300us  0 Z1         drv0  uio0  Z1L              own        0         3.2: four pulses at 2 kHz
+ 180489  6016.300us  0 Y1         rel   uio0  Y1L              own        0         (same)
+ 181094  6036.467us  0 SF         note  -     SFB              wire       1         3.2: the target answers with 128 clocks low
+ 181573  6052.433us  0 SR         note  -     SRB              wire       1         (its end)
+ 181579  6052.633us  0 D          drv0  uio0  order                                 program order (nothing held it back)
+ 181654  6055.133us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 181667  6055.567us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 181742  6058.067us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 181755  6058.500us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 181830  6061.000us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 181843  6061.433us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 181851  6061.700us  0 R1         rel   uio0  R1L              own        0         3.3 / table 3: low speed 1 = 2 clocks low
+ 181931  6064.367us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 181939  6064.633us  0 R1         rel   uio0  R1L              own        0         3.3 / table 3: low speed 1 = 2 clocks low
+ 182054  6068.467us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 182103  6070.100us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 182178  6072.600us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 182191  6073.033us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 182266  6075.533us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 182279  6075.967us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 182354  6078.467us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 182367  6078.900us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 182442  6081.400us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 182455  6081.833us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 182530  6084.333us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 182543  6084.767us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 182618  6087.267us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 182631  6087.700us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 182639  6087.967us  0 R1         rel   uio0  R1L              own        0         3.3 / table 3: low speed 1 = 2 clocks low
+ 182719  6090.633us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 182794  6093.133us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 182807  6093.567us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 182882  6096.067us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 182895  6096.500us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 182903  6096.767us  0 R1         rel   uio0  R1L              own        0         3.3 / table 3: low speed 1 = 2 clocks low
+ 183018  6100.600us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 183067  6102.233us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 183142  6104.733us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 183155  6105.167us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 183230  6107.667us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 183243  6108.100us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 183318  6110.600us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 183331  6111.033us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 183406  6113.533us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 183419  6113.967us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 183494  6116.467us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 183507  6116.900us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 183582  6119.400us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 183595  6119.833us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 183670  6122.333us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 183683  6122.767us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 183758  6125.267us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 183771  6125.700us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 183846  6128.200us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 183859  6128.633us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 183934  6131.133us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 183982  6132.733us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 184031  6134.367us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 184106  6136.867us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 184119  6137.300us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 184194  6139.800us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 184207  6140.233us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 184215  6140.500us  0 R1         rel   uio0  R1L              own        0         3.3 / table 3: low speed 1 = 2 clocks low
+ 184295  6143.167us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 184370  6145.667us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 184383  6146.100us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 184458  6148.600us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 184471  6149.033us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 184479  6149.300us  0 R1         rel   uio0  R1L              own        0         3.3 / table 3: low speed 1 = 2 clocks low
+ 184559  6151.967us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 184634  6154.467us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 184647  6154.900us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 184722  6157.400us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 184735  6157.833us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 184810  6160.333us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 184823  6160.767us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 184898  6163.267us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 184946  6164.867us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 184995  6166.500us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 185070  6169.000us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 185083  6169.433us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 185158  6171.933us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 185171  6172.367us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 185246  6174.867us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 185259  6175.300us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 185334  6177.800us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 185347  6178.233us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 185422  6180.733us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 185435  6181.167us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 185510  6183.667us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 185523  6184.100us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 185598  6186.600us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 185611  6187.033us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 185686  6189.533us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 185699  6189.967us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 185774  6192.467us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 185787  6192.900us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 185862  6195.400us  0 R0         rel   uio0  R0L              own        0         3.3 / table 3: low speed 0 = 20 clocks low
+ 185910  6197.000us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 186083  6202.767us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 186164  6205.467us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 186247  6208.233us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 186330  6211.000us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 186412  6213.733us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 186494  6216.467us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 186577  6219.233us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 186660  6222.000us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 186742  6224.733us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 186824  6227.467us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 186873  6229.100us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 186881  6229.367us  0 R1         rel   uio0  R1L              own        0         3.3 / table 3: low speed 1 = 2 clocks low
+ 187085  6236.167us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 187166  6238.867us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 187249  6241.633us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 187332  6244.400us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 187414  6247.133us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 187496  6249.867us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 187579  6252.633us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 187662  6255.400us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 187744  6258.133us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 187826  6260.867us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 187875  6262.500us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 187883  6262.767us  0 R1         rel   uio0  R1L              own        0         3.3 / table 3: low speed 1 = 2 clocks low
+ 188087  6269.567us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 188168  6272.267us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 188251  6275.033us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 188334  6277.800us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 188416  6280.533us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 188498  6283.267us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 188581  6286.033us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 188664  6288.800us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 188746  6291.533us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 188828  6294.267us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 188877  6295.900us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 188885  6296.167us  0 R1         rel   uio0  R1L              own        0         3.3 / table 3: low speed 1 = 2 clocks low
+ 189089  6302.967us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 189170  6305.667us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 189253  6308.433us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 189336  6311.200us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 189418  6313.933us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 189500  6316.667us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 189583  6319.433us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 189666  6322.200us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 189748  6324.933us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 189830  6327.667us  0 A          smp   uio0  AB               wire       0         3.3: decoded 1 if <= 8 low samples, 0 if >= 9
+ 189879  6329.300us  0 D          drv0  uio0  DF               wire       0         3.3: a bit is 22 SWIM clocks; table 3: inter-bit
+ 189887  6329.567us  0 R1         rel   uio0  R1L              own        0         3.3 / table 3: low speed 1 = 2 clocks low

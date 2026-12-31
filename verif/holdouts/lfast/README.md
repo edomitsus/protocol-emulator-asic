@@ -41,7 +41,8 @@ of table 12 writes "ICR[ICLCPLD] = 80h" in the operation column and
 ## Structural note for the role (from AN5134 only)
 
 The slave drives the reference clock (10 or 20 MHz, i.e. 50 or 25 ns half
-periods). At 40 MHz that is 2 or 1 cycles per half period, below the hold-out
+periods). At 40 MHz that is 2 or 1 cycles per half period (1.5 or 0.75 at the
+guaranteed 30 MHz), below the hold-out
 rule's 100 ns interval floor (R6), unless the slave may use a slower reference
 in low-speed mode, which AN5134 does not say. This should be resolved
 together with the header layout; it may turn the verdict into "R6 fails"

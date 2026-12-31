@@ -11,8 +11,9 @@ def prog(name):
     return os.path.join(ROOT, 'programs', name)
 
 
-def run_program(name, params=None, devices=(), pull=None, lanes=1, max_cycles=400000, tail=60, setup=None):
-    img = assemble(prog(name), params or {})
+def run_program(name, params=None, devices=(), pull=None, lanes=1, max_cycles=400000, tail=60, setup=None,
+                clk_hz=None):
+    img = assemble(prog(name), params or {}, clk_hz)
     chip = Chip()
     if setup:
         setup(chip, img, phase='preload')

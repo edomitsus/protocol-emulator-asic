@@ -6,7 +6,7 @@
 ; not detected, because a single-ended sample cannot tell SE0 from K; no PID check in hardware.
 .param N = 8
 .pin dm = ui3
-.equ BIT = 40000000 / 1500000
+.equ BIT = CLK_HZ / 1500000
 .equ W = BIT / 4
 .detect DE pin=dm edge=any
 .detect DF pin=dm edge=fall               ; J -> K: start of SYNC

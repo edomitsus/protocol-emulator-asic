@@ -7,203 +7,203 @@ binding rows (events held back by each row):
 by source: wire 97%, own 3%
   cycle        time ln event      act   pin   binding row      source slack   room  clause
 ------------------------------------------------------------------------------------------
-   2005    50.125us  0 K          rel   uio0  order                                 program order (nothing held it back)
-   2015    50.375us  0 SL         smp   ui4   CPY              own        0         LOOP: own bit settled before it is read back
-   2205    55.125us  0 K          rel   uio0  order                                 program order (nothing held it back)
-   2215    55.375us  0 SL         smp   ui4   CPY              own        0         LOOP: own bit settled before it is read back
-   2603    65.075us  0 DO         rel   uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-   3003    75.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-   3603    90.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-   4403   110.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-   5203   130.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-   6003   150.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-   6803   170.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-   7603   190.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-   8403   210.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-   9203   230.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  10003   250.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  10803   270.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  11603   290.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  12403   310.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  13203   330.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  14003   350.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  14803   370.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  15603   390.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  16403   410.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  17203   430.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  18003   450.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  18803   470.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  19603   490.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  20403   510.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  21203   530.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  22003   550.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  22803   570.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  23603   590.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  24403   610.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  25203   630.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  26003   650.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  26803   670.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  27603   690.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  28403   710.075us  0 DO         rel   uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  29603   740.075us  0 W          note  -     WS               wire       1         F4: start / stop condition
-  30204   755.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-  31004   775.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-  31804   795.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-  32604   815.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-  33404   835.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-  34204   855.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-  35004   875.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-  35804   895.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-  36604   915.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-  37404   935.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-  38204   955.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-  39004   975.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-  39804   995.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-  40604  1015.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-  41404  1035.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-  42204  1055.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-  49603  1240.075us  0 W          note  -     WS               wire       1         F4: start / stop condition
-  49803  1245.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  50603  1265.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  51403  1285.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  52203  1305.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  53003  1325.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  53803  1345.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  54603  1365.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  55403  1385.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  56203  1405.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  57003  1425.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  57803  1445.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  58603  1465.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  59403  1485.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  60203  1505.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  61003  1525.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  61803  1545.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  62603  1565.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  63403  1585.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  64203  1605.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  65003  1625.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  65803  1645.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  66603  1665.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  67403  1685.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  68203  1705.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  69003  1725.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  69803  1745.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  70603  1765.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  71403  1785.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  72203  1805.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  73003  1825.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  73803  1845.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  74603  1865.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  75403  1885.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  76203  1905.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  77003  1925.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  77803  1945.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  78603  1965.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  79403  1985.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  80203  2005.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  81003  2025.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  81803  2045.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  82603  2065.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  83403  2085.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  84203  2105.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  85003  2125.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  85803  2145.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  86603  2165.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  87403  2185.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  88203  2205.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  89003  2225.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  89803  2245.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  90603  2265.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  91403  2285.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  92203  2305.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  93003  2325.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  93803  2345.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  94603  2365.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  95403  2385.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  96203  2405.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  97003  2425.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  97803  2445.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  98603  2465.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-  99403  2485.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 100203  2505.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 101003  2525.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 101803  2545.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 102603  2565.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 103403  2585.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 104203  2605.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 105003  2625.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 105803  2645.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 106603  2665.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 107403  2685.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 108203  2705.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 109003  2725.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 109803  2745.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 110603  2765.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 111403  2785.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 112203  2805.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 113003  2825.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 113803  2845.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 114603  2865.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 115403  2885.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 116203  2905.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 117003  2925.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 117803  2945.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 118603  2965.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 119403  2985.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 120203  3005.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 121003  3025.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 121803  3045.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 122603  3065.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 123403  3085.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 124203  3105.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 125003  3125.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 125803  3145.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 126603  3165.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 127403  3185.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 128203  3205.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 129003  3225.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 129803  3245.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 130603  3265.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 131403  3285.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 132203  3305.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 133003  3325.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 133803  3345.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 134603  3365.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 135403  3385.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 136203  3405.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 137003  3425.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 137803  3445.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 138603  3465.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 139403  3485.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 140203  3505.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 141003  3525.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 141803  3545.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 142603  3565.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 143403  3585.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 144203  3605.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 145003  3625.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 145803  3645.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 146603  3665.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 147403  3685.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 148203  3705.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 149003  3725.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 149803  3745.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 150603  3765.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 151403  3785.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
- 152203  3805.075us  0 DO         rel   uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-1631803 40795.075us  0 W          note  -     WS               wire       1         F4: start / stop condition
-1632404 40810.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-1633204 40830.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-1634004 40850.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-1634804 40870.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-1635604 40890.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-1636404 40910.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-1637204 40930.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-1638004 40950.100us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
-1651803 41295.075us  0 W          note  -     WS               wire       1         F4: start / stop condition
-1652003 41300.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-1652803 41320.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-1653603 41340.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-1654403 41360.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
-1655203 41380.075us  0 DO         symod uio0  DOL              wire       1     95  2.2: all card I/O changes follow a CLK falling e
+   1505    50.167us  0 K          rel   uio0  order                                 program order (nothing held it back)
+   1514    50.467us  0 SL         smp   ui4   CPY              own        0         LOOP: own bit settled before it is read back
+   1655    55.167us  0 K          rel   uio0  order                                 program order (nothing held it back)
+   1664    55.467us  0 SL         smp   ui4   CPY              own        0         LOOP: own bit settled before it is read back
+   1953    65.100us  0 DO         rel   uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+   2253    75.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+   2703    90.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+   3303   110.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+   3903   130.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+   4503   150.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+   5103   170.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+   5703   190.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+   6303   210.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+   6903   230.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+   7503   250.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+   8103   270.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+   8703   290.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+   9303   310.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+   9903   330.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  10503   350.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  11103   370.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  11703   390.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  12303   410.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  12903   430.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  13503   450.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  14103   470.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  14703   490.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  15303   510.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  15903   530.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  16503   550.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  17103   570.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  17703   590.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  18303   610.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  18903   630.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  19503   650.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  20103   670.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  20703   690.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  21303   710.100us  0 DO         rel   uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  22203   740.100us  0 W          note  -     WS               wire       1         F4: start / stop condition
+  22654   755.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+  23254   775.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+  23854   795.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+  24454   815.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+  25054   835.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+  25654   855.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+  26254   875.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+  26854   895.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+  27454   915.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+  28054   935.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+  28654   955.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+  29254   975.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+  29854   995.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+  30454  1015.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+  31054  1035.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+  31654  1055.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+  37203  1240.100us  0 W          note  -     WS               wire       1         F4: start / stop condition
+  37353  1245.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  37953  1265.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  38553  1285.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  39153  1305.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  39753  1325.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  40353  1345.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  40953  1365.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  41553  1385.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  42153  1405.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  42753  1425.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  43353  1445.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  43953  1465.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  44553  1485.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  45153  1505.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  45753  1525.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  46353  1545.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  46953  1565.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  47553  1585.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  48153  1605.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  48753  1625.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  49353  1645.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  49953  1665.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  50553  1685.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  51153  1705.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  51753  1725.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  52353  1745.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  52953  1765.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  53553  1785.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  54153  1805.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  54753  1825.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  55353  1845.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  55953  1865.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  56553  1885.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  57153  1905.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  57753  1925.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  58353  1945.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  58953  1965.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  59553  1985.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  60153  2005.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  60753  2025.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  61353  2045.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  61953  2065.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  62553  2085.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  63153  2105.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  63753  2125.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  64353  2145.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  64953  2165.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  65553  2185.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  66153  2205.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  66753  2225.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  67353  2245.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  67953  2265.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  68553  2285.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  69153  2305.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  69753  2325.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  70353  2345.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  70953  2365.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  71553  2385.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  72153  2405.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  72753  2425.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  73353  2445.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  73953  2465.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  74553  2485.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  75153  2505.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  75753  2525.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  76353  2545.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  76953  2565.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  77553  2585.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  78153  2605.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  78753  2625.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  79353  2645.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  79953  2665.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  80553  2685.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  81153  2705.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  81753  2725.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  82353  2745.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  82953  2765.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  83553  2785.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  84153  2805.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  84753  2825.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  85353  2845.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  85953  2865.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  86553  2885.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  87153  2905.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  87753  2925.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  88353  2945.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  88953  2965.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  89553  2985.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  90153  3005.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  90753  3025.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  91353  3045.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  91953  3065.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  92553  3085.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  93153  3105.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  93753  3125.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  94353  3145.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  94953  3165.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  95553  3185.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  96153  3205.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  96753  3225.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  97353  3245.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  97953  3265.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  98553  3285.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  99153  3305.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+  99753  3325.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 100353  3345.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 100953  3365.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 101553  3385.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 102153  3405.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 102753  3425.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 103353  3445.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 103953  3465.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 104553  3485.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 105153  3505.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 105753  3525.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 106353  3545.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 106953  3565.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 107553  3585.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 108153  3605.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 108753  3625.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 109353  3645.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 109953  3665.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 110553  3685.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 111153  3705.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 111753  3725.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 112353  3745.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 112953  3765.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 113553  3785.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+ 114153  3805.100us  0 DO         rel   uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+1223853 40795.100us  0 W          note  -     WS               wire       1         F4: start / stop condition
+1224304 40810.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+1224904 40830.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+1225504 40850.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+1226104 40870.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+1226704 40890.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+1227304 40910.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+1227904 40930.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+1228504 40950.133us  0 S          smp   uio0  SB               wire       0         F4: command bits are taken with the CLK rising e
+1238853 41295.100us  0 W          note  -     WS               wire       1         F4: start / stop condition
+1239003 41300.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+1239603 41320.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+1240203 41340.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+1240803 41360.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e
+1241403 41380.100us  0 DO         symod uio0  DOL              wire       1     70  2.2: all card I/O changes follow a CLK falling e

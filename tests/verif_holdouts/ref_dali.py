@@ -2,7 +2,8 @@
 
 Listens on the open-drain bus pin, decodes forward frames with the shared
 decoder, answers from a Gear model after ``settle_ms`` with ``tx_rate``-scaled
-half-bits.  Knobs inject the mutant defects.
+half-bits.  Knobs inject the mutant defects.  ``tx_pin``: transmit on a separate
+pin (0 = pull the bus low, 1 = released) instead of the bus pin.
 """
 from verif.holdouts.common import level
 from verif.holdouts.dali import spec as D
@@ -12,8 +13,9 @@ from verif.holdouts.dali.model import DONT_CARE, Gear
 
 class RefGear:
     def __init__(self, bus, clk_hz, short_addr=0, settle_ms=7.0, tx_rate=1.0, wrong_dtr=False,
-                 answer_all=False, invert=False, ignore_twice=False, mute_gear_query=False):
+                 answer_all=False, invert=False, ignore_twice=False, mute_gear_query=False, tx_pin=None):
         self.bus, self.cpu = bus, clk_hz / 1e6
+        self.tx_pin = tx_pin
         self.gear = Gear(short_addr)
         self.settle, self.tx_rate = settle_ms, tx_rate
         self.wrong_dtr, self.answer_all, self.invert = wrong_dtr, answer_all, invert
@@ -36,6 +38,8 @@ class RefGear:
                     self._handle(n, fr)
         while self.tx and self.tx[0][0] <= n:
             self.out = self.tx.pop(0)[1]
+        if self.tx_pin is not None:
+            return {self.tx_pin: 0 if self.out == 0 else 1}
         return {self.bus: self.out}
 
     def _handle(self, n, fr):

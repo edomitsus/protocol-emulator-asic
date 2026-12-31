@@ -1,7 +1,9 @@
 // ZeroSlack timing table: 20 rows + CLASSLANE, written by the host register bus and by `roww` (isa.md s3, architecture.md s3.2).
 // SPDX-License-Identifier: Apache-2.0
 //
-// Configuration storage: not reset by rst_n (the host always reloads, architecture.md s14.3).
+// Configuration storage: not reset by rst_n (the host always reloads, architecture.md s14.3),
+// except CLASSLANE (reset to 0xFF, no owner), the derived row owners (reset to 0) and each row's
+// en bit (reset to 0: no row is enabled until the host writes its byte 1).
 // Host row bytes at 0x100 + 8*row (rows 0..NR-1), CLASSLANE at 0x340 + class (entry 15 ignored).
 // Row byte layout (zsio/isa.py enc_row):
 //   byte 0: [3:0] dst  [7:4] ref        byte 1: [3:0] ccls [4] since [6:5] mode [7] en
@@ -12,8 +14,13 @@
 // One `roww` per cycle (the lowest requesting lane's, arbitrated in zs_seq). It is applied
 // before a same-cycle host write, so a host byte written in the same cycle wins on that byte.
 // A write in cycle n is visible on the outputs in cycle n+1.
-// row_owner_oh[r] = one-hot of CLASSLANE[dst[r]] (0 if not a lane 0..NL-1), registered from the
-// next-state values every cycle, so it is plain configuration and off the decision path.
+// row_owner_oh[r] = one-hot of CLASSLANE[dst[r]] (0 if not a lane 0..NL-1). It is plain
+// configuration, off the decision path, and changes only on the writes that change it: a write to
+// row r byte 0 (new dst) or a CLASSLANE write to row r's dst. It then loads `rl_lane` (the shared
+// one-hot of the next-state CLASSLANE entry), instead of every row re-decoding the whole CLASSLANE
+// vector every cycle (routing, research_notes 55 R3-1). It is consistent from
+// reset: rst_n sets CLASSLANE to 0xFF (no owner) and every row owner to 0, which is the decode
+// of 0xFF for any dst, so the invariant holds from reset on (the other bytes are not reset).
 // AGE_W must be 9..16 (host bytes fill lo/hi little-endian); the formal size uses zs_sched alone.
 
 module zs_table #(
@@ -24,7 +31,7 @@ module zs_table #(
     parameter AGE_W = 16
 ) (
     input  wire                 clk,
-    input  wire                 rst_n,          // unused: configuration is not reset
+    input  wire                 rst_n,          // resets only CLASSLANE (to 0xFF), the row owners and row en
     // register bus
     input  wire                 rb_we,
     input  wire [10:0]          rb_addr,        // spec v1.2: 11-bit host address
@@ -68,19 +75,30 @@ module zs_table #(
     wire [7:0] cl_nx  [0:NC-1];
     // per class, next-state owner one-hot (lane 0..NL-1, else none)
     wire [NL-1:0] cl_oh_nx [0:15];
+`ifdef FORMAL
+    wire [NL-1:0] cl_oh_cur [0:15];   // decode of the current CLASSLANE (row_owner_oh invariant)
+`endif
 
     genvar gc, gr, gl;
     generate
         for (gc = 0; gc < 16; gc = gc + 1) begin : g_cl
             if (gc < NC) begin : g_real
                 assign cl_nx[gc] = (hw_cl && rb_addr[3:0] == gc) ? rb_wdata : cl[gc];
-                always @(posedge clk) cl[gc] <= cl_nx[gc];
+                // CLASSLANE resets to 0xFF (no owner), so the row owners' reset value 0 equals
+                // one-hot(CLASSLANE[dst]) for any (unreset) dst: the invariant holds from reset
+                always @(posedge clk) cl[gc] <= rst_n ? cl_nx[gc] : 8'hFF;
                 assign classlane[gc*8 +: 8] = cl[gc];
                 for (gl = 0; gl < NL; gl = gl + 1) begin : g_oh
                     assign cl_oh_nx[gc][gl] = (cl_nx[gc] == gl);
+`ifdef FORMAL
+                    assign cl_oh_cur[gc][gl] = (cl[gc] == gl);
+`endif
                 end
             end else begin : g_none
                 assign cl_oh_nx[gc] = {NL{1'b0}};     // class 15 (and unused codes) have no owner
+`ifdef FORMAL
+                assign cl_oh_cur[gc] = {NL{1'b0}};
+`endif
             end
         end
     endgenerate
@@ -139,7 +157,10 @@ module zs_table #(
 
             always @(posedge clk) begin
                 b0 <= b0_nx;
-                if (hw && hw_o == 3'd1) b1 <= rb_wdata;
+                if (hw && hw_o == 3'd1) b1[6:0] <= rb_wdata[6:0];
+                // en (byte 1 bit 7) is reset: after rst_n no row is enabled until the host writes it
+                if (!rst_n)                  b1[7] <= 1'b0;
+                else if (hw && hw_o == 3'd1) b1[7] <= rb_wdata[7];
                 if (hw && hw_o == 3'd2) kind <= rb_wdata[1:0];
                 lo <= lo_nx;
             end
@@ -156,10 +177,23 @@ module zs_table #(
             assign dst_all[gr*4 +: 4] = b0[3:0];
             assign ref_all[gr*4 +: 4] = b0[7:4];
 
-            // owner one-hot, registered from next-state dst and CLASSLANE
+            // owner one-hot: loaded on the writes that change CLASSLANE[dst] for this row
             reg [NL-1:0] own;
-            always @(posedge clk) own <= cl_oh_nx[b0_nx[3:0]];
+            wire         own_ld = (hw && hw_o == 3'd0) || (hw_cl && b0[3:0] == rb_addr[3:0]);
+            always @(posedge clk)
+                if (!rst_n)      own <= {NL{1'b0}};
+                else if (own_ld) own <= rl_lane;
             assign row_owner_oh[gr*NL +: NL] = own;
+`ifdef FORMAL
+            // invariant: from the first cycle after reset, own == one-hot of CLASSLANE[dst] (as
+            // the old every-cycle decode gave it): reset gives own = 0 and CLASSLANE = 0xFF, and
+            // every write that can change the decode reloads own
+            reg rst_seen;
+            initial rst_seen = 1'b0;
+            always @(posedge clk) if (!rst_n) rst_seen <= 1'b1;
+            wire [NL-1:0] own_ref = cl_oh_cur[b0[3:0]];
+            always @* if (rst_seen && rst_n) assert (own == own_ref);
+`endif
 
             if (gr < NH) begin : g_hi
                 reg  [3:0]       frac;

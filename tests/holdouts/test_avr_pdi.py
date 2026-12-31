@@ -56,7 +56,7 @@ SESSION = [
 @pytest.mark.parametrize('half', [28, 40, 100])
 def test_session(half):
     """A programming session: STATUS/CTRL, KEY and NVMEN polling, LDS/STS with 1-4 data bytes,
-    ST ptr + REPEAT + LD/ST *(ptr++) bursts. PDI_CLK 714, 500 and 200 kHz."""
+    ST ptr + REPEAT + LD/ST *(ptr++) bursts. PDI_CLK 536, 375 and 150 kHz at 30 MHz."""
     chip, img, host, r = run(SESSION, half)
     assert host.done and not chip.faults
     assert r.ok, r.summary()

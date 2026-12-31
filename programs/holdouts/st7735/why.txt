@@ -1,39 +1,39 @@
   cycle        time ln event      act   pin   binding row      source slack   room  clause
 ------------------------------------------------------------------------------------------
-     14     0.350us  0 N          note  -     START            wire       1         9.4: a falling CSX starts a transmission
-     14     0.350us  1 N1         note  -     START1           wire       1         
-     39     0.975us  0 S          smp   uio0  SMP              wire       0         9.4: SDA sampled at the rising edge of SCL
-     39     0.975us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
-     79     1.975us  0 S          smp   uio0  SMP              wire       0         9.4: SDA sampled at the rising edge of SCL
-     79     1.975us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
-    119     2.975us  0 S          smp   uio0  SMP              wire       0         9.4: SDA sampled at the rising edge of SCL
-    119     2.975us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
-    159     3.975us  0 S          smp   uio0  SMP              wire       0         9.4: SDA sampled at the rising edge of SCL
-    159     3.975us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
-    199     4.975us  0 S          smp   uio0  SMP              wire       0         9.4: SDA sampled at the rising edge of SCL
-    199     4.975us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
-    239     5.975us  0 S          smp   uio0  SMP              wire       0         9.4: SDA sampled at the rising edge of SCL
-    239     5.975us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
-    279     6.975us  0 S          smp   uio0  SMP              wire       0         9.4: SDA sampled at the rising edge of SCL
-    279     6.975us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
-    319     7.975us  0 S          smp   uio0  SMP              wire       0         9.4: SDA sampled at the rising edge of SCL
-    319     7.975us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
-    321     8.025us  0 DC         smp   ui4   order                                 program order (nothing held it back)
-    338     8.450us  0 Q          sym   uio0  SHIFT            wire       1      0  9.4.2: the driver shifts SDA out at the falling 
-    359     8.975us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
-    378     9.450us  0 Q          sym   uio0  SHIFT            wire       1      0  9.4.2: the driver shifts SDA out at the falling 
-    399     9.975us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
-    418    10.450us  0 Q          sym   uio0  SHIFT            wire       1      0  9.4.2: the driver shifts SDA out at the falling 
-    439    10.975us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
-    458    11.450us  0 Q          sym   uio0  SHIFT            wire       1      0  9.4.2: the driver shifts SDA out at the falling 
-    479    11.975us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
-    498    12.450us  0 Q          sym   uio0  SHIFT            wire       1      0  9.4.2: the driver shifts SDA out at the falling 
-    519    12.975us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
-    538    13.450us  0 Q          sym   uio0  SHIFT            wire       1      0  9.4.2: the driver shifts SDA out at the falling 
-    559    13.975us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
-    578    14.450us  0 Q          sym   uio0  SHIFT            wire       1      0  9.4.2: the driver shifts SDA out at the falling 
-    599    14.975us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
-    618    15.450us  0 Q          sym   uio0  SHIFT            wire       1      0  9.4.2: the driver shifts SDA out at the falling 
-    639    15.975us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
-    658    16.450us  0 W          note  -     DUMMY            wire       1         figure 9.4.6: one dummy clock before 24/32-bit r
-    681    17.025us  0 R          rel   uio0  order                                 program order (nothing held it back)
+     14     0.467us  0 N          note  -     START            wire       1         9.4: a falling CSX starts a transmission
+     14     0.467us  1 N1         note  -     START1           wire       1         
+     39     1.300us  0 S          smp   uio0  SMP              wire       0         9.4: SDA sampled at the rising edge of SCL
+     39     1.300us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
+     79     2.633us  0 S          smp   uio0  SMP              wire       0         9.4: SDA sampled at the rising edge of SCL
+     79     2.633us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
+    119     3.967us  0 S          smp   uio0  SMP              wire       0         9.4: SDA sampled at the rising edge of SCL
+    119     3.967us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
+    159     5.300us  0 S          smp   uio0  SMP              wire       0         9.4: SDA sampled at the rising edge of SCL
+    159     5.300us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
+    199     6.633us  0 S          smp   uio0  SMP              wire       0         9.4: SDA sampled at the rising edge of SCL
+    199     6.633us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
+    239     7.967us  0 S          smp   uio0  SMP              wire       0         9.4: SDA sampled at the rising edge of SCL
+    239     7.967us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
+    279     9.300us  0 S          smp   uio0  SMP              wire       0         9.4: SDA sampled at the rising edge of SCL
+    279     9.300us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
+    319    10.633us  0 S          smp   uio0  SMP              wire       0         9.4: SDA sampled at the rising edge of SCL
+    319    10.633us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
+    321    10.700us  0 DC         smp   ui4   order                                 program order (nothing held it back)
+    338    11.267us  0 Q          sym   uio0  SHIFT            wire       1      0  9.4.2: the driver shifts SDA out at the falling 
+    359    11.967us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
+    378    12.600us  0 Q          sym   uio0  SHIFT            wire       1      0  9.4.2: the driver shifts SDA out at the falling 
+    399    13.300us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
+    418    13.933us  0 Q          sym   uio0  SHIFT            wire       1      0  9.4.2: the driver shifts SDA out at the falling 
+    439    14.633us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
+    458    15.267us  0 Q          sym   uio0  SHIFT            wire       1      0  9.4.2: the driver shifts SDA out at the falling 
+    479    15.967us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
+    498    16.600us  0 Q          sym   uio0  SHIFT            wire       1      0  9.4.2: the driver shifts SDA out at the falling 
+    519    17.300us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
+    538    17.933us  0 Q          sym   uio0  SHIFT            wire       1      0  9.4.2: the driver shifts SDA out at the falling 
+    559    18.633us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
+    578    19.267us  0 Q          sym   uio0  SHIFT            wire       1      0  9.4.2: the driver shifts SDA out at the falling 
+    599    19.967us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
+    618    20.600us  0 Q          sym   uio0  SHIFT            wire       1      0  9.4.2: the driver shifts SDA out at the falling 
+    639    21.300us  1 L          smp   ui4   DCX1             wire       0         9.4: D/CX at the rising edges (only the 8th coun
+    658    21.933us  0 W          note  -     DUMMY            wire       1         figure 9.4.6: one dummy clock before 24/32-bit r
+    681    22.700us  0 R          rel   uio0  order                                 program order (nothing held it back)

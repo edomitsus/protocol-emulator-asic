@@ -8,14 +8,14 @@ cycle CLK rises.  SYNC is high for clocks 1-19 (``sync_len``) and low at
 clock 20.  Clock 20 carries ``bit20`` (default: alternates 0/1 per frame,
 since the receiver must ignore it).
 
-Knobs: ``half`` (cycles per half period; 10 = 2 MHz), ``sync_len``
+Knobs: ``half`` (cycles per half period; 10 = 2 MHz at 40 MHz, 1.5 MHz at 30), ``sync_len``
 (20 = Frame Sync Error, a peer defect), ``late`` (cycles after the rising
 edge at which data changes; ``late >= half`` = change in the low phase,
 a peer defect).
 """
 from __future__ import annotations
 
-from ..common import Peer
+from ..common import Peer, bench_clk_hz
 from . import spec as S
 
 
@@ -77,7 +77,7 @@ class XY2Controller(Peer):
                 for _ in range(it[1]):
                     yield from self._clock({self.sync: 0})
             elif op == "stop_us":
-                yield from self._wait(int(it[1] * 40), {self.clk: 0, self.sync: 0})
+                yield from self._wait(int(it[1] * bench_clk_hz() / 1e6), {self.clk: 0, self.sync: 0})
             else:
                 raise ValueError(op)
         for _ in range(2):

@@ -16,9 +16,11 @@ tolerance), ``preamble_us``, ``ack_delay_us``, ``kb_low_us``, ``rand_us``
 """
 from __future__ import annotations
 
+from typing import Optional
+
 from typing import Callable, List, Optional
 
-from ..common import Peer
+from ..common import Peer, bench_clk_hz
 from . import spec as S
 from .codec import Decoder, frame_segments, response_segments
 
@@ -27,10 +29,11 @@ class PJDLNode(Peer):
     pull_level = 0
 
     def __init__(self, pin: str, mode: int = 1, my_id: int = 0x2A, script: Optional[Callable] = None, *,
-                 clk_hz: float = 40e6, stretch_us: float = 0.0, preamble_us: float = 0.0,
+                 clk_hz: Optional[float] = None, stretch_us: float = 0.0, preamble_us: float = 0.0,
                  ack_delay_us: Optional[float] = None, kb_low_us: Optional[float] = None,
                  ack_value: int = S.ACK, ack_all: bool = False, skip_medium_check: bool = False,
                  kb_us: Optional[float] = None, start_us: float = 300.0, rand_us: float = 200.0):
+        clk_hz = clk_hz or bench_clk_hz()
         super().__init__([pin])
         self.pin, self.m, self.my_id = pin, S.MODES[mode], my_id
         self.cpu = clk_hz / 1e6

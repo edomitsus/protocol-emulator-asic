@@ -5,6 +5,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from ..checkers.crcbits import can_crc15
 from ..checkers.trace import TraceBuilder
+from . import SYNTH_CLK_HZ
 
 
 def frame_bits(ident: int, data: bytes = b"", extended=False, rtr=False, dlc=None,
@@ -57,7 +58,7 @@ def can_bus(frames: Dict[str, dict], bitrate: float, ackers: Sequence[str] = ("r
     force: {bus_bit_index: level} overrides the winner's bit (e.g. a delimiter).
     """
     pins = pins or {}
-    b = b or TraceBuilder()
+    b = b or TraceBuilder(SYNTH_CLK_HZ)
     nodes = list(dict.fromkeys(list(frames) + list(ackers)))
     T = 1e9 / bitrate
     rate_error = rate_error or {}

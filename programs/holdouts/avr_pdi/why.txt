@@ -1,182 +1,182 @@
   cycle        time ln event      act   pin   binding row      source slack   room  clause
 ------------------------------------------------------------------------------------------
-    123     3.075us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-    179     4.475us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-    235     5.875us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-    291     7.275us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-    347     8.675us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-    403    10.075us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-    459    11.475us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-    515    12.875us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-    571    14.275us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-    627    15.675us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-    683    17.075us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-    739    18.475us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-    795    19.875us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-    851    21.275us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-    907    22.675us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-    963    24.075us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-   1019    25.475us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-   1075    26.875us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-   1131    28.275us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-   1187    29.675us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-   1243    31.075us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-   1299    32.475us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-   1355    33.875us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-   1411    35.275us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-   1467    36.675us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-   1523    38.075us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-   1579    39.475us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-   1635    40.875us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-   1636    40.900us  0 Z          note  -     order                                 program order (nothing held it back)
-   1647    41.175us  0 D          smp   uio5  order                                 program order (nothing held it back)
-   1648    41.200us  0 D          smp   uio5  order                                 program order (nothing held it back)
-   1649    41.225us  0 D          smp   uio5  order                                 program order (nothing held it back)
-   1650    41.250us  0 D          smp   uio5  order                                 program order (nothing held it back)
-   1651    41.275us  0 D          smp   uio5  order                                 program order (nothing held it back)
-   1664    41.600us  0 G          smp   uio5  order                                 program order (nothing held it back)
-   1719    42.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   1775    44.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   1831    45.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   1887    47.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   1943    48.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   1999    49.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   2055    51.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   2111    52.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   2167    54.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   2223    55.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   2279    56.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   2335    58.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   2391    59.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   2447    61.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   2503    62.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   2559    63.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   2615    65.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   2671    66.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   2727    68.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   2783    69.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   2839    70.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   2895    72.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   2951    73.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3007    75.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3063    76.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3119    77.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3175    79.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3231    80.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3287    82.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3343    83.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3399    84.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3455    86.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3511    87.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3567    89.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3623    90.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3679    91.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3735    93.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3791    94.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3847    96.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3903    97.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   3959    98.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4015   100.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4071   101.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4127   103.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4183   104.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4239   105.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4295   107.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4351   108.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4407   110.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4463   111.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4519   112.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4575   114.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4631   115.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4687   117.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4743   118.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4799   119.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4855   121.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4911   122.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   4967   124.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5023   125.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5079   126.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5135   128.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5191   129.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5247   131.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5303   132.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5359   133.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5415   135.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5471   136.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5527   138.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5583   139.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5639   140.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5695   142.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5751   143.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5807   145.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5863   146.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5919   147.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   5975   149.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6031   150.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6087   152.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6143   153.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6199   154.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6255   156.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6311   157.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6367   159.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6423   160.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6479   161.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6535   163.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6591   164.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6647   166.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6703   167.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6759   168.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6815   170.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6871   171.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6927   173.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   6983   174.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7039   175.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7095   177.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7151   178.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7207   180.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7263   181.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7319   182.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7375   184.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7431   185.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7487   187.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7543   188.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7599   189.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7655   191.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7711   192.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7767   194.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7823   195.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7879   196.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7935   198.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   7991   199.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   8047   201.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   8103   202.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   8159   203.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   8215   205.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   8271   206.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   8327   208.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   8383   209.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   8439   210.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   8495   212.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   8551   213.775us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   8607   215.175us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   8663   216.575us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   8719   217.975us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   8775   219.375us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
-   8830   220.750us  0 T          drv0  uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
-   8886   222.150us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
-   8942   223.550us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
-   8998   224.950us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
-   9054   226.350us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
-   9110   227.750us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
-   9166   229.150us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
-   9222   230.550us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
-   9278   231.950us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
-   9334   233.350us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
-   9390   234.750us  0 T          drv1  uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
-   9446   236.150us  0 T          drv1  uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
-   9502   237.550us  0 T          rel   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
-   9531   238.275us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-   9587   239.675us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-   9643   241.075us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-   9699   242.475us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
-   9755   243.875us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+    103     3.433us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+    159     5.300us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+    215     7.167us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+    271     9.033us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+    327    10.900us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+    383    12.767us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+    439    14.633us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+    495    16.500us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+    551    18.367us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+    607    20.233us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+    663    22.100us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+    719    23.967us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+    775    25.833us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+    831    27.700us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+    887    29.567us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+    943    31.433us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+    999    33.300us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+   1055    35.167us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+   1111    37.033us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+   1167    38.900us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+   1223    40.767us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+   1279    42.633us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+   1335    44.500us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+   1391    46.367us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+   1447    48.233us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+   1503    50.100us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+   1559    51.967us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+   1615    53.833us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+   1616    53.867us  0 Z          note  -     order                                 program order (nothing held it back)
+   1627    54.233us  0 D          smp   uio5  order                                 program order (nothing held it back)
+   1628    54.267us  0 D          smp   uio5  order                                 program order (nothing held it back)
+   1629    54.300us  0 D          smp   uio5  order                                 program order (nothing held it back)
+   1630    54.333us  0 D          smp   uio5  order                                 program order (nothing held it back)
+   1631    54.367us  0 D          smp   uio5  order                                 program order (nothing held it back)
+   1644    54.800us  0 G          smp   uio5  order                                 program order (nothing held it back)
+   1699    56.633us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   1755    58.500us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   1811    60.367us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   1867    62.233us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   1923    64.100us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   1979    65.967us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2035    67.833us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2091    69.700us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2147    71.567us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2203    73.433us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2259    75.300us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2315    77.167us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2371    79.033us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2427    80.900us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2483    82.767us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2539    84.633us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2595    86.500us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2651    88.367us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2707    90.233us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2763    92.100us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2819    93.967us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2875    95.833us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2931    97.700us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   2987    99.567us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3043   101.433us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3099   103.300us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3155   105.167us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3211   107.033us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3267   108.900us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3323   110.767us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3379   112.633us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3435   114.500us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3491   116.367us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3547   118.233us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3603   120.100us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3659   121.967us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3715   123.833us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3771   125.700us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3827   127.567us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3883   129.433us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3939   131.300us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   3995   133.167us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   4051   135.033us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   4107   136.900us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   4163   138.767us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   4219   140.633us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   4275   142.500us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   4331   144.367us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   4387   146.233us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   4443   148.100us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   4499   149.967us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   4555   151.833us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   4611   153.700us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   4667   155.567us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   4723   157.433us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   4779   159.300us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   4835   161.167us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   4891   163.033us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   4947   164.900us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5003   166.767us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5059   168.633us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5115   170.500us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5171   172.367us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5227   174.233us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5283   176.100us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5339   177.967us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5395   179.833us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5451   181.700us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5507   183.567us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5563   185.433us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5619   187.300us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5675   189.167us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5731   191.033us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5787   192.900us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5843   194.767us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5899   196.633us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   5955   198.500us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6011   200.367us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6067   202.233us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6123   204.100us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6179   205.967us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6235   207.833us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6291   209.700us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6347   211.567us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6403   213.433us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6459   215.300us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6515   217.167us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6571   219.033us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6627   220.900us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6683   222.767us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6739   224.633us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6795   226.500us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6851   228.367us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6907   230.233us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   6963   232.100us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7019   233.967us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7075   235.833us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7131   237.700us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7187   239.567us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7243   241.433us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7299   243.300us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7355   245.167us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7411   247.033us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7467   248.900us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7523   250.767us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7579   252.633us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7635   254.500us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7691   256.367us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7747   258.233us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7803   260.100us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7859   261.967us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7915   263.833us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   7971   265.700us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   8027   267.567us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   8083   269.433us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   8139   271.300us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   8195   273.167us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   8251   275.033us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   8307   276.900us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   8363   278.767us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   8419   280.633us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   8475   282.500us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   8531   284.367us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   8587   286.233us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   8643   288.100us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   8699   289.967us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   8755   291.833us  0 G          smp   uio5  GRD              wire       0         32.3.7: count IDLE bits for the guard time
+   8810   293.667us  0 T          drv0  uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
+   8866   295.533us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
+   8922   297.400us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
+   8978   299.267us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
+   9034   301.133us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
+   9090   303.000us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
+   9146   304.867us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
+   9202   306.733us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
+   9258   308.600us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
+   9314   310.467us  0 T          sym   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
+   9370   312.333us  0 T          drv1  uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
+   9426   314.200us  0 T          drv1  uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
+   9482   316.067us  0 T          rel   uio0  TOUT             wire       1      1  32.3.4: change data at the falling edge
+   9511   317.033us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+   9567   318.900us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+   9623   320.767us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+   9679   322.633us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge
+   9735   324.500us  0 S          smp   uio0  SMP              wire       0         32.3.4 / fig. 32-6: sample at the rising edge

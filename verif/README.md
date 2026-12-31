@@ -17,8 +17,9 @@ mutation table with `.venv/bin/python -m tests.checkers.mutation_table`.
 
 ## Trace contract
 
-A trace is a list of `(cycle, {pin: 0 | 1 | 'z'})` samples at 40 MHz (25 ns per
-cycle), or a VCD (`Trace.from_vcd`, which also expands the Tiny Tapeout
+A trace is a list of `(cycle, {pin: 0 | 1 | 'z'})` samples at the trace's
+`clk_hz` (default 30 MHz, the chip's guaranteed clock, 33.3 ns per cycle; the
+synthetic self-test traces in `verif/synth/` use a 40 MHz / 25 ns grid), or a VCD (`Trace.from_vcd`, which also expands the Tiny Tapeout
 vectors `ui_in`, `uo_out` and `uio_out`/`uio_oe`). A sample sets the listed
 pins from that cycle on. Open-drain nets are the wired-AND of their driver
 pins, with `'z'` reading as 1 (pull-up). Every checker returns a `Result`
@@ -194,9 +195,10 @@ the cited tables.
 - **USB.** The jitter interpretation is "interval deviation from a whole
   number of nominal bit times" (next and paired). The spec's measurement
   method (Figure 7-49) is against an ideal clock including frequency
-  tolerance. The 40 MHz clock gives 26.67 cycles per LS bit, so a chip output
-  is quantized to ±12.5 ns. That fits the device limit (±95 ns) but uses half
-  of the host TDDJ1 (±25 ns). Only low-speed is supported. Keep-alive, reset
+  tolerance. At the guaranteed 30 MHz an LS bit is exactly 20 cycles, so a
+  chip output has no quantisation jitter. (At 40 MHz it is 26.67 cycles per bit,
+  quantised to ±12.5 ns: within the device limit, ±95 ns, but half of the host
+  TDDJ1, ±25 ns.) Only low-speed is supported. Keep-alive, reset
   and suspend signalling are not checked.
 - **10BASE-T.** I could not reach the 802.3 text in this session. TP_IDL
   2.5-4.5 BT, link-pulse width 50-200 ns and the ±8 ns jitter default come

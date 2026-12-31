@@ -7,227 +7,227 @@ binding rows (events held back by each row):
 by source: wire 100%
   cycle        time ln event      act   pin   binding row      source slack   room  clause
 ------------------------------------------------------------------------------------------
-     65     1.625us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-     65     1.625us  1 S1         smp   ui4   S1B              wire       0         (same)
-    106     2.650us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    106     2.650us  1 S1         smp   ui4   S1B              wire       0         (same)
-    109     2.725us  0 F0         smp   uio3  order                                 program order (nothing held it back)
-    147     3.675us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    147     3.675us  1 S1         smp   ui4   S1B              wire       0         (same)
-    150     3.750us  0 P0         drv0  uio4  order                                 program order (nothing held it back)
-    188     4.700us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    188     4.700us  1 S1         smp   ui4   S1B              wire       0         (same)
-    229     5.725us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    229     5.725us  1 S1         smp   ui4   S1B              wire       0         (same)
-    270     6.750us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    270     6.750us  1 S1         smp   ui4   S1B              wire       0         (same)
-    311     7.775us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    311     7.775us  1 S1         smp   ui4   S1B              wire       0         (same)
-    314     7.850us  1 F1         smp   uio3  order                                 program order (nothing held it back)
-    352     8.800us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    352     8.800us  1 S1         smp   ui4   S1B              wire       0         (same)
-    355     8.875us  1 P1         drv0  uio6  order                                 program order (nothing held it back)
-    393     9.825us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    393     9.825us  1 S1         smp   ui4   S1B              wire       0         (same)
-    434    10.850us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    434    10.850us  1 S1         smp   ui4   S1B              wire       0         (same)
-    475    11.875us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    475    11.875us  1 S1         smp   ui4   S1B              wire       0         (same)
-    479    11.975us  0 P0         drv0  uio5  order                                 program order (nothing held it back)
-    511    12.775us  0 LF0        smp   uio5  L0B              wire       0         LOAD falling latches and updates (LDAC low); out
-    515    12.875us  0 F0         smp   uio4  order                                 program order (nothing held it back)
-    539    13.475us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    539    13.475us  1 S1         smp   ui4   S1B              wire       0         (same)
-    580    14.500us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    580    14.500us  1 S1         smp   ui4   S1B              wire       0         (same)
-    583    14.575us  0 F0         smp   uio3  order                                 program order (nothing held it back)
-    621    15.525us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    621    15.525us  1 S1         smp   ui4   S1B              wire       0         (same)
-    624    15.600us  0 P0         drv1  uio4  order                                 program order (nothing held it back)
-    662    16.550us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    662    16.550us  1 S1         smp   ui4   S1B              wire       0         (same)
-    703    17.575us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    703    17.575us  1 S1         smp   ui4   S1B              wire       0         (same)
-    744    18.600us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    744    18.600us  1 S1         smp   ui4   S1B              wire       0         (same)
-    785    19.625us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    785    19.625us  1 S1         smp   ui4   S1B              wire       0         (same)
-    788    19.700us  1 F1         smp   uio3  order                                 program order (nothing held it back)
-    826    20.650us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    826    20.650us  1 S1         smp   ui4   S1B              wire       0         (same)
-    829    20.725us  1 P1         drv1  uio6  order                                 program order (nothing held it back)
-    867    21.675us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    867    21.675us  1 S1         smp   ui4   S1B              wire       0         (same)
-    908    22.700us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    908    22.700us  1 S1         smp   ui4   S1B              wire       0         (same)
-    949    23.725us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-    949    23.725us  1 S1         smp   ui4   S1B              wire       0         (same)
-    953    23.825us  0 P0         drv1  uio5  order                                 program order (nothing held it back)
-    985    24.625us  0 LF0        smp   uio5  L0B              wire       0         LOAD falling latches and updates (LDAC low); out
-    989    24.725us  0 F0         smp   uio4  order                                 program order (nothing held it back)
-   1013    25.325us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1013    25.325us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1054    26.350us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1054    26.350us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1057    26.425us  0 F0         smp   uio3  order                                 program order (nothing held it back)
-   1095    27.375us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1095    27.375us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1098    27.450us  0 P0         drv1  uio4  order                                 program order (nothing held it back)
-   1136    28.400us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1136    28.400us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1177    29.425us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1177    29.425us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1218    30.450us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1218    30.450us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1259    31.475us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1259    31.475us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1262    31.550us  1 F1         smp   uio3  order                                 program order (nothing held it back)
-   1300    32.500us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1300    32.500us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1303    32.575us  1 P1         drv0  uio6  order                                 program order (nothing held it back)
-   1401    35.025us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1401    35.025us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1442    36.050us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1442    36.050us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1483    37.075us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1483    37.075us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1487    37.175us  0 P0         drv0  uio5  order                                 program order (nothing held it back)
-   1524    38.100us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1565    39.125us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1606    40.150us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1647    41.175us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1688    42.200us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1691    42.275us  1 P1         drv0  uio7  order                                 program order (nothing held it back)
-   1724    43.100us  0 LF0        smp   uio5  L0B              wire       0         LOAD falling latches and updates (LDAC low); out
-   1724    43.100us  1 LF1        smp   uio7  L1B              wire       0         (same)
-   1730    43.250us  1 F1         smp   uio6  order                                 program order (nothing held it back)
-   1752    43.800us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1752    43.800us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1793    44.825us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1793    44.825us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1796    44.900us  0 F0         smp   uio3  order                                 program order (nothing held it back)
-   1834    45.850us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1834    45.850us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1837    45.925us  0 P0         drv1  uio4  order                                 program order (nothing held it back)
-   1875    46.875us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1875    46.875us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1916    47.900us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1916    47.900us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1957    48.925us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1957    48.925us  1 S1         smp   ui4   S1B              wire       0         (same)
-   1998    49.950us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   1998    49.950us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2001    50.025us  1 F1         smp   uio3  order                                 program order (nothing held it back)
-   2039    50.975us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   2039    50.975us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2042    51.050us  1 P1         drv0  uio6  order                                 program order (nothing held it back)
-   2080    52.000us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   2080    52.000us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2121    53.025us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   2121    53.025us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2162    54.050us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   2162    54.050us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2166    54.150us  0 P0         drv1  uio5  order                                 program order (nothing held it back)
-   2198    54.950us  0 LF0        smp   uio5  L0B              wire       0         LOAD falling latches and updates (LDAC low); out
-   2202    55.050us  0 F0         smp   uio4  order                                 program order (nothing held it back)
-   2226    55.650us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   2226    55.650us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2267    56.675us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   2267    56.675us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2270    56.750us  0 F0         smp   uio3  order                                 program order (nothing held it back)
-   2308    57.700us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   2308    57.700us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2311    57.775us  0 P0         drv1  uio4  order                                 program order (nothing held it back)
-   2349    58.725us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   2349    58.725us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2390    59.750us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   2390    59.750us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2431    60.775us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   2431    60.775us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2472    61.800us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   2472    61.800us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2475    61.875us  1 F1         smp   uio3  order                                 program order (nothing held it back)
-   2513    62.825us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   2513    62.825us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2516    62.900us  1 P1         drv1  uio6  order                                 program order (nothing held it back)
-   2614    65.350us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   2614    65.350us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2655    66.375us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   2655    66.375us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2696    67.400us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   2696    67.400us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2700    67.500us  0 P0         drv0  uio5  order                                 program order (nothing held it back)
-   2737    68.425us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2778    69.450us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2819    70.475us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2860    71.500us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2901    72.525us  1 S1         smp   ui4   S1B              wire       0         (same)
-   2904    72.600us  1 P1         drv0  uio7  order                                 program order (nothing held it back)
-   2937    73.425us  0 LF0        smp   uio5  L0B              wire       0         LOAD falling latches and updates (LDAC low); out
-   2937    73.425us  1 LF1        smp   uio7  L1B              wire       0         (same)
-   2943    73.575us  1 F1         smp   uio6  order                                 program order (nothing held it back)
-   2965    74.125us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   2965    74.125us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3006    75.150us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3006    75.150us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3009    75.225us  0 F0         smp   uio3  order                                 program order (nothing held it back)
-   3047    76.175us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3047    76.175us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3050    76.250us  0 P0         drv1  uio4  order                                 program order (nothing held it back)
-   3088    77.200us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3088    77.200us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3129    78.225us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3129    78.225us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3170    79.250us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3170    79.250us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3211    80.275us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3211    80.275us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3214    80.350us  1 F1         smp   uio3  order                                 program order (nothing held it back)
-   3252    81.300us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3252    81.300us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3255    81.375us  1 P1         drv1  uio6  order                                 program order (nothing held it back)
-   3293    82.325us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3293    82.325us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3334    83.350us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3334    83.350us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3375    84.375us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3375    84.375us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3379    84.475us  0 P0         drv1  uio5  order                                 program order (nothing held it back)
-   3411    85.275us  0 LF0        smp   uio5  L0B              wire       0         LOAD falling latches and updates (LDAC low); out
-   3415    85.375us  0 F0         smp   uio4  order                                 program order (nothing held it back)
-   3439    85.975us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3439    85.975us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3480    87.000us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3480    87.000us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3483    87.075us  0 F0         smp   uio3  order                                 program order (nothing held it back)
-   3521    88.025us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3521    88.025us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3524    88.100us  0 P0         drv1  uio4  order                                 program order (nothing held it back)
-   3562    89.050us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3562    89.050us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3603    90.075us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3603    90.075us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3644    91.100us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3644    91.100us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3685    92.125us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3685    92.125us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3688    92.200us  1 F1         smp   uio3  order                                 program order (nothing held it back)
-   3726    93.150us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3726    93.150us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3729    93.225us  1 P1         drv0  uio6  order                                 program order (nothing held it back)
-   3827    95.675us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3827    95.675us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3868    96.700us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3868    96.700us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3909    97.725us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
-   3909    97.725us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3913    97.825us  0 P0         drv0  uio5  order                                 program order (nothing held it back)
-   3950    98.750us  1 S1         smp   ui4   S1B              wire       0         (same)
-   3991    99.775us  1 S1         smp   ui4   S1B              wire       0         (same)
-   4032   100.800us  1 S1         smp   ui4   S1B              wire       0         (same)
-   4073   101.825us  1 S1         smp   ui4   S1B              wire       0         (same)
-   4114   102.850us  1 S1         smp   ui4   S1B              wire       0         (same)
-   4117   102.925us  1 P1         drv0  uio7  order                                 program order (nothing held it back)
-   4150   103.750us  0 LF0        smp   uio5  L0B              wire       0         LOAD falling latches and updates (LDAC low); out
-   4150   103.750us  1 LF1        smp   uio7  L1B              wire       0         (same)
-   4156   103.900us  1 F1         smp   uio6  order                                 program order (nothing held it back)
+     65     2.167us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+     65     2.167us  1 S1         smp   ui4   S1B              wire       0         (same)
+    106     3.533us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    106     3.533us  1 S1         smp   ui4   S1B              wire       0         (same)
+    109     3.633us  0 F0         smp   uio3  order                                 program order (nothing held it back)
+    147     4.900us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    147     4.900us  1 S1         smp   ui4   S1B              wire       0         (same)
+    150     5.000us  0 P0         drv0  uio4  order                                 program order (nothing held it back)
+    188     6.267us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    188     6.267us  1 S1         smp   ui4   S1B              wire       0         (same)
+    229     7.633us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    229     7.633us  1 S1         smp   ui4   S1B              wire       0         (same)
+    270     9.000us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    270     9.000us  1 S1         smp   ui4   S1B              wire       0         (same)
+    311    10.367us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    311    10.367us  1 S1         smp   ui4   S1B              wire       0         (same)
+    314    10.467us  1 F1         smp   uio3  order                                 program order (nothing held it back)
+    352    11.733us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    352    11.733us  1 S1         smp   ui4   S1B              wire       0         (same)
+    355    11.833us  1 P1         drv0  uio6  order                                 program order (nothing held it back)
+    393    13.100us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    393    13.100us  1 S1         smp   ui4   S1B              wire       0         (same)
+    434    14.467us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    434    14.467us  1 S1         smp   ui4   S1B              wire       0         (same)
+    475    15.833us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    475    15.833us  1 S1         smp   ui4   S1B              wire       0         (same)
+    479    15.967us  0 P0         drv0  uio5  order                                 program order (nothing held it back)
+    508    16.933us  0 LF0        smp   uio5  L0B              wire       0         LOAD falling latches and updates (LDAC low); out
+    512    17.067us  0 F0         smp   uio4  order                                 program order (nothing held it back)
+    539    17.967us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    539    17.967us  1 S1         smp   ui4   S1B              wire       0         (same)
+    580    19.333us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    580    19.333us  1 S1         smp   ui4   S1B              wire       0         (same)
+    583    19.433us  0 F0         smp   uio3  order                                 program order (nothing held it back)
+    621    20.700us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    621    20.700us  1 S1         smp   ui4   S1B              wire       0         (same)
+    624    20.800us  0 P0         drv1  uio4  order                                 program order (nothing held it back)
+    662    22.067us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    662    22.067us  1 S1         smp   ui4   S1B              wire       0         (same)
+    703    23.433us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    703    23.433us  1 S1         smp   ui4   S1B              wire       0         (same)
+    744    24.800us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    744    24.800us  1 S1         smp   ui4   S1B              wire       0         (same)
+    785    26.167us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    785    26.167us  1 S1         smp   ui4   S1B              wire       0         (same)
+    788    26.267us  1 F1         smp   uio3  order                                 program order (nothing held it back)
+    826    27.533us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    826    27.533us  1 S1         smp   ui4   S1B              wire       0         (same)
+    829    27.633us  1 P1         drv1  uio6  order                                 program order (nothing held it back)
+    867    28.900us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    867    28.900us  1 S1         smp   ui4   S1B              wire       0         (same)
+    908    30.267us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    908    30.267us  1 S1         smp   ui4   S1B              wire       0         (same)
+    949    31.633us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+    949    31.633us  1 S1         smp   ui4   S1B              wire       0         (same)
+    953    31.767us  0 P0         drv1  uio5  order                                 program order (nothing held it back)
+    982    32.733us  0 LF0        smp   uio5  L0B              wire       0         LOAD falling latches and updates (LDAC low); out
+    986    32.867us  0 F0         smp   uio4  order                                 program order (nothing held it back)
+   1013    33.767us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1013    33.767us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1054    35.133us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1054    35.133us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1057    35.233us  0 F0         smp   uio3  order                                 program order (nothing held it back)
+   1095    36.500us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1095    36.500us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1098    36.600us  0 P0         drv1  uio4  order                                 program order (nothing held it back)
+   1136    37.867us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1136    37.867us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1177    39.233us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1177    39.233us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1218    40.600us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1218    40.600us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1259    41.967us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1259    41.967us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1262    42.067us  1 F1         smp   uio3  order                                 program order (nothing held it back)
+   1300    43.333us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1300    43.333us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1303    43.433us  1 P1         drv0  uio6  order                                 program order (nothing held it back)
+   1401    46.700us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1401    46.700us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1442    48.067us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1442    48.067us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1483    49.433us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1483    49.433us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1487    49.567us  0 P0         drv0  uio5  order                                 program order (nothing held it back)
+   1524    50.800us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1565    52.167us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1606    53.533us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1647    54.900us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1688    56.267us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1691    56.367us  1 P1         drv0  uio7  order                                 program order (nothing held it back)
+   1721    57.367us  0 LF0        smp   uio5  L0B              wire       0         LOAD falling latches and updates (LDAC low); out
+   1721    57.367us  1 LF1        smp   uio7  L1B              wire       0         (same)
+   1727    57.567us  1 F1         smp   uio6  order                                 program order (nothing held it back)
+   1752    58.400us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1752    58.400us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1793    59.767us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1793    59.767us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1796    59.867us  0 F0         smp   uio3  order                                 program order (nothing held it back)
+   1834    61.133us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1834    61.133us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1837    61.233us  0 P0         drv1  uio4  order                                 program order (nothing held it back)
+   1875    62.500us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1875    62.500us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1916    63.867us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1916    63.867us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1957    65.233us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1957    65.233us  1 S1         smp   ui4   S1B              wire       0         (same)
+   1998    66.600us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   1998    66.600us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2001    66.700us  1 F1         smp   uio3  order                                 program order (nothing held it back)
+   2039    67.967us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   2039    67.967us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2042    68.067us  1 P1         drv0  uio6  order                                 program order (nothing held it back)
+   2080    69.333us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   2080    69.333us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2121    70.700us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   2121    70.700us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2162    72.067us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   2162    72.067us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2166    72.200us  0 P0         drv1  uio5  order                                 program order (nothing held it back)
+   2195    73.167us  0 LF0        smp   uio5  L0B              wire       0         LOAD falling latches and updates (LDAC low); out
+   2199    73.300us  0 F0         smp   uio4  order                                 program order (nothing held it back)
+   2226    74.200us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   2226    74.200us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2267    75.567us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   2267    75.567us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2270    75.667us  0 F0         smp   uio3  order                                 program order (nothing held it back)
+   2308    76.933us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   2308    76.933us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2311    77.033us  0 P0         drv1  uio4  order                                 program order (nothing held it back)
+   2349    78.300us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   2349    78.300us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2390    79.667us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   2390    79.667us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2431    81.033us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   2431    81.033us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2472    82.400us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   2472    82.400us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2475    82.500us  1 F1         smp   uio3  order                                 program order (nothing held it back)
+   2513    83.767us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   2513    83.767us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2516    83.867us  1 P1         drv1  uio6  order                                 program order (nothing held it back)
+   2614    87.133us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   2614    87.133us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2655    88.500us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   2655    88.500us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2696    89.867us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   2696    89.867us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2700    90.000us  0 P0         drv0  uio5  order                                 program order (nothing held it back)
+   2737    91.233us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2778    92.600us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2819    93.967us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2860    95.333us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2901    96.700us  1 S1         smp   ui4   S1B              wire       0         (same)
+   2904    96.800us  1 P1         drv0  uio7  order                                 program order (nothing held it back)
+   2934    97.800us  0 LF0        smp   uio5  L0B              wire       0         LOAD falling latches and updates (LDAC low); out
+   2934    97.800us  1 LF1        smp   uio7  L1B              wire       0         (same)
+   2940    98.000us  1 F1         smp   uio6  order                                 program order (nothing held it back)
+   2965    98.833us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   2965    98.833us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3006   100.200us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3006   100.200us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3009   100.300us  0 F0         smp   uio3  order                                 program order (nothing held it back)
+   3047   101.567us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3047   101.567us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3050   101.667us  0 P0         drv1  uio4  order                                 program order (nothing held it back)
+   3088   102.933us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3088   102.933us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3129   104.300us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3129   104.300us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3170   105.667us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3170   105.667us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3211   107.033us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3211   107.033us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3214   107.133us  1 F1         smp   uio3  order                                 program order (nothing held it back)
+   3252   108.400us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3252   108.400us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3255   108.500us  1 P1         drv1  uio6  order                                 program order (nothing held it back)
+   3293   109.767us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3293   109.767us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3334   111.133us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3334   111.133us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3375   112.500us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3375   112.500us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3379   112.633us  0 P0         drv1  uio5  order                                 program order (nothing held it back)
+   3408   113.600us  0 LF0        smp   uio5  L0B              wire       0         LOAD falling latches and updates (LDAC low); out
+   3412   113.733us  0 F0         smp   uio4  order                                 program order (nothing held it back)
+   3439   114.633us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3439   114.633us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3480   116.000us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3480   116.000us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3483   116.100us  0 F0         smp   uio3  order                                 program order (nothing held it back)
+   3521   117.367us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3521   117.367us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3524   117.467us  0 P0         drv1  uio4  order                                 program order (nothing held it back)
+   3562   118.733us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3562   118.733us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3603   120.100us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3603   120.100us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3644   121.467us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3644   121.467us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3685   122.833us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3685   122.833us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3688   122.933us  1 F1         smp   uio3  order                                 program order (nothing held it back)
+   3726   124.200us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3726   124.200us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3729   124.300us  1 P1         drv0  uio6  order                                 program order (nothing held it back)
+   3827   127.567us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3827   127.567us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3868   128.933us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3868   128.933us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3909   130.300us  0 S0         smp   ui4   S0B              wire       0         terminal functions: DATA shifted in on CLK falli
+   3909   130.300us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3913   130.433us  0 P0         drv0  uio5  order                                 program order (nothing held it back)
+   3950   131.667us  1 S1         smp   ui4   S1B              wire       0         (same)
+   3991   133.033us  1 S1         smp   ui4   S1B              wire       0         (same)
+   4032   134.400us  1 S1         smp   ui4   S1B              wire       0         (same)
+   4073   135.767us  1 S1         smp   ui4   S1B              wire       0         (same)
+   4114   137.133us  1 S1         smp   ui4   S1B              wire       0         (same)
+   4117   137.233us  1 P1         drv0  uio7  order                                 program order (nothing held it back)
+   4147   138.233us  0 LF0        smp   uio5  L0B              wire       0         LOAD falling latches and updates (LDAC low); out
+   4147   138.233us  1 LF1        smp   uio7  L1B              wire       0         (same)
+   4153   138.433us  1 F1         smp   uio6  order                                 program order (nothing held it back)

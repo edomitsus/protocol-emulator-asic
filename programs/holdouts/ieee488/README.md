@@ -44,13 +44,10 @@ peer and listener checker in `verif/holdouts/ieee488/`. The test is `tests/holdo
   - A fast talker at address 30.
   - The why golden.
   - Mutants with a slow ATN response or a missing UNL WATCH fail.
-- **Test note:**
-  - The checker counts an IFC only after its edge (`_addressed_at` breaks on `t >= c`). Going
-    idle right on IFC therefore reads as `ndac-early`, so the test accepts exactly that finding
-    within 1 us of an IFC fall. This was reported to the checker writer.
-  - The checker also has no check against re-asserting NDAC while DAV is still true (AWNS ->
-    ANRS only on DAV false). A mutant that does this passes. The firmware waits for DAV false
-    (row DFB).
+- **Test note:** the checker has no check against re-asserting NDAC while DAV is still true
+  (AWNS -> ANRS only on DAV false). A mutant that does this passes. The firmware waits for DAV
+  false (row DFB). The earlier IFC off-by-one in the checker was fixed (70f5413), and the test
+  now passes it clean.
 - **Limits (honest):**
   - Listener only: no talker, controller, serial poll, parallel poll or secondary addresses.
   - REN/SRQ are not used.

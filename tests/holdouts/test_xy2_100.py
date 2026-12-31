@@ -72,10 +72,11 @@ def frames(n, seed=1):
     return out
 
 
-@pytest.mark.parametrize('half', [10, 8, 6])
+@pytest.mark.parametrize('half', [8, 7, 6])
 def test_frames_back_to_back(half):
     """Random 16/18-bit X/Y positions, frames back to back; bit 20 alternates (ignored).
-    Half 10 = 2 MHz (the usual XY2-100 rate), 8 = 2.5 MHz, 6 = 3.3 MHz (the limit, README)."""
+    At the guaranteed 30 MHz: half 8 = 1.875 MHz and 7 = 2.14 MHz bracket the usual 2 MHz (7.5
+    cycles, which the integer-cycle peer cannot make); 6 = 2.5 MHz is the limit (README)."""
     sc = frames(24)
     chip, img, host, r = run(sc, half=half)
     assert not chip.faults

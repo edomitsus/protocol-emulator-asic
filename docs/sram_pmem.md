@@ -68,7 +68,9 @@ value after a read does not matter because `buf_q` takes over after one cycle.
 Timing cost: the buffer now comes from the macro's clk-to-q (5.06 ns slow) instead of a flop's
 (about 0.4 ns), and the fetch address is computed from the decoded buffer and must meet the
 macro's setup at the end of the same cycle. That loop (A_DOUT -> decode -> pc_n -> arbiter ->
-A_ADDR) must fit in 25 ns minus about 6 ns; to be confirmed by STA in the hardening run.
+A_ADDR) must fit in one clock period minus about 6 ns. Post-route analysis (`docs/platform.md`,
+Results 15-16) found exactly this path limiting at the slow corner: it does not fit 25 ns (40 MHz), and
+is predicted to fit 33.3 ns, so the guaranteed clock is 30 MHz.
 
 ### Host writes share the single port
 
@@ -86,7 +88,7 @@ The conflict row is the only behaviour that differs from `zs_pmem` and the model
 one extra fetch-wait cycle. It is the same policy `zs_dmem` already uses for host data-memory
 writes (a second host write while one waits takes the port and the lanes wait a cycle). It needs
 two host writes to different program words with the fetch port busy in every cycle between
-them; the host link delivers at most one byte per 64 clocks (SCK <= 5 MHz), and the documented
+them; the host link delivers at most one byte per 64 clocks (SCK <= f_clk / 8: 3.75 MHz at 30 MHz), and the documented
 load sequence (load, then RUN) never writes program memory while lanes fetch. To make it exact,
 the model can adopt the same rule as for the data memory (proposal R7 in 51_interface_requests).
 

@@ -12,18 +12,21 @@ bits), ``drive_read_ta`` (defect: station drives the read turnaround).
 """
 from __future__ import annotations
 
-from ..common import Peer
+from typing import Optional
+
+from ..common import Peer, bench_clk_hz
 from . import spec as S
 
 
 class MDIOStation(Peer):
-    def __init__(self, mdc: str, mdio: str, script, *, clk_hz: float = 40e6, period_ns=400.0, high_ns=200.0,
+    def __init__(self, mdc: str, mdio: str, script, *, clk_hz: Optional[float] = None, period_ns=400.0, high_ns=200.0,
                  change_ns=100.0, preamble=32, ta_write=(1, 0), drive_read_ta=False, start_ns=500.0):
+        clk_hz = clk_hz or bench_clk_hz()
         super().__init__([mdc, mdio])
         self.mdc, self.mdio = mdc, mdio
         self.k = clk_hz / 1e9
         c = lambda x: int(round(x * self.k))
-        self.reads, self.samples = [], []
+        self.reads = []
         self._rd = []                       # (rise_cycle, frame index, bit index)
         t = c(start_ns)
         self.s.at(0, mdc, 0)

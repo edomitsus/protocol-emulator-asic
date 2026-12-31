@@ -16,7 +16,7 @@
 ;             "ATN went false" -> idle;
 ;   addressed after MLA: WATCH on "IFC" -> back to idle (or to un if ATN is true).
 ; The ATN response is one waiting event (NA, NDAC true) whose row follows the ATN falling edge:
-; pad to pad 4 cycles = 100 ns at 40 MHz.
+; pad to pad 4 cycles = 133 ns at the guaranteed 30 MHz (100 ns at 40 MHz).
 ; Handshake per byte: ACRS (NRFD false) -> DAV true -> ACDS (NRFD true), read DIO8..1 (MSB first:
 ; the stored byte is the INVERTED byte, as on the wire) and ATN, EOI -> decide addressing -> AWNS
 ; (NDAC false) -> DAV false -> ANRS (NDAC true) -> ACRS. Addressing is decided while NDAC still

@@ -6,10 +6,11 @@ against [architecture.md](architecture.md) (the authority) and the golden model 
 
 Rules for every module:
 
-- Plain Verilog-2005, one clock `clk` (40 MHz), active-low synchronous reset `rst_n`, no latches,
+- Plain Verilog-2005, one clock `clk` (30 MHz guaranteed, `CLOCK_PERIOD` 33.333; see `docs/platform.md` Results 15-16), active-low synchronous reset `rst_n`, no latches,
   no `initial` for logic. Every register has a reset except the program memory array
   (`zs_pmem`), which the host loads before RUN (documented exception, architecture.md 14.3).
-  Configuration memories (table, detectors, data, lane configuration) are likewise not reset.
+  Configuration memories (table, detectors, data) are likewise not reset, with the enable bits
+  and owners reset as listed in "Reset exceptions" below.
 - Do not name anything `bind` (a SystemVerilog keyword under `iverilog -g2012`): the binding-row
   signal is `bind_row`. Parameterise sizes (`NL`, `NR`, `NH`, `NC`, `AGE_W`) from day one, so
   the formal proofs run small and the chip builds large.
@@ -19,6 +20,36 @@ Rules for every module:
   strobed in cycle n is visible to all logic in cycle n+1.
 - Each module ships with a cocotb unit test that drives the module and compares it with the
   matching part of the model, using the tap names of section 4.
+
+### Reset exceptions (audit of 2026-12-30)
+
+Found by a Yosys pass (`proc; opt_dff`, flops with no sync reset, grouped by register; script in
+the RTL log). Every flop not listed is reset by `rst_n`. After `rst_n`, no lane runs
+(`running` = 0), no slot is valid, all pins are released or at their reset level, CLASSLANE is
+0xFF (no class owned) and every row and detector is disabled, so nothing can fire, drive a pin or
+produce an occurrence from power-up contents. The full-chip test `test/lockstep/test_quiet.py`
+checks it from a random power-up state (Verilator `--x-initial unique`) and after resets in the
+middle of activity: between `rst_n` and the first RUN no pin changes and no event fires, while the
+host writes every register except RUN and PINSET.
+
+| Register | Module | Why it may stay unreset |
+|---|---|---|
+| program memory `mem` (flops) / SRAM macro | `zs_pmem`, `zs_pmem_sram` | memory array; read only by a running lane's fetch, after RUN |
+| data memory `mem` | `zs_dmem` | memory array; read by running lanes and host reads of loaded data |
+| why-FIFO `mem` | `zs_trace` | entries are read only between the (reset) write and read pointers |
+| `loopbuf` | `zs_seq` | a REP loop's words are written before `rep_active` lets them issue |
+| row bytes `dst`, `ref`, `ccls`, `since`, `mode`, `kind`, `frac`, `lo`, `hi` | `zs_table` | used only for an enabled row (`en` reset to 0) or after the row's own writes: the row-local age copy and the owner are reloaded by the byte-0 write, and the age copy equals its source from reset (both 0xFFFF) |
+| detector bytes `pin`, `edge`, `filt`, `cls`, `qpin`, `qlev`, `qen` | `zs_sync_det` | used only while the detector's `en` (reset to 0) is set |
+| write buffer `wb_a`, `wb_d`, `wb_m` | `zs_pmem_sram` | data of the buffered word, used only while `wb_v` is set; `wb_v` is 0 after reset (its reset term `wb_v & h_new` is 0 because the host link is in reset) |
+
+Reset by `rst_n` through the data path rather than a plain reset branch (Yosys lists them, they
+are reset): `zs_seq` `running`/`pc` (`!rst_n || run` branch), `zs_sync_det` `q1`.
+Reset since the audit: CLASSLANE (0xFF), the row owners (0), row `en` and detector `en` (0) and
+the CRC profile registers (`zs_dpath`, the model's power-on profile). The model's `Chip.reset`
+matches (a change after `isa-v1`, listed in `docs/evidence/README.md`). Unit benches that loaded
+the table or the detectors while `rst_n` was low now load after one reset cycle, as the chip
+must (its host link is held in reset); the detector and CRC-profile resets let a same-cycle bus
+write win for the same reason.
 
 ## 1. Parameters
 
@@ -87,6 +118,15 @@ OR into one class.
 | `classlane` | out | 15 x 8 | reg | for `zs_seq` STATUS and WATCH-free checks |
 | `rl_age`, `rl_cc` | out | NR, NR | comb | reload strobes for `zs_sched`'s row-local copies, in the write cycle: `rl_age[r]` on a write to row r byte 0 (new `ref`/`dst`), or on a CLASSLANE write to row r's `dst` when r is a PREV row (`ref` 15); `rl_cc[r]` on a write to row r byte 1 (new `ccls`) |
 | `rl_ref`, `rl_lane`, `rl_ccls` | out | 4, NL, 4 | comb | the new reference (15 on a CLASSLANE write), the new owner lane one-hot (next-state CLASSLANE), the new `ccls`; meaningful only while the matching strobe is set |
+
+`row_owner_oh` (2026-12-30, routing R3-1) is loaded only on the writes that change it: a write to the
+row's byte 0, or a CLASSLANE write to the row's `dst`. It loads `rl_lane`, so the rows no longer
+decode the whole CLASSLANE vector every cycle. `rst_n` resets CLASSLANE to 0xFF (no owner) and
+every `row_owner_oh` to 0, which is the decode of 0xFF for any (unreset) `dst`, so
+`own == onehot(CLASSLANE[dst])` holds from the first cycle after reset with no assumption on the
+power-up state. Under `FORMAL` it is asserted every cycle after reset (inside `zs_table` and,
+with an independent decode, in `fv_reload`, which starts from a free power-up state and one
+reset cycle); mutants with a wrong owner or CLASSLANE reset value fail it at step 1.
 
 `roww` uses one shared saturating adder on the addressed field (one `roww` per cycle), not one
 adder per `lo`/`hi` field (routing change of 2026-12-29, `54_routing_restructure.md` option B).
@@ -171,6 +211,14 @@ running/parked/halted, cause*, last_bind` and lane configuration bytes 0-2. `zs_
 `run`, `stop`, `clr_irq` (bit `LANE` of a write to 0x3C0/0x3C1/0x3C3) and `mailbox_bit` are
 per-lane inputs from `zs_hostregs`.
 
+`rw_req` (2026-12-30, slow-corner timing, platform.md Result 14) is a flat expression of
+start-of-cycle registers: `running & ~parked & ~divert & ~rep_active & buf_v & ~b_ev & ~slot_v &`
+DATA/ROWW. roww executes only with the slot empty, and then this cycle's park/fire cannot change
+`parked`. The old derivation through `parked_n` was logically the same, but it structurally put
+the whole scheduler decision cone in front of the roww adder: 448 of the 1000 worst slow-corner
+endpoints. It survives only under `FORMAL` as `rw_req_ref`, with an assertion that both are equal
+in every cycle (proved in `fv_top`, which has real `zs_seq` lanes).
+
 ### 3.5 `zs_dpath` x NL (model: `_tx_*`, `_tx_needs_byte`, `_rx`, `_crc_feed`, `_crccfg`, DATA ops)
 
 | Port | Dir | Width | Timing | Notes |
@@ -237,6 +285,23 @@ STATUS mux, IRQ (`uo1`, combinational OR), ERR registers, SLOW, GUARD, read mux.
 
 Glue and pin mapping only (ui, uo, uio, clk, rst_n, ena). No logic beyond wiring.
 
+**Regional register-bus copies (2026-12-30, routing round 2).** The register bus (`rb_we`, 11-bit
+`rb_addr`, 8-bit `rb_wdata`) was the longest wiring on the die: 13.5% of Metal3, the only
+horizontal layer (platform.md Result 9). The write path of `zs_hostlink` is therefore instantiated
+once more per consumer region (`g_rb[k]`: `u_sync`, `u_table`, `u_pmem`, `u_dmem`, `u_pins`, and
+one per lane for `u_seq` + `u_dpath`). Every copy takes the same synchronised CS_N/SCK/MOSI
+(`s2[16..18]`) and the same reset, so all copies hold identical state and drive identical buses
+in every cycle: **no timing change**, and no module port changes. The master `u_link` keeps MISO
+and the read path and feeds `zs_hostregs` and the why-FIFO pop. In each copy `rb_rdata` is tied
+to 0, so its look-ahead/MISO logic is optimised away (about 27 flops per copy after flattening).
+Under `ZS_BACKDOOR` the lockstep backdoor overrides the master bus and every copy.
+`rb_copies_ok`, which is simulation only, is checked every cycle by the link test.
+**Partner CRC profile copy.** `zs_dpath` has `ALT_LOCAL=1` in the top: lanes 0 and 1 each store a
+copy of the partner lane's CRC profile, written by the same host writes (decode of row
+0x30 + (LANE ^ 1)). So no 71-bit `crc_cfg_alt` bus crosses between the lanes. The profile is
+configuration (not reset, not host-readable). The copy differs from the original only in its
+power-up contents before the host writes the profile, which no loaded image uses.
+
 ## 4. Lockstep taps
 
 `Chip.taps()` returns the model state after each `step` under these names; `Chip.strobes` holds
@@ -298,7 +363,7 @@ Parallel where marked with ||.
 5. || `zs_hostlink`/`zs_hostregs` (SPI frame test against the transaction model), `zs_trace`.
 6. Random program and table lockstep (assembler-legal random generator), full-size hardening
    with the Tiny Tapeout flow, timing closure. Critical path estimate from the review: 16-22 ns
-   of 25 ns. Fallback if it does not close: share comparators between two rows per age mux.
+   of 25 ns (the review assumed 40 MHz; the guaranteed clock is now 30 MHz, 33.3 ns). Fallback if it does not close: share comparators between two rows per age mux.
    Never pipeline the decision.
 
 ## 6. Lockstep bench

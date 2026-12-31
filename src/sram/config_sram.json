@@ -1,9 +1,65 @@
 {
   "//": "Overlay for the SRAM program-memory variant (docs/sram_pmem.md): merge these keys into src/config.json (dir:: paths are relative to src/).",
-  "//": "Macro at (771.36, 340.20), orientation N: x = core x 2.88 + 0.48 * 1601 (on the site grid), y = row 90.",
+  "//": "Macro at (1445.76, 585.90), orientation N (docs/platform.md Result 14 'top-right'): x = core x 2.88 + 0.48 * 1601 + 5 x 134.88 um",
+  "//": "(134.88 = lcm of PDN_VPITCH 44.96 and the 0.48 um site), y = core y 3.78 + 154 rows of 3.78 um, macro top 704.68 um under the core top 706.86 um.",
   "//": "Stripe pairs (VPWR centre 2.88 + PDN_VOFFSET + n * PDN_VPITCH, VGND 5.62 um to its right) then sit over",
-  "//": "the macro's VDD!/VDDARRAY! and VSS! columns 0 and 4 of the left array (n = 17, 18); 44.96 = 4 x 11.24.",
+  "//": "the macro's VDD!/VDDARRAY! and VSS! columns 0 and 4 of the left array (n = 32, 33); 44.96 = 4 x 11.24.",
+  "//": "No rows above the macro: VDDARRAY! is fed by the Metal4 jumper in sram/pdn_sram.tcl (zs_feed_vddarray_from_jumper, Result 14).",
   "VERILOG_DEFINES": ["ZS_PMEM_SRAM"],
+  "//": "Coordinator decision 2026-12-30 (docs/platform.md Result 16): the SRAM build guarantees 30 MHz (120 MHz / 4 on the RP2350).",
+  "//": "Slow-corner setup at 25 ns is limited by the SRAM read (macro clock-to-Q) feeding pm_word decode in the same cycle. The SDC derives",
+  "//": "the clock and I/O delays from CLOCK_PERIOD (src/zeroslack.sdc:59,61-62). Typical-corner timing at 40 MHz stays a measured claim.",
+  "CLOCK_PERIOD": 33.333,
+  "//": "Same project SDC as src/config.json (D-HOLD); repeated here so the overlay is complete on its own.",
+  "PNR_SDC_FILE": "dir::zeroslack.sdc",
+  "SIGNOFF_SDC_FILE": "dir::zeroslack.sdc",
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+  "//": "Result 11-13: signals routed over the macro and shorted to its power. ROUTING_OBSTRUCTIONS (LibreLane 3.1.0 steps/odb.py:564,",
+  "//": "layer, llx, lly, urx, ury in um; added after PDN, removed after routing, flows/classic.py:88-90) on Metal2/3/4 over the macro box",
+  "//": "(1445.76, 585.90)-(1682.56, 704.68) plus 1 um. Bottom edge at 586.90 leaves the bottom-edge Metal2 pins reachable.",
+  "ROUTING_OBSTRUCTIONS": [
+    ["Metal2", 1444.76, 586.90, 1683.56, 705.68],
+    ["Metal3", 1444.76, 586.90, 1683.56, 705.68],
+    ["Metal4", 1444.76, 586.90, 1683.56, 705.68]
+  ],
+  "//": "No standard cells to the right of / above the macro (FP_OBSTRUCTIONS, openroad.py:1236-1246, floorplan.tcl:99-127; hard: no rows).",
+  "FP_OBSTRUCTIONS": [[1435.76, 575.90, 1724.16, 710.64]],
+  "//": "Global router treats 2 gcells around the macro as blocked (common.py:364; grt.tcl:20, gpl.tcl:51). Result 14 pre-pass: 0 global",
+  "//": "routes inside the macro body (ext 2; ext 1 not tried).",
+  "GRT_MACRO_EXTENSION": 2,
+  "//": "Result 13: heuristic diodes added 40k cells (util 58 -> 76 %); off (classic.py:168). One antenna repair pass in DRT",
+  "//": "(DRT_ANTENNA_REPAIR_ITERS, openroad.py:2184, default 3): Result 12 spent its last hours there.",
+  "RUN_HEURISTIC_DIODE_INSERTION": false,
+  "DRT_ANTENNA_REPAIR_ITERS": 1,
+  "//": "Result 11: setup failed after routing (routed wires 1.7x the placement estimate; no repair after GRT). LibreLane classic flow",
+  "//": "switches (flows/classic.py:141-166, default False, marked experimental): design repair and timing repair on global-route parasitics.",
+  "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "RUN_POST_GRT_RESIZER_TIMING": true,
+  "//": "Result 15: the PDK leaves LAYERS_RC empty (ihp-sg13cmos5l libs.tech/librelane/config.tcl:133), so pre-route estimates used the tech LEF",
+  "//": "area+edge C (~0.09 fF/um, no coupling) = 0.475x of our RCX. LAYERS_RC (LibreLane steps/openroad.py:220-229, applied :404-443 and",
+  "//": "scripts/openroad/common/set_rc.tcl:26-49; units of the first lib: kOhm and pF per um): C fitted to the Result 14 RCX by",
+  "//": "tools/calib_layers_rc.py (17 966 nets, R^2 0.992); R = tech LEF RPERSQ 0.103 / width 0.20. Design-specific: re-check after each routed run.",
+  "LAYERS_RC": {"*": {
+    "Metal2": {"res": 0.000515, "cap": 0.000170},
+    "Metal3": {"res": 0.000515, "cap": 0.000222},
+    "Metal4": {"res": 0.000515, "cap": 0.000161}
+  }},
+  "//": "Buffer nets longer than 500 um in placement-stage and post-GRT design repair (steps/openroad.py:2832 and :2907; repair_design.tcl:49,",
+  "//": "repair_design_postgrt.tcl:36; default 0 = off).",
+  "DESIGN_REPAIR_MAX_WIRE_LENGTH": 500,
+  "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 500,
+  "//": "Result 14 left one fast-corner hold endpoint at -5 ps; overrides the 0.05 in src/config.json (rsz_timing_postgrt.tcl:49).",
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.08,
+  "//": "Result 21: 100 congestion iterations (LibreLane default 50; read only by common/grt.tcl:24 and odbpy/reader.py:226, i.e. the GRT steps).",
+  "//": "With 50, FastRoute's soft cost (maze.cpp:1006-1027) let long nets detour across the blocked macro (full17 short); with 100 none cross full-width and full21 signs off.",
+  "GRT_OVERFLOW_ITERS": 100,
+  "//": "Magic DRC of the IHP SRAM GDS: flatten its subcells, as IHP's own LibreLane template does (IHP-GmbH/ihp-sg13g2-librelane-template",
+  "//": "@ a7c0d22, librelane/config.yaml:234-241, Apache-2.0; docs/provenance.md). MAGIC_GDS_FLATGLOB: LibreLane steps/magic.py:522-526.",
+  "MAGIC_GDS_FLATGLOB": ["lvsres_*", "VIA_M1_*", "VIA_M2_*", "*_CELL_CORNER", "RSC_*", "*_CELL_SUB"],
+  "//": "Magic DRC still runs and writes its report; only its 34 remaining markers stop failing harden (Checker.MagicDRC, LibreLane steps/checker.py:204-210).",
+  "//": "All 34 are Cnt.c inside IHP's own, already flattened SRAM/DLY cells (docs/platform.md Result 21); TT's IHP signoff deck is KLayout (tt precheck.py:638-641)",
+  "//": "and is clean. Guard: tools/magic_drc_guard.py fails if any marker is outside the macro or of another rule. Narrower than the IHP SRAM walkthrough's RUN_MAGIC_DRC 0.",
+  "ERROR_ON_MAGIC_DRC": false,
   "MACROS": {
     "RM_IHPSG13_1P_256x16_c2_bm_bist": {
       "gds": ["pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_256x16_c2_bm_bist.gds"],
@@ -15,7 +71,7 @@
         "*_fast_*": ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_fast_1p32V_m55C.lib"]
       },
       "instances": {
-        "u_pmem.u_sram": {"location": [771.36, 340.20], "orientation": "N"}
+        "u_pmem.u_sram": {"location": [1445.76, 585.90], "orientation": "N"}
       }
     }
   },

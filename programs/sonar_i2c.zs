@@ -36,38 +36,38 @@ probe:  set yp, 48
         ev PREL rel scl
         ev PSEEN note stamp
         stc
-        cmpc 196                ; > 784 cycles: SCL has no pull-up
+        cmpc (20us-16)/4        ; > 20 us less 16 cycles: SCL has no pull-up (784 cycles at 40 MHz, 584 at 30)
         br gt floating
         ev PDN drv0 scl         ; hold SCL low while probing SDA
         ev PDN drv0 sda
         ev PREL rel sda
         ev PSEEN note stamp
         stc
-        cmpc 196
+        cmpc (20us-16)/4
         br gt floating
         ev PREL rel scl
         roww THIGH, lo, add     ; tHIGH row += SDA rise: the peer sees VIH later than our 50 % detector
-        cmpc 4                  ; gt := rise > 16 cycles (400 ns incl. latency): slower than Fast-mode tr
-        cadd $M_TSUDAT
+        cmpc 400ns/4            ; gt := rise > 400 ns incl. latency (16 cycles at 40 MHz, 12 at 30): slower than Fast-mode tr
+        cadd ceil($M_TSUDAT)
         roww TSU, lo            ; tSU;DAT row := tSU;DAT + SDA rise time
         br !gt main
         irq 4                   ; report: too slow for Fast-mode
         br host main            ; MAILBOX bit set: the host reloads a table itself (old policy)
-        capset SM_TLOW-$M_TLOW        ; otherwise the chip picks Standard-mode by itself: every
+        capset ceil(SM_TLOW)-ceil($M_TLOW)        ; otherwise the chip picks Standard-mode by itself: every
         roww TLOW, lo, add              ; row grows by (SM - current mode), never shrinks
-        capset SM_THIGHC-$M_THIGHC
+        capset ceil(SM_THIGHC)-ceil($M_THIGHC)
         roww THIGH, lo, add
-        capset SM_TSUSTA-$M_TSUSTA
+        capset ceil(SM_TSUSTA)-ceil($M_TSUSTA)
         roww TSUSTA, lo, add
-        capset SM_THDSTA-$M_THDSTA
+        capset ceil(SM_THDSTA)-ceil($M_THDSTA)
         roww THDSTA, lo, add
-        capset SM_TSUSTO-$M_TSUSTO
+        capset ceil(SM_TSUSTO)-ceil($M_TSUSTO)
         roww TSUSTO, lo, add
-        capset SM_TBUF-$M_TBUF
+        capset ceil(SM_TBUF)-ceil($M_TBUF)
         roww TBUF, lo, add
-        capset (SM_THIGHC-$M_THIGHC)/2
+        capset ceil((ceil(SM_THIGHC)-ceil($M_THIGHC))/2)
         roww TSMP, lo, add
-        capset SM_TSUDAT-$M_TSUDAT
+        capset ceil(SM_TSUDAT)-ceil($M_TSUDAT)
         roww TSU, lo, add
         jmp main
 floating:

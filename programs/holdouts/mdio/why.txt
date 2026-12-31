@@ -1,0 +1,67 @@
+  cycle        time ln event      act   pin   binding row      source slack   room  clause
+------------------------------------------------------------------------------------------
+     25     0.833us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+     37     1.233us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+     49     1.633us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+     61     2.033us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+     73     2.433us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+     85     2.833us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+     97     3.233us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    109     3.633us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    121     4.033us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    133     4.433us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    145     4.833us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    157     5.233us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    169     5.633us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    181     6.033us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    193     6.433us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    205     6.833us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    217     7.233us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    229     7.633us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    241     8.033us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    253     8.433us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    265     8.833us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    277     9.233us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    289     9.633us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    301    10.033us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    313    10.433us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    325    10.833us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    337    11.233us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    349    11.633us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    361    12.033us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    373    12.433us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    385    12.833us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    397    13.233us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    409    13.633us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    421    14.033us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    433    14.433us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    445    14.833us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    457    15.233us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    469    15.633us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    481    16.033us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    493    16.433us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    505    16.833us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    517    17.233us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    529    17.633us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    541    18.033us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    553    18.433us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    565    18.833us  0 S          smp   uio0  SMP              wire       0         [LAN] §3.5: data latched on the MDC rising edge
+    566    18.867us  0 D          smp   uio5  order                                 program order (nothing held it back)
+    576    19.200us  0 A          drv0  uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before
+    588    19.600us  0 A          sym   uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before
+    600    20.000us  0 A          sym   uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before
+    612    20.400us  0 A          sym   uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before
+    624    20.800us  0 A          sym   uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before
+    636    21.200us  0 A          sym   uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before
+    648    21.600us  0 A          sym   uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before
+    660    22.000us  0 A          sym   uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before
+    672    22.400us  0 A          sym   uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before
+    684    22.800us  0 A          sym   uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before
+    696    23.200us  0 A          sym   uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before
+    708    23.600us  0 A          sym   uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before
+    720    24.000us  0 A          sym   uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before
+    732    24.400us  0 A          sym   uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before
+    744    24.800us  0 A          sym   uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before
+    756    25.200us  0 A          sym   uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before
+    768    25.600us  0 A          sym   uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before
+    780    26.000us  0 A          rel   uio0  DRV              wire       1      4  [LAN] table 5.12 tohold >= 0: ... and not before

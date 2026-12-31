@@ -5,8 +5,9 @@ checker in `verif/holdouts/aud/`; test `tests/holdouts/test_aud.py`. Host-side d
 `aud_host.py` (reads the capture from data memory).
 
 - **Role / rate:** debugger in branch-trace mode. AUDCK `ui3`, AUDSYNC `ui4`, AUDATA0-3 `ui5`
-  `ui6` `ui7` `uio0` (inputs), AUDRST `uo2`, AUDMD `uo3`. AUDCK up to 5 MHz (`-D PER=` gives
-  the AUDCK period in 40 MHz cycles, default 8); tested at periods 8, 10 and 12, duty 40-60 %,
+  `ui6` `ui7` `uio0` (inputs), AUDRST `uo2`, AUDMD `uo3`. AUDCK up to 3.75 MHz at the
+  guaranteed 30 MHz clock (`-D PER=` gives the AUDCK period in chip cycles, default 8; 5 MHz at
+  40 MHz); tested at periods 8, 10 and 12, duty 40-60 %,
   data launched 0 or 1 cycle after the AUDCK fall.
 - **Size:** 26 program words, 7 rows (none with a maximum), three lanes, 9 classes, 2 detectors.
 - **What works:** the reset / mode-select sequence (AUDMD low set up >= 10 tcyc before AUDRST
@@ -24,7 +25,7 @@ checker in `verif/holdouts/aud/`; test `tests/holdouts/test_aud.py`. Host-side d
   periods after the last recorded cycle, so it falls on an AUDCK rise); a follow row makes lanes 0
   and 1 take one idle record on it, which spills any half byte left in their shift registers.
 - **Limits (honest):** 96 records per capture (one per header or nibble cycle, plus one per idle
-  gap), then recording stops (no host streaming, C5); AUDCK at most 5 MHz (the SH7058 can run
+  gap), then recording stops (no host streaming, C5); AUDCK at most 3.75 MHz at 30 MHz (the SH7058 can run
   AUDCK up to 20 MHz, so the target must use a reduced clock, R6); PER must match the AUDCK
   period, and a stretched AUDCK inside an address must stay shorter than the idle gap. Branch
   trace only (no RAM monitor mode).

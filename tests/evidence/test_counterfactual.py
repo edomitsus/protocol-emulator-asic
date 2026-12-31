@@ -27,7 +27,13 @@ def test_one_cycle_earlier_fails_the_named_clause(name):
             assert named not in failed, (name, r['n'], r['row'], named, sorted(failed))
     if name.startswith('cf_i2c'):
         assert tried == {'tLOW', 'tSU;STA', 'tSU;STO', 'tHD;STA'}
-    elif name != 'cf_spi_FAST_m0':                 # FAST: every edge is released by program order
+    elif name == 'cf_spi_FAST_m0':                 # FAST: every edge is released by program order
+        pass
+    elif name == 'cf_spi_MID_m0':
+        # At 30 MHz the MID part's 100 ns CS setup is 3 cycles, which program order already covers,
+        # so the first SCK edge is released by program order (at 40 MHz it was 4 cycles and bound).
+        assert {'sck-period', 'cs-hold'} <= tried and 'cs-setup' not in tried
+    else:
         assert {'cs-setup', 'sck-period'} <= tried
 
 

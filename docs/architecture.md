@@ -21,6 +21,16 @@ claim with its reproduction command and limits is listed in the evidence index
 [evidence/README.md](evidence/README.md).
 Changes from v1 and v1.1 are listed in section 20.
 
+**Clock.** The guaranteed clock is **30 MHz** (120 MHz / 4 from the demo board, 33.3 ns per
+cycle; decision of 2026-12-30). Post-route analysis with calibrated wire RC predicts that all
+three corners close at 30 MHz but that the slow corner (1.08 V, 125 C) fails at 40 MHz by about
+5 ns, on the path from the SRAM read into same-cycle program-word decode
+([platform.md](platform.md), Results 15-16). The typical corner closes at 40 MHz with about 6 ns
+to spare: that is a typical-conditions prediction from a post-global-route analysis, not a
+signoff and not a guarantee. The chip itself counts cycles only; the assembler converts times
+to cycles of 30 MHz unless a program states another clock (`.clock`). Cycle counts below are
+clock-independent; times quoted in ns or us are at 30 MHz unless marked.
+
 Contents
 
 1. The idea in one page
@@ -158,10 +168,10 @@ number of cycles since it last occurred (1 in the cycle after it occurs; 65535 m
 or long ago"). Each lane also has `age_prev`, the age of its own previous event.
 
 **Slow classes.** Classes 12, 13 and 14 have an 8-bit unit prescaler. If the class's bit is set
-in the SLOW register (0x35B), its age counts whole 256-cycle units (6.4 µs) instead of cycles:
+in the SLOW register (0x35B), its age counts whole 256-cycle units (8.5 µs at 30 MHz) instead of cycles:
 an occurrence sets the prescaler to 1 and the age to 0; otherwise the prescaler increments and
 the age increments when the prescaler wraps. So `age = floor(cycles_since / 256)`, exactly,
-up to 65535 units (419 ms). For a minimum this is never early (`age >= lo` means at least
+up to 65535 units (559 ms at 30 MHz). For a minimum this is never early (`age >= lo` means at least
 `256*lo` cycles); for a maximum it is never late (`age <= hi` means fewer than `256*(hi+1)`
 cycles). The bound is coarse by less than one unit, and the assembler rounds in the safe
 direction. Rows whose reference is slow may not use fractions or exact (lo = hi) times. Any
@@ -375,6 +385,15 @@ For every fired event the model records (`chip.why`, rendered by `zsio/why.py`):
 The blocking set used by this rule is updated in every cycle the event stays pending; it is
 cleared when an event enters the slot and is not updated in the cycle of a fire, park or
 divert.
+
+**Host rewrites while an event is pending.** If the host rewrites a blocking row's `dst` or
+`en` in the cycle before a fire, the row can stop blocking because it no longer covers the
+event's class, and the rule above names it as the binding row although the rewritten row no
+longer constrains that class. Model, RTL and the formal spec agree on this, and it is
+reachable (formal cover in `formal/fv_reload.sv`). The binding-row property P4c is therefore
+proved only for rows not rewritten in the previous cycle. Read such an entry as "released by
+a host rewrite of row r". Firmware cannot cause it: its only row write, `roww` (used by Wire
+Sonar), changes `lo` or `hi`, never `dst` or `en`; only host writes can.
 
 Renderings: a text table, ASCII waveforms with the binding row under each edge, a VCD with an
 integer `bind_lN` and a string `why_lN` signal per lane (shown next to the pins in GTKWave or
@@ -695,7 +714,8 @@ all logic in cycle n+1. RUN, STOP, SYNC and CLEAR take effect in cycle n+1 the s
 
 The host (the demo board's RP2350) talks to the chip over a dedicated SPI-style link on
 `ui0` CS_N, `ui1` SCK, `ui2` MOSI, `uo0` MISO, plus `uo1` IRQ. All link inputs pass through the
-same synchronisers as other inputs, so SCK may be at most 40 MHz / 8 = 5 MHz. Frame (SPI mode
+same synchronisers as other inputs, so SCK may be at most f_clk / 8 (3.75 MHz at the guaranteed
+30 MHz; 5 MHz at 40 MHz). Frame (SPI mode
 0, MSB first, CS_N low for the whole frame):
 
 ```
@@ -745,7 +765,9 @@ one documented exception to "every register has a reset".
 
 `rst_n` stops all lanes, clears the dispatcher state (ages to 65535, prescalers, flags, PREV
 columns, why FIFO, cycle counter), releases all `uio` pins, sets outputs to 0 and sets the
-registers marked "yes" above to their reset values. Configuration memories are not reset:
+registers marked "yes" above to their reset values. It also sets CLASSLANE to 0xFF (no class
+owned by any lane; added 2026-12-30 so the table's stored row owners are consistent from reset).
+The other configuration memories are not reset:
 after power-up they hold garbage, and on Tiny Tapeout a deselected design loses its state. So
 the host **always reloads** before running:
 
@@ -858,8 +880,9 @@ unaffected.
   nothing to react to: their tables are chains of exact separations from the previous event,
   i.e. a fractional delay line. The model is the same; it has no advantage there over a
   conventional programmable I/O engine.
-- **Span.** A row on a normal class spans at most 65535 cycles (1.6 ms). Longer separations use
-  a slow class (12-14, up to 419 ms, with 6.4 µs resolution). Only three classes can be slow.
+- **Span.** A row on a normal class spans at most 65535 cycles (2.18 ms at 30 MHz). Longer
+  separations use a slow class (12-14, up to 559 ms, with 8.5 µs resolution). Only three classes
+  can be slow.
 - **Eight rows with a maximum.** Rows 8-19 are minimum-only. A table that needs more than 8
   maxima or fractions does not load (the assembler says so).
 - **96 bytes of data memory.** Ethernet frames are limited to 74 bytes of payload (preamble
@@ -868,10 +891,15 @@ unaffected.
 - **USB-LS receive needs the packet length in advance**: one single-ended sample cannot tell
   SE0 from K, so EOP is not detected; no hardware PID check.
 - **Latency.** An outside edge is seen 2 cycles after it happens (4 filtered); an output moves
-  1 cycle after the event. An SPI target therefore needs 4 cycles from SCK to MISO: launch-edge
-  style works to about 4 MHz; MISO-after-sampling-edge style to about 6.7 MHz.
+  1 cycle after the event. An SPI target therefore needs 4 cycles from SCK to MISO: at 30 MHz,
+  launch-edge style works to about 3 MHz; MISO-after-sampling-edge style to about 5 MHz.
+- **10BASE-T transmit needs 40 MHz.** A half bit (50 ns) is 2 cycles at 40 MHz but 1.5 at the
+  guaranteed 30 MHz, where the lane cannot issue an event every 1.5 cycles (it parks on a band
+  maximum) and a 1/2-cycle alternation would put edges 16.7 ns off the bit grid. The transmitter
+  program pins `.clock 40000000`; it is a typical-corner demo, not a guaranteed function. Link
+  pulses (100 ns = 3 cycles) work at 30 MHz.
 - **One program-memory port.** Four busy lanes compete for fetches; tight protocols must keep
-  their inner loop in the REP buffer (10BASE-T: one event every 2 cycles).
+  their inner loop in the REP buffer (10BASE-T at 40 MHz: one event every 2 cycles).
 - **Greedy dispatch with maximums is not complete.** A table with interacting maximum
   separations can park a lane even though some other firing order would have met all of them
   (the dispatchability problem of temporal networks). The dispatcher does not reorder; an
@@ -893,7 +921,7 @@ pass a hold-out.
 
 | Gap | Decision | Mechanism / honest limit | Cost |
 |---|---|---|---|
-| C1 spans > 1.6 ms (CEC, DALI, Wiegand, PS/2, AM230x, SWIM) | **closed** | slow classes 12-14: age in 256-cycle units, 419 ms, never early/never late, 6.4 µs resolution (section 3.1). Chosen over wider counters (+8 bits x 15 ages and wider comparators on every row, ~0.03 mm²) and per-row prescale fields (one prescaler per row, and each row needs its own unit-aligned age) | ~0.002 mm² |
+| C1 spans > 1.6 ms (CEC, DALI, Wiegand, PS/2, AM230x, SWIM) | **closed** | slow classes 12-14: age in 256-cycle units, 419 ms at 40 MHz / 559 ms at 30 MHz, never early/never late, 6.4 / 8.5 µs resolution (section 3.1). Chosen over wider counters (+8 bits x 15 ages and wider comparators on every row, ~0.03 mm²) and per-row prescale fields (one prescaler per row, and each row needs its own unit-aligned age) | ~0.002 mm² |
 | Max on 8 of 20 rows | **kept** | 17 programs use at most 6 (CAN). Hold-outs with more than 8 maxima (watch: FlexRay, USB PD, CEC; table C10) must merge rows or report partial | 0 |
 | C2 biphase mark (S/PDIF, USB PD) | **closed (TX)** | coder `clk` bit (section 11). RX: samples at 1/4 and 3/4 cell through NRZI decode give `(0, not b)` pairs; separating them is host work, so BMC receive is **partial** | ~10 cells |
 | C2 4b5b (USB PD) | **limit** | no table lookup in hardware. TX: the toolchain/host pre-encodes 5-bit symbols into data memory (`txn` = 5 per symbol). RX: raw 5-bit symbols captured, decoded by the host. **Partial** | 0 |
@@ -963,7 +991,7 @@ pass a hold-out.
    - fractional rows stay within half a cycle with no drift; slow classes with the 8-bit
      prescaler; every fetch address obeys the ISA v1 control-flow target rules;
    - the headline proofs run at chip size as well as formal size, for PMW 128 and 256 and the
-     SRAM variant; 26 injected bugs are all caught (mutation check).
+     SRAM variant; 29 injected bugs are all caught (mutation check, `formal/mutate.py`, 601e9ac).
    Assumptions and gaps are as stated in section 5.
 
 Status (2026-12-29): items 1-4 are in place. Lockstep gates 3-6 pass (8/12/5/40 cases) with

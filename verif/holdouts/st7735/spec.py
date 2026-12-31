@@ -23,8 +23,8 @@ Source (free): Sitronix "ST7735R" datasheet V0.2 (2009-08-05):
   SCL falling edge), tOH 15-50 ns (output disable).
 
 **Flag (rule R6):** tACC max 50 ns is an absolute response time measured
-from the host's SCL edge; a 40 MHz chip reacting through synchronisers
-needs >= 125 ns.  The checker enforces ``tacc_max_ns`` (default 50, the
+from the host's SCL edge; a chip reacting through synchronisers needs
+>= 125 ns at 40 MHz (>= 167 ns at the guaranteed 30 MHz).  The checker enforces ``tacc_max_ns`` (default 50, the
 datasheet) so a firmware read path will fail it unless the test passes a
 larger value and the README says so; the write path is unaffected.
 The datasheet does not say which edge tOH is measured from; the checker

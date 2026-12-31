@@ -17,7 +17,7 @@ half period late at a read, i.e. contention).
 """
 from __future__ import annotations
 
-from ..common import Peer
+from ..common import Peer, bench_clk_hz
 from . import spec as S
 
 
@@ -68,7 +68,7 @@ class ST7735Host(Peer):
         yield from self._wait(10)
         for bi, item in enumerate(self.script):
             if item[0] == "pause_us":
-                yield from self._wait(int(item[1] * 40))
+                yield from self._wait(int(item[1] * bench_clk_hz() / 1e6))
                 continue
             yield from self._wait(self.css, {self.csx: 0})
             if item[0] == "cmd":

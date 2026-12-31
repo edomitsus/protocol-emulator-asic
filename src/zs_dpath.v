@@ -20,7 +20,9 @@
 
 module zs_dpath #(
     parameter LANE = 0,             // lane index: CRC configuration bytes at 0x300 + 16*LANE + 4..15
-    parameter NL   = 3              // number of lanes: `crci alt` without a partner lane uses its own profile
+    parameter NL   = 3,             // number of lanes: `crci alt` without a partner lane uses its own profile
+    parameter ALT_LOCAL = 0         // 1: keep a local copy of the partner lane's CRC profile, written by the
+                                    // same host writes (no cross-lane crc_cfg_alt bus; crc_cfg_alt unused)
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -101,31 +103,47 @@ module zs_dpath #(
   // flags
   reg         lastbit, arblost, eq, gt, stufferr, underrun;
 
-  // CRC configuration (lane configuration bytes 4..15; not reset: configuration)
-  reg  [31:0] cf_poly, cf_res;
-  reg  [4:0]  cf_wm1;
-  reg         cf_init1, cf_xor1;
-  assign crc_cfg_own = {cf_res, cf_xor1, cf_init1, cf_wm1, cf_poly};
-
-  localparam [6:0] CF_ROW = 7'h30 + LANE;          // 16-byte row of this lane's configuration (all 11 bits)
-  wire       cf_hit  = rb_we && (rb_addr[10:4] == CF_ROW);
-  always @(posedge clk) begin
-    if (cf_hit) begin
-      case (rb_addr[3:0])
-        4'd4:  cf_poly[7:0]   <= rb_wdata;
-        4'd5:  cf_poly[15:8]  <= rb_wdata;
-        4'd6:  cf_poly[23:16] <= rb_wdata;
-        4'd7:  cf_poly[31:24] <= rb_wdata;
-        4'd8:  cf_wm1 <= (rb_wdata == 8'd0) ? 5'd0 : (rb_wdata > 8'd32) ? 5'd31 : rb_wdata[4:0] - 5'd1;
-        4'd9:  begin cf_init1 <= rb_wdata[0]; cf_xor1 <= rb_wdata[1]; end
-        4'd12: cf_res[7:0]    <= rb_wdata;
-        4'd13: cf_res[15:8]   <= rb_wdata;
-        4'd14: cf_res[23:16]  <= rb_wdata;
-        4'd15: cf_res[31:24]  <= rb_wdata;
-        default: ;
-      endcase
+  // CRC configuration (lane configuration bytes 4..15; reset to the model's power-on profile; a
+  // same-cycle bus write wins, which only unit benches do in reset). Instance 0 is this
+  // lane's profile (row 0x30 + LANE); with ALT_LOCAL, instance 1 is a copy of the partner lane's
+  // (row 0x30 + (LANE ^ 1)), loaded by the same host writes as the partner's own registers.
+  wire [141:0] cf_vec;                            // {partner copy, own}
+  genvar gi;
+  generate
+    for (gi = 0; gi < 2; gi = gi + 1) begin : g_cf
+      if (gi == 0 || ALT_LOCAL) begin : g_reg
+        reg  [31:0] cf_poly, cf_res;
+        reg  [4:0]  cf_wm1;
+        reg         cf_init1, cf_xor1;
+        localparam [6:0] CF_ROW = 7'h30 + (gi == 0 ? LANE : (LANE ^ 1));   // 16-byte row (all 11 bits)
+        wire       cf_hit  = rb_we && (rb_addr[10:4] == CF_ROW);
+        always @(posedge clk) begin
+          if (!rst_n && !cf_hit) begin
+            // reset to the power-on profile of the model (poly 0, width 1, no init/xor, residue 0)
+            cf_poly <= 32'd0;  cf_res <= 32'd0;  cf_wm1 <= 5'd0;  cf_init1 <= 1'b0;  cf_xor1 <= 1'b0;
+          end else if (cf_hit) begin
+            case (rb_addr[3:0])
+              4'd4:  cf_poly[7:0]   <= rb_wdata;
+              4'd5:  cf_poly[15:8]  <= rb_wdata;
+              4'd6:  cf_poly[23:16] <= rb_wdata;
+              4'd7:  cf_poly[31:24] <= rb_wdata;
+              4'd8:  cf_wm1 <= (rb_wdata == 8'd0) ? 5'd0 : (rb_wdata > 8'd32) ? 5'd31 : rb_wdata[4:0] - 5'd1;
+              4'd9:  begin cf_init1 <= rb_wdata[0]; cf_xor1 <= rb_wdata[1]; end
+              4'd12: cf_res[7:0]    <= rb_wdata;
+              4'd13: cf_res[15:8]   <= rb_wdata;
+              4'd14: cf_res[23:16]  <= rb_wdata;
+              4'd15: cf_res[31:24]  <= rb_wdata;
+              default: ;
+            endcase
+          end
+        end
+        assign cf_vec[71*gi +: 71] = {cf_res, cf_xor1, cf_init1, cf_wm1, cf_poly};
+      end else begin : g_none
+        assign cf_vec[71*gi +: 71] = 71'd0;
+      end
     end
-  end
+  endgenerate
+  assign crc_cfg_own = cf_vec[70:0];
 
   // Partial use of the 71-bit configuration vectors and of 9-bit pointer sums is by design.
   /* verilator lint_off UNUSEDSIGNAL */
@@ -146,7 +164,7 @@ module zs_dpath #(
 
   // spec v1.2: no partner lane (LANE xor 1 >= NL) -> `crci alt` uses the lane's own profile
   localparam HAS_ALT = ((LANE ^ 1) < NL);
-  wire [70:0] alt_cfg = HAS_ALT ? crc_cfg_alt : crc_cfg_own;
+  wire [70:0] alt_cfg = !HAS_ALT ? crc_cfg_own : ALT_LOCAL ? cf_vec[141:71] : crc_cfg_alt;
   wire [70:0] cfg = crcalt ? alt_cfg : crc_cfg_own;   // the CRC profile in use (start of cycle)
   wire [4:0]  cfg_wm1 = cfg[36:32];
   wire [31:0] cfg_res = cfg[70:39];

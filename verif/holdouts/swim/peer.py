@@ -1,7 +1,8 @@
 """STM8 SWIM target: the peer for a chip in the HOST role.  Sources in :mod:`.spec`.
 
 Open drain (drives 0 or releases).  ``t_cyc`` = the target's SWIM clock in
-chip cycles (5.0 = 8 MHz at 40 MHz; any float, e.g. 5.25 for an HSI 5 % slow).
+chip cycles (5.0 = 8 MHz at 40 MHz, 3.75 = 8 MHz at 30 MHz; any float, e.g. 5.25 for an
+HSI 5 % slow at 40 MHz).
 
 * OFF: watches for the entry sequence (16 us low, 4 slow + 4 fast pulses,
   ratio 1.6..2.4, each period within 25 % of its group mean); then, after
@@ -23,13 +24,16 @@ out of the low-time classes, collisions).
 """
 from __future__ import annotations
 
-from ..common import Peer
+from typing import Optional
+
+from ..common import Peer, bench_clk_hz
 from . import spec as S
 
 
 class SWIMTarget(Peer):
-    def __init__(self, pin: str, *, clk_hz: float = 40e6, t_cyc: float = 5.0, mem=None, entry_delay_us: float = 20.0,
+    def __init__(self, pin: str, *, clk_hz: Optional[float] = None, t_cyc: float = 5.0, mem=None, entry_delay_us: float = 20.0,
                  resp_delay_us: float = 3.0, nack_pkts=(), bad_parity=()):
+        clk_hz = clk_hz or bench_clk_hz()
         super().__init__([pin])
         self.pin = pin
         self.k = clk_hz / 1e6

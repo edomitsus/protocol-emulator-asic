@@ -37,16 +37,6 @@ def gpib(script, addr=ADDR, **kw):
     return sim, chip, img, peer, lg, got, r
 
 
-def clean(r):
-    """r.ok, except one known checker finding: its addressed-state timeline applies an IFC only after
-    the IFC edge (``_addressed_at`` breaks on t >= c), so going idle right on IFC (TMS9914A 3.4: IFC
-    unaddresses; ATN false -> AIDS) reads as "ndac-early". Accepted only within 1 us of an IFC fall;
-    reported to the checker writer."""
-    ifc = r.tr.pin(LINES['ifc'])
-    falls = [c for c, v in zip(ifc.cycles, ifc.values) if v == 0]
-    return all(v.check == 'ndac-early' and any(0 <= v.cycle - f <= 40 for f in falls) for v in r.violations)
-
-
 @functools.lru_cache(maxsize=None)
 def basic():
     return gpib([("data", [0x11, 0x22]),                                   # nobody addressed us: idle
@@ -62,7 +52,7 @@ def basic():
 
 def test_listener():
     sim, chip, img, peer, lg, got, r = basic()
-    assert clean(r), r.summary()
+    assert r.ok, r.summary()
     assert not chip.faults and chip.err == 0
     assert peer.timeouts == 0      # (the first two bytes have no listener at all: released lines read as accepted)
     assert got == [(ord(c), i == 5) for i, c in enumerate("*IDN?\n")] + [(0x00, False), (0xFF, False), (0xA5, True)]
@@ -80,5 +70,14 @@ def test_fast_talker_other_address():
     sim, chip, img, peer, lg, got, r = gpib([("cmd", [S.mla(30)]), ("data", data), ("cmd", [S.mta(1), S.UNL]),
                                              ("data", [1, 2]), ("cmd", [S.mla(30)]), ("data", [3])],
                                             addr=30, t1_ns=600)
-    assert clean(r) and r.ok, r.summary()
+    assert r.ok, r.summary()
     assert got == [(b, i == len(data) - 1) for i, b in enumerate(data)] + [(3, True)]
+
+
+def test_slow_talker_dav_hold():
+    """The talker keeps DAV true 3 us after NDAC goes false: the listener must not re-assert NDAC
+    until DAV is false (AWNS -> ANRS only on DAV false; checker check ndac-reassert)."""
+    sim, chip, img, peer, lg, got, r = gpib([("cmd", [S.mla(ADDR)]), ("data", [0x12, 0x34, 0x56]),
+                                             ("cmd", [S.UNL])], dav_hold_ns=3000)
+    assert r.ok, r.summary()
+    assert got == [(0x12, False), (0x34, False), (0x56, True)]

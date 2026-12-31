@@ -4,7 +4,7 @@
 ; accumulator. The model is the same, it just has nothing to react to.
 .param BAUD = 115200
 .pin tx = uo2
-.equ BIT = 40000000 / $BAUD                 ; cycles per bit (fractional)
+.equ BIT = CLK_HZ / $BAUD                 ; cycles per bit (fractional)
 .class TIDLE out lane=0
 .class TSTART out lane=0
 .class TBIT out lane=0

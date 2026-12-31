@@ -1,10 +1,13 @@
 """Minimal protocol checkers written from the protocol specifications.
 
 They consume only the trace interface: a list of (cycle, {pin_name: 0|1|'z'}) samples
-(step function, one sample per change) at 40 MHz. They never import zsio.
+(step function, one sample per change) at the chip clock CLK_HZ (30 MHz, the guaranteed clock;
+taken from verif.checkers.trace). They never import zsio.
 If verif/checkers/ provides an independent checker for a protocol, tests prefer it.
 """
-NS = 25.0
+from verif.checkers.trace import DEFAULT_CLK_HZ as CLK_HZ
+
+NS = 1e9 / CLK_HZ
 
 
 def edges(trace, pin, z_as=1):
@@ -143,7 +146,7 @@ def uart_decode(trace, pin, baud, idle=1, max_err=0.03):
     """Decode 8N1 frames by sampling at bit centres from each start edge. Returns
     (bytes, problems). Also checks every edge lands within max_err bit of a bit boundary."""
     e = edges(trace, pin)
-    bit = 40e6 / baud
+    bit = CLK_HZ / baud
     out, probs = [], []
     t_end = trace[-1][0]
     i = 0

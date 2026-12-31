@@ -5,10 +5,10 @@ Written from protocol specifications only; nothing here imports chip code.
 Peer device contract (same as the bus partners in ``tests/model/devices.py``):
 
 * a peer is an object with ``drive(n, view) -> {pin: 0 | 1 | None}``, called
-  once per 40 MHz cycle ``n``;
+  once per chip cycle ``n`` (default clock :data:`CLK_HZ`, 30 MHz);
 * ``view.prev[pin]`` is the value of a pin's net at cycle ``n - 1``
   (``0``, ``1``, ``'z'``/``None`` = released); a peer therefore reacts at
-  least one cycle (25 ns) after what it observes, like a real part with an
+  least one cycle (33.3 ns at 30 MHz) after what it observes, like a real part with an
   input synchroniser;
 * the returned dict says what the peer drives from cycle ``n`` on; ``None``
   releases the pin.  Pins not in the dict keep their previous drive.
@@ -32,19 +32,34 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Union
 from verif.checkers.report import Result
 from verif.checkers.trace import Signal, Trace, combine, wired_and
 
-CLK_HZ = 40_000_000
-NS = 25.0  # ns per cycle
+CLK_HZ = 30_000_000          # guaranteed chip clock, 120 MHz / 4 (2026-12-30 decision)
+NS = 1e9 / CLK_HZ  # ns per cycle
+
+# Clock of peers and benches built without an explicit clk_hz, read when they are built: the chip
+# clock by default.  The checker self-tests (tests/verif_holdouts) set it to the 40 MHz (25 ns)
+# grid their mutants were sized for; a checker itself always reads clk_hz from the trace.
+_default = {"clk_hz": float(CLK_HZ)}
+
+
+def bench_clk_hz() -> float:
+    return _default["clk_hz"]
+
+
+def set_bench_clk_hz(hz: float) -> float:
+    """Set the default peer/bench clock; returns the previous value."""
+    old, _default["clk_hz"] = _default["clk_hz"], float(hz)
+    return old
 
 LineSpec = Union[str, Sequence[str], Dict[str, str]]
 
 
 def cyc(ns: float) -> int:
-    """Nanoseconds to whole cycles (rounded)."""
-    return int(round(ns / NS))
+    """Nanoseconds to whole cycles of the default peer/bench clock (rounded)."""
+    return int(round(ns * bench_clk_hz() / 1e9))
 
 
 def us(x: float) -> int:
-    return int(round(x * 40))
+    return int(round(x * bench_clk_hz() / 1e6))
 
 
 def level(v, pull: int = 1) -> int:
@@ -151,9 +166,9 @@ class Bench:
     """
 
     def __init__(self, chip, peer, pins: Sequence[str], pullups: Iterable[str] = (),
-                 open_drain: Iterable[str] = (), extra: Sequence = (), clk_hz: float = CLK_HZ,
+                 open_drain: Iterable[str] = (), extra: Sequence = (), clk_hz: Optional[float] = None,
                  pulldowns: Iterable[str] = ()):
-        self.clk_hz = clk_hz
+        self.clk_hz = clk_hz or bench_clk_hz()
         self.pulldowns = set(pulldowns)
         self.chip, self.peer = chip, peer
         self.extra = list(extra)
@@ -287,5 +302,5 @@ def pulses(sig: Signal, level_: int) -> List[Tuple[int, int]]:
     return out
 
 
-__all__ = ["CLK_HZ", "NS", "cyc", "us", "level", "Sched", "Peer", "Bench", "line", "driver",
+__all__ = ["CLK_HZ", "NS", "bench_clk_hz", "set_bench_clk_hz", "cyc", "us", "level", "Sched", "Peer", "Bench", "line", "driver",
            "contention", "edges", "pulses", "Result", "Trace", "Signal", "wired_and"]

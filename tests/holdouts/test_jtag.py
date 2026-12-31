@@ -109,7 +109,7 @@ def test_empty_ir_scan_selects_idcode():
 
 
 def test_too_fast_tck_parks_instead_of_lying():
-    """Honest limit: at TCK half period 12 cycles (1.67 MHz) the firmware cannot keep up; a
+    """Honest limit: at TCK half period 12 cycles (1.25 MHz at 30 MHz) the firmware cannot keep up; a
     `before` row parks the lane (STATUS names the row) rather than shifting a wrong bit."""
     sim, chip, img, host = run(half=12)
     assert chip.faults

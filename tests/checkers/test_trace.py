@@ -22,7 +22,7 @@ def test_vcd_roundtrip(tmp_path):
     tr = uart_frames([0x12, 0xEF], 1_000_000).build()
     p = tmp_path / "u.vcd"
     tr.to_vcd(str(p))
-    tr2 = Trace.from_vcd(str(p))
+    tr2 = Trace.from_vcd(str(p), tr.clk_hz)         # read back on the clock it was written with
     assert tr2.pin("uo0").changes() == tr.pin("uo0").changes()
     assert [f.value for f in check_uart(tr2, "uo0", 1_000_000).transactions] == [0x12, 0xEF]
 
@@ -46,6 +46,6 @@ def test_vcd_tiny_tapeout_vectors(tmp_path):
 
 
 def test_builder_quantises_to_cycles():
-    b = TraceBuilder()
-    b.set(37.0, "x", 1)      # 1.48 cycles -> cycle 1
+    b = TraceBuilder(40e6)
+    b.set(37.0, "x", 1)      # 1.48 cycles of 25 ns -> cycle 1
     assert b.build().pin("x").cycles == [1]

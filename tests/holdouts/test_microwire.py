@@ -55,14 +55,22 @@ SCRIPT = [
 ]
 
 
-@pytest.mark.parametrize('half', [11, 12, 20])
+# Stated limit at the guaranteed 30 MHz clock: DO is released 8 cycles after CS falls (2 synchroniser
+# cycles, the WATCH divert to `idle`, the release event): 267 ns against tCZ max 200 ns (table 1-2
+# A10). At 40 MHz the same 8 cycles were exactly 200 ns. The checker keeps the datasheet value; the
+# tests below require that tCZ is the only clause it reports. README "Limits".
+KNOWN_30MHZ = {'tcz'}
+
+
+@pytest.mark.parametrize('half', [12, 20])
 def test_script(half):
     """Reads (single, sequential), write protection after power-up, EWEN, WRITE, ERASE, EWDS,
-    with Ready on DO after each programming instruction. CLK 1.82, 1.67 and 1 MHz."""
+    with Ready on DO after each programming instruction. CLK 1.25 and 0.75 MHz at 30 MHz."""
     sim, chip, img, host, pr = run(SCRIPT, half)
     assert host.done and not chip.faults
     r = check(sim, host, pr)
-    assert r.ok, r.summary()
+    assert r.checks_failed() <= KNOWN_30MHZ, r.summary()
+    assert 'tcz' in r.checks_failed()             # the limit is real, not a vacuous allowance
     rd = dict((a, w) for a, w in host.reads)
     assert host.reads[0] == (5, [INIT[5]])
     assert host.reads[2] == (7, [INIT[7]])
@@ -85,7 +93,7 @@ def test_eral_wral_ignored():
     assert host.reads == [(0, [INIT[0], INIT[1]]), (10, [INIT[10]]), (3, [0x0F0F])]
     r = check(sim, host, pr)
     kinds = [v.split(':')[1].strip() for v in r.summary().splitlines()[1:] if v.startswith('  @')]
-    assert kinds == ['read-data'] * 3, r.summary()
+    assert [k for k in kinds if k not in KNOWN_30MHZ] == ['read-data'] * 3, r.summary()
 
 
 def test_upper_words_not_stored():

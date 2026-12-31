@@ -1,52 +1,52 @@
   cycle        time ln event      act   pin   binding row      source slack   room  clause
 ------------------------------------------------------------------------------------------
-     35     0.875us  0 XF         smp   ui5   XFR              wire       0         3.2b: first bit (C2) at the Sync-high falling ed
-     35     0.875us  1 YF         smp   ui6   YFR              wire       0         
-     55     1.375us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-     55     1.375us  1 YS         smp   ui6   YBT              wire       0         
-     75     1.875us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-     75     1.875us  1 YS         smp   ui6   YBT              wire       0         
-     95     2.375us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-     95     2.375us  1 YS         smp   ui6   YBT              wire       0         
-    115     2.875us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-    115     2.875us  1 YS         smp   ui6   YBT              wire       0         
-    135     3.375us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-    135     3.375us  1 YS         smp   ui6   YBT              wire       0         
-    155     3.875us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-    155     3.875us  1 YS         smp   ui6   YBT              wire       0         
-    175     4.375us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-    175     4.375us  1 YS         smp   ui6   YBT              wire       0         
-    195     4.875us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-    195     4.875us  1 YS         smp   ui6   YBT              wire       0         
-    215     5.375us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-    215     5.375us  1 YS         smp   ui6   YBT              wire       0         
-    235     5.875us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-    235     5.875us  1 YS         smp   ui6   YBT              wire       0         
-    255     6.375us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-    255     6.375us  1 YS         smp   ui6   YBT              wire       0         
-    275     6.875us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-    275     6.875us  1 YS         smp   ui6   YBT              wire       0         
-    295     7.375us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-    295     7.375us  1 YS         smp   ui6   YBT              wire       0         
-    315     7.875us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-    315     7.875us  1 YS         smp   ui6   YBT              wire       0         
-    335     8.375us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-    335     8.375us  1 YS         smp   ui6   YBT              wire       0         
-    355     8.875us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-    355     8.875us  1 YS         smp   ui6   YBT              wire       0         
-    375     9.375us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-    375     9.375us  1 YS         smp   ui6   YBT              wire       0         
-    395     9.875us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
-    395     9.875us  1 YS         smp   ui6   YBT              wire       0         
-    399     9.975us  0 XD         smp   uio5  order                                 program order (nothing held it back)
-    400    10.000us  0 XD         smp   uio5  order                                 program order (nothing held it back)
-    400    10.000us  1 YD         smp   uio5  order                                 program order (nothing held it back)
-    401    10.025us  0 XD         smp   uio5  order                                 program order (nothing held it back)
-    401    10.025us  1 YD         smp   uio5  order                                 program order (nothing held it back)
-    402    10.050us  0 XD         smp   uio5  order                                 program order (nothing held it back)
-    402    10.050us  1 YD         smp   uio5  order                                 program order (nothing held it back)
-    403    10.075us  0 XD         smp   uio5  order                                 program order (nothing held it back)
-    403    10.075us  1 YD         smp   uio5  order                                 program order (nothing held it back)
-    404    10.100us  1 YD         smp   uio5  order                                 program order (nothing held it back)
-    415    10.375us  0 XS         smp   ui4   XBT              wire       0         3.2b: next bits, one per falling edge
-    415    10.375us  1 YS         smp   ui4   YBT              wire       0         
+     35     1.167us  0 XF         smp   ui5   XFR              wire       0         3.2b: first bit (C2) at the Sync-high falling ed
+     35     1.167us  1 YF         smp   ui6   YFR              wire       0         
+     55     1.833us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+     55     1.833us  1 YS         smp   ui6   YBT              wire       0         
+     75     2.500us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+     75     2.500us  1 YS         smp   ui6   YBT              wire       0         
+     95     3.167us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+     95     3.167us  1 YS         smp   ui6   YBT              wire       0         
+    115     3.833us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+    115     3.833us  1 YS         smp   ui6   YBT              wire       0         
+    135     4.500us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+    135     4.500us  1 YS         smp   ui6   YBT              wire       0         
+    155     5.167us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+    155     5.167us  1 YS         smp   ui6   YBT              wire       0         
+    175     5.833us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+    175     5.833us  1 YS         smp   ui6   YBT              wire       0         
+    195     6.500us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+    195     6.500us  1 YS         smp   ui6   YBT              wire       0         
+    215     7.167us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+    215     7.167us  1 YS         smp   ui6   YBT              wire       0         
+    235     7.833us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+    235     7.833us  1 YS         smp   ui6   YBT              wire       0         
+    255     8.500us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+    255     8.500us  1 YS         smp   ui6   YBT              wire       0         
+    275     9.167us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+    275     9.167us  1 YS         smp   ui6   YBT              wire       0         
+    295     9.833us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+    295     9.833us  1 YS         smp   ui6   YBT              wire       0         
+    315    10.500us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+    315    10.500us  1 YS         smp   ui6   YBT              wire       0         
+    335    11.167us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+    335    11.167us  1 YS         smp   ui6   YBT              wire       0         
+    355    11.833us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+    355    11.833us  1 YS         smp   ui6   YBT              wire       0         
+    375    12.500us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+    375    12.500us  1 YS         smp   ui6   YBT              wire       0         
+    395    13.167us  0 XS         smp   ui5   XBT              wire       0         3.2b: next bits, one per falling edge
+    395    13.167us  1 YS         smp   ui6   YBT              wire       0         
+    399    13.300us  0 XD         smp   uio5  order                                 program order (nothing held it back)
+    400    13.333us  0 XD         smp   uio5  order                                 program order (nothing held it back)
+    400    13.333us  1 YD         smp   uio5  order                                 program order (nothing held it back)
+    401    13.367us  0 XD         smp   uio5  order                                 program order (nothing held it back)
+    401    13.367us  1 YD         smp   uio5  order                                 program order (nothing held it back)
+    402    13.400us  0 XD         smp   uio5  order                                 program order (nothing held it back)
+    402    13.400us  1 YD         smp   uio5  order                                 program order (nothing held it back)
+    403    13.433us  0 XD         smp   uio5  order                                 program order (nothing held it back)
+    403    13.433us  1 YD         smp   uio5  order                                 program order (nothing held it back)
+    404    13.467us  1 YD         smp   uio5  order                                 program order (nothing held it back)
+    415    13.833us  0 XS         smp   ui4   XBT              wire       0         3.2b: next bits, one per falling edge
+    415    13.833us  1 YS         smp   ui4   YBT              wire       0         

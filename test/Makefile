@@ -6,7 +6,10 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = project.v zs_sync_det.v zs_table.v zs_sched.v zs_pmem.v zs_seq.v zs_dpath.v zs_dmem.v zs_pins.v zs_hostlink.v zs_hostregs.v zs_trace.v
+# Same list as info.yaml source_files. Program memory is the IHP SRAM macro (zs_pmem_sram.v,
+# ZS_PMEM_SRAM, PMW=256), as hardened (docs/platform.md Result 21). The flop zs_pmem.v is
+# checked against it cycle by cycle in test/unit/zs_pmem_sram and test/lockstep (PMEM_SRAM=1).
+PROJECT_SOURCES = project.v zs_sync_det.v zs_table.v zs_sched.v zs_pmem_sram.v zs_seq.v zs_dpath.v zs_dmem.v zs_pins.v zs_hostlink.v zs_hostregs.v zs_trace.v
 
 ifneq ($(GATES),yes)
 
@@ -33,6 +36,17 @@ VERILOG_SOURCES += $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_stdcell/verilog/$(PDK_CELL
 # this gets copied in by the GDS action workflow
 VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
 
+endif
+
+# The SRAM macro's behavioural model, FUNCTIONAL view, for RTL and gate-level runs alike:
+# IHP-Open-PDK e73adb40 libs.ref/sg13cmos5l_sram/verilog, copied unmodified (docs/provenance.md).
+# GL: the IHP netlist is unpowered (tt-support-tools netlist_type "nl"), so the model's
+# port list matches the macro instance.
+VERILOG_SOURCES += $(PWD)/sram_model/RM_IHPSG13_1P_256x16_c2_bm_bist.v \
+                   $(PWD)/sram_model/RM_IHPSG13_1P_core_behavioral_bm_bist.v
+COMPILE_ARGS    += -DZS_PMEM_SRAM
+ifneq ($(GATES),yes)
+COMPILE_ARGS    += -DFUNCTIONAL
 endif
 
 # Allow sharing configuration between design and testbench via `include`:

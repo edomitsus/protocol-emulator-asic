@@ -19,10 +19,16 @@ unconnected: the firmware samples them to inject constant bits.
   (1) until CS falls, as section 2.4 describes. With EWDS no programming cycle runs and DO
   stays released.
 - Start-bit detection with leading zeros ignored, and status-clear bursts dropped.
-- Rate: CLK up to 1.82 MHz (half period 11 cycles) passes the checker; tested at 1.82, 1.67
-  and 1 MHz.
+- Rate: CLK up to 1.25 MHz at the guaranteed 30 MHz (half period 12 cycles) passes every checker
+  clause except tCZ (below); tested at half periods 12 and 20 (1.25 and 0.75 MHz). At half period
+  11 (1.36 MHz; 1.82 MHz when the clock was 40 MHz) Ready also shows late once (tSV).
 
 ## Limits (honest)
+
+- **tCZ is missed at the guaranteed 30 MHz clock.** DO is released 8 cycles after CS falls (two
+  synchroniser cycles, the WATCH divert, the release event): 267 ns against the datasheet's
+  tCZ max of 200 ns (table 1-2 A10). At 40 MHz the same 8 cycles were exactly 200 ns, so this
+  hold-out passed fully then. The tests require tCZ to be the only clause the checker reports.
 
 - **Words 40-63 are not stored.** Data memory is 96 bytes, so words 0-39 live at
   `dmem[2a]`; writes to 40-63 go to 16 scratch bytes (80-95) and reads return them. Test
@@ -32,8 +38,8 @@ unconnected: the firmware samples them to inject constant bits.
   An earlier version implemented both with a loopback copy, but did not fit with the rest in
   128 words. The checker does not model supply voltage, so it flags the reads that follow as
   memory mismatches; the test asserts those are its only findings.
-- **2 MHz (the datasheet maximum) fails without parking**: at half period 10 the dummy bit
-  and Ready come too late, and the chip does not park.
+- **The datasheet maximum (2 MHz) is out of reach**: at half period 10 (1.5 MHz at 30 MHz) the
+  dummy bit and Ready come too late, and the chip does not park.
 - x8 organisation (A parts, 7 address bits) is not implemented.
 
 ## How the ISA does it

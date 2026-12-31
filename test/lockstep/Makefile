@@ -9,7 +9,9 @@ SIM ?= verilator
 EXTRA_ARGS += -Wno-fatal -Wno-WIDTH -Wno-UNUSED -Wno-DECLFILENAME
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../../src
-PROJECT_SOURCES = $(shell sed -n 's/^PROJECT_SOURCES *= *//p' $(PWD)/../Makefile)
+# test/Makefile lists the hardened sources (SRAM program memory since Result 21); this bench
+# defaults to the flop zs_pmem.v and swaps in the SRAM variant only with PMEM_SRAM=1.
+PROJECT_SOURCES = $(filter-out zs_pmem.v zs_pmem_sram.v,$(shell sed -n 's/^PROJECT_SOURCES *= *//p' $(PWD)/../Makefile)) zs_pmem.v
 SIM_BUILD ?= sim_build
 COMPILE_ARGS += -DZS_BACKDOOR -I$(SRC_DIR)
 # PMEM_SRAM=1: program memory in the IHP SRAM macro (src/zs_pmem_sram.v + the PDK's behavioural

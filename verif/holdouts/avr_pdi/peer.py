@@ -3,7 +3,7 @@
 Drives PDI_CLK (always) and PDI_DATA (except while it waits for a reply).
 Data changes in the cycle PDI_CLK falls and is read in the cycle after it
 rises (figure 32-6).  ``half`` cycles per clock half period (default 20 =
-1 MHz at 40 MHz).
+1 MHz at 40 MHz, 750 kHz at the guaranteed 30 MHz).
 
 Script items:
 
@@ -29,7 +29,7 @@ bits (>= 1 per §32.3.7) before its next frame.  ``replies`` = [(item,
 """
 from __future__ import annotations
 
-from ..common import Peer
+from ..common import Peer, bench_clk_hz
 from . import spec as S
 
 
@@ -39,7 +39,7 @@ class PDIProgrammer(Peer):
                  break_bits: int = S.BREAK_BITS):
         super().__init__([clk, data])
         self.clk, self.data = clk, data
-        self.half, self.pre = half, int(pre_us * 40)
+        self.half, self.pre = half, int(pre_us * bench_clk_hz() / 1e6)
         self.timeout, self.rx_tx_idle = timeout_bits, rx_tx_idle
         self.change_on_high, self.enable_bits, self.break_bits = change_on_high, enable_bits, break_bits
         self.script = list(script)
@@ -129,7 +129,7 @@ class PDIProgrammer(Peer):
                 for _ in range(it[1]):
                     yield from self._bit(1)
             elif op == "stop_us":
-                yield from self._wait(int(it[1] * 40), {self.clk: 0, self.data: 1})
+                yield from self._wait(int(it[1] * bench_clk_hz() / 1e6), {self.clk: 0, self.data: 1})
             elif op == "ldcs":
                 yield from self._send(S.ldcs(it[1]))
                 self.replies.append((it, (yield from self._recv(1))))

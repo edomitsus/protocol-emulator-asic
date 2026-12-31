@@ -5,6 +5,7 @@ from typing import Dict, Optional
 
 from ..checkers.crcbits import eth_fcs
 from ..checkers.trace import TraceBuilder
+from . import SYNTH_CLK_HZ
 
 BT = 100.0  # ns
 
@@ -20,7 +21,7 @@ def make_frame(dst=b"\xff" * 6, src=b"\x02\x00\x00\x00\x00\x01", ethertype=0x080
 
 class Eth10Gen:
     def __init__(self, td_p="uo6", td_n="uo7", pair=True):
-        self.b = TraceBuilder()
+        self.b = TraceBuilder(SYNTH_CLK_HZ)
         self.p, self.n, self.pair = td_p, td_n, pair
         self.now = 1000.0
         self._lvl(0, "0")

@@ -49,6 +49,11 @@ def _bus(trace: Trace, bus, chip_tx_active_high: bool):
     if isinstance(bus, dict):
         chip = trace.pin(bus["chip"]) if bus.get("chip") in trace.pins else None
         peer = trace.pin(bus["peer"]) if bus.get("peer") in trace.pins else None
+        # two-pin setup: the peer's drive into the chip's receive pin also carries the chip's
+        # own pulls (it plays the wired bus); its own pulls alone are in "<peer>_own"
+        own = str(bus.get("peer")) + "_own"
+        if own in trace.pins:
+            peer = trace.pin(own)
     else:
         chip, peer = None, None
     sigs, roles = [], []

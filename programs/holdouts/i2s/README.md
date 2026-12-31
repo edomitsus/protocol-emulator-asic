@@ -16,8 +16,8 @@ Transmitter; the receiver is the controller and drives SCK `ui3` and WS `ui4`. S
 - Samples come from the 96-byte data memory used as a ring (`xp` wraps at 96): 24 stereo
   frames that repeat, so a stored waveform plays as a continuous tone; the host may rewrite
   the ring behind the read pointer to stream.
-- SCK up to 3.33 MHz (period 12 chip cycles at 40 MHz; the specification's own example is
-  2.5 MHz). Set `-D TSCK=` to the controller's SCK period: SD must be valid within 0.8 T of
+- SCK up to 2.5 MHz at the guaranteed 30 MHz (period 12 chip cycles; 3.33 MHz at 40 MHz; the
+  specification's own example is 2.5 MHz). Set `-D TSCK=` to the controller's SCK period: SD must be valid within 0.8 T of
   the rise (table 3); a later bit parks the lane.
 
 ## How the ISA does it
@@ -38,7 +38,7 @@ Transmitter; the receiver is the controller and drives SCK `ui3` and WS `ui4`. S
 - The slot must be at least WL clocks; with a shorter slot the word is cut and the ring pointer
   no longer lines up with the channels.
 - No host streaming protocol beyond rewriting the ring (the hold-out C5 limit: 96 bytes).
-- SCK faster than 3.33 MHz parks the lane (the MSB after a WS change needs about 10 cycles).
+- SCK faster than 12 cycles per period (2.5 MHz at 30 MHz) parks the lane (the MSB after a WS change needs about 10 cycles).
 
 ## Evidence
 
@@ -46,10 +46,10 @@ Transmitter; the receiver is the controller and drives SCK `ui3` and WS `ui4`. S
 `verif/holdouts/i2s/` (written by a different agent from UM11732):
 
 - A 24-step sine (left) and its negative (right), 26 frames so the ring wraps, checked word by
-  word with zero padding: SCK 3.08 MHz with 32- and 16-bit slots, 1 MHz with 24-bit slots, WS
-  changed just after the rise, SCK low phase jittered by +/- 1 cycle, and 3.33 MHz with 16- and
-  32-bit slots. No checker violations (tdtr <= 0.8 T, thtr, data, padding, count).
-- SCK 3.6 MHz: the lane parks on the 0.8 T row.
+  word with zero padding (rates at 30 MHz): SCK 2.31 MHz (13 cycles) with 32- and 16-bit slots,
+  750 kHz (40 cycles) with 24-bit slots, WS changed just after the rise, SCK low phase jittered by
+  +/- 1 cycle, and 2.5 MHz (12 cycles) with 16- and 32-bit slots. No checker violations (tdtr <= 0.8 T, thtr, data, padding, count).
+- SCK period 11 cycles (2.73 MHz at 30 MHz): the lane parks on the 0.8 T row.
 - Why-trace golden `why.txt`.
 
 ## Spec sources

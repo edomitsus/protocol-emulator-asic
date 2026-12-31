@@ -105,6 +105,98 @@ proc zs_bridge_macro_columns {} {
     }
 }
 
+# Top feed for VDDARRAY! when there is no standard-cell row above the macro (docs/platform.md, Results 13 and 14).
+# LEF facts: VDDARRAY! has 16 Metal4 columns at y 45.465-118.78 only, i.e. they reach the macro's TOP edge
+# and nothing else (Metal3 is fully obstructed over the macro, so no via from below or from the side is
+# possible). VDD! (16 short columns from the bottom edge, 4 full height) and VSS! (20 full height) are fed
+# from the stubs below, as before. zs_bridge_macro_columns can only feed VDDARRAY! from a stripe stub above
+# the macro, and pdngen makes stubs only where rows exist. With the macro flush to the top of the core, or with
+# a hard placement blockage above it, there are no stubs, and PSM reports VDDARRAY! unconnected (Result 13).
+# Fix: if no VPWR shape touches the top of any VDDARRAY! column, add, all on Metal4:
+#   - a stub from the macro top edge up to a jumper, over every VDDARRAY! column that has a bridged VPWR stub
+#     below it (same x as the stripe, so the stripe pitch alignment that the bridges need is reused);
+#   - a horizontal jumper in the strip between the end of the core stripes and the die edge (no other metal
+#     there; the core stripes end at the core boundary, and every VGND stripe end stays at least 0.5 um away);
+#   - a link from the nearest full-height VPWR stripe left of the macro up to the jumper.
+# When rows exist above the macro (all earlier placements), the normal top bridges exist and this does nothing.
+set ::zs_jumper_gap_um 0.5
+set ::zs_jumper_w_um 1.6
+
+proc zs_feed_vddarray_from_jumper {} {
+    set block [ord::get_db_block]
+    set tech  [[ord::get_db] getTech]
+    set m4    [$tech findLayer $::env(PDN_VERTICAL_LAYER)]
+    set dbu   [$block getDbUnitsPerMicron]
+    set die   [$block getDieArea]
+    set core  [$block getCoreArea]
+    set vpwr  [$block findNet $::env(VDD_NET)]
+    set sw    [lindex [$vpwr getSWires] 0]
+    foreach inst [$block getInsts] {
+        set master [$inst getMaster]
+        if {[$master getName] ne $::zs_sram_master} { continue }
+        set ibox [$inst getBBox]
+        set ix0 [$ibox xMin]; set iy0 [$ibox yMin]; set iy1 [$ibox yMax]
+        lassign [$inst getLocation] ox oy
+        # VDDARRAY! column x ranges (absolute)
+        set cols {}
+        foreach mterm [$master getMTerms] {
+            if {[$mterm getName] ne "VDDARRAY!"} { continue }
+            foreach mpin [$mterm getMPins] {
+                foreach g [$mpin getGeometry] {
+                    if {[$g getTechLayer] ne $m4} { continue }
+                    lappend cols [list [expr {$ox + [$g xMin]}] [expr {$ox + [$g xMax]}]]
+                }
+            }
+        }
+        # VPWR Metal4 boxes: is any column already fed at the top? which stubs end at the macro bottom?
+        set fed 0; set below {}; set full {}
+        set need [expr {[$core dy] - 2 * $dbu}]
+        foreach w [$vpwr getSWires] {
+            foreach s [$w getWires] {
+                if {[$s isVia] || [$s getTechLayer] ne $m4} { continue }
+                foreach c $cols {
+                    lassign $c cx0 cx1
+                    if {[$s xMin] >= $cx0 && [$s xMax] <= $cx1} {
+                        if {[$s yMin] <= $iy1 && [$s yMax] >= $iy1} { set fed 1 }
+                        if {[$s yMax] == $iy0} { lappend below [list [$s xMin] [$s xMax]] }
+                    }
+                }
+                if {[$s getDY] >= $need && [$s xMax] < $ix0} { lappend full $s }
+            }
+        }
+        if {$fed} {
+            puts "\[INFO ZS-SRAM\] VDDARRAY! already fed from a stub above the macro; no jumper needed"
+            continue
+        }
+        if {[llength $below] == 0 || [llength $full] == 0} {
+            utl::error PDN 9004 "ZS-SRAM: cannot feed VDDARRAY! (no bridged stub below a VDDARRAY! column, or no full-height VPWR stripe left of the macro)"
+        }
+        # jumper above the highest stripe end, inside the die
+        set top 0
+        foreach w [concat [$vpwr getSWires] [[$block findNet $::env(GND_NET)] getSWires]] {
+            foreach s [$w getWires] {
+                if {![$s isVia] && [$s getTechLayer] eq $m4 && [$s yMax] > $top} { set top [$s yMax] }
+            }
+        }
+        set yj0 [expr {$top + int($::zs_jumper_gap_um * $dbu)}]
+        set yj1 [expr {$yj0 + int($::zs_jumper_w_um * $dbu)}]
+        if {$yj1 > [$die yMax] - $dbu} {
+            utl::error PDN 9005 "ZS-SRAM: no room for the VDDARRAY! jumper between the stripe ends and the die edge"
+        }
+        # nearest full-height VPWR stripe left of the macro
+        set link [lindex [lsort -command {apply {{a b} {expr {[$b xMax] - [$a xMax]}}}} $full] 0]
+        set xr 0
+        foreach b $below {
+            lassign $b sx0 sx1
+            odb::dbSBox_create $sw $m4 $sx0 $iy1 $sx1 $yj1 "STRIPE"
+            if {$sx1 > $xr} { set xr $sx1 }
+        }
+        odb::dbSBox_create $sw $m4 [$link xMin] [$link yMax] [$link xMax] $yj1 "STRIPE"
+        odb::dbSBox_create $sw $m4 [$link xMin] $yj0 $xr $yj1 "STRIPE"
+        puts "\[INFO ZS-SRAM\] VDDARRAY! fed by [llength $below] top stub(s) and a Metal4 jumper at y [expr {$yj0/double($dbu)}]-[expr {$yj1/double($dbu)}] um from the VPWR stripe at x [expr {[$link xMin]/double($dbu)}] um"
+    }
+}
+
 proc zs_full_height_pins {} {
     set block [ord::get_db_block]
     set core  [$block getCoreArea]
@@ -146,5 +238,6 @@ rename pdngen zs_stock_pdngen
 proc pdngen {args} {
     zs_stock_pdngen {*}$args
     zs_bridge_macro_columns
+    zs_feed_vddarray_from_jumper
     zs_full_height_pins
 }

@@ -63,6 +63,15 @@ the macro x). The facts that the CMOS5L precheck whitelists `SRAM.drawing`/`Digi
 come from reports by other entrants of this competition; we used those facts only (checked
 ourselves against the precheck's layer list), no code or configuration of theirs.
 
+## Hardening flow files (`src/`)
+
+| What | From | License |
+|---|---|---|
+| `src/zeroslack.sdc` (project SDC, decision D-HOLD) | LibreLane 3.1.0 `librelane/scripts/base.sdc` (the flow's `FALLBACK_SDC`), copied with one change: separate `-setup` (PDK value) and `-hold` (0.10 ns) clock uncertainty; see docs/platform.md "Project SDC" | Apache-2.0 (LibreLane, Copyright Efabless Corporation and LibreLane contributors); header and credit kept in the file |
+| `MAGIC_GDS_FLATGLOB` pattern list in `src/sram/config_sram.json` (flatten IHP SRAM subcells for Magic DRC) | [IHP-GmbH/ihp-sg13g2-librelane-template](https://github.com/IHP-GmbH/ihp-sg13g2-librelane-template) @ `a7c0d22`, `librelane/config.yaml:234-241` ("For DRC of SRAM macros"); the six glob patterns are used as given, cited in a config comment | Apache-2.0 (IHP GmbH) |
+| `LAYERS_RC` wire capacitance in `src/sram/config_sram.json` | Our own least-squares fit (`tools/calib_layers_rc.py`) of our own Result 14 RCX (OpenRCX with the PDK's `IHP_rcx_patterns.rules`) against routed length; see docs/platform.md Result 15 | ours |
+| `ERROR_ON_MAGIC_DRC` false in `src/config.json` / `src/sram/config_sram.json` (Magic DRC still runs; KLayout is the signoff deck) | Platform reference: the IHP SRAM macro walkthrough by kdp1965, [ihp_sram_macro.html](https://kdp1965.github.io/ihp-um-janestreet-prism/ihp_sram_macro.html), which turns Magic DRC off entirely (`RUN_MAGIC_DRC` 0) and relies on KLayout DRC, the same deck as the TT precheck. We took only the idea that KLayout, not Magic, is the signoff deck for the IHP SRAM, and chose the narrower setting: Magic keeps running, its report is kept, and `tools/magic_drc_guard.py` (ours) fails if any marker falls outside the macro or belongs to a rule other than Cnt.c. No code or config text copied | idea only, credited |
+
 ## Hold-out peers and checkers (`verif/holdouts/`, `tests/verif_holdouts/`)
 
 Written for this project from the documents below; no decoder or driver
@@ -122,9 +131,15 @@ passive `ChipProbe` helper from `tests/holdouts/util_a.py`.
 | ST UM0470 "STM8 SWIM communication protocol and debug module" DocID14024 Rev 4 (2016), §3.2-3.10, from st.com; sigrok `swim` decoder used only as an oracle (run, not copied) | `swim` |
 | `avr_pdi` (target firmware, PROG-B) | Atmel 8331F "XMEGA AU Manual" chapter 32 (as cited by the `avr_pdi` checker); the KEY CRC-32 signature residue was computed by this project |
 | Microchip/SMSC LAN8720A/LAN8720Ai data sheet Rev 1.4 (2012) §3.5 and table 5.12, and TI DP83848C/I data sheet SNLS266E §6.4.3.2-6.4.3.3 (Clause 22 frame, turnaround, preamble, timing); IEEE 802.3 itself not read; sigrok `mdio` decoder used only as an oracle | `mdio` |
+| Guangzhou Aosong Electronics "AM2302 产品手册" (AM2302 product manual, Chinese) version 1.1, from aosong.com (copy served by the LCSC distributor, atta.szlcsc.com): §7.1-7.4, tables 5-6, figures 6-7; only facts and numbers used (the manual forbids reproducing it, so nothing is quoted at length); sigrok `am230x` decoder used only as an oracle (run, not copied) | `am230x` |
+| USB Power Delivery Specification R3.3 V1.0 (usb.org): licence page only (evaluation-only copyright licence); nothing built from it | `usb_power_delivery` (blocked) |
 | `xy2-100` (receiver firmware, PROG-B) | ScannerMAX Mach-DSP User's Manual MACH-DSP-9021 §3.2b and table 3.2c (as cited by the `xy2_100` checker) |
 | `cec` (follower firmware, PROG-A) | ST RM0041 Rev 6 ch. 24 and ST AN4066 (as cited by the `cec` checker); HDMI-CEC 1.3a not read |
 | `sae_j1850_vpw` (node firmware, PROG-A) | Freescale S12BDLC Block Guide V01.03 §4.1.1-4.1.2, tables 4-1/4-3 (as cited by the checker); SAE J1850 not read |
 | `ieee488` (listener firmware, PROG-A) | TI TMS9914A GPIB Controller Data Manual (1982) §3.2, table 3-3, §3.4, §4.4.5; MLA/UNL codes from common GPIB documentation; IEEE 488.1 not read |
 | `tlc5620` (DAC firmware, PROG-A) | TI SLAS081E (data interface, table 2, figures 1-4, recommended operating conditions, note 9), as cited by the checker |
 | `rgb_led_ws281x` (pixel firmware, PROG-A) | Worldsemi WS2812B data sheet (as cited by the checker) |
+| `swim` (host firmware, PROG-A) | ST UM0470 DocID14024 Rev 4 §3.2-3.5, §3.9 (as cited by the checker) |
+| `am230x` (host firmware, PROG-A) | Aosong AM2302 product manual v1.1 (as cited by the checker) |
+| `mdio` (PHY firmware, PROG-B) | Microchip LAN8720A data sheet Rev 1.4 §3.5, table 5.12; TI DP83848C/I SNLS266E §6.4.3.2-6.4.3.3 (as cited by the `mdio` checker); IEEE 802.3 not read |
+| `ps2` (keyboard firmware, PROG-B) | IBM PS/2 Hardware Interface Technical Reference, Common Interfaces 84F9735 (keyboard/auxiliary device controller figures 7-11, Keyboards chapter) and the 1988 Technical Reference (as cited by the `ps2` checker) |

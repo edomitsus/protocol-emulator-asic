@@ -10,6 +10,7 @@ from zsio.asm import assemble_text, AsmError
 from zsio.model import Chip, ERR_WHY, ERR_PIN
 from zsio.sim import Sim, load_image
 from harness import run_program
+from verif.checkers.trace import DEFAULT_CLK_HZ as CLK_HZ
 
 HERE = os.path.dirname(__file__)
 
@@ -210,7 +211,7 @@ def test_slow_class_spans_milliseconds_never_early_never_late():
     e = edges(sim.trace, 'uo2')
     fall = [n for n, v in e if v == 0][0]
     rise = [n for n, v in e if v == 1 and n > fall][0]
-    assert 3.7e-3 * 40e6 <= rise - fall <= 3.9e-3 * 40e6
+    assert 3.7e-3 * CLK_HZ <= rise - fall <= 3.9e-3 * CLK_HZ
     assert (rise - fall) % I.SLOW_UNIT == 0                    # fires on a unit boundary of LOW's age
     assert chip.slow != 0
 
@@ -258,12 +259,13 @@ m:  ev W note
     halt
 """
     fall = 1000
-    rise = fall + int(low_ms * 40000)
+    rise = fall + int(low_ms * CLK_HZ / 1000)
+    two_ms = int(2e-3 * CLK_HZ)
     sim, chip, img, done = run_text(src, devices=[Pulse('ui3', fall, rise)], max_cycles=300000)
     assert done and not chip.faults
     ok = [n for n, v in edges(sim.trace, 'uo2') if v == 1][0]
-    assert ok >= fall + 80000 and ok > rise
-    assert ok <= max(fall + 80000, rise) + I.SLOW_UNIT + 10   # coarse by less than one unit
+    assert ok >= fall + two_ms and ok > rise
+    assert ok <= max(fall + two_ms, rise) + I.SLOW_UNIT + 10   # coarse by less than one unit
 
 
 # ---------------------------------------------------------------- coder clock half cell (gap C2)

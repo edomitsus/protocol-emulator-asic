@@ -17,7 +17,12 @@ fired as soon as program order allowed and the binding row is shown as "order".
 from collections import Counter
 from . import isa as I
 
-NS_PER_CYC = 25.0
+DEFAULT_CLK_HZ = 30_000_000      # guaranteed clock; images from zsio.asm carry their own symbols['clk_hz']
+
+
+def ns_per_cyc(image=None):
+    sym = (image or {}).get('symbols', {})
+    return 1e9 / sym.get('clk_hz', DEFAULT_CLK_HZ)
 
 
 def why_records(chip, image, lanes=None):
@@ -30,6 +35,7 @@ def why_records(chip, image, lanes=None):
         if lanes is not None and w['lane'] not in lanes:
             continue
         r = dict(w)
+        r['ns_per_cyc'] = ns_per_cyc(image)
         r['event'] = cn.get(w['cls'], f"c{w['cls']}")
         r['action'] = I.ACT_NAME[w['act']]
         r['pin_name'] = '-' if w['act'] == I.ACT['note'] else I.pin_name(w['pin'])
@@ -45,8 +51,8 @@ def why_records(chip, image, lanes=None):
     return out
 
 
-def _fmt_t(n):
-    us = n * NS_PER_CYC / 1000.0
+def _fmt_t(n, ns=None):
+    us = n * (ns or ns_per_cyc()) / 1000.0
     return f'{us:9.3f}us'
 
 
@@ -58,7 +64,7 @@ def why_table(records, limit=None, clause_width=48):
     for r in records[:limit]:
         room = '' if r['room'] is None else f"{r['room'][1]:>6}"
         slack = '' if r['slack'] is None else f"{r['slack']:>5}"
-        lines.append(f"{r['n']:>7} {_fmt_t(r['n'])} {r['lane']:>2} {r['event']:<10} {r['action']:<5} "
+        lines.append(f"{r['n']:>7} {_fmt_t(r['n'], r.get('ns_per_cyc'))} {r['lane']:>2} {r['event']:<10} {r['action']:<5} "
                      f"{r['pin_name']:<5} {r['row']:<16} {r['source'] or '':<6} {slack:>5} {room:>6}  "
                      f"{r['clause'][:clause_width]}")
     return '\n'.join(lines)
@@ -156,7 +162,7 @@ def write_why_vcd(sim, chip, image, path, pins=None, lanes=None):
         b = 31 if r['row'] == 'order' else r['bind']
         changes.setdefault(r['n'] + 1, []).append(('why', r['lane'], b, r['row']))
     with open(path, 'w') as f:
-        f.write('$timescale 1ns $end\n$scope module zsio $end\n')
+        f.write('$timescale 1ps $end\n$scope module zsio $end\n')
         for p in pins:
             f.write(f'$var wire 1 {ids[p]} {p} $end\n')
         for ln in used:
@@ -178,4 +184,4 @@ def write_why_vcd(sim, chip, image, path, pins=None, lanes=None):
                     out.append(f'b{b:05b} {bind_id[ln]}')
                     out.append(f"s{label.replace(' ', '_')} {str_id[ln]}")
             if out:
-                f.write(f'#{int(cyc * NS_PER_CYC)}\n' + '\n'.join(out) + '\n')
+                f.write(f'#{int(round(cyc * ns_per_cyc(image) * 1000))}\n' + '\n'.join(out) + '\n')

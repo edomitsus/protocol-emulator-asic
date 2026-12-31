@@ -1,0 +1,164 @@
+153 events; table below omits classes (none)
+binding rows (events held back by each row):
+  SB                 wire    123  ##################################
+  WB                 own      12  ###
+  SEL                own       3  #
+  TAB                peer      3  #
+  F1B                wire      3  #
+  TOB                own       2  #
+by source: wire 86%, own 12%, peer 2%
+  cycle        time ln event      act   pin   binding row      source slack   room  clause
+------------------------------------------------------------------------------------------
+      8     0.267us  0 W          note  -     order                                 program order (nothing held it back)
+ 120072  4002.400us  0 W          note  -     WB               own        0         7.1 note 3 / 7.4: >= 2 s between reads and after
+ 240136  8004.533us  0 W          note  -     WB               own        0         7.1 note 3 / 7.4: >= 2 s between reads and after
+ 360200 12006.667us  0 W          note  -     WB               own        0         7.1 note 3 / 7.4: >= 2 s between reads and after
+ 480264 16008.800us  0 W          note  -     WB               own        0         7.1 note 3 / 7.4: >= 2 s between reads and after
+ 480269 16008.967us  0 ST         drv0  uio0  order                                 program order (nothing held it back)
+ 510269 17008.967us  0 SE         rel   uio0  SEL              own        0         table 6: Tbe host start low 0.8 / 1 / 20 ms
+ 510270 17009.000us  1 TA         note  -     TAB              peer       1         
+ 511173 17039.100us  0 F1         note  -     F1B              wire       1         table 6 / fig. 6: response low after Tgo
+ 515044 17168.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 518944 17298.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 521224 17374.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 523504 17450.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 525784 17526.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 528064 17602.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 530344 17678.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 532624 17754.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 536224 17874.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 538504 17950.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 542104 18070.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 544384 18146.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 546664 18222.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 550264 18342.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 552544 18418.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 554824 18494.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 558424 18614.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 560704 18690.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 562984 18766.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 565264 18842.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 567544 18918.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 569824 18994.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 572104 19070.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 574384 19146.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 576664 19222.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 580264 19342.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 582544 19418.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 584824 19494.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 587104 19570.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 589384 19646.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 592984 19766.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 596584 19886.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 598864 19962.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 602464 20082.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 606064 20202.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 608344 20278.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 611944 20398.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 614224 20474.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 616504 20550.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 618784 20626.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 622384 20746.133us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+ 622395 20746.500us  0 W          note  -     order                                 program order (nothing held it back)
+ 742459 24748.633us  0 W          note  -     WB               own        0         7.1 note 3 / 7.4: >= 2 s between reads and after
+ 750398 25013.267us  1 TO         note  -     TOB              own        0         a whole answer takes <= 0.045 + 0.17 + 40 * 0.13
+ 862523 28750.767us  0 W          note  -     WB               own        0         7.1 note 3 / 7.4: >= 2 s between reads and after
+ 982587 32752.900us  0 W          note  -     WB               own        0         7.1 note 3 / 7.4: >= 2 s between reads and after
+1102651 36755.033us  0 W          note  -     WB               own        0         7.1 note 3 / 7.4: >= 2 s between reads and after
+1102656 36755.200us  0 ST         drv0  uio0  order                                 program order (nothing held it back)
+1132656 37755.200us  0 SE         rel   uio0  SEL              own        0         table 6: Tbe host start low 0.8 / 1 / 20 ms
+1132657 37755.233us  1 TA         note  -     TAB              peer       1         
+1133560 37785.333us  0 F1         note  -     F1B              wire       1         table 6 / fig. 6: response low after Tgo
+1137431 37914.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1141331 38044.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1143611 38120.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1145891 38196.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1148171 38272.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1150451 38348.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1152731 38424.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1155011 38500.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1157291 38576.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1160891 38696.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1164491 38816.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1168091 38936.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1171691 39056.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1175291 39176.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1177571 39252.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1181171 39372.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1183451 39448.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1185731 39524.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1189331 39644.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1191611 39720.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1193891 39796.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1196171 39872.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1198451 39948.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1200731 40024.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1203011 40100.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1205291 40176.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1207571 40252.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1211171 40372.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1214771 40492.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1217051 40568.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1219331 40644.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1222931 40764.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1225211 40840.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1228811 40960.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1232411 41080.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1236011 41200.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1238291 41276.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1241891 41396.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1245491 41516.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1247771 41592.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1251371 41712.367us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1251382 41712.733us  0 W          note  -     order                                 program order (nothing held it back)
+1371446 45714.867us  0 W          note  -     WB               own        0         7.1 note 3 / 7.4: >= 2 s between reads and after
+1372785 45759.500us  1 TO         note  -     TOB              own        0         a whole answer takes <= 0.045 + 0.17 + 40 * 0.13
+1491510 49717.000us  0 W          note  -     WB               own        0         7.1 note 3 / 7.4: >= 2 s between reads and after
+1611574 53719.133us  0 W          note  -     WB               own        0         7.1 note 3 / 7.4: >= 2 s between reads and after
+1731638 57721.267us  0 W          note  -     WB               own        0         7.1 note 3 / 7.4: >= 2 s between reads and after
+1731643 57721.433us  0 ST         drv0  uio0  order                                 program order (nothing held it back)
+1761643 58721.433us  0 SE         rel   uio0  SEL              own        0         table 6: Tbe host start low 0.8 / 1 / 20 ms
+1761644 58721.467us  1 TA         note  -     TAB              peer       1         
+1762547 58751.567us  0 F1         note  -     F1B              wire       1         table 6 / fig. 6: response low after Tgo
+1766418 58880.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1770318 59010.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1772598 59086.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1774878 59162.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1777158 59238.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1779438 59314.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1781718 59390.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1783998 59466.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1787598 59586.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1791198 59706.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1794798 59826.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1798398 59946.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1801998 60066.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1804278 60142.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1807878 60262.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1810158 60338.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1812438 60414.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1814718 60490.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1816998 60566.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1819278 60642.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1821558 60718.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1823838 60794.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1826118 60870.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1828398 60946.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1830678 61022.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1834278 61142.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1836558 61218.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1840158 61338.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1842438 61414.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1846038 61534.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1849638 61654.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1853238 61774.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1856838 61894.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1859118 61970.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1861398 62046.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1864998 62166.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1867278 62242.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1869558 62318.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1873158 62438.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1875438 62514.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1879038 62634.600us  0 S          smp   uio0  SB               wire       0         table 6: TH0 <= 30 us, TH1 >= 68 us; TLOW >= 48 
+1879049 62634.967us  0 W          note  -     order                                 program order (nothing held it back)

@@ -76,6 +76,13 @@ MUTANTS = {
                     'top_prove', 'zs_pins rel also flips the level', 'zs_pins.v'),
     'hi_carry':    ("wire             gt_hi1 = ({1'b0, a} > ({1'b0, hi} + 1'b1));", "wire             gt_hi1 = gt_hi;",
                     'rtl_prove', 'pacing carry not added to the maximum (P3)'),
+    # --- row-local reload path (fv_reload: real zs_table + zs_sched, free host rewrites)
+    'rl_no_cl':    ("(hw_cl && dst_all[q*4 +: 4] == rb_addr[3:0] && ref_all[q*4 +: 4] == 4'd15)", "1'b0",
+                    'reload_bmc', 'CLASSLANE write does not reload PREV rows of that class (core2 m1)', 'zs_table.v'),
+    'rl_fp_stale': ("rl_fp[ln] = pcol_n[ln][rl_ccls];", "rl_fp[ln] = |(({{(16-NC){1'b0}}, pcol[ln]} >> rl_ccls) & 16'd1);",
+                    'reload_prove', 'freshness copy reloaded from the current, not next, PREV column (core2 m2)'),
+    'rl_age_stale': ("rl_val = age_n[rl_ref];", "rl_val = (rl_ref < NC) ? age[rl_ref] : AMAX;",
+                    'reload_prove', 'age copy reloaded from the current, not next, class age (core2 m3)'),
 }
 
 

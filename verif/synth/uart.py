@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Dict, Optional, Sequence
 
 from ..checkers.trace import TraceBuilder
+from . import SYNTH_CLK_HZ
 
 
 def uart_frames(data: Sequence[int], baud: float, pin: str = "uo0",
@@ -20,7 +21,7 @@ def uart_frames(data: Sequence[int], baud: float, pin: str = "uo0",
     force_bits : {frame_index: {bit_index: level}} overrides a bit level
                  (bit 0 = start, 1..data_bits = data, then parity, then stop).
     """
-    b = b or TraceBuilder()
+    b = b or TraceBuilder(SYNTH_CLK_HZ)
     b.set(0, pin, 1)
     T = 1e9 / baud * (1 + rate_error)
     t = lead_ns if t0_ns is None else t0_ns

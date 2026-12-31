@@ -52,7 +52,7 @@ def check_eth10(trace: Trace, td_p: str, td_n: Optional[str] = None,
                 nlp_interval_ms=(8.0, 24.0), nlp_width_ns=(50.0, 200.0),
                 tp_idl_bt=(2.5, 4.5)) -> Result:
     res = Result("eth10")
-    T = trace.clk_hz / 10e6          # cycles per bit (4 at 40 MHz)
+    T = trace.clk_hz / 10e6          # cycles per bit (4 at 40 MHz, 3 at 30 MHz)
     ns = trace.ns
     if td_n:
         S = combine([trace.pin(td_p), trace.pin(td_n)],

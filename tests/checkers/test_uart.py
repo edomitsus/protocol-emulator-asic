@@ -48,15 +48,15 @@ def test_tolerance_formula():
 
 
 def test_z_reads_as_idle():
-    # 1 Mbaud = 40 cycles/bit: start + 8 zero data bits = 360 cycles low
-    tr = Trace([(0, {"uo0": "z"}), (100, {"uo0": 0}), (460, {"uo0": "z"}), (3000, {})])
+    # 1 Mbaud = 40 cycles/bit on a 40 MHz trace: start + 8 zero data bits = 360 cycles low
+    tr = Trace([(0, {"uo0": "z"}), (100, {"uo0": 0}), (460, {"uo0": "z"}), (3000, {})], 40e6)
     r = check_uart(tr, "uo0", 1_000_000)
     assert r.ok, r.summary()
     assert [(f.kind, f.value) for f in r.transactions] == [("data", 0x00)]
 
 
 def test_break_detected():
-    tr = Trace([(0, {"uo0": 1}), (100, {"uo0": 0}), (2000, {"uo0": 1}), (2400, {})])
+    tr = Trace([(0, {"uo0": 1}), (100, {"uo0": 0}), (2000, {"uo0": 1}), (2400, {})], 40e6)
     r = check_uart(tr, "uo0", 1_000_000)
     assert r.transactions[0].kind == "break"
 
@@ -77,7 +77,7 @@ MUTANTS = [
            lambda: run(gap_bits=-0.5), "stop-len"),
     Mutant("uart", "glitch", "10-cycle low glitch on an idle line",
            lambda: check_uart(Trace([(0, {"uo0": 1}), (100, {"uo0": 0}), (110, {"uo0": 1}),
-                                     (1000, {})]), "uo0", 1_000_000), "start-glitch"),
+                                     (1000, {})], 40e6), "uo0", 1_000_000), "start-glitch"),
 ]
 
 

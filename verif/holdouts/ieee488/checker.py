@@ -14,6 +14,8 @@ Chip (listener) checks:
 * ``nrfd-dav``: the chip releases NRFD (ready) while DAV is still true
   (ANRS -> ACRS only after AWNS saw DAV false);
 * ``ndac-early``: the chip releases NDAC while DAV is false (outside idle);
+* ``ndac-reassert``: the chip pulls NDAC true again after releasing it while
+  DAV is still true (AWNS, DAC true, is left only on DAV false: figure 3-2);
 * ``accept-order``: the chip releases NDAC without having asserted NRFD
   since DAV became true (ACDS sends RFD false before AWNS);
 * ``idle-hold``: the chip holds NRFD or NDAC true while it should be idle
@@ -91,6 +93,11 @@ def check_ieee488(trace: Trace, dio: Sequence[str], dav, atn, eoi, ifc, nrfd, nd
                 r = ndac_rel[0]
                 if v("nrfd", r) != 0:
                     res.add(r, "accept-order", "AH: ACDS sends RFD false before AWNS", "NDAC released with NRFD false")
+                # AWNS (DAC true) is left only on DAV false (figure 3-2 AWNS -> ANRS on DAV-bar)
+                again = [c for c, x in L["ndac"].changes(r + 1, end) if x == 0]
+                if again:
+                    res.add(again[0], "ndac-reassert", "TMS9914A fig. 3-2 / table 3-3: AWNS -> ANRS only on DAV false",
+                            "NDAC true again while DAV is still true (byte already accepted)")
             elif trace.ns(end - t) > stall_us * 1000:
                 res.add(t, "stall", "AH: ACDS -> AWNS", "the chip never accepts the byte", trace.ns(end - t) / 1000)
             for c, x in nrfd_ch:
@@ -120,7 +127,9 @@ def check_ieee488(trace: Trace, dio: Sequence[str], dav, atn, eoi, ifc, nrfd, nd
             else:
                 idle.append((a_, b_))
     for c, x in L["ndac"].changes():
-        if x == 1 and v("dav", c) == 1 and not any(a_ <= c < b_ for a_, b_ in idle):
+        # the last idle interval includes the trace end: a release that is the trace's last
+        # change (AIDS entered, fig. 3-2 / table 3-3: DAC true) is idle, not ndac-early
+        if x == 1 and v("dav", c) == 1 and not any(a_ <= c < b_ or c == b_ == trace.end for a_, b_ in idle):
             res.add(c, "ndac-early", "AH: DAC true only in ACDS/AWNS (or AIDS)", "NDAC released while DAV is false")
     grace = cyc(1000)
     for a_, b_ in idle:

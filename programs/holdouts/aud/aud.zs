@@ -20,12 +20,12 @@
 ; The host side (aud_host.py) splits the records at the headers and merges the nibbles with the
 ; previous fully output address into destination addresses (an address cut short by a new
 ; branch, figure 20.3, is reported as interrupted and does not become the compare base).
-; Limits: AUDCK up to 5 MHz (four serial samples per cycle, read around the AUDCK rise; the
+; Limits: AUDCK up to PER = 8 chip cycles, 3.75 MHz at 30 MHz (four serial samples per cycle, read around the AUDCK rise; the
 ; SH7058 may run AUDCK at Pphi up to 20 MHz, a reduced clock is assumed); PER must match the
 ; AUDCK period; a clock stretch inside an address must be shorter than IDLE; 96 records per
 ; capture, each idle gap costs one (no host streaming of data memory, C5).
 .param TCYC = 1us                       ; target tcyc (Pphi period) used for the reset timing: >= the real one
-.param PER = 8                          ; AUDCK period in chip cycles (40 MHz / 8 = 5 MHz)
+.param PER = 8                          ; AUDCK period in chip cycles (30 MHz / 8 = 3.75 MHz; 5 MHz at 40 MHz)
 .param GAP = 16                         ; idle AUDCK periods before the records so far are flushed
 .pin ck = ui3
 .pin sync = ui4
