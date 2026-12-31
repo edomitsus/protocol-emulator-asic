@@ -13,10 +13,26 @@ jobs:
         with:
           submodules: recursive
 
+      # The 8x4 SRAM build ran the runner's disk full during global routing (run 52946435834,
+      # 2026-12-31): free the preinstalled toolchains this job never uses before hardening.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+                      /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/boost
+          sudo docker image prune --all --force > /dev/null || true
+          df -h /
+
       - name: Build GDS
         uses: TinyTapeout/tt-gds-action@ttihp27a
         with:
           pdk: ihp-sg13cmos5l # or ihp-sg13g2
+
+      - name: Disk usage after hardening
+        if: always()
+        run: |
+          df -h /
+          du -sh runs/wokwi 2>/dev/null || true
 
   precheck:
     needs: gds
