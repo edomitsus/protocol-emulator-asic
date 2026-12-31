@@ -111,14 +111,18 @@ async def test_load_run_toggle(dut):
         await link.write(addr, bytes.fromhex(hx))
     await link.write(0x3C2, b'\x01')                       # SYNC
 
-    # RUN: count cycles from the clock edge that applies the write (rb_we seen high)
+    # RUN: count cycles from the clock edge that applies the write (rb_we seen high). The
+    # gate-level netlist has no rb_we/rb_addr nets, so there (GL_TEST, tt-gds-action gl_test)
+    # counting starts when the link write starts and only the pulse width is checked exactly;
+    # the cycle of the rise is checked in RTL here and in test/lockstep.
+    gl = not hasattr(dut.user_project, 'rb_we')
     run = cocotb.start_soon(link.write(0x3C0, bytes([img['run_mask']])))
-    while True:
+    while not gl:
         await RisingEdge(dut.clk)
         if int(dut.user_project.rb_we.value) and int(dut.user_project.rb_addr.value) == 0x3C0:
             break
     n, rise, fall = 0, None, None
-    while fall is None and n < 1000:
+    while fall is None and n < (20000 if gl else 1000):
         await RisingEdge(dut.clk)
         n += 1
         uo2 = (int(dut.uo_out.value) >> 2) & 1
@@ -129,7 +133,9 @@ async def test_load_run_toggle(dut):
     await run
     # The RUN write is on the bus in cycle w and takes effect in cycle w+1 = model cycle 0; the
     # value read just after a rising edge is the one of the cycle that edge ended.
-    assert rise == m_rise + 1, f'uo2 high in cycle w+{rise}, model says w+{m_rise + 1}'
+    assert rise is not None and fall is not None, 'uo2 pulse seen after RUN'
+    if not gl:
+        assert rise == m_rise + 1, f'uo2 high in cycle w+{rise}, model says w+{m_rise + 1}'
     assert fall - rise == m_width == 100, f'uo2 high for {fall - rise} cycles, model {m_width}, row says 100'
     await ClockCycles(dut.clk, 20)
     st = await link.read(0x3D0, 4)
